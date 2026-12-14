@@ -27,6 +27,7 @@ The approved scope covers a local proof of concept. These choices remain subject
 - **ADR 0002** selects a self-contained ZIP32 STORE archive with a JSON manifest and PCM WAV recordings. Referenced media remain a proposal.
 - **Illustrated edition** adds an experimental `illustrated` profile alongside the existing `self-contained` profile. A cover, optional spine, back, side labels and booklet use local artwork and readable text. The precise encoding remains experimental.
 - **Cassette faces** use `design.faceTypes` so artists can choose a complete face or an upper label independently on each side. Existing image IDs and the J-card keep their roles. Earlier readers that reject unknown fields need an update to open editions that declare these types.
+- **Spindle openings** travel with the edition in original image coordinates. Each side declares its own openings so readers can preserve the printed artwork and reveal the mechanism only when mounted.
 - **RFC 0001** describes the integer millisecond limits, rounding and physical position model. The Playground stores progress locally by edition digest and turns once per activation of auto-reverse.
 - **RFC 0004** supplies the edition digest, SHA-256 media commitments and optional Ed25519 signatures. The Playground can verify signatures against the included keys. It cannot authenticate the people behind those keys or establish listening rights.
 

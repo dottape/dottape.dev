@@ -18,15 +18,15 @@ function chunk(type, data) {
   return block;
 }
 
-// One opaque red pixel, with optional changes to individual header or ancillary fields.
-function png({ width = 1, height = 1, depth = 8, colour = 6, interlace = 0, extra = [] } = {}) {
+// Default to one opaque red pixel. Malformed header fixtures never allocate a large raster.
+function png({ width = 1, height = 1, depth = 8, colour = 6, interlace = 0, extra = [] } = {}, pixels = Buffer.from([0, 255, 0, 0, 255])) {
   const header = Buffer.alloc(13);
   header.writeUInt32BE(width);
   header.writeUInt32BE(height, 4);
   header.set([depth, colour, 0, 0, interlace], 8);
   return Buffer.concat([
     Buffer.from('89504e470d0a1a0a', 'hex'), chunk('IHDR', header), ...extra,
-    chunk('IDAT', deflateSync(Buffer.from([0, 255, 0, 0, 255]))),
+    chunk('IDAT', deflateSync(pixels)),
     chunk('IEND', Buffer.alloc(0)),
   ]);
 }
@@ -89,6 +89,40 @@ test('face types are independent, optional and bound to the illustrated edition'
     delete d.labels;
     d.faceTypes = cases.valid[0];
   })), /requires design\.labels/);
+});
+
+test('spindle openings are optional, side-specific and bounded by the named face image', async () => {
+  const { image, valid, invalid } = JSON.parse(readFileSync('conformance/v0.1/spindles.json'));
+  const bytes = png(image, Buffer.alloc((1 + 4 * image.width) * image.height));
+  const types = { A: 'full', B: 'full' };
+  const inspect = (spindles, faceTypes = types) =>
+    validateTape(tape(d => Object.assign(d, { spindles, faceTypes }), bytes));
+  const plain = await inspect(undefined);
+  for (const side of ['A', 'B']) {
+    for (const holes of valid) {
+      const result = await inspect({ [side]: holes });
+      assert.deepEqual(result.manifest.design.spindles, { [side]: holes });
+      assert.notEqual(result.editionDigest, plain.editionDigest);
+    }
+    for (const holes of invalid) {
+      await assert.rejects(inspect({ [side]: holes }), /design\.spindles|Only safe integer literals/);
+    }
+    await assert.rejects(inspect({ [side]: valid[0] }, { ...types, [side]: 'label' }), /requires a full face/);
+  }
+  await inspect({ A: valid[0], B: valid[1] });
+  for (const spindles of [null, [], {}, { C: valid[0] }]) {
+    await assert.rejects(inspect(spindles), /design\.spindles/);
+  }
+  await assert.rejects(validateTape(tape(d => d.spindles = { A: valid[0] }, bytes)), /design\.spindles/);
+  await assert.rejects(validateTape(tape((d, _, files) => {
+    const tiny = png();
+    d.images.small = { ...d.images.red, path: 'artwork/small.png', byteLength: tiny.length,
+      sha256: createHash('sha256').update(tiny).digest('hex') };
+    files.set(d.images.small.path, tiny);
+    d.labels.B = 'small';
+    d.faceTypes = types;
+    d.spindles = { B: valid[0] };
+  }, bytes)), /design\.spindles\.B/);
 });
 
 test('reject inconsistent profiles, unsafe artwork, missing or tampered files and unlisted inventory', async () => {
@@ -160,12 +194,14 @@ test('illustrated Harbour Lights binds its words, designer and art to a distinct
     assert.deepEqual(files.get(member), readFileSync(root + source));
   }
   const { manifest, signatureCount, editionDigest } = await validateTape(files);
-  assert.equal(editionDigest, '89636553f9c5e59c14854c4a11fa22647e86a3e14e33493463e3a2b12488c241');
+  assert.equal(editionDigest, '534f5bfa01fb7edb5af1d464c21fae9ad6681684aa2f97d7328c2f6eea2c6ea4');
   assert.deepEqual(manifest.design.faceTypes, { A: 'full', B: 'full' });
-  manifest.design.faceTypes.A = 'label';
+  const sockets = { leftX: 242, rightX: 1022, y: 344, radius: 66 };
+  assert.deepEqual(manifest.design.spindles, { A: sockets, B: sockets });
+  manifest.design.spindles.A.radius--;
   files.set('manifest.json', Buffer.from(JSON.stringify(manifest)));
   await assert.rejects(validateTape(files), /edition digest/);
-  manifest.design.faceTypes.A = 'full';
+  manifest.design.spindles.A.radius++;
   assert.equal(signatureCount, 3);
   assert.equal(manifest.credits.at(-1).role, 'designer');
   assert.equal(Object.keys(manifest.design.images).length, 6);

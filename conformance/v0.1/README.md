@@ -28,3 +28,5 @@ Both totals fit under 1800000 ms. A validator that pools the two budgets would w
 ## Illustrated cassette faces
 
 For each value in `face-types.json`, set `design.faceTypes` on an otherwise valid unsigned illustrated manifest with both `design.labels` image IDs. Accept each value in `valid` and reject each in `invalid`. Without `labels`, reject any explicit `faceTypes`. Omitting `faceTypes` is valid and leaves the original digest intact. Each distinct declaration changes the edition digest, even when both sides reuse one image. Use an unsigned fixture to isolate these checks from signature validation.
+
+Use the dimensions in `spindles.json` for the PNG on one `full` side. Set that side’s entry in `design.spindles` to each value in `valid` and `invalid`. Circles may meet the edge of the image, but they must remain separate from each other. Repeat on the other side. Reject an empty map, an unknown side, or openings on a side whose type is omitted or `label`. Check each side against its own image even when a larger image is available elsewhere in the edition.

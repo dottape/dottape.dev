@@ -1,17 +1,17 @@
 {
-  "editionDigest": "89636553f9c5e59c14854c4a11fa22647e86a3e14e33493463e3a2b12488c241",
+  "editionDigest": "534f5bfa01fb7edb5af1d464c21fae9ad6681684aa2f97d7328c2f6eea2c6ea4",
   "signatures": [
     {
       "author": "Robin Vale",
-      "signature": "Vhn3kFwUFXeZUSA113bqLfFfyPBMeFSKROQMkBPmqABEAsJtOplr4bVbKqg5sjPggqyEEvEvpmIhQd-JgsQ1AA"
+      "signature": "hH2pbuhB97UDNVXmH5fTN0VN3zf8S47WRRqfkfQx8AxJnoqHoC2UslDCPgPB63H7kEJH4WmrG2ABe-JHajRJAQ"
     },
     {
       "author": "Kit Ellis",
-      "signature": "noEhrSeCxOpysxDL1z-5v7y6bA28auj4_qzoSskqHjASy4dxJ39-19TZyJ4LrpgSWYa-eO-O96E4awasEfLMDg"
+      "signature": "7VQqUGPxv4fUDJjs-D5shvct9qR8kUWxN1f7p8N4BbDLZh3bZUWJ6vmjJmAFt2Lm4AQH-KPUlYMV57mauWV_Dg"
     },
     {
       "author": "Eden Rowe",
-      "signature": "BerUiw0xmwB5lggJ2h5wmqI_44OiNLNl9UPqmjB59DaKKPh2MnDyoMQJNmYPCm79OO6PKuR6Uwwbz8YLJ0QfCg"
+      "signature": "GSG5zivJIl6di-BvpSvTukqkZ0oZuTuM82vyqA8goXBdDa71UjGDrLNcYkWEVDJ9v9Tjp7yHV5bklrko6JuxDQ"
     }
   ]
 }

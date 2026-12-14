@@ -48,19 +48,19 @@
       "id": "Robin Vale",
       "role": "composer",
       "scope": "edition",
-      "publicKey": "ZcDtHRb0OasFSv4ZhEgwIalHPtsxUQHw7RD6Eatz7F8"
+      "publicKey": "dPq-T_D_ifBHTkJ_zE9nObd1WNXCACYAqGh6eFtJ_18"
     },
     {
       "id": "Kit Ellis",
       "role": "lyricist",
       "scope": "edition",
-      "publicKey": "wfQEIOH98aSzNTEVkVmGexAW0zxmsXNugPqpReyEEaY"
+      "publicKey": "PSVMqkkITFb0cVmnOe6jY9z_0sKTl17Gb6QkYfryM1s"
     },
     {
       "id": "Eden Rowe",
       "role": "designer",
       "scope": "edition",
-      "publicKey": "X4Whbwr9nE_85x7y-cvBs0hDep1wgjHZTidK4D3fIlE"
+      "publicKey": "6cMx7UqeDc_fOxS7bz1CIh6J3EtWhPwbHsCq7rrMUkc"
     }
   ],
   "design": {
@@ -74,6 +74,20 @@
     "faceTypes": {
       "A": "full",
       "B": "full"
+    },
+    "spindles": {
+      "A": {
+        "leftX": 242,
+        "rightX": 1022,
+        "y": 344,
+        "radius": 66
+      },
+      "B": {
+        "leftX": 242,
+        "rightX": 1022,
+        "y": 344,
+        "radius": 66
+      }
     },
     "images": {
       "cover": {

@@ -13,6 +13,13 @@ export interface BookletPage {
   track?: { side: 'A' | 'B'; index: number };
 }
 
+export interface Spindles {
+  leftX: number;
+  rightX: number;
+  y: number;
+  radius: number;
+}
+
 export interface Design {
   images: Record<string, { path: string; mediaType: 'image/png'; byteLength: number; sha256: string; alt: string }>;
   cover: string;
@@ -20,6 +27,7 @@ export interface Design {
   spine?: string;
   labels?: { A: string; B: string };
   faceTypes?: Record<'A' | 'B', 'label' | 'full'>;
+  spindles?: Partial<Record<'A' | 'B', Spindles>>;
   pages?: BookletPage[];
 }
 
@@ -190,7 +198,7 @@ function checkPng(bytes: Uint8Array, path: string) {
       dataSize = (dataSize ?? 0) + length;
     } else if (type === 'IEND') {
       check(length === 0 && dataSize && end + 4 === bytes.length, invalid);
-      return;
+      return { width: u32(16), height: u32(20) };
     } else if (type === 'PLTE') {
       check(!palette && dataSize === undefined && length > 0 && length <= 768 && length % 3 === 0, invalid);
       palette = true;
@@ -204,13 +212,24 @@ function checkPng(bytes: Uint8Array, path: string) {
   throw new Error(invalid);
 }
 
+function checkSpindles(value: unknown, field: string, { width, height }: ReturnType<typeof checkPng>) {
+  object(value, field, ['leftX', 'rightX', 'y', 'radius']);
+  const { leftX, rightX, y, radius } = value;
+  positive(leftX, field + '.leftX');
+  positive(rightX, field + '.rightX');
+  positive(y, field + '.y');
+  positive(radius, field + '.radius');
+  check(leftX >= radius && rightX <= width - radius && y >= radius && y <= height - radius &&
+    rightX - leftX > 2 * radius, `${field} requires two separate circles inside the PNG, ordered left to right.`);
+}
+
 async function checkDesign(entries: Map<string, Uint8Array>, design: unknown, sides: Manifest['sides']) {
-  object(design, 'design', ['images', 'cover', 'back', 'spine', 'labels', 'faceTypes', 'pages']);
+  object(design, 'design', ['images', 'cover', 'back', 'spine', 'labels', 'faceTypes', 'spindles', 'pages']);
   object(design.images, 'design.images');
   const images = Object.entries(design.images);
   check(images.length >= 1 && images.length <= 32, 'Expected 1–32 design images.');
   const paths = new Set<string>();
-  const ids = new Set<string>();
+  const sizes = new Map<string, ReturnType<typeof checkPng>>();
   let total = 0;
   for (const [id, image] of images) {
     check(/^[A-Za-z0-9_-]{1,64}$/.test(id), 'Invalid design image ID.');
@@ -228,29 +247,39 @@ async function checkDesign(entries: Map<string, Uint8Array>, design: unknown, si
       'Artwork exceeds 8 MiB per image or 32 MiB in total.');
     check(byteLength === bytes.length, `Byte length mismatch for ${path}.`);
     check((await hash(bytes)).hex === sha256, `SHA-256 mismatch for ${path}.`);
-    checkPng(bytes, path);
-    ids.add(id);
+    sizes.set(id, checkPng(bytes, path));
   }
   const used = new Set<string>();
   function reference(id: unknown, field: string) {
     text(id, field);
-    check(ids.has(id), `${field} references an unknown image.`);
+    const size = sizes.get(id);
+    check(size, `${field} references an unknown image.`);
     used.add(id);
+    return size;
   }
   reference(design.cover, 'design.cover');
   if ('back' in design) reference(design.back, 'design.back');
   if ('spine' in design) reference(design.spine, 'design.spine');
-  if ('labels' in design) {
-    object(design.labels, 'design.labels', ['A', 'B']);
-    reference(design.labels.A, 'design.labels.A');
-    reference(design.labels.B, 'design.labels.B');
+  const { labels, faceTypes, spindles } = design;
+  if (faceTypes !== undefined) {
+    check(labels !== undefined, 'design.faceTypes requires design.labels.');
+    object(faceTypes, 'design.faceTypes', ['A', 'B']);
   }
-  if ('faceTypes' in design) {
-    check('labels' in design, 'design.faceTypes requires design.labels.');
-    object(design.faceTypes, 'design.faceTypes', ['A', 'B']);
+  if (spindles !== undefined) {
+    object(spindles, 'design.spindles', ['A', 'B']);
+    check(Object.keys(spindles).length && faceTypes, 'design.spindles requires at least one full face.');
+  }
+  if (labels !== undefined) {
+    object(labels, 'design.labels', ['A', 'B']);
     for (const side of ['A', 'B']) {
-      const type = design.faceTypes[side];
+      const size = reference(labels[side], `design.labels.${side}`);
+      const type = faceTypes ? faceTypes[side] : 'label';
       check(type === 'label' || type === 'full', `design.faceTypes.${side} must be label or full.`);
+      if (spindles && side in spindles) {
+        const field = `design.spindles.${side}`;
+        check(type === 'full', `${field} requires a full face.`);
+        checkSpindles(spindles[side], field, size);
+      }
     }
   }
   if ('pages' in design) {
@@ -274,8 +303,8 @@ async function checkDesign(entries: Map<string, Uint8Array>, design: unknown, si
       }
     }
   }
-  check(used.size === ids.size, 'The design contains unused images.');
-  return ids.size;
+  check(used.size === sizes.size, 'The design contains unused images.');
+  return sizes.size;
 }
 
 function checkSides(sides: unknown, capacity: number, durations: Map<string, number>): asserts sides is Manifest['sides'] {

@@ -121,13 +121,18 @@ Each image reference is an ID in the design’s own `images` map. Audio IDs are 
 | `back`, `spine` | No | Separate image IDs for the back and spine of the case insert, also called a J-card |
 | `labels` | No | Object containing both `A` and `B`, each an image ID for the corresponding face of the cassette |
 | `faceTypes` | No | Optional type for each image in `labels`. Requires `labels` and exactly two keys, `A` and `B` |
+| `spindles` | No | Circular spindle openings for `A`, `B` or both. Each listed side requires the `full` type |
 | `pages` | No | Array of one to 32 booklet pages in the creator’s reading order |
 
 Each side accepts only `label` or `full`. A `label` image occupies the upper label area, leaving room for the reels and window. A `full` image supplies the entire cassette face, including any reels and window. A reader depicting a cassette MUST fit the full image across the face without cropping, stretching or overlaying a second mechanism. The J-card cover remains separate. When `faceTypes` is absent, both sides default to `label`. Apply this default only for display. Never insert it into the manifest when checking the edition digest.
 
 This design fragment uses a complete Side A and an upper label on Side B.
 
-`{ "labels": { "A": "face-a", "B": "label-b" }, "faceTypes": { "A": "full", "B": "label" } }`
+`{ "labels": { "A": "face-a", "B": "label-b" }, "faceTypes": { "A": "full", "B": "label" }, "spindles": { "A": { "leftX": 242, "rightX": 1022, "y": 344, "radius": 66 } } }`
+
+Each entry in `spindles` contains exactly four positive integers in pixels of the original PNG referenced by that side. Measure from its top left, with x increasing rightwards and y downwards. The centers are `(leftX, y)` and `(rightX, y)`. Both circles have the same `radius`. The left circle MUST precede the right one without touching or overlapping it. Both circles MUST fit entirely inside that PNG. Reject an empty map or any key other than `A` and `B`.
+
+Only when displaying a mounted cassette, expose the underlying spindles through the declared circles. Scale and position the openings with the image. Never infer openings for an undeclared side. Standalone artwork MUST remain intact.
 
 Each image record contains exactly `path`, `mediaType`, `byteLength`, `sha256` and `alt`. The path matches `artwork/[A-Za-z0-9._-]+\.png` in full and is unique under ASCII case folding. Use `image/png`. Check the positive byte count and lowercase SHA-256 digest of the original bytes as for audio. Require nonblank alternative text describing the image’s role in the story, including meaningful words printed on it.
 

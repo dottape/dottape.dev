@@ -1,0 +1,26 @@
+{
+  "image": { "width": 20, "height": 10 },
+  "valid": [
+    { "leftX": 5, "rightX": 15, "y": 5, "radius": 4 },
+    { "leftX": 3, "rightX": 17, "y": 3, "radius": 3 },
+    { "leftX": 3, "rightX": 10, "y": 7, "radius": 3 }
+  ],
+  "invalid": [
+    null,
+    [],
+    {},
+    { "leftX": 5, "rightX": 15, "y": 5 },
+    { "leftX": 5, "rightX": 15, "y": 5, "radius": 2, "angle": 0 },
+    { "leftX": 5, "rightX": 15, "y": 5, "radius": 0 },
+    { "leftX": 5, "rightX": 15, "y": 5.5, "radius": 3 },
+    { "leftX": "5", "rightX": 15, "y": 5, "radius": 3 },
+    { "leftX": 15, "rightX": 5, "y": 5, "radius": 3 },
+    { "leftX": 5, "rightX": 5, "y": 5, "radius": 3 },
+    { "leftX": 5, "rightX": 10, "y": 5, "radius": 3 },
+    { "leftX": 5, "rightX": 11, "y": 5, "radius": 3 },
+    { "leftX": 2, "rightX": 15, "y": 5, "radius": 3 },
+    { "leftX": 5, "rightX": 18, "y": 5, "radius": 3 },
+    { "leftX": 5, "rightX": 15, "y": 2, "radius": 3 },
+    { "leftX": 5, "rightX": 15, "y": 8, "radius": 3 }
+  ]
+}
