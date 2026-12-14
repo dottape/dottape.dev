@@ -155,6 +155,11 @@ async function check(engine) {
         nodes.map(el => ['cx', 'cy', 'r'].map(attr => Number(el.getAttribute(attr)))));
       assert.deepEqual(holes, [[242, 344, 66], [1022, 344, 66]]);
     }
+    // Flipping at the start of A saves the end of B for this edition in every locale.
+    // Restore the starting position before the fallback playback check reopens it.
+    await page.locator('button#a').click();
+    await page.locator('#mounted[data-side="A"][data-face-type="full"]').waitFor();
+    assert.equal(await page.locator('#position').evaluate(el => el.value), 0);
     assert.deepEqual(await transfers(), []);
     await page.locator('#file').setInputFiles({ ...file, buffer: Buffer.from('invalid') });
     await page.locator('#error').waitFor();
