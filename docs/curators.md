@@ -8,6 +8,8 @@ Your sister is moving away. You’re making a tape for her first morning in the 
 
 **Side A** opens with the song you used to sing together in the car. You try putting another favourite straight after it. Halfway through, you realise you’ve spent two songs saying the same thing. You take the second one out.
 
+![A cassette insert, a pencil and two songs that each fit the last four minutes, but cannot fit together.](figures/curator.svg "Fig. 11 · Four minutes left")
+
 You leave a few seconds of silence after the last chorus. When she turns the tape over, **Side B** opens with a band from her new neighbourhood. You’ve spent a week listening to local records to find that first song.
 
 She writes back. “They’re playing down the street on Friday. Are you coming?”

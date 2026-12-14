@@ -36,9 +36,8 @@ function diagram(code, title, alt) {
 }
 
 // Authors use plain Markdown images or fenced Mermaid with two caption comments.
-// Only the website projection adds the drawing frame and full-size link.
+// Only the website projection adds the drawing frame and caption.
 export function renderFigures(markdown, emit, lang = 'en') {
-  const fullSize = { en: 'Open full-size drawing', it: 'Ingrandisci il disegno', fr: 'Agrandir le dessin', es: 'Ampliar el dibujo' };
   function sheet(number, title, alt, svg) {
     const name = `fig-${number}${lang === 'en' ? '' : '-' + lang}.svg`;
     const [, width, height] = svg.match(/viewBox="0 0 ([\d.]+) ([\d.]+)"/);
@@ -47,8 +46,8 @@ export function renderFigures(markdown, emit, lang = 'en') {
     const url = '/drawings/' + name;
     const colour = svg.includes('data-colour="original"') ? ' data-colour="original"' : '';
     const img = `<img${colour} src="${url}" alt="${escape(alt)}" width="${Math.round(Number(width))}" height="${Math.round(Number(height))}" loading="lazy" decoding="async" />`;
-    const caption = `<figcaption><span>Fig. ${number}</span><span>${escape(title)}</span><span aria-hidden="true">↗</span></figcaption>`;
-    return `<figure class="dt-sheet"><a href="${url}" title="${fullSize[lang]}">${img}</a>${caption}</figure>`;
+    const caption = `<figcaption><span>Fig. ${number}</span><span>${escape(title)}</span></figcaption>`;
+    return `<figure class="dt-sheet">${img}${caption}</figure>`;
   }
   return markdown.replace(/^!\[([^\n]+?)\]\((?:\.\.?\/)?figures\/([a-z-]+\.svg) "Fig\. (\d+) · ([^"\n]+)"\)$/gm,
     (_, alt, file, number, title) => sheet(number, title, alt,

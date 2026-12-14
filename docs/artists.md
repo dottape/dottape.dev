@@ -4,6 +4,8 @@
 
 Imagine you’re recording *Harbour Lights*. At the end of Side A, a guitar plays a melody aboard a departing ferry. You leave a little room for the ship’s horn. When the listener turns the tape, someone on the pier sings the words to that melody. Now we know what they couldn’t say at the dock.
 
+![A studio microphone and two waveforms separated by two seconds of silence.](figures/artist.svg "Fig. 10 · The space between two sounds")
+
 ## Keep the album together
 
 You choose where the story turns. A `.tape` file carries both sides in the order you chose, down to the pauses. You can include the cover, lyrics, credits and a photograph of the pier. If you change distributors, you can take that same edition with you.

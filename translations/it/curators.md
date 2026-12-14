@@ -8,6 +8,8 @@ Tua sorella si trasferisce. Le prepari una cassetta per la prima mattina nella c
 
 Il **lato A** si apre con la canzone che cantavate insieme in macchina. Subito dopo provi a mettere un altro brano a cui tieni. A metà ti accorgi che con due canzoni le stai dicendo la stessa cosa. Togli la seconda.
 
+![Un inserto, una matita e due brani. Negli ultimi quattro minuti c’è spazio per uno solo.](figures/curator.svg "Fig. 11 · Restano quattro minuti")
+
 Lasci qualche secondo di silenzio dopo l’ultimo ritornello. Quando gira la cassetta, ad aprire il **lato B** è una band del suo nuovo quartiere. Per scegliere quel primo brano hai passato una settimana ad ascoltare dischi di gruppi locali.
 
 Ti scrive. «Venerdì suonano qui dietro. Vieni?»

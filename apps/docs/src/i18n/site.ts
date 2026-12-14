@@ -15,7 +15,6 @@ const labels = {
   'Staying': ['Chi resta', 'Sur le quai', 'Quien se queda'],
   'Read the manifesto': ['Leggi il manifesto', 'Lire le manifeste', 'Leer el manifiesto'],
   'Explore the draft': ['Esplora la bozza', 'Explorer le projet', 'Explorar el borrador'],
-  'View full-size drawing of the Harbour Lights cassette': ['Ingrandisci il disegno della cassetta Harbour Lights', 'Agrandir le dessin de la cassette Harbour Lights', 'Ampliar el dibujo del casete Harbour Lights'],
   'Harbour Lights, front and side views. Side A follows the one who leaves. Side B follows the one who stays.': [
     'Harbour Lights, vista frontale e laterale. Il lato A segue chi parte. Il lato B segue chi resta.',
     'Harbour Lights, vues de face et de profil. La face A suit la personne qui part. La face B suit celle qui reste.',

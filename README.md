@@ -15,7 +15,7 @@ The public site is available in English, Italian, French and Spanish. The langua
 ## Read the draft
 
 - Start with the [manifesto](docs/manifesto.md) and [design principles](docs/principles.md).
-- Read how [artists](https://dottape.dev/artists/) might fund a recording and how [curators](https://dottape.dev/curators/) can make a mixtape for one person.
+- Read how [artists](https://dottape.dev/artists/) might fund a recording, how [curators](https://dottape.dev/curators/) can make a mixtape for one person and what [listeners](https://dottape.dev/listeners/) can discover by hearing a whole album.
 - Follow one recording through the [domain model](docs/domain-model.md) and [glossary](docs/glossary.md).
 - Compare [the timing example](examples/minimal.json) with [two timing cases](conformance/v0.1/README.md).
 - Check the [decision register](docs/decisions.md), [governance proposal](docs/governance.md), [open questions](docs/open-questions.md) and [roadmap](docs/roadmap.md).

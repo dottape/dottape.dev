@@ -1,0 +1,99 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="360" viewBox="0 0 800 360" fill="none" stroke="#181a1b" stroke-width="1.6" role="img" aria-labelledby="title description">
+  <title id="title">A song in the context of an album</title>
+  <desc id="description">Studio headphones beside a musical phrase heard on its own and across the turn between two sides.</desc>
+  <defs>
+    <pattern id="grid" width="12" height="12" patternUnits="userSpaceOnUse">
+      <circle cx="6" cy="6" r=".7" fill="#c7cac6" stroke="none"/>
+    </pattern>
+    <path id="mark" d="M0 16V0h16"/>
+  </defs>
+  <rect width="800" height="360" fill="#fbfbf8" stroke="none"/>
+  <rect width="800" height="360" fill="url(#grid)" stroke="none"/>
+  <g stroke-width="1.25">
+    <use href="#mark" x="12" y="12"/>
+    <use href="#mark" transform="translate(348 12) rotate(90)"/>
+    <use href="#mark" transform="translate(12 348) rotate(-90)"/>
+    <use href="#mark" transform="translate(348 348) rotate(180)"/>
+    <use href="#mark" x="388" y="12"/>
+    <use href="#mark" transform="translate(788 12) rotate(90)"/>
+    <use href="#mark" transform="translate(388 348) rotate(-90)"/>
+    <use href="#mark" transform="translate(788 348) rotate(180)"/>
+    <path d="M368 12V348" stroke-dasharray="14 5 2 5" stroke-width=".75"/>
+  </g>
+  <defs>
+    <pattern id="cushion" width="4" height="8" patternUnits="userSpaceOnUse">
+      <path d="M0 0h4M0 4h3" stroke="#181a1b" stroke-width=".65"/>
+    </pattern>
+    <pattern id="vents" width="5" height="5" patternUnits="userSpaceOnUse">
+      <circle cx="2.5" cy="2.5" r=".95" stroke="none" fill="#181a1b"/>
+    </pattern>
+    <g id="ear">
+      <path d="M48 143Q42 186 58 234Q63 243 71 242" stroke-width="6"/>
+      <path d="M48 143Q42 186 58 234Q63 243 71 242" stroke="#fbfbf8" stroke-width="2.6"/>
+      <path fill="#fbfbf8" d="M41 128l22 4-2 28-3 6H42l-4-7z"/>
+      <path stroke-width="1" d="M40 133l22 4m-23 17 22 3m-21 1 20 3m-15 4 1 14h10l1-14"/>
+      <path stroke-width="3.3" d="M42 146h17"/>
+      <circle cx="50" cy="140" r="2" stroke-width="1"/>
+      <g transform="rotate(-14 96 227)">
+        <path d="M65 193Q51 195 50 215v23q0 17 15 21l18 3v-72z" fill="#fbfbf8"/>
+        <path d="M65 193Q51 195 50 215v23q0 17 15 21l18 3v-72z" fill="url(#vents)"/>
+        <rect x="64" y="181" width="29" height="92" rx="10" fill="#fbfbf8" stroke-width="2"/>
+        <path d="M73 182v90m4-90v90" stroke-width=".9"/>
+        <rect x="81" y="173" width="10" height="108" rx="3" fill="#fbfbf8"/>
+        <path d="M85 177v100" stroke-width="1"/>
+        <rect x="91" y="170" width="35" height="114" rx="13" fill="#fbfbf8" stroke-width="2.4"/>
+        <rect x="94" y="174" width="11" height="106" rx="5" fill="url(#cushion)" stroke-width=".8"/>
+        <path d="M116 174q6 4 6 14v78q0 10-6 14m-5-106v106" stroke-width=".85"/>
+        <path d="M63 181q-13 7-14 40m0 11q1 32 14 42h6" stroke-width="5.4"/>
+        <path d="M63 181q-13 7-14 40m0 11q1 32 14 42h6" stroke="#fbfbf8" stroke-width="2.1"/>
+        <circle cx="49" cy="227" r="10" fill="#fbfbf8"/>
+        <circle cx="49" cy="227" r="6.8" stroke-width=".9"/>
+        <path d="M45 227h8m-4-4v8"/>
+      </g>
+    </g>
+    <path id="phrase" d="M0 0h5l4-9 5 18 5-30 6 40 4-27 4 11 3-3h10l3-7 4 19 5-30 4 40 5-54 5 59 4-42 5 26 5-16 5 9 2-4h5" stroke-width="2" stroke-linejoin="round"/>
+  </defs>
+  <g id="object">
+    <g stroke-dasharray="14 5 2 5" stroke-width=".85">
+      <path d="M180 20v278M20 237h320"/>
+    </g>
+    <path d="M48 154C48 73 100 37 180 37S312 73 312 154" stroke-width="7"/>
+    <path d="M48 154C48 73 100 37 180 37S312 73 312 154" stroke="#fbfbf8" stroke-width="3.5"/>
+    <path d="M57 155C61 72 115 56 180 56S299 72 303 155" stroke-width="2.2"/>
+    <path d="M60 121Q89 66 180 66T300 121L290 101Q255 50 180 50T70 101Z" fill="#fbfbf8"/>
+    <path d="M67 111Q103 59 180 59T293 111" stroke-dasharray="3 3" stroke-width="1"/>
+    <path d="M77 72C103 40 139 32 180 32S257 40 283 72L272 87C245 61 223 55 180 55S115 61 88 87Z" fill="#fbfbf8" stroke-width="2.5"/>
+    <path d="M83 73C106 46 139 37 180 37S254 46 277 73M88 81C113 55 142 50 180 50S247 55 272 81" stroke-width="1"/>
+    <path d="M89 73C113 48 144 42 180 42S247 48 271 73" stroke-width="5" stroke-dasharray="1 3"/>
+    <path d="M78 77l10 10m-14-6 10 10m198-14-10 10m14-6-10 10"/>
+    <path d="M86 270v18c0 25 37 20 56 20h70c14 0 14 17 1 17h-45c-10 0-11-16 2-16h82" stroke-width="4.8"/>
+    <path d="M86 270v18c0 25 37 20 56 20h70c14 0 14 17 1 17h-45c-10 0-11-16 2-16h82" stroke="#fbfbf8" stroke-width="1.6"/>
+    <path d="M81 264v20h10v-20m-10 10h10m-10 4h10m-10 3h10M240 305h15v8h-15Z" fill="#fbfbf8"/>
+    <rect x="251" y="302" width="32" height="14" rx="2" fill="#fbfbf8"/>
+    <path d="M256 302v14m21-14v14m6-10h22l5-1 5 4-5 4-5-1h-22Zm9 0v6m4-6v6m8-6v6"/>
+    <use href="#ear"/>
+    <use href="#ear" transform="translate(360) scale(-1 1)"/>
+    <g stroke-width="1"><circle cx="180" cy="237" r="5"/><path d="M170 237h20m-10-10v20"/></g>
+  </g>
+  <g id="detail">
+    <g stroke-width=".9">
+      <path d="M409 87h346m-346 157h346" stroke-dasharray="10 4 2 4"/>
+      <path d="M532 124l-74 79m172-79-74 79" stroke-dasharray="5 5"/>
+      <path d="M410 291v20m154-20v20m33-20v20m154-20v20"/>
+      <path d="M410 301h57m39 0h58m33 0h57m39 0h58"/>
+    </g>
+    <path d="M411 297l10 4-10 4m152-8-10 4 10 4m35-8 10 4-10 4m152-8-10 4 10 4" stroke-width="1.1"/>
+    <rect x="532" y="47" width="98" height="77" fill="#fbfbf8"/>
+    <use href="#phrase" x="532" y="87"/>
+    <rect x="458" y="203" width="98" height="80" fill="#fbfbf8"/>
+    <use href="#phrase" x="458" y="244"/>
+    <use href="#phrase" x="607" y="244"/>
+    <path d="M407 244l3-8 4 15 4-24 4 30 4-43 4 50 4-32 4 20 3-11 5 3h12m98 0h8m33 0h10m98 0h5l3-9 3 19 4-33 4 39 5-43 5 51 3-36 4 21 5-12 5 3h6"/>
+    <path d="M581 199v86" stroke-dasharray="3 4" stroke-width="1"/>
+    <path d="M570 189a14 14 0 1 1 22 0l-1-10m1 10 10-2"/>
+    <g fill="#181a1b" stroke="none" text-anchor="middle" font-family="Menlo,monospace" font-size="18">
+      <text x="487" y="308">A</text><text x="674" y="308">B</text>
+      <path d="M413 42v17l15-8zM413 197v17l15-8z"/>
+    </g>
+  </g>
+</svg>

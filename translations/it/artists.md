@@ -4,6 +4,8 @@
 
 Immagina di registrare *Harbour Lights*. Alla fine del lato A una chitarra accenna una melodia a bordo di un traghetto in partenza. Lasci spazio alla sirena. Quando chi ascolta gira la cassetta, una voce sul molo canta le parole di quella melodia. Ora sappiamo cosa non è riuscita a dire al momento del saluto.
 
+![Un microfono da studio e due forme d’onda separate da due secondi di silenzio.](figures/artist.svg "Fig. 10 · Lo spazio tra due suoni")
+
 ## Tenere insieme l’album
 
 Decidi tu dove cambia la storia. Un file `.tape` conserva entrambi i lati nell’ordine che hai scelto, pause comprese. Puoi aggiungere la copertina, i testi, i crediti e una fotografia del molo. Se cambi distributore, porti con te la stessa edizione.

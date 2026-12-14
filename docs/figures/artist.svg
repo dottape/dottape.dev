@@ -1,0 +1,131 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 360" width="800" height="360" fill="none" stroke="#181a1b" stroke-width="1.6" role="img" aria-labelledby="title description">
+  <title id="title">The space between two sounds</title>
+  <desc id="description">A studio microphone and two waveforms separated by two seconds of silence.</desc>
+  <defs>
+    <pattern id="grid" width="12" height="12" patternUnits="userSpaceOnUse">
+      <circle cx="6" cy="6" r=".7" fill="#c7cac6" stroke="none"/>
+    </pattern>
+    <path id="mark" d="M0 16V0h16"/>
+  </defs>
+  <rect width="800" height="360" fill="#fbfbf8" stroke="none"/>
+  <rect width="800" height="360" fill="url(#grid)" stroke="none"/>
+  <g stroke-width="1.25">
+    <use href="#mark" x="12" y="12"/>
+    <use href="#mark" transform="translate(348 12) rotate(90)"/>
+    <use href="#mark" transform="translate(12 348) rotate(-90)"/>
+    <use href="#mark" transform="translate(348 348) rotate(180)"/>
+    <use href="#mark" x="388" y="12"/>
+    <use href="#mark" transform="translate(788 12) rotate(90)"/>
+    <use href="#mark" transform="translate(388 348) rotate(-90)"/>
+    <use href="#mark" transform="translate(788 348) rotate(180)"/>
+    <path d="M368 12V348" stroke-dasharray="14 5 2 5" stroke-width=".75"/>
+  </g>
+  <g id="object">
+    <defs>
+      <pattern id="micMesh" width="6" height="6" patternUnits="userSpaceOnUse">
+        <path d="M0 0L6 6M6 0L0 6" fill="none" stroke="#181a1b" stroke-width=".65"/>
+      </pattern>
+      <pattern id="micMilling" width="3.5" height="5" patternUnits="userSpaceOnUse">
+        <path d="M1 0V5" stroke="#181a1b" stroke-width=".8"/>
+      </pattern>
+      <pattern id="micKnurl" width="5" height="5" patternUnits="userSpaceOnUse">
+        <path d="M0 5L5 0" fill="none" stroke="#181a1b" stroke-width=".9"/>
+      </pattern>
+      <g id="micPivot" stroke="#181a1b" fill="#fbfbf8">
+        <circle r="6.3" stroke-width="1.5"/>
+        <circle r="3.6" stroke-width=".9"/>
+        <path d="M-2.5 2.5L2.5-2.5" stroke-width="1.2"/>
+      </g>
+      <g id="micWing" stroke="#181a1b" fill="#fbfbf8" stroke-linejoin="round">
+        <path d="M123 165H83Q77 165 77 171V230Q77 236 83 236H124V230H86Q83 230 83 227V174Q83 171 86 171H123Z" stroke-width="2"/>
+        <path d="M84 178H92V223H84Z" fill="url(#micKnurl)" stroke-width="1"/>
+        <path d="M68 185H77V216H68ZM53 192H68V209H53Z" stroke-width="1.5"/>
+        <path d="M58 192V209M62 192V209M71 185V216" stroke-width=".8"/>
+        <rect x="39" y="185" width="15" height="31" rx="3" stroke-width="1.8"/>
+        <path d="M41 189H52M41 193H52M41 197H52M41 201H52M41 205H52M41 209H52M41 213H52" stroke-width=".85"/>
+        <path d="M92 159L99 154H107L114 159V173H92ZM92 228H114V242L107 247H99L92 242Z"/>
+        <path d="M92 169H114M92 232H114" stroke-width=".85"/>
+        <path d="M101 163L137 239M137 163L101 239" fill="none" stroke-width="5.6"/>
+        <path d="M101 163L137 239M137 163L101 239" fill="none" stroke="#fbfbf8" stroke-width="2.6"/>
+        <path d="M122 196L117 207" fill="none" stroke-width="5.6"/>
+        <path d="M123 193L116 209" fill="none" stroke="#fbfbf8" stroke-width="2.6"/>
+        <use href="#micPivot" x="103" y="163"/>
+        <use href="#micPivot" x="103" y="239"/>
+      </g>
+    </defs>
+    <g fill="#fbfbf8" stroke-linejoin="round">
+      <path d="M188 302V305C188 335 242 330 270 309S307 282 337 296" fill="none" stroke-width="9"/>
+      <path d="M188 302V305C188 335 242 330 270 309S307 282 337 296" fill="none" stroke="#fbfbf8" stroke-width="5.5"/>
+      <path d="M331 288L328 297M336 290L333 299" stroke-width="1.3"/>
+      <path d="M178 289H198L195 306H181Z" stroke-width="1.8"/>
+      <path d="M182 295H194M183 299H193M184 303H192" stroke-width="1"/>
+      <rect x="172" y="270" width="32" height="22" rx="2"/>
+      <rect x="175" y="274" width="26" height="14" rx="1" fill="url(#micMilling)" stroke-width="1"/>
+      <path d="M146 253V261L167 270H209L230 261V253Z" stroke-width="1.9"/>
+      <path d="M153 259L170 266H206L223 259M162 259L174 264M214 259L202 264" stroke-width=".9"/>
+      <path d="M134 135H242V249Q242 257 234 257H142Q134 257 134 249Z" stroke-width="2.3"/>
+      <path d="M140 145V249H236V145M145 145V249M231 145V249" fill="none" stroke-width=".85"/>
+      <path d="M132 137V92C132 60 151 40 188 40S244 60 244 92V137Z" stroke-width="2.3"/>
+      <path d="M137 131V92C137 61 156 45 188 45S239 61 239 92V131Z" fill="url(#micMesh)" stroke-width="1.4"/>
+      <g fill="none" stroke-width=".8">
+        <path d="M142 130V90Q142 56 174 47M234 130V90Q234 56 202 47"/>
+        <path d="M146 130V90M230 130V90"/>
+        <circle cx="188" cy="94" r="37"/>
+        <circle cx="188" cy="94" r="34"/>
+        <circle cx="188" cy="94" r="29"/>
+        <circle cx="188" cy="94" r="9"/>
+      </g>
+      <path d="M181 40H195V131H181Z"/>
+      <path d="M185 44V129M191 44V129" stroke-width=".8"/>
+      <rect x="130" y="132" width="116" height="12" rx="2" stroke-width="1.9"/>
+      <path d="M131 136H245M131 141H245" stroke-width=".85"/>
+      <rect x="126" y="156" width="124" height="14" rx="3" stroke-width="1.8"/>
+      <rect x="126" y="232" width="124" height="14" rx="3" stroke-width="1.8"/>
+      <path d="M146 160H230V166H146ZM146 236H230V242H146Z" fill="url(#micMilling)" stroke-width=".85"/>
+      <path d="M153 173V229M223 173V229" stroke-width=".85"/>
+      <path d="M188 179L206 200L188 221L170 200Z" stroke-width="1.55"/>
+      <path d="M188 184L202 200L188 216L174 200Z" stroke-width=".85"/>
+      <circle cx="188" cy="200" r="8" stroke-width="1.45"/>
+      <path d="M188 192V196M188 204V208M181 196L185 198M191 202L195 204M181 204L185 202M191 198L195 196" stroke-width="2.3"/>
+    </g>
+    <use href="#micWing"/>
+    <use href="#micWing" transform="translate(376 0) scale(-1 1)"/>
+    <g fill="none" stroke-linecap="round">
+      <path d="M136 163L188 239L240 163M136 239L188 163L240 239" stroke-width="5.2"/>
+      <path d="M136 163L188 239L240 163M136 239L188 163L240 239" stroke="#fbfbf8" stroke-width="2.5"/>
+      <path d="M158 207L166 195M210 195L218 207" stroke-width="5.2"/>
+      <path d="M157 208L167 194M209 194L219 208" stroke="#fbfbf8" stroke-width="2.5"/>
+    </g>
+    <use href="#micPivot" x="136" y="163"/>
+    <use href="#micPivot" x="188" y="163"/>
+    <use href="#micPivot" x="240" y="163"/>
+    <use href="#micPivot" x="136" y="239"/>
+    <use href="#micPivot" x="188" y="239"/>
+    <use href="#micPivot" x="240" y="239"/>
+    <path d="M188 29V57M188 122V151M188 252V312M30 200.5H98M278 200.5H347" stroke-dasharray="14 4 2 4" stroke-width=".9"/>
+  </g>
+  <g id="detail">
+    <defs>
+      <pattern id="micTicks" width="10" height="9" patternUnits="userSpaceOnUse">
+        <path d="M1 0V9" stroke="#181a1b" stroke-width=".9"/>
+      </pattern>
+    </defs>
+    <path d="M397 179H765M551 77V284M621 77V284" stroke-width=".9" stroke-dasharray="12 4 2 4"/>
+    <path d="M551 91H621M398 276H765" stroke-width="1.1"/>
+    <path d="M551 91L561 88V94ZM621 91L611 88V94ZM765 276L755 273V279Z" fill="#181a1b" stroke="none"/>
+    <path d="M401 268H751V276H401Z" fill="url(#micTicks)" stroke="none"/>
+    <path d="M401 261V281M451 261V281M501 261V281M551 261V281M601 261V281M651 261V281M701 261V281M751 261V281" stroke-width="1.1"/>
+    <path d="M401 103V91H514L541 118M631 118L658 91H761V103" stroke-width="1"/>
+    <path d="M401 179H761" stroke-width="1.2"/>
+    <g font-family="Menlo,Consolas,monospace" text-anchor="middle" fill="#181a1b" stroke="none">
+      <text x="458" y="77" font-size="17">01</text>
+      <text x="586" y="77" font-size="19">2 s</text>
+      <text x="705" y="77" font-size="17">02</text>
+    </g>
+    <g stroke-width="1.85" stroke-linecap="round">
+      <path d="M401 176v6M404 173v12M407 161v36M410 131v96M413 115v128M416 134v90M419 125v108M422 147v64M425 139v80M428 152v54M431 145v68M434 158v42M437 150v58M440 163v32M443 167v24M446 165v28M449 156v46M452 138v82M455 123v112M458 141v76M461 132v94M464 150v58M467 145v68M470 155v48M473 149v60M476 161v36M479 157v44M482 165v28M485 161v36M488 170v18M491 163v32M494 151v56M497 136v86M500 147v64M503 143v72M506 154v50M509 151v56M512 160v38M515 157v44M518 165v28M521 162v34M524 168v22M527 165v28M530 171v16M533 169v20M536 173v12M539 172v14M542 175v8M545 176v6M548 177v4"/>
+      <path d="M624 177v4M627 174v10M630 168v22M633 164v30M636 155v48M639 148v62M642 136v86M645 142v74M648 131v96M651 123v112M654 138v82M657 131v96M660 122v114M663 135v88M666 128v102M669 118v122M672 130v98M675 124v110M678 115v128M681 129v100M684 121v116M687 112v134M690 126v106M693 119v120M696 114v130M699 130v98M702 126v106M705 118v122M708 134v90M711 131v96M714 120v118M717 137v84M720 134v90M723 127v104M726 142v74M729 138v82M732 133v92M735 150v58M738 147v64M741 151v56M744 162v34M747 160v38M750 167v24M753 171v16M756 175v8M759 177v4"/>
+    </g>
+    <path d="M551 179H621" stroke-width="2.2"/>
+  </g>
+</svg>

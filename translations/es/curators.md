@@ -8,6 +8,8 @@ Tu hermana se muda. Le preparas una cinta para su primera mañana en el piso nue
 
 La **cara A** empieza con la canción que cantabais en el coche. Pruebas a poner justo después otro de tus temas favoritos. A mitad de la canción te das cuenta de que le estás diciendo lo mismo dos veces. Quitas la segunda.
 
+![Una carátula, un lápiz y dos canciones. En los últimos cuatro minutos solo cabe una.](figures/curator.svg "Fig. 11 · Quedan cuatro minutos")
+
 Dejas unos segundos de silencio después del último estribillo. Cuando le da la vuelta a la cinta, un grupo de su nuevo barrio abre la **cara B**. Para elegir ese primer tema has pasado una semana escuchando discos de la escena local.
 
 Te escribe. «El viernes tocan aquí al lado. ¿Vienes?»

@@ -33,7 +33,7 @@ export default defineConfig({
       },
       customCss: ['./src/styles/docs.css'],
       sidebar: [
-        { ...label('Music and listening', 'Musica e ascolto', 'Musique et écoute', 'Música y escucha'), items: ['manifesto', 'artists', 'curators'] },
+        { ...label('Music and listening', 'Musica e ascolto', 'Musique et écoute', 'Música y escucha'), items: ['manifesto', 'artists', 'curators', 'listeners'] },
         { ...label('The format', 'Il formato', 'Le format', 'El formato'), items: [
           { slug: 'spec/v0.1', ...label('Specification v0.1', 'Specifica v0.1', 'Spécification v0.1', 'Especificación v0.1'), badge: { text: { en: 'Draft', it: 'Bozza', fr: 'Projet', es: 'Borrador' } } },
           { label: 'Playground', link: '/playground/' },

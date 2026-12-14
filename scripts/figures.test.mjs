@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { renderFigures } from '../apps/docs/figures.mjs';
 
-test('Mermaid source produces a local, labelled SVG with a full-size link', () => {
+test('Mermaid source produces a local, labelled SVG without image navigation', () => {
   const block = [
     '```mermaid',
     '%% Fig. 99 · First & last',
@@ -19,7 +19,8 @@ test('Mermaid source produces a local, labelled SVG with a full-size link', () =
   assert.match(svg, /<desc>&quot;Opening&quot; leads to the final song\.<\/desc>/);
   assert.match(svg, /<text [^>]+>Closing<\/text>/);
   assert.doesNotMatch(svg, /@import|<script|fonts\.googleapis/);
-  assert.match(html, /href="\/drawings\/fig-99\.svg"/);
+  assert.doesNotMatch(html, /<a[ >]/);
+  assert.match(html, /src="\/drawings\/fig-99\.svg"/);
   assert.match(html, /alt="&quot;Opening&quot; leads to the final song\."/);
   assert.doesNotMatch(html, /```|flowchart/);
 });

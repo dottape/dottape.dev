@@ -103,12 +103,11 @@ starlight-toc a[aria-current='true'] { text-decoration: underline; text-underlin
   color: var(--sl-color-white);
   background: var(--sl-color-black);
 }
-.dt-sheet a { display: block; cursor: zoom-in; }
 .dt-sheet img { display: block; width: 100%; height: auto; margin: 0; }
 :root[data-theme='dark'] .dt-sheet img:not([data-colour='original']) { filter: invert(1) brightness(.97); }
 .sl-markdown-content .dt-sheet figcaption {
   display: grid;
-  grid-template-columns: auto 1fr auto;
+  grid-template-columns: auto minmax(0, 1fr);
   align-items: stretch;
   border-top: 1px solid;
   font: 500 clamp(.68rem, 1.3vw, .81rem)/1.4 var(--sl-font-mono);
@@ -118,14 +117,6 @@ starlight-toc a[aria-current='true'] { text-decoration: underline; text-underlin
 }
 .sl-markdown-content .dt-sheet figcaption span { display: flex; align-items: center; padding: .6rem .85rem; margin: 0; }
 .dt-sheet figcaption span + span { border-left: 1px solid; }
-.dt-sheet figcaption span:last-child { font: 1.25rem/1 var(--sl-font); }
-.dt-sheet { position: relative; }
-.dt-sheet a::after { content: ''; position: absolute; inset: 0; }
-.dt-sheet:has(a:is(:hover, :focus-visible)) figcaption span:last-child {
-  background: var(--sl-color-white);
-  color: var(--sl-color-black);
-  border-color: var(--sl-color-white);
-}
 @media (max-width: 32rem) {
   .sl-markdown-content .dt-sheet figcaption span { padding: .5rem; }
 }

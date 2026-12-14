@@ -20,6 +20,7 @@ export const pages = {
   manifesto: 'docs/manifesto.md',
   artists: 'docs/artists.md',
   curators: 'docs/curators.md',
+  listeners: 'docs/listeners.md',
   principles: 'docs/principles.md',
   glossary: 'docs/glossary.md',
   'domain-model': 'docs/domain-model.md',

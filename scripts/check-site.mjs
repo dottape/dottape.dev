@@ -56,7 +56,7 @@ for (const token of ['minimal.json', 'at-capacity.json', 'side-overflow.json', '
 for (const lang of ['en', 'it', 'fr', 'es']) {
   const prefix = lang === 'en' ? '' : lang + '/';
   const home = html.get(prefix + 'index.html');
-  for (const slug of ['artists', 'curators']) {
+  for (const slug of ['artists', 'curators', 'listeners']) {
     assert.ok(home.includes(`href="/${prefix}${slug}/"`), `Missing ${slug} link on ${lang} home`);
   }
   for (const slug of ['', 'playground', 'examples', ...Object.keys(pages)]) {
@@ -92,9 +92,10 @@ for (const lang of ['en', 'it', 'fr', 'es']) {
       assert.ok(existsSync(entry), 'Missing translation: ' + entry);
     }
   }
-  for (let figure = 2; figure <= 9; figure++) {
-    const filename = 'fig-0' + figure + (prefix ? '-' + lang : '') + '.svg';
+  for (let figure = 2; figure <= 12; figure++) {
+    const filename = 'fig-' + String(figure).padStart(2, '0') + (prefix ? '-' + lang : '') + '.svg';
     assert.ok(existsSync(join(dist, 'drawings', filename)), filename);
+    if (figure >= 10) assert.ok(home.includes('/drawings/' + filename), filename);
   }
   const spec = html.get(prefix + 'spec/v0.1/index.html');
   if (prefix) assert.ok(spec.includes('/spec/v0.1/?lang=en'), 'Missing English source link in ' + lang);
@@ -116,6 +117,7 @@ for (const [file, markdown] of documents) {
 
 let count = 0;
 for (const [file, page] of html) {
+  assert.doesNotMatch(page, /<a\b[^>]*\bhref="[^"]*\.svg(?:[?#][^"]*)?"/i, file);
   const base = new URL(file.replace(/index\.html$/, ''), origin);
   for (const [, href] of page.matchAll(/\s(?:href|src)="([^"]+)"/g)) {
     const url = new URL(href, base);

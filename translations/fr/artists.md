@@ -4,6 +4,8 @@
 
 Imaginez que vous enregistrez *Harbour Lights*. À la fin de la face A, une guitare esquisse une mélodie à bord du ferry qui s’éloigne. Vous laissez un peu de place à la sirène. Quand on retourne la cassette, une voix sur le quai reprend cet air en chantant. On découvre les mots qui lui ont manqué au moment du départ.
 
+![Un micro de studio et deux formes d’onde séparées par deux secondes de silence.](figures/artist.svg "Fig. 10 · L’espace entre deux sons")
+
 ## Garder l’album intact
 
 À vous de décider où le récit bascule. Un fichier `.tape` conserve les deux faces dans l’ordre que vous avez choisi, silences compris. Vous pouvez y joindre la pochette, les paroles, les crédits et une photo du quai. Si vous changez de distributeur, vous emportez la même édition.

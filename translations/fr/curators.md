@@ -8,6 +8,8 @@ Votre sœur déménage. Vous lui préparez une cassette pour son premier matin d
 
 La **face A** s’ouvre sur la chanson que vous chantiez ensemble en voiture. Vous essayez d’enchaîner avec un autre de vos morceaux préférés. À mi-chemin, vous réalisez que vous lui dites deux fois la même chose. Vous retirez le second morceau.
 
+![Une jaquette, un crayon et deux morceaux. Il ne reste que quatre minutes, juste assez pour en choisir un.](figures/curator.svg "Fig. 11 · Il reste quatre minutes")
+
 Vous laissez quelques secondes de silence après le dernier refrain. Quand elle retourne la cassette, un groupe de son nouveau quartier ouvre la **face B**. Pour trouver ce premier morceau, vous avez passé une semaine à écouter des disques de la scène locale.
 
 Elle vous écrit. « Ils jouent au coin de ma rue vendredi. Tu viens ? »

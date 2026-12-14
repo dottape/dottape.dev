@@ -12,9 +12,9 @@ const lang = language(Astro.url.pathname);
 const t = siteText(lang);
 const copy = home[lang];
 const roles = [
-  [copy.roles.artists, '/artists/'],
-  [copy.roles.curators, '/curators/'],
-  [copy.roles.listeners, '/manifesto/'],
+  [copy.roles.artists, '/artists/', 10],
+  [copy.roles.curators, '/curators/', 11],
+  [copy.roles.listeners, '/listeners/', 12],
 ] as const;
 const url = (path: string) => localPath(path, lang);
 const drawing = lang === 'en' ? '/cassette.svg' : '/drawings/cassette-' + lang + '.svg';
@@ -51,24 +51,24 @@ const chapters = [
             <a href={url('/spec/v0.1/')}>{t('Explore the draft')}</a>
           </div>
         </div>
-        <a class="drawing" href={drawing} aria-label={t('View full-size drawing of the Harbour Lights cassette')}>
-          <figure>
-            <img src={drawing} width="800" height="500" alt={t('Harbour Lights, front and side views. Side A follows the one who leaves. Side B follows the one who stays.')} />
-            <figcaption class="label">
-              <span>Fig. 01</span><span>{t('Compact cassette')}</span><span>{t('Ref. only · mm')}</span>
-              <span aria-hidden="true">↗</span>
-            </figcaption>
-          </figure>
-        </a>
+        <figure class="drawing">
+          <img src={drawing} width="800" height="500" alt={t('Harbour Lights, front and side views. Side A follows the one who leaves. Side B follows the one who stays.')} />
+          <figcaption class="label">
+            <span>Fig. 01</span><span>{t('Compact cassette')}</span><span>{t('Ref. only · mm')}</span>
+          </figcaption>
+        </figure>
       </section>
       <section class="spread audience" aria-labelledby="audience-title">
-        <div>
-          <h2 id="audience-title">{copy.audience}</h2>
-          <p>{copy.purpose}</p>
-        </div>
+        <h2 id="audience-title">{copy.audience}</h2>
+        <p>{copy.purpose}</p>
         <div class="roles">
-          {roles.map(([[title, text], path]) => (
+          {roles.map(([[title, text], path, number]) => (
             <a href={url(path)}>
+              <div class="plate">
+                <span class="label" aria-hidden="true">Fig. {number}</span>
+                <img src={`/drawings/fig-${number}${lang === 'en' ? '' : '-' + lang}.svg`}
+                  alt="" width="360" height="360" loading="lazy" decoding="async" />
+              </div>
               <h3>{title} <span aria-hidden="true">↗</span></h3>
               <p>{text}</p>
             </a>
@@ -132,7 +132,6 @@ const chapters = [
     letter-spacing: .045em;
   }
   .chapters a:hover h3 { text-decoration: underline; text-underline-offset: .23em; }
-  .drawing:hover figcaption span:last-child { background: var(--ink); color: var(--paper); border-color: var(--ink); }
   .hero {
     display: grid;
     grid-template-columns: 39fr 56fr;
@@ -157,11 +156,20 @@ const chapters = [
   .spread p { color: var(--soft); }
   .spread :is(h2,h3) + p { margin-top: .75rem; }
   .audience h2 { font-size: clamp(2.35rem, 3.75vw, 3.55rem); line-height: 1.02; text-wrap: balance; }
-  .audience > div:first-child p { max-width: 24em; font-size: 1.125rem; margin-top: 1.25rem; }
-  .roles a { display: block; }
-  .roles a + a { border-top: 1px solid var(--rule); padding-top: 1.35rem; margin-top: 1.35rem; }
+  .audience { row-gap: 2rem; }
+  .audience > p { align-self: center; font-size: 1.125rem; margin: 0; }
+  .roles { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(1.25rem, 3vw, 3rem); }
+  .plate { position: relative; display: grid; place-items: center; margin-bottom: 1.1rem; border-block: 1px solid var(--rule); }
+  .plate .label { position: absolute; top: .7rem; left: 0; font-size: .72rem; color: var(--soft); }
+  /* The first 360 units of each 800 × 360 sheet are the object view. */
+  .plate img { width: min(100% - 7rem, 15rem); height: auto; aspect-ratio: 1; object-fit: cover; object-position: left; }
+  :global(html[data-theme="dark"]) .plate img { filter: invert(1) brightness(.97); }
   .roles h3 { display: flex; justify-content: space-between; gap: 1rem; margin: 0; line-height: 1.2; }
   .roles h3 span { font-weight: normal; }
+  @media (prefers-reduced-motion: no-preference) {
+    .roles h3 span { transition: transform .18s ease-out; }
+    .roles a:is(:hover, :focus-visible) h3 span { transform: translate(.15rem, -.15rem); }
+  }
   .roles a:hover h3 { text-decoration: underline; text-underline-offset: .2em; }
   .roles h3 + p { margin-top: .5rem; }
   .independence h2 { text-wrap: balance; }
@@ -178,13 +186,12 @@ const chapters = [
   .button:hover { background: var(--hover); }
   .button:focus-visible { outline-color: var(--ink); }
 
-  .drawing { border: 1px solid; cursor: zoom-in; min-width: 0; }
+  .drawing { border: 1px solid; min-width: 0; }
   .drawing img { display: block; width: 100%; height: auto; }
   :global(html[data-theme="dark"]) .drawing img { filter: invert(1); }
-  figcaption.label { display: grid; grid-template-columns: auto 1fr auto auto; border-top: 1px solid; font-size: clamp(.7rem, 1vw, .84rem); }
+  figcaption.label { display: grid; grid-template-columns: auto 1fr auto; border-top: 1px solid; font-size: clamp(.7rem, 1vw, .84rem); }
   figcaption > * { padding: .65rem .85rem; }
   figcaption > * + * { border-left: 1px solid; }
-  figcaption span:last-child { align-self: stretch; display: grid; place-items: center; font: 1.1rem/1 Arial, sans-serif; }
   #index { gap: 1rem; margin-bottom: .85rem; }
   #index::after { content: ''; height: 1px; flex: 1; background: var(--rule); }
   .chapters { display: grid; grid-template-columns: repeat(4, 1fr); border-top: 1px solid; }
@@ -204,6 +211,8 @@ const chapters = [
     .intro { display: contents; }
     .drawing { margin-top: 2rem; }
     .spread { grid-template-columns: 1fr; gap: 1.4rem; }
+    .plate img { width: min(100%, 12rem); }
+    .plate .label { display: none; }
     .sides > div:first-child { padding-left: 0; border: 0; }
     h1, :global(html:not([lang="en"])) h1 { font-size: clamp(3.35rem, 11vw, 5.75rem); }
     .summary, .detail { max-width: 35rem; }
@@ -224,6 +233,9 @@ const chapters = [
     .sides > div:first-child { padding-right: 0; }
     .spread p { font-size: .98rem; }
     .spread { padding: 1.5rem 0 2rem; }
+    .roles { grid-template-columns: 1fr; gap: 1.7rem; }
+    .plate .label { display: block; }
+    .plate img { width: min(100% - 7rem, 13rem); }
     .chapters { grid-template-columns: 1fr; }
     .chapters a + a { border-left: none; border-top: 1px solid var(--rule); }
     .chapters a { padding: 1.15rem 0; }

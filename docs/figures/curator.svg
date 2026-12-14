@@ -1,0 +1,126 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="360" viewBox="0 0 800 360" fill="none" stroke="#181a1b" stroke-width="1.6" role="img" aria-labelledby="title description">
+  <title id="title">Four minutes left</title>
+  <desc id="description">A cassette insert, a pencil and two songs that each fit the last four minutes, but cannot fit together.</desc>
+  <defs>
+    <pattern id="grid" width="12" height="12" patternUnits="userSpaceOnUse">
+      <circle cx="6" cy="6" r=".7" fill="#c7cac6" stroke="none"/>
+    </pattern>
+    <path id="mark" d="M0 16V0h16"/>
+  </defs>
+  <rect width="800" height="360" fill="#fbfbf8" stroke="none"/>
+  <rect width="800" height="360" fill="url(#grid)" stroke="none"/>
+  <g stroke-width="1.25">
+    <use href="#mark" x="12" y="12"/>
+    <use href="#mark" transform="translate(348 12) rotate(90)"/>
+    <use href="#mark" transform="translate(12 348) rotate(-90)"/>
+    <use href="#mark" transform="translate(348 348) rotate(180)"/>
+    <use href="#mark" x="388" y="12"/>
+    <use href="#mark" transform="translate(788 12) rotate(90)"/>
+    <use href="#mark" transform="translate(388 348) rotate(-90)"/>
+    <use href="#mark" transform="translate(788 348) rotate(180)"/>
+    <path d="M368 12V348" stroke-dasharray="14 5 2 5" stroke-width=".75"/>
+  </g>
+  <g id="object">
+    <defs>
+      <pattern id="cr-diagonal" patternUnits="userSpaceOnUse" width="5" height="5">
+        <path d="M-1 1 1-1M0 5 5 0M4 6 6 4" stroke-width=".8"/>
+      </pattern>
+      <pattern id="cr-ring" patternUnits="userSpaceOnUse" width="3" height="3">
+        <path d="M0 0h3" stroke-width=".75"/>
+      </pattern>
+      <g id="cr-row" stroke-width="1">
+        <rect width="22" height="16" rx="1"/>
+        <path d="M28 16h151"/>
+      </g>
+    </defs>
+    <g transform="rotate(-8 178 180)">
+      <rect x="61" y="52" width="238" height="254" rx="2" fill="#fbfbf8"/>
+      <path d="M62 54h9v250h-9z" fill="url(#cr-diagonal)" stroke="none"/>
+      <path d="M71 52v254M75 52v254M79 52v254" stroke-width=".9"/>
+      <path d="M86 52v254" stroke-dasharray="5 4" stroke-width="1"/>
+      <path d="M95 95h192m-192 4h192M95 194h192m-192 4h192M95 291h192" stroke-width="1.1"/>
+      <g stroke-linecap="round" stroke-linejoin="round">
+        <path d="M100 83q20-25 34-21c9 4-24 34-26 24-1-4 14-13 25-13 8 0 0 10 5 9s13-14 14-11c1 2-7 12-3 12 4 0 18-17 19-14l-6 13c5 2 11-11 17-11s-6 8-2 10c6 4 23-19 25-16 3 3-14 15-10 15l21-7" stroke-width="2.1"/>
+        <path d="M114 89q47-7 111-8m-23 5 17-1" stroke-width="1.3"/>
+        <path d="M264 90c-3-7-21-19-15-26 5-6 13 0 15 7 3-8 12-14 16-9 5 7-10 22-16 28Z" stroke-width="2.1"/>
+        <path d="M252 67q-1 4 5 9m18-11 2-1" stroke-width="1"/>
+      </g>
+      <g fill="#fbfbf8">
+        <rect x="101" y="106" width="23" height="22" rx="1"/>
+        <rect x="101" y="205" width="23" height="22" rx="1"/>
+      </g>
+      <path d="M131 110h150m-150 4h150m-150 10h150M131 209h150m-150 4h150m-150 10h150" stroke-width=".9"/>
+      <use href="#cr-row" x="102" y="139"/>
+      <use href="#cr-row" x="102" y="167"/>
+      <use href="#cr-row" x="102" y="238"/>
+      <use href="#cr-row" x="102" y="266"/>
+      <g fill="#181a1b" stroke="none" text-anchor="middle" font-family="monospace" font-size="12">
+        <g font-family="Arial, sans-serif" font-weight="700" font-size="19">
+          <text x="112.5" y="124">A</text>
+          <text x="112.5" y="223">B</text>
+        </g>
+        <text x="113" y="151">01</text>
+        <text x="113" y="179">02</text>
+        <text x="113" y="250">01</text>
+        <text x="113" y="278">02</text>
+      </g>
+      <g stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8">
+        <path d="M135 145c15-7 18-11 17-6-2 4-12 15-13 13-1-5 24-14 24-9s-13 10-10 8l17-7c-8 15 13-6 15-5l-6 11 14-5m9 2c9-7 15-12 16-8s-16 13-9 11c5-1 15-9 16-6l-2 5 14-5"/>
+        <path d="M136 177c7 1 23-20 19-18-6 1-23 23-9 19l21-11c4 0-13 12-7 12l18-10-4 9 14-7-3 6 12-3m10-1q11-11 9-5t4 6l12-4"/>
+        <path d="M135 249c4-5 21-19 22-13s-24 12-12 13c7 0 10-10 16-10s-10 12-4 10l17-9-3 8 12-5m5 4c20-17 21-19 15-10s-14 16-4 11l14-7-3 7 13-3"/>
+        <path d="M135 277c14-23 17-14 12-8-4 5-15 9-6 8s18-13 17-10l-6 11 13-6" stroke-width="2"/>
+      </g>
+    </g>
+    <g transform="translate(165 275) rotate(-52)" stroke-linejoin="round">
+      <path d="M0 0 34-10H278q3 0 3 3V7q0 3-3 3H34Z" fill="#fbfbf8" stroke-width="2"/>
+      <path d="M0 0 12-3.5q-1 3.5 0 7Z" fill="#181a1b" stroke-width="1"/>
+      <path d="M34-10q-8 3-3 6-7 4 0 8-5 3 3 6M31-4h207M31 4h207" stroke-width="1.4"/>
+      <path d="M32 5h206v4H34Z" fill="url(#cr-diagonal)" stroke="none"/>
+      <path d="m15-1 11-3m-7 5 5 1M46-7h130m16 0h24M52 1h16m4 0h7" stroke-width=".8"/>
+      <rect x="237" y="-11" width="26" height="22" rx="1" fill="#fbfbf8"/>
+      <rect x="242" y="-10" width="16" height="20" fill="url(#cr-ring)" stroke-width="1"/>
+      <path d="M239-10v20m21-20v20m-13-20v20m6-20v20m13-17h11m-11 14h12" stroke-width="1"/>
+    </g>
+  </g>
+  <g id="detail">
+    <defs>
+      <marker id="cr-arrow" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto-start-reverse" markerUnits="userSpaceOnUse">
+        <path d="M0 1 10 4 0 7Z" fill="#181a1b" stroke="none"/>
+      </marker>
+      <pattern id="cr-ticks" patternUnits="userSpaceOnUse" x="450" y="0" width="37.5" height="18">
+        <path d="M0 0v15M6.25 0v6M12.5 0v6M18.75 0v10M25 0v6M31.25 0v6" stroke-width="1.1"/>
+      </pattern>
+      <pattern id="cr-rest" patternUnits="userSpaceOnUse" width="6" height="6">
+        <path d="M-1 1 1-1M0 6 6 0M5 7 7 5" stroke-width=".85"/>
+      </pattern>
+    </defs>
+    <path d="M450 35v278M750 35v278" stroke-width="1" stroke-dasharray="5 4"/>
+    <path d="M450 35v51m300-51v51M450 72h300" stroke-width="1.2"/>
+    <path d="M450 72h300v16H450Z" fill="url(#cr-ticks)" stroke="none"/>
+    <path d="M450 99h300v53H450Zm0 115h300v53H450Z" fill="#fbfbf8"/>
+    <path d="M718.75 99H750v53h-31.25Zm-31.25 115H750v53h-62.5Z" fill="url(#cr-rest)" stroke-width="1.2"/>
+    <path d="M450 125.5h268.75M450 240.5h237.5" stroke-width="1"/>
+    <g stroke-width="2.3" stroke-linecap="round">
+      <path d="M457 123v5m4-8v11m4-13v15m4-23v31m4-24v17m4-12v7m4-15v23m4-30v37m4-34v31m4-21v11m4-9v7m4-14v21m4-26v31m4-34v37m4-31v25m4-20v15m4-12v9m4-20v31m4-36v41m4-38v35m4-29v23m4-20v17m4-12v7m4-5v3m4-5v7m4-10v13m4-18v23m4-15v7m4-6v5m4-4v3m4-7v11m4-20v29m4-35v41m4-36v31m4-26v21m4-18v15m4-19v23m4-26v29m4-35v41m4-29v17m4-15v13m4-16v19m4-24v29m4-35v41m4-32v23m4-18v13m4-10v7m4-8v9m4-11v13m4-21v29m4-33v37m4-29v21m4-18v15m4-23v31m4-29v27m4-20v13m4-11v9m4-15v21m4-26v31m4-24v17m4-15v13m4-11v9m4-7v5m4-5v5m4-4v3m4-3v3"/>
+      <path d="M457 239v3m4-4v5m4-6v7m4-9v11m4-14v17m4-25v33m4-26v19m4-17v15m4-12v9m4-7v5m4-6v7m4-8v9m4-13v17m4-28v39m4-35v31m4-23v15m4-12v9m4-7v5m4-7v9m4-12v15m4-22v29m4-25v21m4-16v11m4-8v5m4-4v3m4-4v5m4-7v9m4-15v21m4-28v35m4-32v29m4-22v15m4-12v9m4-8v7m4-5v3m4-5v7m4-11v15m4-22v29m4-33v37m4-31v25m4-20v15m4-12v9m4-6v3m4-4v5m4-9v13m4-16v19m4-25v31m4-28v25m4-21v17m4-14v11m4-8v5m4-6v7m4-10v13m4-15v17m4-14v11m4-9v7m4-6v5m4-4v3"/>
+    </g>
+    <path d="M450 152v37m268.75-37v37M450 267v38m237.5-38v38" stroke-width="1.1"/>
+    <g marker-start="url(#cr-arrow)" marker-end="url(#cr-arrow)" stroke-width="1.2">
+      <path d="M451 49h298"/>
+      <path d="M451 177h266.75"/>
+      <path d="M451 292h235.5"/>
+    </g>
+    <g fill="#fbfbf8">
+      <rect x="398" y="109" width="34" height="33"/>
+      <rect x="398" y="224" width="34" height="33"/>
+      <path d="M568 35h64v26h-64zM553 164h63v26h-63zM537 279h63v26h-63z" stroke="none"/>
+    </g>
+    <g font-family="monospace" font-size="19" text-anchor="middle" stroke="none" fill="#181a1b">
+      <text x="600" y="55">4:00</text>
+      <text x="584.375" y="183">3:35</text>
+      <text x="568.75" y="298">3:10</text>
+      <text x="415" y="132" font-size="17">01</text>
+      <text x="415" y="247" font-size="17">02</text>
+    </g>
+  </g>
+</svg>
