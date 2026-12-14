@@ -1,0 +1,25 @@
+# Per i curatori
+
+**Se hai preparato un mixtape anche per una sola persona, hai già fatto il lavoro di un curatore.** Conosci quella sensazione quando, tornando a casa, senti una canzone e pensi «Questa gliela devo far sentire».
+
+## Il primo mattino in una città nuova
+
+Tua sorella si trasferisce. Le prepari una cassetta per la prima mattina nella casa nuova. Te la immagini seduta su uno scatolone, col caffè nell’unica tazza che ha già tirato fuori.
+
+Il **lato A** si apre con la canzone che cantavate insieme in macchina. Subito dopo provi a mettere un altro brano a cui tieni. A metà ti accorgi che con due canzoni le stai dicendo la stessa cosa. Togli la seconda.
+
+Lasci qualche secondo di silenzio dopo l’ultimo ritornello. Quando gira la cassetta, ad aprire il **lato B** è una band del suo nuovo quartiere. Per scegliere quel primo brano hai passato una settimana ad ascoltare dischi di gruppi locali.
+
+Ti scrive. «Venerdì suonano qui dietro. Vieni?»
+
+## Da una persona a una sala intera
+
+Con la stessa cura, un negozio di dischi o un gruppo d’ascolto può far conoscere la scena musicale di una città. Indica nei crediti chi ha suonato in ogni brano. Scrivi una riga su cosa ti ha colpito. Chi è venuto per una canzone che già conosceva potrebbe tornare a casa con la voglia di comprare [l’intero disco di un artista](/artists/).
+
+## Quello che resta tra voi
+
+Tieni la dedica e il nome di tua sorella in un messaggio privato, fuori dall’edizione e dalle immagini. La [bozza v0.1](/spec/v0.1/) lascia aperta la questione di come conservare le dediche private.
+
+Prima di condividere la cassetta, verifica di avere i permessi per includere e condividere ogni registrazione e immagine. Il [Playground](/playground/) esamina il file in locale. Non può verificare quei permessi.
+
+[Leggi il manifesto](/manifesto/)

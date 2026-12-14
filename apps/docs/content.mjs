@@ -18,6 +18,8 @@ const descriptions = {
 export const pages = {
   'spec/v0.1': 'spec/v0.1/index.md',
   manifesto: 'docs/manifesto.md',
+  artists: 'docs/artists.md',
+  curators: 'docs/curators.md',
   principles: 'docs/principles.md',
   glossary: 'docs/glossary.md',
   'domain-model': 'docs/domain-model.md',

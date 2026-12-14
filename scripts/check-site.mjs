@@ -55,6 +55,10 @@ for (const token of ['minimal.json', 'at-capacity.json', 'side-overflow.json', '
 
 for (const lang of ['en', 'it', 'fr', 'es']) {
   const prefix = lang === 'en' ? '' : lang + '/';
+  const home = html.get(prefix + 'index.html');
+  for (const slug of ['artists', 'curators']) {
+    assert.ok(home.includes(`href="/${prefix}${slug}/"`), `Missing ${slug} link on ${lang} home`);
+  }
   for (const slug of ['', 'playground', 'examples', ...Object.keys(pages)]) {
     const file = prefix + (slug ? slug + '/' : '') + 'index.html';
     const page = html.get(file);

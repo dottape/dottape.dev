@@ -9,17 +9,10 @@ const labels = {
   'Open music format': ['Formato musicale aperto', 'Format musical ouvert', 'Formato musical abierto'],
   'One story.': ['Una storia.', 'Une histoire.', 'Una historia.'],
   'Two sides.': ['Due lati.', 'Deux faces.', 'Dos caras.'],
-  'Inspired by the audio cassette,': ['Ispirato alla musicassetta,', 'Inspiré de la cassette audio,', 'Inspirado en el casete,'],
-  'gives artists and curators two finite sides to tell a story.': [
-    'offre ad artisti e curatori due lati di durata limitata per raccontare una storia.',
-    'offre aux artistes et aux personnes qui composent des sélections deux faces de durée limitée pour raconter une histoire.',
-    'ofrece a artistas y a quienes seleccionan la música dos caras de duración limitada para contar una historia.',
-  ],
-  'Making a concept album or a mixtape means choosing what’s essential. When Side A ends, the choice is yours. Turn it over, listen again or let the last song linger.': [
-    'Creare un concept album o un mixtape significa scegliere l’essenziale. Quando finisce il lato A, decidi tu se girare la cassetta, riascoltare o lasciare che l’ultima canzone risuoni ancora.',
-    'Composer un album concept ou une mixtape, c’est choisir l’essentiel. À la fin de la face A, à vous de retourner la cassette, de réécouter ou de laisser résonner la dernière chanson.',
-    'Crear un álbum conceptual o una mixtape significa elegir lo esencial. Al terminar la cara A, tú decides si le das la vuelta, vuelves a escucharla o dejas que resuene la última canción.',
-  ],
+  'The art of': ['L’arte di', 'L’art de', 'El arte de'],
+  'choosing.': ['scegliere.', 'choisir.', 'elegir.'],
+  'Leaving': ['Chi parte', 'À bord', 'Quien se va'],
+  'Staying': ['Chi resta', 'Sur le quai', 'Quien se queda'],
   'Read the manifesto': ['Leggi il manifesto', 'Lire le manifeste', 'Leer el manifiesto'],
   'Explore the draft': ['Esplora la bozza', 'Explorer le projet', 'Explorar el borrador'],
   'View full-size drawing of the Harbour Lights cassette': ['Ingrandisci il disegno della cassetta Harbour Lights', 'Agrandir le dessin de la cassette Harbour Lights', 'Ampliar el dibujo del casete Harbour Lights'],
@@ -31,7 +24,7 @@ const labels = {
   'Compact cassette': ['Musicassetta', 'Cassette audio', 'Casete compacto'],
   'Ref. only · mm': ['Indicativo · mm', 'Indicatif · mm', 'Referencia · mm'],
   'Document index': ['Indice dei documenti', 'Index des documents', 'Índice de documentos'],
-  'How a concept album and a mixtape tell their stories.': ['Come un concept album e un mixtape raccontano le loro storie.', 'Comment un album concept et une mixtape racontent leur histoire.', 'Cómo cuentan sus historias un álbum conceptual y una mixtape.'],
+  'Why choosing what to leave out matters.': ['Perché conta anche ciò che lasci fuori.', 'Pourquoi ce qu’on laisse de côté compte aussi.', 'Por qué también importa lo que dejas fuera.'],
   'Domain model': ['Modello di dominio', 'Modèle de domaine', 'Modelo de dominio'],
   'Follow a song from an artist’s album to a new mix.': ['Segui una canzone dall’album di un artista a un nuovo mix.', 'Suivez une chanson de l’album de l’artiste à un nouveau mix.', 'Sigue una canción desde el álbum del artista hasta una nueva mezcla.'],
   'Example & fixtures': ['Esempio e dati di prova', 'Exemple et jeux de test', 'Ejemplo y datos de prueba'],
@@ -41,10 +34,10 @@ const labels = {
   'Project': ['Progetto', 'Projet', 'Proyecto'],
   'Contributors': ['Chi contribuisce', 'Contributeurs', 'Colaboradores'],
   'Governance': ['Governance', 'Gouvernance', 'Gobernanza'],
-  'Inspired by the audio cassette, DotTape is an open music format for original albums and curated mixtapes. Tell a story across Side A and Side B.': [
-    'DotTape è un formato musicale aperto ispirato alla musicassetta per album originali e mixtape. Racconta una storia tra lato A e lato B.',
-    'DotTape est un format musical ouvert inspiré de la cassette audio, pour les albums originaux et les mixtapes. Racontez une histoire entre la face A et la face B.',
-    'DotTape es un formato musical abierto inspirado en el casete para álbumes originales y mixtapes. Cuenta una historia entre la cara A y la cara B.',
+  'DotTape is an open music format for albums and mixtapes. Choose each song with care. Hear how the story unfolds across two sides.': [
+    'DotTape è un formato musicale aperto per album e mixtape. Scegli ogni brano con cura. Ascolta come si sviluppa la storia tra lato A e lato B.',
+    'DotTape est un format musical ouvert pour les albums et les mixtapes. Choisissez chaque morceau avec soin. Écoutez l’histoire se déployer sur deux faces.',
+    'DotTape es un formato musical abierto para álbumes y mixtapes. Elige cada canción con cuidado. Escucha cómo se desarrolla la historia a lo largo de las dos caras.',
   ],
 } as const;
 
