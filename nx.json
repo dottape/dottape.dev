@@ -2,6 +2,7 @@
   "$schema": "./node_modules/nx/schemas/nx-schema.json",
   "namedInputs": {
     "documentation": [
+      { "env": "DOTTAPE_PREVIEW" },
       "{projectRoot}/**/*",
       "!{projectRoot}/dist/**/*",
       "!{projectRoot}/.astro/**/*",

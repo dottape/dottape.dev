@@ -8,6 +8,7 @@ import '../styles/theme.css';
 import '../styles/drawings.css';
 import LanguageHead from '../components/LanguageHead.astro';
 import { language, localPath } from '../i18n/languages';
+import { format } from '../i18n/format';
 import { home } from '../i18n/home';
 import { siteText } from '../i18n/site';
 import { unstreamText } from '../i18n/unstream';
@@ -36,14 +37,11 @@ const chapters = [
     <LanguageHead />
     <ThemeProvider />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>DotTape — {t('The art of')} {t('choosing.')}</title>
-    <meta name="description" content={t('DotTape is an open music format for albums and mixtapes. Choose each song with care. Hear how the story unfolds across two sides.')} />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <link rel="canonical" href={new URL(Astro.url.pathname, Astro.site)} />
   </head>
   <body>
     <SiteHeader />
-    <main>
+    <main id="main" tabindex="-1">
       <section class="hero" aria-labelledby="headline">
         <div class="intro">
           <p class="label"><span class="hatch"></span>{t('Open music format')}</p>
@@ -110,6 +108,10 @@ const chapters = [
       </section>
       <section aria-labelledby="index">
         <h2 id="index" class="label">{t('Document index')}</h2>
+        <div id="format" class="definition">
+          <p>{format[lang].definition} {format[lang].status}</p>
+          <a href={url('/spec/v0.1/')}>{t('Specification')} v0.1</a> · <a href={url('/glossary/')}>{format[lang].glossary}</a>
+        </div>
         <div class="chapters">
           {chapters.map(([number, title, note, href]) => (
             <a href={url(href)}>
@@ -222,6 +224,9 @@ const chapters = [
   figcaption.label { display: grid; grid-template-columns: auto 1fr auto; border-top: 1px solid; font-size: clamp(.7rem, 1vw, .84rem); background: var(--paper); }
   figcaption > * { padding: .65rem .85rem; }
   figcaption > * + * { border-left: 1px solid; }
+  .definition { max-width: 70ch; line-height: 1.5; margin-bottom: 1.5rem; }
+  .definition p { margin-bottom: .5rem; }
+  .definition a { color: inherit; text-underline-offset: .2em; }
   #index { gap: 1rem; margin-bottom: .85rem; }
   #index::after { content: ''; height: 1px; flex: 1; background: var(--rule); }
   .chapters { display: grid; grid-template-columns: repeat(4, 1fr); border-top: 1px solid; }

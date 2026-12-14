@@ -1,3 +1,4 @@
+import { appendFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { defineConfig } from 'astro/config';
 import starlight from '@astrojs/starlight';
 import { contentWatcher, syncPages } from './content.mjs';
@@ -13,6 +14,21 @@ export default defineConfig({
   trailingSlash: 'always',
   vite: { plugins: [contentWatcher] },
   integrations: [
+    {
+      name: 'dottape-canonical-paths',
+      hooks: {
+        'astro:build:done': ({ dir }) => {
+          if (process.env.DOTTAPE_PREVIEW === '1') {
+            appendFileSync(new URL('_headers', dir), '\n/*\n  X-Robots-Tag: noindex, nofollow\n');
+          }
+          const rules = readdirSync(dir, { recursive: true })
+            .filter(file => file.endsWith('/index.html'))
+            .map(file => '/' + file.slice(0, -'/index.html'.length))
+            .sort().map(path => path + ' ' + path + '/ 301');
+          writeFileSync(new URL('_redirects', dir), rules.join('\n') + '\n');
+        },
+      },
+    },
     starlight({
       title: 'DotTape',
       disable404Route: true,

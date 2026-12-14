@@ -192,3 +192,11 @@ pre { max-height: 32rem; overflow: auto; border-top: 1px dashed var(--rule); pad
   .controls .pair { max-width: 100%; }
   .downloads { gap: .9rem; }
 }
+
+@media (scripting: enabled) {
+  /* Reserve the first viewport until the local example report replaces the status. */
+  #status:not(:empty):has(~ #report[hidden]):has(~ #error[hidden]) { min-height: 100svh; }
+}
+@media (scripting: none) {
+  .tools, .source, #status, .transfer, iframe[data-player-url] { display: none; }
+}

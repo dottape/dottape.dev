@@ -1,7 +1,10 @@
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
-import { externalLinks, pages, renderPage } from '../apps/docs/content.mjs';
+import { inspect, metadataIssues, privateMaterial } from './discoverability/inspect.ts';
+import { sitemap as parseSitemap } from './discoverability/policy.ts';
+import { codes, localPath } from '../apps/docs/src/i18n/languages.ts';
+import { documentPage, pages, publicSource } from '../apps/docs/content.mjs';
 import { renderFigures } from '../apps/docs/figures.mjs';
 
 const dist = 'apps/docs/dist';
@@ -14,20 +17,34 @@ const agentIndex = read(join(dist, 'llms.txt'));
 const fullText = read(join(dist, 'llms-full.txt'));
 const sitemap = read(join(dist, 'sitemap-0.xml'));
 const robots = read(join(dist, 'robots.txt'));
+const preview = process.env.DOTTAPE_PREVIEW === '1';
+const headers = read(join(dist, '_headers'));
+assert.equal(/^[ \t]*X-Robots-Tag:.*\b(?:noindex|none)\b/im.test(headers), preview, 'Unexpected indexing policy in _headers');
+if (preview) assert.match(headers, /\/\*\n  X-Robots-Tag: noindex, nofollow/);
 const signal = 'Content-Signal: ai-train=yes, search=yes, ai-input=yes';
 assert.ok(robots.includes('User-agent: *\n' + signal + '\nAllow: /'));
 assert.ok(robots.includes('Sitemap: ' + origin + '/sitemap-index.xml'));
-assert.ok(read(join(dist, '_headers')).includes('/*\n  ' + signal));
+assert.ok(headers.includes('/*\n  ' + signal));
 assert.ok(read(join(dist, 'sitemap-index.xml')).includes(origin + '/sitemap-0.xml'));
-assert.match(read(join(dist, '_headers')), /\/markdown\/\*\s+Content-Type: text\/markdown/);
-assert.match(read(join(dist, '_headers')), /\/_astro\/\*\.tape\s+Access-Control-Allow-Origin: https:\/\/unstream\.app\s+Content-Type: application\/octet-stream/);
+assert.match(headers, /\/markdown\/\*\s+Content-Type: text\/markdown/);
+assert.match(headers, /\/_astro\/\*\.tape\s+Access-Control-Allow-Origin: https:\/\/unstream\.app\s+Content-Type: application\/octet-stream/);
 assert.match(agentIndex, /^# DotTape\n\n> /);
 assert.equal(read(join(dist, 'markdown/spec/v0.1.md')), read(pages['spec/v0.1']));
+assert.throws(() => publicSource('discoverability/assessment', 'en'));
+assert.throws(() => publicSource('glossary', '../docs'));
+assert.match(html.get('404.html'), /name="robots" content="noindex/);
+const publicPaths = [...html.keys()].filter(file => file.endsWith('index.html')).map(file => '/' + file.slice(0, -10));
+assert.deepEqual(parseSitemap(sitemap, 'urlset').sort(), publicPaths.sort(), 'Sitemap must match the public HTML exactly');
+assert.deepEqual(parseSitemap(read(join(dist, 'sitemap-index.xml')), 'sitemapindex'), ['/sitemap-0.xml']);
+assert.deepEqual(read(join(dist, '_redirects')).trim().split('\n').sort(),
+  publicPaths.filter(path => path !== '/').map(path => path.slice(0, -1) + ' ' + path + ' 301').sort());
+const titles = new Set();
+const descriptions = new Set();
 const documents = new Map([['llms.txt', agentIndex], ['llms-full.txt', fullText]]);
 
 for (const [slug, source] of Object.entries(pages)) {
   const generated = read(`apps/docs/src/content/docs/generated/${slug}.md`);
-  const expected = renderFigures(renderPage(externalLinks(read(source), 'en')), (name, svg) => {
+  const expected = renderFigures(documentPage(slug, 'en'), (name, svg) => {
     assert.equal(read(join(dist, 'drawings', name)), svg, name);
     assert.doesNotMatch(svg, /@import|<script|<foreignObject|href="https?:/i, name);
     assert.ok(html.get(slug + '/index.html').includes('/drawings/' + name), name);
@@ -94,6 +111,45 @@ for (const lang of ['en', 'it', 'fr', 'es']) {
     const file = prefix + (slug ? slug + '/' : '') + 'index.html';
     const page = html.get(file);
     assert.ok(page, file);
+    const route = '/' + file.slice(0, -10);
+    const info = inspect(page, route);
+    assert.deepEqual(metadataIssues(info, route, preview ? 'preview' : 'production'), [], file);
+    assert.equal(page.match(/<h1\b/g)?.length, 1, file);
+    assert.equal(page.match(/<head>[\s\S]*?<\/head>/)?.[0].match(/<title>/g)?.length, 1, file);
+    assert.equal(page.match(/<meta name="description"/g)?.length, 1, file);
+    assert.equal(page.match(/<meta name="robots"/g)?.length, 1, file);
+    assert.ok(!titles.has(info.title) && !descriptions.has(info.description), 'Duplicate metadata in ' + file);
+    titles.add(info.title);
+    descriptions.add(info.description);
+    assert.ok(info.social && info.image.startsWith(origin + '/') && existsSync(join(dist, new URL(info.image).pathname)), file);
+    assert.ok(info.structured && !privateMaterial(page), file);
+    const graph = JSON.parse(page.match(/<script type="application\/ld\+json">([^<]+)<\/script>/)[1])['@graph'];
+    const node = type => graph.find(item => item['@type'] === type);
+    assert.equal(node('WebPage').url, origin + route);
+    assert.equal(node('WebPage').inLanguage, lang);
+    assert.equal(node('WebPage').description, info.description);
+    assert.equal(node('WebPage').isPartOf['@id'], node('WebSite')['@id']);
+    assert.equal(node('WebPage').about['@id'], origin + '/#format');
+    assert.equal(new Set(graph.map(item => item['@id'])).size, graph.length);
+    assert.equal(page.match(/<link rel="alternate" hreflang=/g)?.length, codes.length + 1, file);
+    for (const code of [...codes, 'x-default']) {
+      const expected = origin + localPath(route, code === 'x-default' ? 'en' : code);
+      assert.ok(page.includes('hreflang="' + code + '" href="' + expected + '"'), file);
+    }
+    if (slug === 'spec/v0.1') {
+      assert.equal(node('TechArticle').version, '0.1');
+      assert.equal(node('TechArticle').creativeWorkStatus, 'Draft');
+      for (const id of new Set(rules)) assert.ok(info.ids.has(id), file + '#' + id);
+    }
+    if (slug === 'glossary') {
+      const terms = node('DefinedTermSet').hasDefinedTerm;
+      assert.equal(terms.length, publicSource(slug, lang).match(/^- \*\*/gm).length);
+      assert.equal(new Set(terms.map(term => term['@id'])).size, terms.length);
+      for (const term of terms) {
+        const id = new URL(term['@id']).hash.slice(1);
+        assert.ok(info.ids.has(id) && html.get('glossary/index.html').includes('id="' + id + '"'), file);
+      }
+    }
     assert.ok(page.includes('href="/llms.txt"'), file);
     assert.ok(page.includes(`<html lang="${lang}"`), file);
     assert.ok(page.includes('data-language') && page.includes('<starlight-theme-select'), file);
@@ -147,6 +203,7 @@ const actual = readdirSync(join(dist, 'markdown'), { recursive: true })
   .filter(file => file.endsWith('.md')).map(file => 'markdown/' + file);
 assert.deepEqual(actual.sort(), [...documents.keys()].filter(file => file.endsWith('.md')).sort());
 for (const [file, markdown] of documents) {
+  assert.ok(!privateMaterial(markdown), file);
   for (const [, href] of markdown.matchAll(/\]\(([^\s)]+)/g)) {
     const url = new URL(href);
     if (url.origin !== origin) continue;
@@ -155,6 +212,13 @@ for (const [file, markdown] of documents) {
   }
 }
 
+assert.equal(titles.size, publicPaths.length, 'Unexpected HTML route');
+for (const file of readdirSync(dist, { recursive: true })) {
+  assert.ok(!privateMaterial(file), 'Private path in build');
+  if (file.endsWith('.md') || file.endsWith('.txt')) {
+    assert.ok(documents.has(file) || file === 'robots.txt', 'Unregistered text resource ' + file);
+  }
+}
 let count = 0;
 for (const [file, page] of html) {
   for (const [link] of page.matchAll(/<a\b[^>]*href="https:\/\/unstream\.app\/[^>]+>/g)) {

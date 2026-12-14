@@ -4,6 +4,10 @@ import { codes, language, languages, localPath } from '../i18n/languages';
 const path = Astro.url.pathname;
 const current = language(path);
 ---
+<noscript>
+  {codes.filter(code => code !== current).map(code =>
+    <a lang={code} hreflang={code} href={localPath(path, code)} title={languages[code]}>{code.toUpperCase()}</a>)}
+</noscript>
 <div data-language>
   <Select
     icon="translate"
@@ -34,6 +38,10 @@ const current = language(path);
   }
 </script>
 <style is:global>
+  @media (scripting: none) {
+    [data-language], starlight-theme-select { display: none; }
+    noscript a[hreflang] { display: inline-block; padding: .3rem; font-size: .8rem; color: inherit; }
+  }
   :is([data-language], starlight-theme-select) select {
     font: 500 .85rem/1.35 SFMono-Regular, Menlo, Consolas, monospace;
     border-radius: 0;

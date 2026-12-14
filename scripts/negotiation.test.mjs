@@ -23,7 +23,7 @@ async function request(path, accept, method = 'GET') {
 
 test('HTML is the default and respects higher priority and refused Markdown', async () => {
   for (const accept of [undefined, '*/*', 'text/*', 'text/html, */*;q=0.8', 'text/markdown;q=0',
-    'text/html, text/markdown;q=0.4', 'text/markdown;q=bad', 'text/markdown-extra']) {
+    'text/html, text/markdown;q=0.4', 'text/markdown;q=bad', 'text/markdown; q = 0', 'text/markdown;q=1.5', 'text/markdown-extra']) {
     const { calls, response } = await request('/', accept);
     assert.deepEqual(calls, ['/'], accept);
     assert.match(response.headers.get('Vary'), /Accept-Encoding, Accept/i);
@@ -53,4 +53,14 @@ test('pass assets, redirects, unsupported methods and original missing pages thr
   const { calls, response } = await request('/missing/', 'text/markdown');
   assert.deepEqual(calls, ['/markdown/missing.md', '/missing/']);
   assert.equal(response.status, 404);
+});
+
+test('non-production HTML and Markdown are excluded without blocking production', async () => {
+  for (const accept of ['text/html', 'text/markdown']) {
+    const response = await worker.fetch(new Request('https://preview.example/', { headers: { accept } }),
+      { ASSETS: { fetch: () => new Response('body') } });
+    assert.match(response.headers.get('X-Robots-Tag'), /noindex/);
+    assert.equal((await request('/', accept)).response.headers.get('X-Robots-Tag'), null);
+    assert.match((await request('/missing/', accept)).response.headers.get('X-Robots-Tag'), /noindex/);
+  }
 });

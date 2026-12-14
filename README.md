@@ -82,6 +82,8 @@ Start with [llms.txt](https://dottape.dev/llms.txt) or the [English Markdown col
 
 Every public page also has a Markdown version in the same language. On Cloudflare, request the page URL with `Accept: text/markdown` or follow its alternate link on any static host. Browsers receive HTML by default. The [Content Signals](apps/docs/public/robots.txt) allow search indexing, AI training and use as AI input. These signals express preferences and do not enforce access restrictions.
 
+For the source inventory, crawler registry, local Worker checks, preview isolation and post-release verification, see the [discoverability guide](docs/discoverability/README.md). The web endpoints for agents are experimental. A successful fetch does not establish search indexing or a citation.
+
 ## Static hosting
 
 [Wrangler configuration](apps/docs/wrangler.jsonc) serves the built assets on `https://dottape.dev` with trailing slashes and a static 404 document. A small Worker selects the representation for page requests. Astro preview serves the static files directly. The custom domain is the only public route. Deployment is manual and separate from the build.

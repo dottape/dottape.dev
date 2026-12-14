@@ -1,4 +1,5 @@
-import { pages } from '../content.mjs';
+import { format } from './i18n/format';
+import { pages, publicSource } from '../content.mjs';
 import { examplesMarkdown } from './agent-examples';
 import { home } from './i18n/home';
 import { codes, localPath, type Language } from './i18n/languages';
@@ -8,10 +9,6 @@ import { unstreamText } from './i18n/unstream';
 
 // Only entries in the site's public page registry receive routes. The raw
 // sources retain Mermaid, headings and code blocks without Starlight markup.
-const sources = import.meta.glob<string>(
-  ['../../../docs/**/*.md', '../../../spec/**/*.md', '../../../translations/**/*.md'],
-  { query: '?raw', import: 'default' }
-);
 const slugs = Object.keys(pages) as (keyof typeof pages)[];
 const routes = [...slugs, 'examples', 'playground', 'index'] as const;
 
@@ -30,7 +27,7 @@ export async function markdown(site: URL, slug: typeof routes[number], lang: Lan
     const t = siteText(lang);
     const copy = home[lang];
     return [
-      '# DotTape', t('DotTape is an open music format for albums and mixtapes. Choose each song with care. Hear how the story unfolds across two sides.'),
+      '# DotTape', format[lang].definition, format[lang].status,
       copy.summary, copy.motivation,
       player.official, player.invitation, `[${player.open}](https://unstream.app/?tape=demo)`,
       '## ' + copy.audience, copy.purpose,
@@ -40,7 +37,7 @@ export async function markdown(site: URL, slug: typeof routes[number], lang: Lan
       '## ' + copy.independence, copy.portability,
       '## ' + t('Document index'),
       [
-        link(t('Specification'), '/spec/v0.1/'), link(t('Manifesto'), '/manifesto/'),
+        link(t('Specification'), '/spec/v0.1/'), link(format[lang].glossary, '/glossary/'), link(t('Manifesto'), '/manifesto/'),
         link(t('Domain model'), '/domain-model/'), link(t('Example & fixtures'), '/examples/'),
         link(t('Decision register'), '/decisions/'), link('Playground', '/playground/'),
         `[llms.txt](${site}llms.txt)`,
@@ -61,8 +58,7 @@ export async function markdown(site: URL, slug: typeof routes[number], lang: Lan
       '## ' + player.player, player.choice, link(player.guide, '/listen/'),
     ].join('\n\n') + '\n';
   }
-  const source = lang === 'en' ? pages[slug] : `translations/${lang}/${slug}.md`;
-  const text = await sources['../../../' + source]();
+  const text = publicSource(slug, lang);
   const suffix = lang === 'en' ? '' : '-' + lang;
   return text.replaceAll('](/', '](' + new URL(localPath('/', lang), site))
     .replace(/\]\((?:\.\.\/)?figures\/[\w-]+\.svg "Fig\. (\d+)/g,
@@ -73,13 +69,14 @@ export async function englishDocuments(site: URL) {
   return Promise.all(routes.map(async slug => {
     const body = await markdown(site, slug, 'en');
     const title = body.split('\n', 1)[0].slice(2);
-    return { slug, body, link: `[${title}](${site}markdown/${slug}.md)` };
+    const canonical = new URL(slug === 'index' ? '/' : '/' + slug + '/', site).href;
+    return { slug, body, canonical, link: `[${title}](${site}markdown/${slug}.md)` };
   }));
 }
 
 export const introduction = `# DotTape
 
-> DotTape is an independent open standard for digital cassettes. Artists and curators tell stories across two finite sides.
+> ${format.en.definition}
 
 The English v0.1 specification is the canonical working draft. Translations are informative. The decision register distinguishes adopted rules from proposals. Examples and RFCs do not define additional requirements.
 

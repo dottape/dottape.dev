@@ -9,6 +9,12 @@ export const GET: APIRoute = async ({ site }) => {
 
   return new Response(`${introduction}
 
+## Primary sources
+
+- [DotTape](${site}): Project overview
+- [DotTape v0.1](${site}spec/v0.1/): Canonical English draft with links to individual requirements
+- [Glossary](${site}glossary/): Definitions and stable term links
+
 ## Documentation
 
 ${list(false)}

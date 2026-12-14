@@ -1,6 +1,17 @@
 ---
-import Head from '@astrojs/starlight/components/Head.astro';
 import LanguageHead from './LanguageHead.astro';
+import { language, localPath } from '../i18n/languages';
+import { format } from '../i18n/format';
+const path = Astro.url.pathname;
+const { head, entry } = Astro.locals.starlightRoute;
+const title = localPath(path, 'en') === '/manifesto/' ? entry.data.title + ' | ' + format[language(path)].title : entry.data.title + ' | DotTape';
+// Retain Starlight's assets, navigation hints, theme and generator tags.
+const remaining = head.filter(({ tag, attrs }) => {
+  if (tag === 'title') return false;
+  if (tag === 'link') return !['canonical', 'alternate'].includes(String(attrs?.rel));
+  if (tag === 'meta') return !/^(?:description$|robots$|twitter:|og:)/.test(String(attrs?.name ?? attrs?.property));
+  return true;
+});
 ---
-<Head />
-<LanguageHead isDoc />
+{remaining.map(({ tag: Tag, attrs, content }) => <Tag {...attrs} set:html={content} />)}
+<LanguageHead title={title} description={entry.data.description} />

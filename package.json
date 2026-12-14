@@ -1,6 +1,7 @@
 {
   "name": "dottape",
   "private": true,
+  "type": "module",
   "packageManager": "pnpm@12.25.1",
   "engines": { "node": "24.22.1" },
   "scripts": {
@@ -9,7 +10,10 @@
     "preview": "nx run docs:preview",
     "check": "nx run docs:check",
     "test": "node --test scripts/*.test.mjs",
-    "verify": "pnpm test && pnpm check && pnpm build && node scripts/check-site.mjs"
+    "discoverability": "node scripts/discoverability/index.ts",
+    "discoverability:browser": "node scripts/discoverability-browser.mjs",
+    "check:toolkit": "pnpm --dir apps/docs exec tsc --ignoreConfig --noEmit --strict --module esnext --target es2024 --moduleResolution bundler --allowImportingTsExtensions --typeRoots ../../node_modules/.pnpm/node_modules/@types --types node ../../scripts/discoverability/index.ts",
+    "verify": "pnpm test && pnpm check:toolkit && pnpm check && pnpm build && node scripts/check-site.mjs"
   },
   "devDependencies": {
     "nx": "24.1.1"

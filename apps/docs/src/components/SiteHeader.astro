@@ -3,11 +3,13 @@ import ThemeSelect from '@astrojs/starlight/components/ThemeSelect.astro';
 import SiteTitle from './SiteTitle.astro';
 import LanguageSelect from './LanguageSelect.astro';
 import { language, localPath } from '../i18n/languages';
+import { format } from '../i18n/format';
 import { siteText } from '../i18n/site';
 const lang = language(Astro.url.pathname);
 const t = siteText(lang);
 const url = (path: string) => localPath(path, lang);
 ---
+<a class="skip" href="#main">{format[lang].skip}</a>
 <header>
   <SiteTitle />
   <nav aria-label={t('Main')}>
@@ -23,6 +25,8 @@ const url = (path: string) => localPath(path, lang);
   <a class="revision" href={url('/spec/v0.1/')}><span>{t('Draft')}</span><span>v0.1</span></a>
 </header>
 <style>
+  .skip { position: absolute; left: 1rem; top: -10rem; padding: 1rem; background: var(--paper); z-index: 20; }
+  .skip:focus { top: 1rem; }
   header, nav, .revision { display: flex; align-items: center; }
   .preferences { display: flex; align-items: center; gap: 1.5rem; }
   .preferences :global(.sr-only) { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); }

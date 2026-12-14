@@ -23,14 +23,11 @@ const url = (path: string) => localPath(path, lang);
     <LanguageHead />
     <ThemeProvider />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Playground — DotTape</title>
-    <meta name="description" content={t('Open a .tape file locally. Check its structure, side durations, audio hashes and signatures against the experimental v0.1 profile.')} />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <link rel="canonical" href={new URL(Astro.url.pathname, Astro.site)} />
   </head>
   <body>
     <SiteHeader />
-    <main>
+    <main id="main" tabindex="-1">
       <div class="intro">
         <div>
           <h1>Playground</h1>

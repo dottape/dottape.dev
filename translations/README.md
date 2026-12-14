@@ -4,4 +4,6 @@ English is the source language. Only the Markdown in `spec/` defines the normati
 
 Mirror the page slugs from `apps/docs/content.mjs` under each language directory. Keep root-relative page links in Markdown so the static build can localize them. The examples page uses MDX in the website content collection and imports the original fixtures. The site translates its own interface, never the artist’s lyrics, titles, credits, artwork or the contents of a signed file.
 
-English keeps the existing URLs. Italian, French and Spanish use `/it/`, `/fr/` and `/es/`. A language prefix always wins. On unprefixed pages the browser reads the saved manual choice, then checks the browser's ordered languages, including regional variants. English is the fallback. Without JavaScript each URL serves its static language directly.
+English keeps the existing URLs. Italian, French and Spanish use `/it/`, `/fr/` and `/es/`. Each URL serves its own language even when the browser prefers a different one. The language switch links equivalent pages, with native links when scripting is off. Explicit legacy language queries still work. Only the shared error document needs a fallback to saved or browser preferences.
+
+Keep glossary entries in the same order as the English source. The build aligns each translated term with the English fragment identifier. Check the mapping when inserting, moving or renaming terms. Preserve DT identifiers verbatim.

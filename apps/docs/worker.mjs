@@ -5,9 +5,11 @@ function prefersMarkdown(accept) {
   const weights = new Map();
   for (const range of accept.toLowerCase().split(',')) {
     const [type, ...params] = range.split(';').map(part => part.trim());
-    const q = params.find(part => part.startsWith('q='));
-    const weight = q === undefined ? 1 : Number(q.slice(2));
-    if (weight >= 0 && weight <= 1) weights.set(type, weight);
+    const q = params.find(part => /^q\s*=/.test(part));
+    const value = q?.split('=')[1].trim() ?? '1';
+    if (/^(?:0(?:\.\d{0,3})?|1(?:\.0{0,3})?)$/.test(value)) {
+      weights.set(type, Math.max(weights.get(type) ?? 0, Number(value)));
+    }
   }
   const markdown = weights.get('text/markdown') ?? 0;
   const html = weights.get('text/html') ?? weights.get('text/*') ?? weights.get('*/*') ?? 0;
@@ -31,6 +33,9 @@ export default {
 
     const response = new Response(asset.body, asset);
     response.headers.append('Vary', 'Accept');
+    if (url.origin !== 'https://dottape.dev' || response.status >= 400) {
+      response.headers.set('X-Robots-Tag', 'noindex, nofollow');
+    }
     return response;
   },
 };

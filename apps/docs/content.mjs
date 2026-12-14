@@ -1,19 +1,15 @@
 import { mkdirSync, readFileSync, readdirSync, unlinkSync, writeFileSync } from 'node:fs';
-import { dirname, join, relative } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { basename, dirname, join, relative, resolve } from 'node:path';
+import { docDescription } from './src/i18n/descriptions.ts';
+import { codes } from './src/i18n/languages.ts';
 import { localDrawing } from './artwork.mjs';
 import { renderFigures } from './figures.mjs';
 import { unstreamText } from './src/i18n/unstream.ts';
 
-const root = fileURLToPath(new URL('../../', import.meta.url));
+// Astro bundles this module into a temporary directory during static rendering.
+const root = resolve(process.cwd(), basename(process.cwd()) === 'docs' && basename(dirname(process.cwd())) === 'apps' ? '../..' : '.');
 const drawings = join(root, 'apps/docs/public/drawings');
 const generated = join(root, 'apps/docs/src/content/docs/generated');
-
-const descriptions = {
-  it: 'DotTape è un formato aperto per album originali e mixtape su due lati di durata limitata.',
-  fr: 'DotTape est un format ouvert pour albums originaux et mixtapes sur deux faces de durée limitée.',
-  es: 'DotTape es un formato abierto para álbumes originales y mixtapes con dos caras de duración limitada.',
-};
 
 // Only explicitly selected public sources enter the build.
 export const pages = {
@@ -41,6 +37,45 @@ export const pages = {
   'open-questions': 'docs/open-questions.md',
 };
 
+export function publicSource(slug, lang) {
+  if (!Object.hasOwn(pages, slug) || !codes.includes(lang)) throw new Error('Unknown public document');
+  const path = lang === 'en' ? pages[slug] : 'translations/' + lang + '/' + slug + '.md';
+  return readFileSync(join(root, path), 'utf8');
+}
+
+function termAnchor(name) {
+  return 'term-' + name.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/-$/, '');
+}
+
+// All translations follow the English glossary order. Keep citations language-independent.
+export function glossaryTerms(lang) {
+  const pattern = /^- \*\*([^*\n]+)\*\* — (.+)$/gm;
+  const canonical = [...publicSource('glossary', 'en').matchAll(pattern)];
+  const entries = lang === 'en' ? canonical : [...publicSource('glossary', lang).matchAll(pattern)];
+  if (entries.length !== canonical.length) throw new Error('Review glossary alignment for ' + lang);
+  return entries.map(([, name, description], i) => ({
+    anchor: termAnchor(canonical[i][1]), name, description: description.replaceAll('`', ''),
+  }));
+}
+
+export function documentPage(slug, lang) {
+  let markdown = publicSource(slug, lang);
+  if (lang !== 'en') {
+    markdown = markdown.replaceAll('](/', '](/' + lang + '/')
+      .replaceAll('](https://dottape.dev/spec/v0.1/)', '](/spec/v0.1/?lang=en)');
+  }
+  // Fragment links belong to the presentation, never the canonical draft.
+  if (slug === 'spec/v0.1' || slug === 'glossary') {
+    const terms = slug === 'glossary' ? new Map(glossaryTerms(lang).map(term => [term.name, term.anchor])) : undefined;
+    markdown = markdown.replace(/^- \*\*([^*\n]+)\*\*/gm, (line, label) => {
+      const id = terms ? terms.get(label) : label.match(/^DT-\d+/)?.[0];
+      if (!id) return line;
+      return '- <a id="' + id + '" href="#' + id + '">**' + label + '**</a>';
+    });
+  }
+  return renderPage(externalLinks(markdown, lang), docDescription(slug, lang));
+}
+
 export function renderPage(source, description) {
   const match = /^# (.+)\n\n([\s\S]+)$/.exec(source);
   if (!match) throw new Error('Public Markdown needs a first-line H1 followed by a blank line.');
@@ -64,22 +99,16 @@ export function syncPages() {
     sheets.set(name, svg);
   }
   const existing = new Set(readdirSync(generated, { recursive: true }).filter(f => f.endsWith('.md')));
-  for (const lang of ['en', 'it', 'fr', 'es']) {
+  for (const lang of codes) {
     const prefix = lang === 'en' ? '' : lang + '/';
     if (prefix) {
       const cassette = readFileSync(join(root, 'apps/docs/public/cassette.svg'), 'utf8');
       emit('cassette-' + lang + '.svg', localDrawing(cassette, lang));
     }
-    for (const [slug, source] of Object.entries(pages)) {
+    for (const slug of Object.keys(pages)) {
       const name = prefix + slug + '.md';
-      const path = join(root, prefix ? 'translations/' + name : source);
       const target = join(generated, name);
-      let markdown = readFileSync(path, 'utf8');
-      if (prefix) {
-        markdown = markdown.replaceAll('](/', '](/' + prefix)
-          .replaceAll('](https://dottape.dev/spec/v0.1/)', '](/spec/v0.1/?lang=en)');
-      }
-      const page = renderPage(externalLinks(markdown, lang), descriptions[lang]);
+      const page = documentPage(slug, lang);
       const output = renderFigures(page, emit, lang);
       if (!existing.delete(name) || readFileSync(target, 'utf8') !== output) {
         mkdirSync(dirname(target), { recursive: true });

@@ -1,13 +1,38 @@
 ---
 import { codes, language, localPath, markdownPath } from '../i18n/languages';
+import { metadata, type Overrides } from '../metadata';
+interface Props extends Overrides { isError?: boolean }
 const path = Astro.url.pathname;
-const { isDoc = false, isError = false } = Astro.props;
+const { isError, ...overrides } = Astro.props;
+const data = metadata(path, Astro.site!, overrides);
+const hidden = isError || import.meta.env.DEV || import.meta.env.DOTTAPE_PREVIEW === '1';
+const locales = { en: 'en_US', it: 'it_IT', fr: 'fr_FR', es: 'es_ES' };
 ---
-{!isError && <link rel="help" type="text/plain" href="/llms.txt" title="DotTape documentation for agents" />}
-{!isError && <link rel="alternate" type="text/markdown" href={markdownPath(path)} />}
-{!isDoc && !isError && codes.map(code => (
-  <link rel="alternate" hreflang={code} href={new URL(localPath(path, code), Astro.site)} />
-))}
+<meta name="robots" content={hidden ? 'noindex, nofollow' : 'index, follow, max-image-preview:large'} />
+{!isError && <>
+  <title>{data.title}</title>
+  <meta name="description" content={data.description} />
+  {overrides.author && <meta name="author" content={overrides.author} />}
+  <link rel="canonical" href={data.url} />
+  <link rel="help" type="text/plain" href="/llms.txt" title="DotTape documentation for agents" />
+  <link rel="alternate" type="text/markdown" href={markdownPath(path)} />
+  {codes.map(code => <link rel="alternate" hreflang={code} href={new URL(localPath(path, code), Astro.site)} />)}
+  <link rel="alternate" hreflang="x-default" href={new URL(localPath(path, 'en'), Astro.site)} />
+  <meta property="og:site_name" content="DotTape" />
+  <meta property="og:type" content={data.technical ? 'article' : 'website'} />
+  <meta property="og:locale" content={locales[data.lang]} />
+  <meta property="og:url" content={data.url} />
+  <meta property="og:title" content={data.title} />
+  <meta property="og:description" content={data.description} />
+  <meta property="og:image" content={data.image} />
+  <meta property="og:image:alt" content={data.imageAlt} />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content={data.title} />
+  <meta name="twitter:description" content={data.description} />
+  <meta name="twitter:image" content={data.image} />
+  <meta name="twitter:image:alt" content={data.imageAlt} />
+  <script type="application/ld+json" is:inline set:html={data.json} />
+</>}
 {language(path) === 'en' && <script is:inline data-codes={codes.join(',')} data-error={String(isError)}>
   (() => {
     const script = document.currentScript;
@@ -30,7 +55,7 @@ const { isDoc = false, isError = false } = Astro.props;
       try { localStorage.setItem('dottape.language', forced); } catch {}
       history.replaceState(history.state, '', url);
     }
-    if (choice !== 'en' && !explicit) {
+    if (codes.includes(forced) && choice !== 'en' && !explicit) {
       url.pathname = '/' + choice + url.pathname;
       location.replace(url);
     }
