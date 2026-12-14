@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
-import { pages, renderPage } from '../apps/docs/content.mjs';
+import { externalLinks, pages, renderPage } from '../apps/docs/content.mjs';
 import { renderFigures } from '../apps/docs/figures.mjs';
 
 const dist = 'apps/docs/dist';
@@ -13,16 +13,21 @@ const html = new Map(readdirSync(dist, { recursive: true })
 const agentIndex = read(join(dist, 'llms.txt'));
 const fullText = read(join(dist, 'llms-full.txt'));
 const sitemap = read(join(dist, 'sitemap-0.xml'));
-assert.ok(read(join(dist, 'robots.txt')).includes('Sitemap: ' + origin + '/sitemap-index.xml'));
+const robots = read(join(dist, 'robots.txt'));
+const signal = 'Content-Signal: ai-train=yes, search=yes, ai-input=yes';
+assert.ok(robots.includes('User-agent: *\n' + signal + '\nAllow: /'));
+assert.ok(robots.includes('Sitemap: ' + origin + '/sitemap-index.xml'));
+assert.ok(read(join(dist, '_headers')).includes('/*\n  ' + signal));
 assert.ok(read(join(dist, 'sitemap-index.xml')).includes(origin + '/sitemap-0.xml'));
 assert.match(read(join(dist, '_headers')), /\/markdown\/\*\s+Content-Type: text\/markdown/);
+assert.match(read(join(dist, '_headers')), /\/_astro\/\*\.tape\s+Access-Control-Allow-Origin: https:\/\/unstream\.app\s+Content-Type: application\/octet-stream/);
 assert.match(agentIndex, /^# DotTape\n\n> /);
 assert.equal(read(join(dist, 'markdown/spec/v0.1.md')), read(pages['spec/v0.1']));
 const documents = new Map([['llms.txt', agentIndex], ['llms-full.txt', fullText]]);
 
 for (const [slug, source] of Object.entries(pages)) {
   const generated = read(`apps/docs/src/content/docs/generated/${slug}.md`);
-  const expected = renderFigures(renderPage(read(source)), (name, svg) => {
+  const expected = renderFigures(renderPage(externalLinks(read(source), 'en')), (name, svg) => {
     assert.equal(read(join(dist, 'drawings', name)), svg, name);
     assert.doesNotMatch(svg, /@import|<script|<foreignObject|href="https?:/i, name);
     assert.ok(html.get(slug + '/index.html').includes('/drawings/' + name), name);
@@ -56,6 +61,32 @@ for (const token of ['minimal.json', 'at-capacity.json', 'side-overflow.json', '
 for (const lang of ['en', 'it', 'fr', 'es']) {
   const prefix = lang === 'en' ? '' : lang + '/';
   const home = html.get(prefix + 'index.html');
+  assert.ok(home.includes('/unstream-wordmark.png'), prefix);
+  assert.ok(home.includes('href="https://unstream.app/?tape=demo"'), prefix);
+  for (const slug of ['', 'examples/', 'playground/']) {
+    const file = prefix + slug + 'index.html';
+    const frames = html.get(file).match(/<iframe data-unstream [^>]+>/g);
+    assert.equal(frames?.length, 1, file);
+    const frame = frames[0];
+    const attribute = slug === 'playground/' ? 'data-player-url' : 'src';
+    const url = new URL(frame.match(new RegExp(attribute + '="([^"]+)"'))[1].replaceAll('&amp;', '&'));
+    assert.equal(url.origin + url.pathname, 'https://unstream.app/embed/v1/', file);
+    assert.equal(url.searchParams.get('lang'), lang, file);
+    assert.equal(url.searchParams.get('skin'), 'blueprint');
+    assert.equal(url.searchParams.get('theme'), 'auto');
+    assert.match(frame, /title="[^"]+"/);
+    assert.match(frame, /referrerpolicy="no-referrer"/);
+    if (slug === 'examples/') {
+      assert.equal(url.searchParams.get('src'), origin + illustrated[1]);
+      assert.equal(url.searchParams.has('tape'), false);
+      assert.match(frame, /height="360"/);
+    } else {
+      assert.equal(url.searchParams.get('tape'), 'demo');
+      assert.match(frame, /height="480"/);
+    }
+    if (!slug) assert.match(frame, /loading="lazy"/);
+    if (slug === 'playground/') assert.doesNotMatch(frame, / src=/);
+  }
   for (const slug of ['artists', 'curators', 'listeners']) {
     assert.ok(home.includes(`href="/${prefix}${slug}/"`), `Missing ${slug} link on ${lang} home`);
   }
@@ -74,17 +105,26 @@ for (const lang of ['en', 'it', 'fr', 'es']) {
       `href="/${prefix}governance/"`, 'href="https://github.com/dottape/dottape.dev"']) {
       assert.ok(footer.includes(token), `${file} footer missing ${token}`);
     }
+    const path = `markdown/${prefix}${slug || 'index'}.md`;
+    assert.ok(page.includes(`type="text/markdown" href="/${path}"`), file);
+    const markdown = read(join(dist, path));
+    documents.set(path, markdown);
+    assert.match(markdown, /^# .+\n\n/, path);
+    if (!prefix) {
+      assert.ok(agentIndex.includes(`](${origin}/${path})`), path);
+      assert.ok(fullText.includes(markdown.trimEnd()), path);
+    }
     if (slug in pages) {
-      const path = `markdown/${prefix}${slug}.md`;
-      assert.ok(page.includes(`type="text/markdown" href="/${path}"`), file);
-      const markdown = read(join(dist, path));
       const source = read(prefix ? `translations/${prefix}${slug}.md` : pages[slug]);
       assert.equal(markdown.split('\n')[0], source.split('\n')[0], path);
-      if (!prefix) {
-        assert.ok(agentIndex.includes(`](${origin}/${path})`), path);
-        assert.ok(fullText.includes(markdown.trimEnd()), path);
-      }
-      documents.set(path, markdown);
+    } else if (slug === 'examples') {
+      assert.doesNotMatch(markdown, /^import |<Code |<Unstream |<a href=|\bundefined\b/m, path);
+      const blocks = [...markdown.matchAll(/```json\n([\s\S]*?)\n```/g)];
+      assert.equal(blocks.length, 7, path);
+      for (const [, json] of blocks) JSON.parse(json);
+      for (const url of [download[1], illustrated[1]]) assert.ok(markdown.includes(origin + url), path);
+    } else {
+      assert.ok(markdown.includes(`](${origin}/${prefix}spec/v0.1/)`), path);
     }
     if (slug && slug !== 'playground') {
       const entry = slug === 'examples' ? `apps/docs/src/content/docs/${prefix}examples.mdx`
@@ -117,6 +157,10 @@ for (const [file, markdown] of documents) {
 
 let count = 0;
 for (const [file, page] of html) {
+  for (const [link] of page.matchAll(/<a\b[^>]*href="https:\/\/unstream\.app\/[^>]+>/g)) {
+    assert.match(link, /target="_blank"/, file);
+    assert.match(link, /rel="noopener noreferrer"/, file);
+  }
   assert.doesNotMatch(page, /<a\b[^>]*\bhref="[^"]*\.svg(?:[?#][^"]*)?"/i, file);
   const base = new URL(file.replace(/index\.html$/, ''), origin);
   for (const [, href] of page.matchAll(/\s(?:href|src)="([^"]+)"/g)) {

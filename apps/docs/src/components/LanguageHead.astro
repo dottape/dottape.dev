@@ -1,11 +1,10 @@
 ---
-import { codes, language, localPath } from '../i18n/languages';
+import { codes, language, localPath, markdownPath } from '../i18n/languages';
 const path = Astro.url.pathname;
 const { isDoc = false, isError = false } = Astro.props;
-const markdown = isDoc && !isError && !path.endsWith('/examples/');
 ---
 {!isError && <link rel="help" type="text/plain" href="/llms.txt" title="DotTape documentation for agents" />}
-{markdown && <link rel="alternate" type="text/markdown" href={`/markdown${path.replace(/\/$/, '')}.md`} />}
+{!isError && <link rel="alternate" type="text/markdown" href={markdownPath(path)} />}
 {!isDoc && !isError && codes.map(code => (
   <link rel="alternate" hreflang={code} href={new URL(localPath(path, code), Astro.site)} />
 ))}

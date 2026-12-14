@@ -12,8 +12,6 @@ export const GET: APIRoute = async ({ site }) => {
 ## Documentation
 
 ${list(false)}
-- [Examples and conformance fixtures](${site}examples/)
-- [Local file inspector](${site}playground/)
 - [Complete English Markdown collection](${site}llms-full.txt)
 
 ## Design review

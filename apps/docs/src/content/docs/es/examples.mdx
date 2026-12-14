@@ -3,6 +3,7 @@ title: Ejemplo y casos de prueba
 description: Examina un archivo .tape de dos caras, sus firmas de autor y una propuesta de NFT. Después prueba un exceso de un milisegundo.
 ---
 
+import Unstream from '../../../components/Unstream.astro';
 import { Code } from '@astrojs/starlight/components';
 import example from '../../../../../../examples/minimal.json?raw';
 import equality from '../../../../../../conformance/v0.1/at-capacity.json?raw';
@@ -46,6 +47,10 @@ La dirección nula del contrato impide deliberadamente que el ejemplo identifiqu
 [Abre la edición ilustrada](/es/playground/?example=illustrated) para desplegar la portada, ampliar las etiquetas y recorrer las seis páginas del libreto. Lee *Low Water* en la segunda página y el agradecimiento en la tercera. La frase sobre Jo cambia el significado de la luz de la portada.
 
 <a href={illustrated} download="harbour-lights-illustrated.tape">Descargar el archivo .tape ilustrado</a>
+
+[Escucha con Unstream](/es/listen/) o abre el casete descargado en otro reproductor compatible.
+
+<Unstream illustrated={illustrated} />
 
 En **Edición**, el entorno de pruebas coloca cada etiqueta en el dibujo del casete de la página de inicio. Cambia de cara en **Vista previa de audio** para darle la vuelta al casete. Si no tiene etiquetas, la portada aparece entre las bobinas.
 

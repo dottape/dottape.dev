@@ -1,6 +1,7 @@
 ---
 import { language, localPath } from '../i18n/languages';
 import { siteText } from '../i18n/site';
+import { unstreamText } from '../i18n/unstream';
 
 const lang = language(Astro.url.pathname);
 const t = siteText(lang);
@@ -8,6 +9,7 @@ const t = siteText(lang);
 <footer class="site-footer">
   <span lang="en">Made with love for music</span>
   <nav aria-label={t('Project')}>
+    <a href={localPath('/listen/', lang)}>{unstreamText(lang).listen} · Unstream</a>
     <a href={localPath('/contributors/', lang)}>{t('Contributors')}</a>
     <a href={localPath('/governance/', lang)}>{t('Governance')}</a>
     <a href="https://github.com/dottape/dottape.dev">GitHub <span aria-hidden="true">↗</span></a>

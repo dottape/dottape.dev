@@ -2,6 +2,7 @@
 title: Exemple et cas de test
 description: Examinez une archive .tape à deux faces, ses signatures d’auteurs et un NFT proposé, puis testez un dépassement d’une milliseconde.
 ---
+import Unstream from '../../../components/Unstream.astro';
 import { Code } from '@astrojs/starlight/components';
 import example from '../../../../../../examples/minimal.json?raw';
 import equality from '../../../../../../conformance/v0.1/at-capacity.json?raw';
@@ -45,6 +46,10 @@ L’adresse nulle du contrat empêche délibérément cet exemple de désigner u
 [Ouvrez l’édition illustrée](/fr/playground/?example=illustrated) pour déplier la jaquette, agrandir chaque étiquette et feuilleter les six pages du livret. Lisez *Low Water* en page deux et les remerciements en page trois. La phrase sur Jo change le sens de la lumière sur la couverture.
 
 <a href={illustrated} download="harbour-lights-illustrated.tape">Télécharger le fichier .tape illustré</a>
+
+[Écoutez avec Unstream](/fr/listen/) ou ouvrez la cassette téléchargée dans un autre lecteur compatible.
+
+<Unstream illustrated={illustrated} />
 
 Dans **Édition**, le Playground applique chaque étiquette sur le dessin de cassette de la page d’accueil. Changez de face dans **Aperçu audio** pour retourner la cassette. Sans étiquettes, la couverture apparaît entre les bobines.
 

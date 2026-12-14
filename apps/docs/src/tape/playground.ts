@@ -1,4 +1,5 @@
 import { diagnostic } from '../i18n/diagnostics';
+import { connectPlayer } from '../unstream';
 import { locale, t } from '../i18n/current';
 import type { Inspection } from './inspect.worker';
 import type { Manifest } from './manifest';
@@ -16,6 +17,8 @@ let worker: Worker | undefined;
 let request: AbortController | undefined;
 let current: Inspection | undefined;
 let controls: { destroy(): void; pause(): void } | undefined;
+const unstream = connectPlayer(document.querySelector<HTMLIFrameElement>('iframe[data-unstream]')!, () => controls?.pause());
+get('play').addEventListener('click', unstream.pause);
 
 function element(tag: string, value: string) {
   const node = document.createElement(tag);
@@ -103,6 +106,7 @@ function fail(message: string) {
 }
 
 async function inspect(file?: File, illustrated = false) {
+  unstream.select();
   worker?.terminate();
   request?.abort();
   const controller = request = new AbortController();
@@ -130,7 +134,10 @@ async function inspect(file?: File, illustrated = false) {
       job.terminate();
       if (controller.signal.aborted) return;
       if ('error' in data) fail(diagnostic(data.error, locale));
-      else show(data, !file);
+      else {
+        show(data, !file);
+        unstream.select(source);
+      }
     };
     job.onerror = () => {
       job.terminate();
@@ -145,6 +152,7 @@ async function inspect(file?: File, illustrated = false) {
 // Playback is an optional diagnostic. Neither validation nor inspection loads Web Audio.
 preview.ontoggle = async () => {
   if (!preview.open) return controls?.pause();
+  unstream.pause();
   const result = current;
   if (!result || controls) return;
   get('play-error').textContent = '';
@@ -180,5 +188,8 @@ window.addEventListener('drop', (event) => {
   const file = event.dataTransfer?.files[0];
   if (file) void inspect(file);
 });
-window.addEventListener('pagehide', () => controls?.pause());
+window.addEventListener('pagehide', () => {
+  controls?.pause();
+  unstream.pause();
+});
 void inspect(undefined, new URLSearchParams(location.search).get('example') === 'illustrated');

@@ -12,6 +12,8 @@ Store the draft at `spec/v0.1/index.md`. Keep explanatory documents in `docs/` a
 
 Use mise for the local toolchain, pnpm for the workspace and Nx for tasks. The Astro and Starlight application lives in `apps/docs/`. Build a static site for Cloudflare Workers Static Assets. A server runtime, credentials and a network connection to a music service are unnecessary to read the built pages locally.
 
+The site builds both HTML and Markdown. A small Cloudflare Worker selects the static representation for each page from the HTTP `Accept` header. Browsers receive HTML by default. Direct Markdown links also work on a plain static host.
+
 ## Consequences
 
 The website can be replaced without editing the specification. Build inputs include the standalone documents and fixture files. New public pages need an explicit route, navigation entry and a build check. Generated Markdown and static assets are disposable.

@@ -6,6 +6,7 @@ import { language, localPath } from '../i18n/languages';
 import { playgroundText } from '../i18n/playground';
 import SiteHeader from '../components/SiteHeader.astro';
 import SiteFooter from '../components/SiteFooter.astro';
+import Listen from '../components/Listen.astro';
 import EditionCassette from '../components/EditionCassette.astro';
 import example from '../../../../examples/harbour-lights/harbour-lights.tape?url&no-inline';
 import illustrated from '../../../../examples/harbour-lights-illustrated/harbour-lights-illustrated.tape?url&no-inline';
@@ -144,6 +145,7 @@ const url = (path: string) => localPath(path, lang);
         <a href={illustrated} download="harbour-lights-illustrated.tape" id="download-design">{t('Download illustrated tape ↓')}</a>
         <a href={url('/examples/')}>{t('Example & fixtures ↗')}</a>
       </div>
+      <Listen playground />
     </main>
     <SiteFooter />
     <script>

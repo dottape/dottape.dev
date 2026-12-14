@@ -1,5 +1,10 @@
 import { pages } from '../content.mjs';
+import { examplesMarkdown } from './agent-examples';
+import { home } from './i18n/home';
 import { codes, localPath, type Language } from './i18n/languages';
+import { playgroundText } from './i18n/playground';
+import { siteText } from './i18n/site';
+import { unstreamText } from './i18n/unstream';
 
 // Only entries in the site's public page registry receive routes. The raw
 // sources retain Mermaid, headings and code blocks without Starlight markup.
@@ -7,16 +12,55 @@ const sources = import.meta.glob<string>(
   ['../../../docs/**/*.md', '../../../spec/**/*.md', '../../../translations/**/*.md'],
   { query: '?raw', import: 'default' }
 );
-export const slugs = Object.keys(pages) as (keyof typeof pages)[];
+const slugs = Object.keys(pages) as (keyof typeof pages)[];
+const routes = [...slugs, 'examples', 'playground', 'index'] as const;
 
 export function documents() {
-  return codes.flatMap(lang => slugs.map(slug => ({
+  return codes.flatMap(lang => routes.map(slug => ({
     params: { document: localPath('/' + slug, lang).slice(1) },
     props: { lang, slug },
   })));
 }
 
-export async function markdown(site: URL, slug: keyof typeof pages, lang: Language) {
+export async function markdown(site: URL, slug: typeof routes[number], lang: Language) {
+  const link = (label: string, path: string) => `[${label}](${new URL(localPath(path, lang), site)})`;
+  const player = unstreamText(lang);
+  if (slug === 'examples') return examplesMarkdown(site, lang);
+  if (slug === 'index') {
+    const t = siteText(lang);
+    const copy = home[lang];
+    return [
+      '# DotTape', t('DotTape is an open music format for albums and mixtapes. Choose each song with care. Hear how the story unfolds across two sides.'),
+      copy.summary, copy.motivation,
+      player.official, player.invitation, `[${player.open}](https://unstream.app/?tape=demo)`,
+      '## ' + copy.audience, copy.purpose,
+      ...Object.entries(copy.roles).map(([role, [title, body]]) => '### ' + link(title, '/' + role + '/') + '\n\n' + body),
+      '## ' + t('One story.') + ' ' + t('Two sides.'), copy.sides, copy.departure, copy.reply,
+      '## ' + player.title, player.intro, link(player.guide, '/listen/'),
+      '## ' + copy.independence, copy.portability,
+      '## ' + t('Document index'),
+      [
+        link(t('Specification'), '/spec/v0.1/'), link(t('Manifesto'), '/manifesto/'),
+        link(t('Domain model'), '/domain-model/'), link(t('Example & fixtures'), '/examples/'),
+        link(t('Decision register'), '/decisions/'), link('Playground', '/playground/'),
+        `[llms.txt](${site}llms.txt)`,
+      ].map(item => '- ' + item).join('\n'),
+    ].join('\n\n') + '\n';
+  }
+  if (slug === 'playground') {
+    const t = playgroundText(lang);
+    return [
+      '# Playground',
+      t('Open a .tape file locally. Check its structure, side durations, audio hashes and signatures against the experimental v0.1 profile.'),
+      t('Drop a file anywhere · Local only · 256 MiB max'), t('Enable JavaScript to inspect files in this browser.'),
+      link(t('Base example'), '/playground/'), link(t('Illustrated example'), '/playground/?example=illustrated'),
+      link(t('v0.1 specification'), '/spec/v0.1/'),
+      '## ' + t('Audio preview'), t('Only preview material you have permission to play.'),
+      t('Each side starts with a one-second tone. After a flip, rewind to zero to hear it.'),
+      t('Position is saved locally. Turning the tape keeps the head in place.'),
+      '## ' + player.player, player.choice, link(player.guide, '/listen/'),
+    ].join('\n\n') + '\n';
+  }
   const source = lang === 'en' ? pages[slug] : `translations/${lang}/${slug}.md`;
   const text = await sources['../../../' + source]();
   const suffix = lang === 'en' ? '' : '-' + lang;
@@ -26,7 +70,7 @@ export async function markdown(site: URL, slug: keyof typeof pages, lang: Langua
 }
 
 export async function englishDocuments(site: URL) {
-  return Promise.all(slugs.map(async slug => {
+  return Promise.all(routes.map(async slug => {
     const body = await markdown(site, slug, 'en');
     const title = body.split('\n', 1)[0].slice(2);
     return { slug, body, link: `[${title}](${site}markdown/${slug}.md)` };
@@ -37,4 +81,6 @@ export const introduction = `# DotTape
 
 > DotTape is an independent open standard for digital cassettes. Artists and curators tell stories across two finite sides.
 
-The English v0.1 specification is the canonical working draft. Translations are informative. The decision register distinguishes adopted rules from proposals. Examples and RFCs do not define additional requirements.`;
+The English v0.1 specification is the canonical working draft. Translations are informative. The decision register distinguishes adopted rules from proposals. Examples and RFCs do not define additional requirements.
+
+An experimental v0.1 \`.tape\` file is a ZIP32 archive with uncompressed entries. Its root \`manifest.json\` describes the two sides. The examples include a complete manifest, signatures and timing fixtures for an exact fit and a one-millisecond overrun.`;

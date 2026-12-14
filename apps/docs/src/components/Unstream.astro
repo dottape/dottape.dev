@@ -1,0 +1,73 @@
+---
+import { language } from '../i18n/languages';
+import { unstreamText } from '../i18n/unstream';
+
+interface Props {
+  illustrated?: string;
+  playground?: boolean;
+}
+const { illustrated, playground } = Astro.props;
+const lang = language(Astro.url.pathname);
+const text = unstreamText(lang);
+const local = import.meta.env.DEV && Astro.url.origin === 'http://127.0.0.1:4322';
+const origin = local ? 'http://127.0.0.1:4321' : 'https://unstream.app';
+const source = new URLSearchParams();
+// Vite's development asset URL contains an absolute filesystem path.
+// Only the approved local preview may use the isolated development fixture.
+if (illustrated && import.meta.env.PROD) {
+  const asset = new URL(illustrated, Astro.site);
+  if (!/^https:\/\/dottape\.dev\/_astro\/harbour-lights-illustrated\.[\w-]+\.tape$/.test(asset.href)) {
+    throw new Error('Expected the public illustrated Harbour Lights archive.');
+  }
+  source.set('src', asset.href);
+} else if (illustrated && local) {
+  source.set('src', 'http://127.0.0.1:4322/harbour-lights-illustrated.tape');
+} else source.set('tape', 'demo');
+const fallback = 'https://unstream.app/?' + (local ? 'tape=demo' : source);
+const params = new URLSearchParams(source);
+params.set('layout', illustrated ? 'compact' : 'full');
+params.set('skin', 'blueprint');
+params.set('theme', 'auto');
+params.set('lang', lang);
+const url = origin + '/embed/v1/?' + params;
+const title = playground ? text.player : text.player + ' — ' + (source.has('src') ? 'Harbour Lights' : 'On the way home');
+---
+<div class="unstream not-content">
+  <iframe data-unstream data-player-url={playground ? url : undefined}
+    src={playground ? undefined : url} title={title} width="100%" height={illustrated ? 360 : 480}
+    loading={playground ? 'eager' : 'lazy'} allow="fullscreen" referrerpolicy="no-referrer"></iframe>
+  <a href={fallback} target="_blank" rel="noopener noreferrer" aria-label={text.open + ' (' + text.newTab + ')'}>
+    {text.open} <span aria-hidden="true">↗</span>
+  </a>
+</div>
+<script>
+  import { connectPlayer } from '../unstream';
+  for (const frame of document.querySelectorAll<HTMLIFrameElement>('iframe[data-unstream][src]:not([data-player-url])')) {
+    connectPlayer(frame);
+  }
+</script>
+<style>
+  .unstream { min-width: 0; }
+  iframe {
+    box-sizing: border-box;
+    display: block;
+    width: 100%;
+    border: 1px solid currentColor;
+    color: inherit;
+    background: var(--paper, var(--sl-color-bg));
+  }
+  iframe[height="360"] { height: 360px; }
+  a {
+    display: inline-block;
+    font: 500 .85rem/1.5 var(--mono, var(--sl-font-mono));
+    color: inherit;
+    padding: .65rem 0;
+    text-decoration: underline;
+    text-underline-offset: .24em;
+  }
+  a:hover { text-decoration-thickness: 2px; }
+  a:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+  @media (max-width: 370px) {
+    iframe { width: 100vw; margin-inline: calc((100% - 100vw) / 2); border-inline: none; }
+  }
+</style>

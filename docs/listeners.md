@@ -24,4 +24,6 @@ If it’s time to leave halfway through Side A, stop. The player remembers your 
 
 **The record has a running time. You decide how much of your time to give it.**
 
+[Hear both sides of *On the way home* with Unstream](/listen/)
+
 [Read the manifesto](/manifesto/)

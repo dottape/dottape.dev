@@ -1,0 +1,34 @@
+# Listen with Unstream
+
+Unstream is the first official app for listening to `.tape` files. On the demo cassette *On the way home*, four notes on Side A get an answer on Side B. You decide when to turn the tape.
+
+[Open Unstream](https://unstream.app/?tape=demo)
+
+## Hear the reply
+
+The demo opens paused. Press **Play**. When the counter on Side A reaches **00:20**, choose **Flip tape**, then press **Play** again. The head stays in place. On this C30, that puts you at **14:40** on Side B, just in time for the reply.
+
+Try winding in either direction during playback to hear the recording at 6×. From pause, the tape winds silently at 120×. Those speeds are choices in Unstream’s Blueprint player.
+
+## Bring your own tape
+
+Choose **Open .tape** in Unstream or try a [sample cassette](/examples/). The [Playground](/playground/) is DotTape’s reference tool for checking files. Its own audio preview works independently of Unstream.
+
+Checking a file keeps it on your device. Only when you choose to listen in Unstream does the Playground pass a copy in memory to the embedded player. Confirm inside the player to let it inspect the tape, then press **Play**. Nothing is uploaded. If you decline, the Playground keeps your file and results. To listen in a separate tab, select the file again.
+
+## Embed the player
+
+The [open specification](/spec/v0.1/) lets anyone build a compatible player, editor or validator. The hosted Unstream player has its own rules. In production, only `https://dottape.dev` and `https://unstream.app` can embed or control it.
+
+The compact player needs no JavaScript on the host page. Allow at least 320 pixels of width and keep a direct link available if the frame is blocked.
+
+```html
+<iframe title="Unstream — On the way home"
+  src="https://unstream.app/embed/v1/?tape=demo&amp;layout=compact&amp;skin=blueprint&amp;theme=auto&amp;lang=en"
+  width="100%" height="360" loading="lazy"
+  allow="fullscreen" referrerpolicy="no-referrer"></iframe>
+```
+
+For optional controls, send `hello` via `postMessage` to exactly `https://unstream.app` on each frame load. Wait for the matching `ready`. Check the sender’s origin, the frame’s `contentWindow`, the `unstream` namespace, numeric version `1` and the request ID. Use `setTheme` to switch between `auto`, `light` and `dark` without reloading. Send `loadFile` only on an explicit user action. The first play requires a gesture inside the player.
+
+[Read the Unstream Embed v1 guide](https://unstream.app/developers/embed/)

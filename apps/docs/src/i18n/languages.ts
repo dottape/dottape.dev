@@ -11,6 +11,11 @@ export function localPath(path: string, lang: Language) {
   return prefix + path.replace(/^\/(it|fr|es)(?=\/)/, '');
 }
 
+export function markdownPath(path: string) {
+  const slug = path === localPath('/', language(path)) ? path + 'index' : path.slice(0, -1);
+  return '/markdown' + slug + '.md';
+}
+
 export function translatedPaths() {
   return codes.filter(lang => lang !== 'en').map(lang => ({ params: { lang } }));
 }

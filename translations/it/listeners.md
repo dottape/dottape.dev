@@ -24,4 +24,6 @@ Se è ora di uscire a metà del lato A, fermati. Il lettore ricorda dove sei arr
 
 **Il disco ha una durata. Il tempo che gli dedichi lo scegli tu.**
 
+[Ascolta i due lati di *On the way home* con Unstream](/listen/)
+
 [Leggi il manifesto](/manifesto/)

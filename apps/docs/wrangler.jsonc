@@ -1,6 +1,7 @@
 {
   "$schema": "./node_modules/wrangler/config-schema.json",
   "name": "dottape-docs",
+  "main": "./worker.mjs",
   "workers_dev": false,
   "preview_urls": false,
   "routes": [
@@ -9,6 +10,8 @@
   "compatibility_date": "2026-12-14",
   "assets": {
     "directory": "./dist",
+    "binding": "ASSETS",
+    "run_worker_first": ["/", "/*/"],
     "html_handling": "force-trailing-slash",
     "not_found_handling": "404-page"
   }

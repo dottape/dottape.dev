@@ -2,6 +2,7 @@
 title: Esempio e casi di prova
 description: Esamina un archivio .tape a due lati, le firme degli autori e una proposta di NFT, poi verifica uno sforamento di un millisecondo.
 ---
+import Unstream from '../../../components/Unstream.astro';
 import { Code } from '@astrojs/starlight/components';
 import example from '../../../../../../examples/minimal.json?raw';
 import equality from '../../../../../../conformance/v0.1/at-capacity.json?raw';
@@ -45,6 +46,10 @@ L’indirizzo nullo del contratto impedisce volutamente a questo esempio di iden
 [Apri l’edizione illustrata](/it/playground/?example=illustrated) per distendere la copertina, ingrandire ciascuna etichetta e sfogliare le sei pagine del libretto. Leggi *Low Water* a pagina due e il ringraziamento a pagina tre. La riga su Jo cambia il significato della luce in copertina.
 
 <a href={illustrated} download="harbour-lights-illustrated.tape">Scarica il file .tape illustrato</a>
+
+[Ascolta con Unstream](/it/listen/) oppure apri la cassetta scaricata in un altro lettore compatibile.
+
+<Unstream illustrated={illustrated} />
 
 In **Edizione** il Playground applica ogni etichetta al disegno della cassetta della pagina iniziale. Cambia lato in **Anteprima audio** per girare la cassetta. Se mancano le etichette, la copertina appare tra le bobine.
 

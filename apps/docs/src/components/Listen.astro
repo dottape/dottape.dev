@@ -1,0 +1,57 @@
+---
+import Unstream from './Unstream.astro';
+import { language, localPath } from '../i18n/languages';
+import { unstreamText } from '../i18n/unstream';
+
+const { playground = false } = Astro.props;
+const lang = language(Astro.url.pathname);
+const text = unstreamText(lang);
+---
+<section class="listen" aria-labelledby="listen">
+  <div>
+    <p class="label">Unstream · v.Blueprint</p>
+    <h2 id="listen">{playground ? text.player : text.title}</h2>
+    <p>{playground ? text.choice : text.intro}</p>
+    {playground && (
+      <div class="transfer">
+        <button id="unstream-send" disabled aria-describedby="unstream-status">{text.send}</button>
+        <p id="unstream-status" role="status">{text.connecting}</p>
+        <button id="unstream-retry" hidden>{text.retry}</button>
+      </div>
+    )}
+    <a href={localPath('/listen/', lang)}>{text.guide} <span aria-hidden="true">→</span></a>
+  </div>
+  <Unstream playground={playground} />
+</section>
+<style>
+  .listen {
+    display: grid;
+    grid-template-columns: minmax(0,39fr) minmax(0,56fr);
+    gap: 5%;
+    padding: clamp(2rem,4vw,4rem) 0 2rem;
+    border-top: 1px solid;
+    align-items: center;
+  }
+  .label, a, button { font: 500 .85rem/1.45 var(--mono); }
+  .label { text-transform: uppercase; letter-spacing: .045em; }
+  .label::before {
+    content: ''; display: inline-block; vertical-align: middle; margin-right: .9rem;
+    width: 2.5rem; height: .85rem;
+    background: repeating-linear-gradient(-55deg,var(--ink) 0 1px,transparent 1px 4px);
+  }
+  .listen h2 {
+    display: block; border: 0; padding: 0; margin: 1.3rem 0 1rem; text-wrap: balance;
+    font: 700 clamp(2rem,3.8vw,3.7rem)/1.02 'Helvetica Neue', Arial, sans-serif;
+    text-transform: none; letter-spacing: -.05em;
+  }
+  p { color: var(--soft); margin: 0; max-width: 36em; text-wrap: pretty; }
+  .transfer { margin-top: 1.5rem; }
+  button { background: var(--ink); color: var(--paper); padding: .8rem 1rem; border: 1px solid var(--ink); }
+  button:disabled { background: var(--subtle); color: var(--soft); border-color: var(--rule); cursor: default; }
+  #unstream-status { margin-block: .7rem; font-size: .925rem; }
+  a { display: inline-block; color: inherit; margin-top: 1.3rem; text-decoration: underline; text-underline-offset: .3em; }
+  a:focus-visible, button:focus-visible { outline: 2px solid var(--ink); outline-offset: 4px; }
+  @media (max-width: 850px) {
+    .listen { grid-template-columns: minmax(0,1fr); gap: 1.5rem; }
+  }
+</style>

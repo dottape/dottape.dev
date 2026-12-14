@@ -3,6 +3,7 @@ import { dirname, join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { localDrawing } from './artwork.mjs';
 import { renderFigures } from './figures.mjs';
+import { unstreamText } from './src/i18n/unstream.ts';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
 const drawings = join(root, 'apps/docs/public/drawings');
@@ -21,6 +22,7 @@ export const pages = {
   artists: 'docs/artists.md',
   curators: 'docs/curators.md',
   listeners: 'docs/listeners.md',
+  listen: 'docs/listen.md',
   principles: 'docs/principles.md',
   glossary: 'docs/glossary.md',
   'domain-model': 'docs/domain-model.md',
@@ -47,6 +49,12 @@ export function renderPage(source, description) {
   return `---\ntitle: ${JSON.stringify(title)}${summary}\n---\n\n${body}`;
 }
 
+// Preserve portable links in the source and Markdown endpoints.
+export function externalLinks(markdown, lang) {
+  return markdown.replace(/^\[([^\]\n]+)\]\((https:\/\/unstream\.app\/(?:\?tape=demo|developers\/embed\/))\)$/gm,
+    (_, label, href) => `<a href="${href}" target="_blank" rel="noopener noreferrer">${label} <span aria-hidden="true">↗</span><span class="sr-only"> (${unstreamText(lang).newTab})</span></a>`);
+}
+
 export function syncPages() {
   mkdirSync(generated, { recursive: true });
   mkdirSync(drawings, { recursive: true });
@@ -71,7 +79,7 @@ export function syncPages() {
         markdown = markdown.replaceAll('](/', '](/' + prefix)
           .replaceAll('](https://dottape.dev/spec/v0.1/)', '](/spec/v0.1/?lang=en)');
       }
-      const page = renderPage(markdown, descriptions[lang]);
+      const page = renderPage(externalLinks(markdown, lang), descriptions[lang]);
       const output = renderFigures(page, emit, lang);
       if (!existing.delete(name) || readFileSync(target, 'utf8') !== output) {
         mkdirSync(dirname(target), { recursive: true });
@@ -91,6 +99,13 @@ export function syncPages() {
 export const contentWatcher = {
   name: 'dottape-markdown',
   configureServer(server) {
+    // Serve only the fixture, never Vite's /@fs/ URL, to the local player.
+    server.middlewares.use((request, response, next) => {
+      if (request.url !== '/harbour-lights-illustrated.tape') return next();
+      response.setHeader('Access-Control-Allow-Origin', 'http://127.0.0.1:4321');
+      response.setHeader('Content-Type', 'application/octet-stream');
+      response.end(readFileSync(join(root, 'examples/harbour-lights-illustrated/harbour-lights-illustrated.tape')));
+    });
     const sources = [...Object.values(pages), 'docs/figures', 'translations', 'apps/docs/public/cassette.svg'];
     server.watcher.add(sources.map(source => join(root, source)));
     server.watcher.on('change', path => {

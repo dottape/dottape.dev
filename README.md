@@ -12,6 +12,12 @@
 
 The public site is available in English, Italian, French and Spanish. The language selector follows the [translation and routing conventions](translations/README.md). Light, dark and automatic themes share one preference across the site.
 
+## Listen to a tape
+
+[Unstream](https://unstream.app/?tape=demo) is the first official app for listening to `.tape` files. Play *On the way home* and turn the tape after twenty seconds to hear the reply. The [listening guide](docs/listen.md) explains how to open a local file and how the embedded player works. Anyone can build another compatible player, editor or validator from the [independent draft](spec/v0.1/index.md).
+
+The website uses the hosted [Unstream Embed v1](https://unstream.app/developers/embed/) in a separate frame. The wordmark is a raster capture of the public Unstream masthead. The player implementation stays on unstream.app. The Playground can still validate a file, inspect it and preview its audio locally if the frame is blocked. Sending a validated tape to the player takes a separate click, followed by confirmation inside the frame. The Playground and player exchange no local paths or listening history.
+
 ## Read the draft
 
 - Start with the [manifesto](docs/manifesto.md) and [design principles](docs/principles.md).
@@ -55,6 +61,12 @@ Open the [local Playground](http://localhost:4321/playground/). Expand **Audio p
 
 See the [toolchain notes](docs/toolchain.md) for verified versions, sources and the MDX compatibility pin. The archive inspection test uses Info-ZIP `unzip` when available. It reports a skip if the executable is missing. Key and metadata tests run directly in Node.
 
+### Check the listening experience
+
+The production player accepts DotTape only at `https://dottape.dev`. For paired development, run the Unstream development server on `http://127.0.0.1:4321` and DotTape with `mise exec -- pnpm --dir apps/docs exec astro dev --host 127.0.0.1 --port 4322`. Open the exact IPv4 address on port 4322. The illustrated example uses a dedicated development URL to keep filesystem paths out of the frame. Other preview origins can use the fallback links.
+
+To test a release build, run local Wrangler as described below, then run `mise exec -- node scripts/unstream-browser.mjs` with `PLAYWRIGHT_MODULE` pointing to an external Playwright installation’s `index.mjs` and its Chromium, Firefox and WebKit binaries installed. The test serves local assets to each browser under the authorized DotTape origin and loads the real Unstream iframe. Use `--live` after deployment to check the published assets instead. Screenshots go to `output/playwright/`.
+
 ## Edit once
 
 The pnpm workspace has one Nx application, `docs`. The specification, examples and conformance cases remain ordinary files with no package or framework dependency. Future schemas and SDKs need their own review before adding projects.
@@ -68,9 +80,11 @@ The pnpm workspace has one Nx application, `docs`. The specification, examples a
 
 Start with [llms.txt](https://dottape.dev/llms.txt) or the [English Markdown collection](https://dottape.dev/llms-full.txt). The [English draft](https://dottape.dev/markdown/spec/v0.1.md) is served directly from the canonical text. Translations are informative. HTML documentation pages advertise their Markdown counterpart through a `text/markdown` alternate link. Site-relative links and diagrams in the sources are resolved when the website is built.
 
+Every public page also has a Markdown version in the same language. On Cloudflare, request the page URL with `Accept: text/markdown` or follow its alternate link on any static host. Browsers receive HTML by default. The [Content Signals](apps/docs/public/robots.txt) allow search indexing, AI training and use as AI input. These signals express preferences and do not enforce access restrictions.
+
 ## Static hosting
 
-[Wrangler configuration](apps/docs/wrangler.jsonc) serves the built assets on `https://dottape.dev` with trailing slashes and a static 404 document. There is no application server or database. The custom domain is the only public route. Deployment is manual and separate from the build.
+[Wrangler configuration](apps/docs/wrangler.jsonc) serves the built assets on `https://dottape.dev` with trailing slashes and a static 404 document. A small Worker selects the representation for page requests. Astro preview serves the static files directly. The custom domain is the only public route. Deployment is manual and separate from the build.
 
 After building, test the Cloudflare routing locally without an account.
 
@@ -78,7 +92,15 @@ After building, test the Cloudflare routing locally without an account.
 mise exec -- pnpm --dir apps/docs exec wrangler dev --local --ip 127.0.0.1 --port 8793
 ```
 
-Open [the local draft](http://127.0.0.1:8793/spec/v0.1/) and try a missing page. Deployment, remote publication and DNS changes require separate authorization.
+In another terminal, compare both versions of the draft and inspect the crawler preferences.
+
+```sh
+curl -i http://127.0.0.1:8793/spec/v0.1/
+curl -i -H 'Accept: text/markdown' http://127.0.0.1:8793/spec/v0.1/
+curl http://127.0.0.1:8793/robots.txt
+```
+
+Deployment, remote publication and DNS changes require separate authorization.
 
 ## Project boundaries
 

@@ -2,6 +2,7 @@
 title: Example and fixtures
 description: Inspect a two-sided .tape archive, its author signatures and a proposed NFT, then test a one-millisecond overrun.
 ---
+import Unstream from '../../components/Unstream.astro';
 import { Code } from '@astrojs/starlight/components';
 import example from '../../../../../examples/minimal.json?raw';
 import equality from '../../../../../conformance/v0.1/at-capacity.json?raw';
@@ -45,6 +46,10 @@ The null contract address deliberately prevents this example from identifying a 
 [Open the illustrated edition](/playground/?example=illustrated) to unfold the cover, enlarge either label and turn the six pages of the booklet. Read *Low Water* on page two and the acknowledgement on page three. The line about Jo changes what the light on the cover means.
 
 <a href={illustrated} download="harbour-lights-illustrated.tape">Download the illustrated .tape file</a>
+
+[Listen with Unstream](/listen/) or open the downloaded tape in another compatible player.
+
+<Unstream illustrated={illustrated} />
 
 In **Edition**, the Playground mounts each label on the cassette drawing from the home page. Switch sides in **Audio preview** to turn the cassette over. If a tape has no labels, the cover appears between the reels.
 

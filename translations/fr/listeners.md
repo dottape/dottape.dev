@@ -24,4 +24,6 @@ Si vous devez partir au milieu de la face A, arrêtez la cassette. Le lecteur ga
 
 **Le disque a sa durée. À vous de choisir le temps que vous lui consacrez.**
 
+[Écoutez les deux faces de *On the way home* avec Unstream](/listen/)
+
 [Lire le manifeste](/manifesto/)

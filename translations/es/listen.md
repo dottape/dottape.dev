@@ -1,0 +1,34 @@
+# Escucha con Unstream
+
+Unstream es la primera aplicación oficial para escuchar archivos `.tape`. En el casete *On the way home*, cuatro notas de la cara A reciben respuesta en la cara B. Tú decides cuándo darle la vuelta a la cinta.
+
+[Abrir Unstream](https://unstream.app/?tape=demo)
+
+## Escucha la respuesta
+
+La demo se abre en pausa. Pulsa **Reproducir**. Cuando el contador de la cara A marque **00:20**, elige **Dar la vuelta** y vuelve a pulsar **Reproducir**. El cabezal sigue en el mismo sitio. En este C30, eso te sitúa en **14:40** de la cara B, justo a tiempo para oír la respuesta.
+
+Mientras escuchas, prueba a avanzar o rebobinar la cinta. Oirás la grabación a 6×. Si lo haces desde la pausa, la cinta se mueve en silencio a 120×. Estas velocidades son propias de la versión Blueprint de Unstream.
+
+## Escucha tu propia cinta
+
+Elige **Abrir .tape** en Unstream o prueba un [casete de ejemplo](/examples/). El [entorno de pruebas](/playground/) es la herramienta de referencia de DotTape para verificar archivos. Su vista previa de audio funciona de forma independiente de Unstream.
+
+La verificación se realiza en tu dispositivo. Solo cuando eliges escuchar la cinta en Unstream, el entorno de pruebas pasa una copia en memoria al reproductor integrado. Confirma la operación en el reproductor para que compruebe la cinta y pulsa **Reproducir**. No se sube ningún archivo al servidor. Si cancelas, el archivo y los resultados siguen en el entorno de pruebas. Para escuchar en otra pestaña, vuelve a seleccionar el archivo.
+
+## Integrar el reproductor
+
+La [especificación abierta](/spec/v0.1/) permite que cualquiera desarrolle reproductores, editores y validadores compatibles. El reproductor alojado en Unstream tiene sus propias reglas. En producción, solo `https://dottape.dev` y `https://unstream.app` pueden integrarlo o controlarlo.
+
+El reproductor compacto no necesita JavaScript en la página que lo aloja. Reserva al menos 320 píxeles de ancho y ofrece un enlace directo por si se bloquea el marco.
+
+```html
+<iframe title="Unstream — On the way home"
+  src="https://unstream.app/embed/v1/?tape=demo&amp;layout=compact&amp;skin=blueprint&amp;theme=auto&amp;lang=en"
+  width="100%" height="360" loading="lazy"
+  allow="fullscreen" referrerpolicy="no-referrer"></iframe>
+```
+
+Para usar los controles opcionales, cada vez que se cargue el marco envía `hello` mediante `postMessage` al origen exacto `https://unstream.app`. Espera la respuesta `ready` correspondiente. Comprueba el origen del remitente, la ventana `contentWindow` del marco, el espacio de nombres `unstream`, la versión numérica `1` y el identificador de la solicitud. Usa `setTheme` para cambiar entre `auto`, `light` y `dark` sin recargar el reproductor. Envía `loadFile` solo cuando lo pida expresamente quien escucha. La primera reproducción debe iniciarse desde el propio reproductor.
+
+[Consulta la guía de Unstream Embed v1](https://unstream.app/developers/embed/)
