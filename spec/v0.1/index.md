@@ -128,7 +128,15 @@ Each side accepts only `label` or `full`. A `label` image occupies the upper lab
 
 This design fragment uses a complete Side A and an upper label on Side B.
 
-`{ "labels": { "A": "face-a", "B": "label-b" }, "faceTypes": { "A": "full", "B": "label" }, "spindles": { "A": { "leftX": 242, "rightX": 1022, "y": 344, "radius": 66 } } }`
+```text
+{
+  "labels": { "A": "face-a", "B": "label-b" },
+  "faceTypes": { "A": "full", "B": "label" },
+  "spindles": {
+    "A": { "leftX": 242, "rightX": 1022, "y": 344, "radius": 66 }
+  }
+}
+```
 
 Each entry in `spindles` contains exactly four positive integers in pixels of the original PNG referenced by that side. Measure from its top left, with x increasing rightwards and y downwards. The centers are `(leftX, y)` and `(rightX, y)`. Both circles have the same `radius`. The left circle MUST precede the right one without touching or overlapping it. Both circles MUST fit entirely inside that PNG. Reject an empty map or any key other than `A` and `B`.
 

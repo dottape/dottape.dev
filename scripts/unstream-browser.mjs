@@ -134,10 +134,33 @@ async function check(engine) {
     await open('/playground/?example=illustrated', 'en');
     await ready();
     await page.locator('#design').waitFor();
+    await page.locator('#preview summary').press('Enter');
+    await page.locator('#play:enabled').waitFor();
+    for (const [index, side] of ['A', 'B'].entries()) {
+      await page.locator('button#' + side.toLowerCase()).click();
+      const mounted = page.locator(`#mounted[data-side="${side}"][data-face-type="full"]`);
+      await mounted.waitFor();
+      const art = page.locator('#labels img').nth(index);
+      const full = mounted.locator('[data-face="full"]');
+      assert.ok(await full.isVisible());
+      assert.ok(await mounted.locator('.mechanism').isHidden());
+      assert.equal(await full.getAttribute('href'), await art.getAttribute('src'));
+      assert.equal(await full.getAttribute('preserveAspectRatio'), 'xMidYMid meet');
+      assert.equal(await mounted.getAttribute('aria-description'), await art.getAttribute('alt'));
+      assert.equal(await mounted.locator('#print').getAttribute('viewBox'), '0 0 1260 620');
+      assert.ok(await mounted.locator('.sockets').isVisible());
+      assert.match(await full.evaluate(el => getComputedStyle(el).maskImage), /spindle-holes/);
+      assert.equal(await art.evaluate(el => getComputedStyle(el).maskImage), 'none');
+      const holes = await mounted.locator('mask circle').evaluateAll(nodes =>
+        nodes.map(el => ['cx', 'cy', 'r'].map(attr => Number(el.getAttribute(attr)))));
+      assert.deepEqual(holes, [[242, 344, 66], [1022, 344, 66]]);
+    }
     assert.deepEqual(await transfers(), []);
     await page.locator('#file').setInputFiles({ ...file, buffer: Buffer.from('invalid') });
     await page.locator('#error').waitFor();
     assert.ok(await send.isDisabled(), 'invalid input retained a previous transfer');
+    assert.equal(await page.locator('#mounted image[href]').count(), 0, 'old artwork retained');
+    assert.equal(await page.locator('#mounted[data-spindles]').count(), 0);
     assert.deepEqual(await transfers(), []);
     await page.locator('#file').setInputFiles(file);
     await page.locator('#design').waitFor({ state: 'hidden' });

@@ -84,6 +84,8 @@ const messages = {
   "Back cover": ["Retro di copertina", "Dos de la pochette", "Contraportada"],
   "Spine": ["Dorso", "Tranche", "Lomo"],
   "Front cover": ["Copertina", "Pochette", "Portada"],
+  "Side A artwork": ["Grafica del lato A", "Illustration de la face A", "Diseño de la cara A"],
+  "Side B artwork": ["Grafica del lato B", "Illustration de la face B", "Diseño de la cara B"],
   "Side A label": ["Etichetta lato A", "Étiquette face A", "Etiqueta de la cara A"],
   "Side B label": ["Etichetta lato B", "Étiquette face B", "Etiqueta de la cara B"],
   "Page ": ["Pagina ", "Page ", "Página "],

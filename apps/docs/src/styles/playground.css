@@ -169,12 +169,12 @@ pre { max-height: 32rem; overflow: auto; border-top: 1px dashed var(--rule); pad
 #enlarged { display: block; width: 100%; height: auto; max-height: 72dvh; object-fit: contain; margin: .85rem auto; }
 #art-description { overflow-wrap: anywhere; font-size: .95rem; }
 .plate #mounted[data-side] { width: min(39%, 12.5rem); }
-#mounted:not([data-side]) .printed,
-#mounted.cover-only .printed,
-#mounted[data-side="A"] [data-face="B"],
-#mounted[data-side="B"] [data-face="A"],
-#mounted[data-side]:not(.cover-only) .mechanism,
-#mounted:not(.cover-only) .cover-inlay { display: none; }
+#mounted[data-spindles] [data-face="full"] { mask: url(#spindle-holes); }
+#mounted[data-face-type="full"] .mechanism,
+#mounted:not([data-face-type="full"]) #print,
+#mounted:not([data-spindles]) .sockets,
+#mounted:not([data-face-type="label"]) [data-face="label"],
+#mounted:not([data-face-type="inlay"]) .cover-inlay { display: none; }
 .plate:has(#mounted[data-side]) { padding-block: 1.1rem; }
 .plate:has(#mounted[data-side]) h3 { font-size: clamp(1.7rem, 2.7vw, 2.7rem); }
 @media (max-width: 520px) {
