@@ -2,7 +2,6 @@
   <title id="title">Harbour Lights · A ship’s horn heard twice</title>
   <desc id="description">A ferry sails left as a figure watches from the end of the pier. The same horn sounds close aboard the ferry on Side A and distant from the shore on Side B.</desc>
   <defs>
-    <pattern id="grid" width="14" height="14" patternUnits="userSpaceOnUse"><circle cx="7" cy="7" r=".75" fill="#c7cac6"/></pattern>
     <pattern id="hatch" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(32)"><path d="M0 0V5" stroke="#181a1b" stroke-width="1.4"/></pattern>
     <pattern id="rail" width="12" height="12" patternUnits="userSpaceOnUse"><path d="M1 0V12" stroke="#181a1b" stroke-width="1.2"/></pattern>
     <pattern id="glass" width="17" height="20" patternUnits="userSpaceOnUse"><path fill="#181a1b" d="M1 0H14V20H1Z"/><path d="M5 0V20" stroke="#fbfbf8" stroke-width=".8"/></pattern>
@@ -24,11 +23,8 @@
       .axis { fill: none; stroke: #565956; stroke-width: .9; stroke-dasharray: 14 5 2 5 }
     </style>
   </defs>
-  <rect width="800" height="398" fill="#fbfbf8"/>
-  <rect width="800" height="398" fill="url(#grid)"/>
   <use href="#mark" x="400" y="35"/>
   <path class="axis" d="M400 53V375M17 269H783"/>
-  <g class="line fine"><path d="M19 41V18H42M758 18H781V41M19 357V380H42M758 380H781V357"/></g>
   <g>
     <rect x="46" y="35" width="35" height="35" class="black"/>
     <text class="name paper" x="53" y="62">A</text><text x="94" y="62" class="name">Leaving</text>

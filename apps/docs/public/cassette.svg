@@ -14,10 +14,6 @@
     <marker id="arrow" markerWidth="12" markerHeight="8" refX="10" refY="4" orient="auto-start-reverse" markerUnits="userSpaceOnUse">
       <path d="M0 1 11 4 0 7Z" fill="#181a1b"/>
     </marker>
-    <pattern id="paper" width="14" height="14" patternUnits="userSpaceOnUse">
-      <rect width="14" height="14" fill="#fbfbf8"/>
-      <circle cx="7" cy="7" r=".8" fill="#cdd0cc"/>
-    </pattern>
     <pattern id="ribs" width="4" height="4" patternUnits="userSpaceOnUse">
       <path d="M1 0v4" stroke="#181a1b" stroke-width=".95"/>
     </pattern>
@@ -62,8 +58,6 @@
     <clipPath id="window"><rect x="287" y="215" width="126" height="58" rx="4"/></clipPath>
   </defs>
 
-  <rect width="800" height="500" fill="url(#paper)"/>
-  <path stroke="currentColor" stroke-width="1.4" fill="none" d="M34 14H14v20m752-20h20v20M14 466v20h20m752-20v20h-20"/>
 
   <!-- Extension lines and illustrative dimensions -->
   <g stroke="currentColor" stroke-width=".95" fill="none">

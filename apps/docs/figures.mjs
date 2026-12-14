@@ -5,6 +5,7 @@ import { readFileSync } from 'node:fs';
 const paper = '#fbfbf8';
 const ink = '#181a1b';
 const theme = {
+  transparent: true,
   bg: paper, fg: ink, line: ink, border: ink, accent: ink, muted: '#474a48',
   surface: paper, font: 'Arial', padding: 28, nodeSpacing: 30, layerSpacing: 36,
 };
@@ -16,15 +17,6 @@ function diagram(code, title, alt) {
   const svg = renderMermaidSVG(code, theme).replace(/^\s*@import url\([^)]*\);/gm, '');
   return svg.replace('<style>', `<title>${escape(title)}</title>
 <desc>${escape(alt)}</desc>
-<defs>
-  <pattern id="grid" width="12" height="12" patternUnits="userSpaceOnUse">
-    <circle cx="6" cy="6" r=".65" fill="#c7cac6"/>
-  </pattern>
-  <path id="cross" d="M-5 0H5M0-5V5" stroke="${ink}" stroke-width=".8"/>
-</defs>
-<rect width="100%" height="100%" fill="url(#grid)"/>
-<use href="#cross" x="13" y="13"/>
-<use href="#cross" x="13" y="100%" transform="translate(0 -13)"/>
 <style>
   svg text { font-family: 'Helvetica Neue', Arial, sans-serif; }
   svg .node text, svg .actor text { font-weight: 600; }

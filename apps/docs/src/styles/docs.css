@@ -1,3 +1,5 @@
+@import './drawings.css';
+
 :root {
   --sl-font: 'Helvetica Neue', Arial, sans-serif;
   --sl-font-mono: SFMono-Regular, Menlo, Consolas, monospace;
@@ -99,13 +101,10 @@ starlight-toc a[aria-current='true'] { text-decoration: underline; text-underlin
 /* Documentation drawings share the home page's technical title block. */
 .sl-markdown-content .dt-sheet {
   margin: 1.65rem 0;
-  border: 1px solid var(--sl-color-white);
   color: var(--sl-color-white);
-  background: var(--sl-color-black);
 }
-.dt-sheet img { display: block; width: 100%; height: auto; margin: 0; }
-:root[data-theme='dark'] .dt-sheet img:not([data-colour='original']) { filter: invert(1) brightness(.97); }
 .sl-markdown-content .dt-sheet figcaption {
+  background: var(--sl-color-black);
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
   align-items: stretch;

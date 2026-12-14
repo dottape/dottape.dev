@@ -18,6 +18,8 @@ test('Mermaid source produces a local, labelled SVG without image navigation', (
   assert.match(svg, /<title>First &amp; last<\/title>/);
   assert.match(svg, /<desc>&quot;Opening&quot; leads to the final song\.<\/desc>/);
   assert.match(svg, /<text [^>]+>Closing<\/text>/);
+  assert.doesNotMatch(svg, /<svg\b[^>]*background(?:-color)?\s*:|id="(?:grid|cross)"|<rect [^>]*width="100%"/);
+  assert.match(svg, /<rect [^>]*fill="var\(--_node-fill\)"/);
   assert.doesNotMatch(svg, /@import|<script|fonts\.googleapis/);
   assert.doesNotMatch(html, /<a[ >]/);
   assert.match(html, /src="\/drawings\/fig-99\.svg"/);

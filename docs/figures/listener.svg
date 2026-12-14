@@ -1,25 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="800" height="360" viewBox="0 0 800 360" fill="none" stroke="#181a1b" stroke-width="1.6" role="img" aria-labelledby="title description">
   <title id="title">A song in the context of an album</title>
   <desc id="description">Studio headphones beside a musical phrase heard on its own and across the turn between two sides.</desc>
-  <defs>
-    <pattern id="grid" width="12" height="12" patternUnits="userSpaceOnUse">
-      <circle cx="6" cy="6" r=".7" fill="#c7cac6" stroke="none"/>
-    </pattern>
-    <path id="mark" d="M0 16V0h16"/>
-  </defs>
-  <rect width="800" height="360" fill="#fbfbf8" stroke="none"/>
-  <rect width="800" height="360" fill="url(#grid)" stroke="none"/>
-  <g stroke-width="1.25">
-    <use href="#mark" x="12" y="12"/>
-    <use href="#mark" transform="translate(348 12) rotate(90)"/>
-    <use href="#mark" transform="translate(12 348) rotate(-90)"/>
-    <use href="#mark" transform="translate(348 348) rotate(180)"/>
-    <use href="#mark" x="388" y="12"/>
-    <use href="#mark" transform="translate(788 12) rotate(90)"/>
-    <use href="#mark" transform="translate(388 348) rotate(-90)"/>
-    <use href="#mark" transform="translate(788 348) rotate(180)"/>
-    <path d="M368 12V348" stroke-dasharray="14 5 2 5" stroke-width=".75"/>
-  </g>
+  <path d="M368 12V348" stroke-dasharray="14 5 2 5" stroke-width=".75"/>
   <defs>
     <pattern id="cushion" width="4" height="8" patternUnits="userSpaceOnUse">
       <path d="M0 0h4M0 4h3" stroke="#181a1b" stroke-width=".65"/>

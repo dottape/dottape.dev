@@ -9,10 +9,6 @@
       .path { font: 17px 'SFMono-Regular', Menlo, Consolas, monospace; fill: #181a1b; }
       .note { font: 17px 'Helvetica Neue', Arial, sans-serif; fill: #565956; }
     </style>
-    <pattern id="grid" width="14" height="14" patternUnits="userSpaceOnUse">
-      <rect width="14" height="14" fill="#fbfbf8"/>
-      <circle cx="7" cy="7" r=".7" fill="#c7cac6"/>
-    </pattern>
     <pattern id="hatch" width="5" height="5" patternUnits="userSpaceOnUse">
       <rect width="5" height="5" fill="#fbfbf8"/>
       <path d="M-1 4 4-1M0 8 8 0" stroke="#181a1b" stroke-width=".8"/>
@@ -40,7 +36,6 @@
     </g>
   </defs>
 
-  <rect width="720" height="448" fill="url(#grid)"/>
   <use href="#register" x="37" y="34"/>
   <use href="#register" x="37" y="414"/>
   <path class="axis" d="M37 68v325M163 122v309M235 11v295M361 48v325"/>

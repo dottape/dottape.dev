@@ -4,6 +4,7 @@ import SiteFooter from '../components/SiteFooter.astro';
 
 import ThemeProvider from '@astrojs/starlight/components/ThemeProvider.astro';
 import '../styles/theme.css';
+import '../styles/drawings.css';
 import LanguageHead from '../components/LanguageHead.astro';
 import { language, localPath } from '../i18n/languages';
 import { home } from '../i18n/home';
@@ -51,7 +52,7 @@ const chapters = [
             <a href={url('/spec/v0.1/')}>{t('Explore the draft')}</a>
           </div>
         </div>
-        <figure class="drawing">
+        <figure class="drawing dt-sheet">
           <img src={drawing} width="800" height="500" alt={t('Harbour Lights, front and side views. Side A follows the one who leaves. Side B follows the one who stays.')} />
           <figcaption class="label">
             <span>Fig. 01</span><span>{t('Compact cassette')}</span><span>{t('Ref. only · mm')}</span>
@@ -64,7 +65,7 @@ const chapters = [
         <div class="roles">
           {roles.map(([[title, text], path, number]) => (
             <a href={url(path)}>
-              <div class="plate">
+              <div class="plate dt-sheet">
                 <span class="label" aria-hidden="true">Fig. {number}</span>
                 <img src={`/drawings/fig-${number}${lang === 'en' ? '' : '-' + lang}.svg`}
                   alt="" width="360" height="360" loading="lazy" decoding="async" />
@@ -159,11 +160,10 @@ const chapters = [
   .audience { row-gap: 2rem; }
   .audience > p { align-self: center; font-size: 1.125rem; margin: 0; }
   .roles { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(1.25rem, 3vw, 3rem); }
-  .plate { position: relative; display: grid; place-items: center; margin-bottom: 1.1rem; border-block: 1px solid var(--rule); }
-  .plate .label { position: absolute; top: .7rem; left: 0; font-size: .72rem; color: var(--soft); }
+  .plate { position: relative; margin-bottom: 1.1rem; }
+  .plate .label { position: absolute; top: .6rem; left: .75rem; font-size: .72rem; color: var(--soft); }
   /* The first 360 units of each 800 × 360 sheet are the object view. */
-  .plate img { width: min(100% - 7rem, 15rem); height: auto; aspect-ratio: 1; object-fit: cover; object-position: left; }
-  :global(html[data-theme="dark"]) .plate img { filter: invert(1) brightness(.97); }
+  .plate img { aspect-ratio: 1; object-fit: cover; object-position: left; }
   .roles h3 { display: flex; justify-content: space-between; gap: 1rem; margin: 0; line-height: 1.2; }
   .roles h3 span { font-weight: normal; }
   @media (prefers-reduced-motion: no-preference) {
@@ -186,10 +186,8 @@ const chapters = [
   .button:hover { background: var(--hover); }
   .button:focus-visible { outline-color: var(--ink); }
 
-  .drawing { border: 1px solid; min-width: 0; }
-  .drawing img { display: block; width: 100%; height: auto; }
-  :global(html[data-theme="dark"]) .drawing img { filter: invert(1); }
-  figcaption.label { display: grid; grid-template-columns: auto 1fr auto; border-top: 1px solid; font-size: clamp(.7rem, 1vw, .84rem); }
+  .drawing { min-width: 0; }
+  figcaption.label { display: grid; grid-template-columns: auto 1fr auto; border-top: 1px solid; font-size: clamp(.7rem, 1vw, .84rem); background: var(--paper); }
   figcaption > * { padding: .65rem .85rem; }
   figcaption > * + * { border-left: 1px solid; }
   #index { gap: 1rem; margin-bottom: .85rem; }
@@ -211,7 +209,6 @@ const chapters = [
     .intro { display: contents; }
     .drawing { margin-top: 2rem; }
     .spread { grid-template-columns: 1fr; gap: 1.4rem; }
-    .plate img { width: min(100%, 12rem); }
     .plate .label { display: none; }
     .sides > div:first-child { padding-left: 0; border: 0; }
     h1, :global(html:not([lang="en"])) h1 { font-size: clamp(3.35rem, 11vw, 5.75rem); }
@@ -235,7 +232,6 @@ const chapters = [
     .spread { padding: 1.5rem 0 2rem; }
     .roles { grid-template-columns: 1fr; gap: 1.7rem; }
     .plate .label { display: block; }
-    .plate img { width: min(100% - 7rem, 13rem); }
     .chapters { grid-template-columns: 1fr; }
     .chapters a + a { border-left: none; border-top: 1px solid var(--rule); }
     .chapters a { padding: 1.15rem 0; }

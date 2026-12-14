@@ -1,0 +1,17 @@
+/* Keep the paper outside the image so only the linework changes theme. */
+.dt-sheet {
+  border: 1px solid;
+  background-image: radial-gradient(circle, color-mix(in srgb, currentColor 20%, transparent) .8px, transparent 1px);
+  background-size: 12px 12px;
+}
+
+.dt-sheet img {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin: 0;
+}
+
+:root[data-theme="dark"] .dt-sheet img:not([data-colour="original"]) {
+  filter: brightness(.92) invert(1);
+}
