@@ -24,7 +24,11 @@ async function check(engine) {
   const deck = page.frameLocator(frame);
   const send = page.locator('#unstream-send');
   const ready = () => page.locator('#unstream-send:enabled').waitFor();
-  const shot = name => page.screenshot({ path: `${shots}/unstream-${engine}-${name}.png` });
+  const shot = async name => {
+    // Let the cross-origin compositor paint after scrolling the deck into view.
+    await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+    await page.screenshot({ path: `${shots}/unstream-${engine}-${name}.png` });
+  };
   const transfers = () => deck.locator('html').evaluate(() => window.transfers);
   const localPlay = async () => {
     await page.locator('#preview summary').press('Enter');
@@ -65,7 +69,15 @@ async function check(engine) {
     const req = route.request();
     const url = new URL(req.url());
     if (url.protocol === 'blob:' || url.protocol === 'data:') return route.continue();
-    if (req.method() !== 'GET' || req.url().includes(file.name)) {
+    // Live Cloudflare browser checks and WebKit CSP reports are independent
+    // of the player. Still check their bodies for the local test fixture.
+    const edgeCheck = live && (
+      (url.origin === site && url.pathname.startsWith('/cdn-cgi/challenge-platform/')) ||
+      (url.origin === 'https://csp-reporting.cloudflare.com' && url.pathname === '/cdn-cgi/script_monitor/report')
+    );
+    const body = req.postDataBuffer();
+    if ((!edgeCheck && req.method() !== 'GET') || req.url().includes(file.name) ||
+        body?.includes(file.name) || body?.includes(sample)) {
       unsafe = true;
       return route.abort();
     }
@@ -187,11 +199,11 @@ async function check(engine) {
   }
 }
 
-const engines = ['chromium', 'firefox', 'webkit'];
-const results = await Promise.allSettled(engines.map(check));
-for (const [index, result] of results.entries()) {
-  if (result.status === 'rejected') {
-    console.error(engines[index], result.reason);
+for (const engine of ['chromium', 'firefox', 'webkit']) {
+  try {
+    await check(engine);
+  } catch (error) {
+    console.error(engine, error);
     process.exitCode = 1;
   }
 }
