@@ -26,6 +26,7 @@ Le périmètre approuvé couvre une preuve de concept locale. Ces choix restent 
 
 - **ADR 0002** retient une archive autonome ZIP32 STORE avec manifeste JSON et enregistrements PCM WAV. Les médias référencés restent une proposition.
 - **Édition illustrée** ajoute un profil expérimental `illustrated` au profil `self-contained`. Une couverture et, en option, un dos, un verso, des étiquettes et un livret utilisent des images locales et du texte lisible. L’encodage précis reste expérimental.
+- **Faces de la cassette**. Avec `design.faceTypes`, les artistes choisissent pour chaque face une illustration complète ou une étiquette supérieure. Les identifiants des images et la J-card conservent leurs rôles. Les anciens lecteurs qui rejettent les champs inconnus nécessitent une mise à jour pour ouvrir les éditions qui déclarent ces types.
 - **RFC 0001** décrit les limites en millisecondes entières, les arrondis et la position physique. Le Playground enregistre localement la progression par empreinte d’édition et effectue un seul retournement automatique par activation.
 - **RFC 0004** fournit l’empreinte d’édition, les engagements SHA-256 sur les médias et les signatures Ed25519 facultatives. Le Playground peut vérifier les signatures avec les clés incluses. Il ne peut authentifier les personnes derrière les clés ni établir les droits d’écoute.
 

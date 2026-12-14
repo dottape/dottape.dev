@@ -8,7 +8,7 @@
 
 **M1–M2 · Experimental v0.1 · 14 December 2026.** The [specification](spec/v0.1/index.md) defines a self-contained profile and an experimental illustrated profile. The [browser implementation](apps/docs/src/tape/) reads ZIP32 STORE packages, validates the manifest and PCM WAV assets, checks optional Ed25519 signatures and provides an optional audio preview. Independent interoperability testing is still needed.
 
-[Open the illustrated example locally](http://localhost:4321/playground/?example=illustrated) to unfold the J-card, inspect the cassette labels and read the booklet. The [illustrated archive](examples/harbour-lights-illustrated/harbour-lights-illustrated.tape) carries its own images and text. Its three test signatures cover a separate edition. The base file remains unchanged.
+[Open the illustrated example locally](http://localhost:4321/playground/?example=illustrated) to unfold the J-card, inspect both printed cassette faces and read the booklet. The [illustrated archive](examples/harbour-lights-illustrated/harbour-lights-illustrated.tape) carries its own images and text. The second illustrated edition declares both sides as `full` in `design.faceTypes`. It reuses the original art and audio with three fresh disposable test keys and a distinct edition ID. The base file remains unchanged.
 
 The public site is available in English, Italian, French and Spanish. The language selector follows the [translation and routing conventions](translations/README.md). Light, dark and automatic themes share one preference across the site.
 

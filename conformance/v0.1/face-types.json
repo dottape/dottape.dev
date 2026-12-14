@@ -1,0 +1,20 @@
+{
+  "valid": [
+    { "A": "full", "B": "label" },
+    { "A": "label", "B": "full" },
+    { "A": "label", "B": "label" },
+    { "A": "full", "B": "full" }
+  ],
+  "invalid": [
+    null,
+    "full",
+    ["full", "label"],
+    {},
+    { "A": "label" },
+    { "B": "full" },
+    { "A": "full", "B": "label", "C": "full" },
+    { "A": "Full", "B": "label" },
+    { "A": "full", "B": "cover" },
+    { "A": "full", "B": null }
+  ]
+}

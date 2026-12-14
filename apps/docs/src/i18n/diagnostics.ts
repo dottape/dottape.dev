@@ -44,6 +44,8 @@ const messages = {
   "Missing proofs/authors.json for credited keys.": ["Manca proofs/authors.json per le chiavi nei crediti.", "Le fichier proofs/authors.json manque pour les clés créditées.", "Falta proofs/authors.json para las claves de los créditos."],
   "Only regular files are allowed.": ["Sono ammessi solo file ordinari.", "Seuls les fichiers ordinaires sont admis.", "Solo se admiten archivos normales."],
   "Only safe integer literals are allowed in {}.": ["In {} sono ammessi solo interi rappresentabili senza perdita.", "Seuls les entiers représentables sans perte sont admis dans {}.", "Solo se admiten enteros seguros en {}."],
+  "design.faceTypes requires design.labels.": ["design.faceTypes richiede design.labels.", "design.faceTypes nécessite design.labels.", "design.faceTypes requiere design.labels."],
+  "design.faceTypes.{} must be label or full.": ["design.faceTypes.{} deve essere label o full.", "design.faceTypes.{} doit valoir label ou full.", "design.faceTypes.{} debe ser label o full."],
   "Only the illustrated profile requires and accepts a design.": ["Solo il profilo illustrated richiede e accetta la grafica.", "Seul le profil illustrated exige et accepte des visuels.", "Solo el perfil illustrated requiere y admite diseño gráfico."],
   "PNG dimensions exceed the allowed range: {}.": ["Dimensioni PNG fuori dai limiti: {}.", "Dimensions du PNG hors limites : {}.", "Dimensiones PNG fuera de rango: {}."],
   "SHA-256 mismatch for {}.": ["Impronta SHA-256 non corrispondente per {}.", "Empreinte SHA-256 incorrecte pour {}.", "El hash SHA-256 no coincide para {}."],

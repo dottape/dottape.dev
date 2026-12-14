@@ -26,6 +26,7 @@ L’ambito approvato copre una prova di fattibilità locale. Queste scelte resta
 
 - **ADR 0002** sceglie un archivio ZIP32 STORE autosufficiente con manifest JSON e registrazioni PCM WAV. I contenuti per riferimento restano una proposta.
 - **Edizione illustrata** aggiunge il profilo sperimentale `illustrated` accanto a `self-contained`. Copertina e, facoltativamente, dorso, retro, etichette dei lati e libretto usano grafica locale e testo leggibile. La codifica precisa resta sperimentale.
+- **Facce della cassetta**. Con `design.faceTypes` gli artisti scelgono per ciascun lato una grafica a tutta faccia o un’etichetta superiore. Gli ID delle immagini e la J-card mantengono le loro funzioni. I lettori precedenti che rifiutano i campi sconosciuti richiedono un aggiornamento per aprire le edizioni che dichiarano questi tipi.
 - **RFC 0001** descrive i limiti in millisecondi interi, gli arrotondamenti e la posizione fisica. Il Playground salva i progressi in locale per impronta dell’edizione e cambia lato una volta per ogni attivazione dell’auto-reverse.
 - **RFC 0004** definisce l’impronta dell’edizione, i vincoli sui contenuti tramite SHA-256 e le firme Ed25519 facoltative. Il Playground può verificare le firme rispetto alle chiavi incluse. Non può autenticare le persone dietro le chiavi né stabilire diritti di ascolto.
 

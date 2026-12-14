@@ -71,6 +71,26 @@ test('illustrated v0.1 binds reusable art, ordered pages and plain lyrics to the
   })), /edition digest/);
 });
 
+test('face types are independent, optional and bound to the illustrated edition', async () => {
+  const cases = JSON.parse(readFileSync('conformance/v0.1/face-types.json'));
+  const legacy = await validateTape(tape());
+  assert.equal(Object.hasOwn(legacy.manifest.design, 'faceTypes'), false);
+  const digests = new Set([legacy.editionDigest]);
+  for (const faceTypes of cases.valid) {
+    const { manifest, editionDigest } = await validateTape(tape(d => d.faceTypes = faceTypes));
+    assert.deepEqual(manifest.design.faceTypes, faceTypes);
+    assert.ok(!digests.has(editionDigest));
+    digests.add(editionDigest);
+  }
+  for (const faceTypes of cases.invalid) {
+    await assert.rejects(validateTape(tape(d => d.faceTypes = faceTypes)), /design\.faceTypes/);
+  }
+  await assert.rejects(validateTape(tape(d => {
+    delete d.labels;
+    d.faceTypes = cases.valid[0];
+  })), /requires design\.labels/);
+});
+
 test('reject inconsistent profiles, unsafe artwork, missing or tampered files and unlisted inventory', async () => {
   for (const [change, error] of [
     [(_, m) => m.sideCapacityMs = 3600000, /Unsupported sideCapacityMs/],
@@ -140,7 +160,12 @@ test('illustrated Harbour Lights binds its words, designer and art to a distinct
     assert.deepEqual(files.get(member), readFileSync(root + source));
   }
   const { manifest, signatureCount, editionDigest } = await validateTape(files);
-  assert.equal(editionDigest, '650c3751041bf5ee6bb4a149936674eebfac03669585b62dad43146222bfac81');
+  assert.equal(editionDigest, '89636553f9c5e59c14854c4a11fa22647e86a3e14e33493463e3a2b12488c241');
+  assert.deepEqual(manifest.design.faceTypes, { A: 'full', B: 'full' });
+  manifest.design.faceTypes.A = 'label';
+  files.set('manifest.json', Buffer.from(JSON.stringify(manifest)));
+  await assert.rejects(validateTape(files), /edition digest/);
+  manifest.design.faceTypes.A = 'full';
   assert.equal(signatureCount, 3);
   assert.equal(manifest.credits.at(-1).role, 'designer');
   assert.equal(Object.keys(manifest.design.images).length, 6);

@@ -19,6 +19,7 @@ export interface Design {
   back?: string;
   spine?: string;
   labels?: { A: string; B: string };
+  faceTypes?: Record<'A' | 'B', 'label' | 'full'>;
   pages?: BookletPage[];
 }
 
@@ -204,7 +205,7 @@ function checkPng(bytes: Uint8Array, path: string) {
 }
 
 async function checkDesign(entries: Map<string, Uint8Array>, design: unknown, sides: Manifest['sides']) {
-  object(design, 'design', ['images', 'cover', 'back', 'spine', 'labels', 'pages']);
+  object(design, 'design', ['images', 'cover', 'back', 'spine', 'labels', 'faceTypes', 'pages']);
   object(design.images, 'design.images');
   const images = Object.entries(design.images);
   check(images.length >= 1 && images.length <= 32, 'Expected 1–32 design images.');
@@ -243,6 +244,14 @@ async function checkDesign(entries: Map<string, Uint8Array>, design: unknown, si
     object(design.labels, 'design.labels', ['A', 'B']);
     reference(design.labels.A, 'design.labels.A');
     reference(design.labels.B, 'design.labels.B');
+  }
+  if ('faceTypes' in design) {
+    check('labels' in design, 'design.faceTypes requires design.labels.');
+    object(design.faceTypes, 'design.faceTypes', ['A', 'B']);
+    for (const side of ['A', 'B']) {
+      const type = design.faceTypes[side];
+      check(type === 'label' || type === 'full', `design.faceTypes.${side} must be label or full.`);
+    }
   }
   if ('pages' in design) {
     check(Array.isArray(design.pages) && design.pages.length >= 1 && design.pages.length <= 32,

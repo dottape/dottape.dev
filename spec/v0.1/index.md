@@ -120,7 +120,14 @@ Each image reference is an ID in the design’s own `images` map. Audio IDs are 
 | `cover` | Yes | Front cover image ID |
 | `back`, `spine` | No | Separate image IDs for the back and spine of the case insert, also called a J-card |
 | `labels` | No | Object containing both `A` and `B`, each an image ID for the corresponding face of the cassette |
+| `faceTypes` | No | Optional type for each image in `labels`. Requires `labels` and exactly two keys, `A` and `B` |
 | `pages` | No | Array of one to 32 booklet pages in the creator’s reading order |
+
+Each side accepts only `label` or `full`. A `label` image occupies the upper label area, leaving room for the reels and window. A `full` image supplies the entire cassette face, including any reels and window. A reader depicting a cassette MUST fit the full image across the face without cropping, stretching or overlaying a second mechanism. The J-card cover remains separate. When `faceTypes` is absent, both sides default to `label`. Apply this default only for display. Never insert it into the manifest when checking the edition digest.
+
+This design fragment uses a complete Side A and an upper label on Side B.
+
+`{ "labels": { "A": "face-a", "B": "label-b" }, "faceTypes": { "A": "full", "B": "label" } }`
 
 Each image record contains exactly `path`, `mediaType`, `byteLength`, `sha256` and `alt`. The path matches `artwork/[A-Za-z0-9._-]+\.png` in full and is unique under ASCII case folding. Use `image/png`. Check the positive byte count and lowercase SHA-256 digest of the original bytes as for audio. Require nonblank alternative text describing the image’s role in the story, including meaningful words printed on it.
 

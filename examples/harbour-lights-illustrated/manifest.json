@@ -1,7 +1,7 @@
 {
   "version": "0.1",
   "profile": "illustrated",
-  "editionId": "example:harbour-lights-illustrated-1",
+  "editionId": "example:harbour-lights-illustrated-2",
   "title": "Harbour Lights",
   "publisher": "The Breakwater",
   "sideCapacityMs": 900000,
@@ -48,19 +48,19 @@
       "id": "Robin Vale",
       "role": "composer",
       "scope": "edition",
-      "publicKey": "loziMB42xOqkp3pWwa3y3BiIXK3Fw4asQ4sZaMfNPaI"
+      "publicKey": "ZcDtHRb0OasFSv4ZhEgwIalHPtsxUQHw7RD6Eatz7F8"
     },
     {
       "id": "Kit Ellis",
       "role": "lyricist",
       "scope": "edition",
-      "publicKey": "mYMVNmGD_hCaBEkjfI-jISVFpXl40fCf-3xTx82hQgk"
+      "publicKey": "wfQEIOH98aSzNTEVkVmGexAW0zxmsXNugPqpReyEEaY"
     },
     {
       "id": "Eden Rowe",
       "role": "designer",
       "scope": "edition",
-      "publicKey": "C6AApp2RvB0f_f5pjY4ghd6kwEqIlneJWerYW7n-a8U"
+      "publicKey": "X4Whbwr9nE_85x7y-cvBs0hDep1wgjHZTidK4D3fIlE"
     }
   ],
   "design": {
@@ -70,6 +70,10 @@
     "labels": {
       "A": "label-a",
       "B": "label-b"
+    },
+    "faceTypes": {
+      "A": "full",
+      "B": "full"
     },
     "images": {
       "cover": {

@@ -26,6 +26,7 @@ El alcance aprobado cubre una prueba de concepto local. Estas decisiones quedan 
 
 - **ADR 0002** elige un ZIP32 STORE autónomo con manifiesto JSON y grabaciones PCM WAV. Los contenidos por referencia siguen siendo una propuesta.
 - **Edición ilustrada** añade el perfil experimental `illustrated` junto al existente `self-contained`. La portada y los elementos opcionales (lomo, contraportada, etiquetas y libreto) usan imágenes locales y texto legible. La codificación exacta sigue siendo experimental.
+- **Caras del casete**. Con `design.faceTypes`, cada artista puede elegir una ilustración completa o una etiqueta superior para cada cara. Los identificadores de imagen y la J-card conservan sus funciones. Los lectores anteriores que rechazan campos desconocidos necesitan una actualización para abrir las ediciones que declaran estos tipos.
 - **RFC 0001** describe los límites en milisegundos enteros, el redondeo y la posición física. El Playground guarda el progreso localmente por huella de edición y cambia de cara una vez por cada activación del cambio automático.
 - **RFC 0004** aporta la huella de edición, los compromisos SHA-256 sobre los contenidos y las firmas Ed25519 opcionales. El entorno de pruebas verifica las firmas con las claves incluidas. No autentica a sus titulares ni acredita derechos de escucha.
 

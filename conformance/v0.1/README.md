@@ -1,4 +1,6 @@
-# Side capacity cases · v0.1 draft
+# Conformance cases · v0.1 draft
+
+## Side capacity
 
 Test data for the **DT-02** rule in `spec/v0.1/index.md`. The creator chooses one of three formats for the whole edition. The same limit applies separately to Side A and Side B. Tracks, introductions and silence all use that budget.
 
@@ -22,3 +24,7 @@ For each descriptor, load a fresh copy of the local JSON file named by `input`, 
 | `side-overflow.json` | 900001 | 1000 | Fail on A with `SIDE_CAPACITY_EXCEEDED` |
 
 Both totals fit under 1800000 ms. A validator that pools the two budgets would wrongly pass the second case. A documentation check can compare the result and, on failure, the side and code against `expected`. The descriptor does not define a general validator or stable error vocabulary.
+
+## Illustrated cassette faces
+
+For each value in `face-types.json`, set `design.faceTypes` on an otherwise valid unsigned illustrated manifest with both `design.labels` image IDs. Accept each value in `valid` and reject each in `invalid`. Without `labels`, reject any explicit `faceTypes`. Omitting `faceTypes` is valid and leaves the original digest intact. Each distinct declaration changes the edition digest, even when both sides reuse one image. Use an unsigned fixture to isolate these checks from signature validation.
