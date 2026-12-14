@@ -1,6 +1,6 @@
 # Site ADR · Publish one definition through multiple representations
 
-**Implemented in the candidate · 14 December 2026 · documentation infrastructure**
+**Deployed on dottape.dev · 14 December 2026 · documentation infrastructure**
 
 ## Context
 

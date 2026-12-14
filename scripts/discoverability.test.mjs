@@ -132,6 +132,7 @@ test('offline audit validates static HTML and reports blocking regressions', asy
   });
   const good = await audit(settings);
   assert.equal(good.failed(), false);
+  assert.match(good.data.checks.find(c => c.name === 'Social previews').detail, /Check .*\/spec\/v0\.1\//);
   assert.ok(good.data.checks.some(c => c.name === 'Simulated GPTBot' && c.status === 'PASS'));
   assert.ok(good.data.checks.some(c => c.name === 'AI retrieval' && c.status === 'NOT RUN'));
   vary = 'Accept-Encoding';

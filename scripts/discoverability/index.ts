@@ -34,7 +34,10 @@ export async function audit(config: Config) {
   } else add('DNS and certificate', 'NOT APPLICABLE', 'Loopback');
   if (production) {
     const redirect = await get('/', { http: true });
-    add('HTTPS redirect', redirect.log.final === canonical + '/' && ok(redirect, 'text/html') ? 'PASS' : 'FAIL', observed(redirect));
+    const chain = redirect.log.attempts.map(hop => hop.status ?? 'unavailable').join(' → ');
+    const status = blocked(redirect) ? 'BLOCKED' :
+      redirect.log.final === canonical + '/' && ok(redirect, 'text/html') ? 'PASS' : 'FAIL';
+    add('HTTPS redirect', status, 'HTTP ' + chain + (redirect.hop.challenge ? ' challenge' : ''));
   }
 
   const home = await get('/');
@@ -77,7 +80,8 @@ export async function audit(config: Config) {
     home.hop.headers['content-signal'] === signals ? 'PASS' : 'WARNING', 'Compared robots.txt and HTML header with owner policy');
 
   const pages = new Map<string, Page>();
-  let schema = 0, social = 0;
+  const missingGraph: string[] = [];
+  const missingCard: string[] = [];
   let privateCount = 0;
   const previews = new Set<string>();
   const problems: string[] = [];
@@ -95,14 +99,15 @@ export async function audit(config: Config) {
     pages.set(path, page);
     if (privateMaterial(text)) privateCount++;
     for (const issue of metadataIssues(page, path, config.mode, hop.headers['x-robots-tag'])) problems.push(path + ' ' + issue);
-    if (page.structured) schema++;
+    if (!page.structured) missingGraph.push(path);
     if (page.social && page.image?.startsWith(canonical + '/')) {
       const image = new URL(page.image);
       if (/^\/[\w./-]+\.(?:png|webp|jpe?g)$/.test(image.pathname) && image.href === canonical + image.pathname) {
-        social++;
         previews.add(image.pathname);
+        continue;
       }
     }
+    missingCard.push(path);
   }
   add('Static HTML and metadata', problems.length ? 'FAIL' : 'PASS',
     pages.size + ' pages checked. ' + problems.slice(0, 5).join(', '));
@@ -113,7 +118,9 @@ export async function audit(config: Config) {
   }
   const duplicate = ['title', 'description'].filter(k => new Set([...pages.values()].map(p => p[k as 'title' | 'description'])).size !== pages.size);
   add('Unique metadata', duplicate.length ? 'WARNING' : 'PASS', duplicate.join(', '));
-  add('Schema.org graph', schema === pages.size ? 'PASS' : 'WARNING', schema + '/' + pages.size + ' pages with structured identifiers');
+  const coverage = (missing: string[], label: string) => (pages.size - missing.length) + '/' + pages.size + ' ' + label +
+    (missing.length ? '. Check ' + missing.slice(0, 5).join(', ') : '');
+  add('Schema.org graph', missingGraph.length ? 'WARNING' : 'PASS', coverage(missingGraph, 'pages with structured identifiers'));
   const errors = brokenLinks(pages, listed);
   add('Internal routes and fragments', errors ? 'FAIL' : 'PASS', errors + ' errors. Fragments checked on fetched pages.');
   let badImage = 0;
@@ -122,8 +129,8 @@ export async function audit(config: Config) {
     const image = await get(path, { method: 'HEAD' });
     if (image.hop.status !== 200 || !image.hop.headers['content-type']?.startsWith('image/')) badImage++;
   }
-  add('Social previews', social === pages.size && !badImage ? 'PASS' : 'WARNING',
-    social + '/' + pages.size + ' pages with cards. ' + images.length + ' image probes, ' + badImage + ' failed.');
+  add('Social previews', !missingCard.length && !badImage ? 'PASS' : 'WARNING',
+    coverage(missingCard, 'pages with cards') + '. ' + images.length + ' image probes, ' + badImage + ' failed.');
 
   const missing = await get('/discoverability-missing-page/', { missing: true });
   add('Missing page', missing.hop.status === 404 && !missing.hop.challenge ? 'PASS' : 'FAIL', observed(missing));

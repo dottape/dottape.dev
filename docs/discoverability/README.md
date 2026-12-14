@@ -9,7 +9,7 @@ Engineering notes for dottape.dev. These files stay outside the published site a
 | M0 | [Initial inventory and production baseline](assessment.md) before edits at 5e24de2 |
 | M1 | [Crawler decisions and operator registry](crawler-policy.md), [read-only edge investigation](cloudflare.md). One confirmed selective crawler challenge remains. |
 | M2–M5 | [Site ADR](architecture.md) covers rendering, identity, stable citations, crawler choices and machine access. Implemented in four languages. |
-| M6–M8 | Local site, browser and Worker checks executed. GitHub workflow defined. See the runbook below. |
+| M6–M8 | Hosted build passed. Production browser checks passed. Cloudflare challenged the GitHub-hosted live probe. See the runbook below. |
 | M9–M10 | Real provider tests, edge events, search-console access and monitoring limits recorded in [verification](verification.md). |
 | M11–M12 | Governance and regression checks updated. [Acceptance matrix and owner checklist](verification.md#acceptance-matrix) distinguish the candidate from live production. |
 

@@ -1,6 +1,14 @@
 # Verification and handover · 14 December 2026
 
-All times UTC. The public domain still served the [baseline](assessment.md) during these tests. The candidate ran on a loopback Worker. No live deployment, DNS change, security override, account registration or search submission was performed.
+All times UTC. The owner authorized publication. Commit [47fcdf2](https://github.com/dottape/dottape.dev/commit/47fcdf2c52d9cd69ad94f18d0732377a121200fc) was deployed to the apex on 14 December 2026. The baseline, isolated build and production checks below cover different observation windows.
+
+## Production release
+
+- The [main branch workflow](https://github.com/dottape/dottape.dev/actions/runs/49361160119) passed on GitHub, including the frozen install, build, tests, local Worker and report upload. The Worker deployment uploaded 123 changed assets. Effective robots and negotiated English Markdown matched the committed sources.
+- The [live workflow run](https://github.com/dottape/dottape.dev/actions/runs/49361496543) validated DNS and TLS. The HTTP request redirected with 301. The two HTTPS attempts at the homepage then received 403 challenges. Cloudflare Security Events confirmed Bot Fight Mode on the runner. The job exited nonzero with its report intact. Treat this vantage point as BLOCKED. The weekly workflow may encounter the same issue. Do not remove protection, use user-agent exceptions, allow shared runner ranges or mark the failure successful.
+- An independent full-domain probe from the release workstation reached all 100 pages and found no broken internal links. The first run during rollout detected 99/100 structured graphs and cards. The homepage initially returned an older cached response. A follow-up using the same client returned the new title, graph and card. A seven-page verification then passed all sampled checks. A second full run starting at 18:35:18 UTC passed for all 100 pages including structured data and social cards, with zero internal route or fragment errors. This verifies the release from this network only.
+- Production browser verification passed 24 cases in Chromium, Firefox and WebKit. A single Chromium lab sample gave LCP 924 / 596 / 512 ms and CLS 0.004 / 0 / 0.004 on home, draft and Playground. The separate Codex web client still returned tool errors without an HTTP status. The ChatGPT results below predate this deployment.
+- No DNS, crawler security or authentication settings changed during the Worker release. Search registration remains separate. Detailed response traces are local and excluded from the site.
 
 ## Results by observation point
 
@@ -12,7 +20,7 @@ All times UTC. The public domain still served the [baseline](assessment.md) duri
 | Machine representations | Direct draft matched source. All signals affirmative. | 100 Markdown pages, 3,014-byte llms index and 136,448-byte English collection, no private markers detected. English spec matches the repository byte for byte. All 11 requirement and 36 glossary fragments resolve per language. |
 | Negotiation | Working HTML and Markdown on the live Worker. | Absent Accept returned HTML. HTML → Markdown → HTML passed. Cross-variant If-None-Match returned 200 of the requested type, same Markdown validator returned 304. All had Vary including Accept and revalidation caching. |
 | Environment | Production route only. | Isolated preview build had 100 noindex pages plus site-wide noindex header including text assets. Normal output has neither restriction on public pages. Both exclude the error document. Live preview hosting was not enabled. |
-| Regression | No CI workflow. | 78 Node tests passed including 7 offline toolkit cases. Strict toolkit typecheck, Astro diagnostics, static build, output inspection and git diff checks passed. Wrangler strict dry run packaged 535 files and only the ASSETS binding. Workflow YAML parsed locally and a simulated step summary matched report.md. Remote CI has not run. |
+| Regression | No CI workflow. | 78 Node tests passed including 7 offline toolkit cases. Strict toolkit typecheck, Astro diagnostics, static build, output inspection and git diff checks passed. Wrangler strict dry run packaged 535 files and only the ASSETS binding. Workflow YAML parsed locally and a simulated step summary matched report.md. See the subsequent production release results above. |
 
 Artifacts are ignored locally. The CLI outputs are in `output/discoverability/{baseline,local}/report.{json,md}`, with browser results in `output/discoverability/browser.json`. The [runbook](README.md) explains how to regenerate evidence. These records intentionally omit cookies, credentials, account names and raw visitor identifiers.
 
@@ -77,22 +85,22 @@ Sources checked on 14 December 2026 include Google [ownership](https://support.g
 | --- | --- | --- | --- | --- |
 | M0 | Inventory, baseline, diagnosis | PASS | [Baseline](assessment.md) and timeline | Maintainer to preserve comparison window |
 | M1 | Policy and agent access | PARTIAL | [Registry](crawler-policy.md), verified ChatGPT reads, Perplexity challenges | Owner to escalate selective false positive |
-| M2 | Static HTML, metadata, routing and isolation | PASS | All 100 candidate pages and preview artifact | Release operator to verify live after authorized deployment |
+| M2 | Static HTML, metadata, routing and isolation | PASS | 100 public pages and isolated preview artifact | Repeat checks on release |
 | M3 | Distinct entities and structured data | PASS | Graph assertions, identities, version and definitions | Maintainer to repeat on source changes |
 | M4 | Readable, citable technical content | PASS | Visible definition, 47 fragment targets per language | Preserve translation alignment |
-| M5 | Public-only machine access | PASS | 102 resources and content negotiation tests | Repeat at the edge after release |
+| M5 | Public-only machine access | PASS | 102 resources and live draft parity | Repeat checks on release |
 | M6 | Accessibility and performance | PARTIAL | 24 browser cases and lab samples | Accessibility reviewer and owner to assess assistive technology and field data |
 | M7 | Toolkit and offline fixtures | PASS | CLI, JSON, Markdown, step summary and tests | No local blocker |
-| M8 | Pull request, periodic and post-release checks | PARTIAL | Workflow and local equivalents passed | Maintainer to publish workflow and confirm hosted runs |
+| M8 | Pull request, periodic and post-release checks | PARTIAL | Hosted build passed, live runner challenged | Maintainer to review edge access |
 | M9 | Verified traffic and search tools | PARTIAL | Zone observations, console access unavailable | Owner to verify properties and sitemap |
 | M10 | Actual retrieval, search and citations | PARTIAL | Provider table and search benchmark | Repeat blocked and unavailable cases |
 | M11 | Governance and operational records | PASS | AGENTS.md, [runbook](README.md) and [ADR](architecture.md) | Keep records outside site exports |
-| M12 | Final verification and handover | PARTIAL | Candidate tests complete | Deployment and post-release validation pending authorization |
+| M12 | Final verification and handover | PARTIAL | Deployed and verified on a second network | Resolve selective challenges and console access |
 
 ## Owner checklist
 
 1. **Cloudflare · selective challenge.** Zone → Security → Analytics → Events. Filter to the Perplexity test window on 14 December, host dottape.dev, service Bot Fight Mode. Ask Cloudflare to review the false positive with sanitized event IDs through an available support channel. Keep global protection enabled. Check a fresh natural Perplexity fetch and verified identity after correction. Follow the [edge checklist](cloudflare.md) for rollback of any approved targeted change. No setting was changed here.
-2. **Release and CI.** Authorize publication of the reviewed DotTape revision and production deployment separately from any security change. In GitHub → Actions → Discoverability confirm the candidate build and then Run workflow on main after the manual Worker deployment. Compare live headers, links, Markdown, sitemap, local validator and crawler results. On regression use Workers & Pages → dottape-docs → Deployments to restore the previous known-good version and rerun production probes.
+2. **Release and CI.** Review the blocked production job in GitHub → Actions → Discoverability. After an authorized correction, select Run workflow on main. Compare live headers, links, Markdown, sitemap, local validator and crawler results. On regression use Workers & Pages → dottape-docs → Deployments to restore the previous known-good version and rerun production probes.
 3. **Google Search Console.** Choose the account with dottape.dev property access. If absent use Add property → Domain and, with separate DNS approval, verify the issued TXT record via Cloudflare → DNS → Records. Check ownership before submitting https://dottape.dev/sitemap-index.xml under Sitemaps. Review Pages, Crawl stats, URL Inspection and Test live URL on /, /spec/v0.1/, /glossary/ and translated pages. Inspect any available AI search performance breakdown without assuming it exists. Confirm sitemap success, selected canonical and crawl errors. Remove only an incorrect submission or newly added verification record after checking ownership dependencies.
 4. **Bing Webmaster Tools.** Sign in with the owner's account, select the existing property or use Add site → https://dottape.dev/ and verify by approved DNS or an existing verified Google property. Under Sitemaps submit the same index once. Check URL Inspection, Site Explorer, crawl errors and AI Performance when available. Remove erroneous submissions and revoke any unnecessary import permissions. Preserve shared verification records.
 5. **Follow-up testing.** Use the provider procedure above, including Claude when available. Review real screen reader navigation and field p75 metrics when enough traffic exists. No configuration change or rollback is needed for read-only observation.
