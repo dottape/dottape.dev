@@ -1,0 +1,28 @@
+{
+  "$schema": "../../node_modules/nx/schemas/project-schema.json",
+  "name": "docs",
+  "projectType": "application",
+  "targets": {
+    "build": {
+      "command": "pnpm exec astro build",
+      "options": { "cwd": "apps/docs" },
+      "inputs": ["documentation"],
+      "outputs": ["{projectRoot}/dist"],
+      "cache": true
+    },
+    "check": {
+      "command": "pnpm exec astro check",
+      "options": { "cwd": "apps/docs" }
+    },
+    "dev": {
+      "command": "pnpm exec astro dev",
+      "options": { "cwd": "apps/docs" },
+      "continuous": true
+    },
+    "preview": {
+      "command": "pnpm exec astro preview",
+      "options": { "cwd": "apps/docs" },
+      "continuous": true
+    }
+  }
+}

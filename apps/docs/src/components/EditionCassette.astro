@@ -1,0 +1,45 @@
+---
+// The illustrated example supplies the template, not a requirement for other editions.
+const scale = 462 / 1260;
+const label = { x: 119, y: 109, width: 1260 * scale, height: 620 * scale };
+const spindles = [242, 1022].map(x => ({
+  cx: label.x + x * scale,
+  cy: label.y + 344 * scale,
+}));
+---
+<svg id="mounted" viewBox="87 89 526 339" role="img" aria-label="Cassette" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <clipPath id="paper-edge"><rect {...label} rx="8" /></clipPath>
+    <mask id="spindle-holes" maskUnits="userSpaceOnUse" x="87" y="89" width="526" height="339">
+      <rect x="87" y="89" width="526" height="339" fill="white" />
+      {spindles.map(center => <circle class="printed" {...center} r="29" fill="black" />)}
+    </mask>
+  </defs>
+  <g mask="url(#spindle-holes)">
+    <use href="/cassette.svg#shell" />
+    <use href="/cassette.svg#lower-shell" />
+    <g class="mechanism">
+      <use href="/cassette.svg#label-frame" />
+      <path d="M119 182h462M119 187h462M119 299h462M119 294h462" stroke="currentColor" stroke-width="1.4" />
+      <use href="/cassette.svg#transport" />
+      <use href="/cassette.svg#reels" />
+      <g class="cover-inlay">
+        <rect x="130" y="135" width="39" height="37" rx="2" fill="none" stroke="currentColor" stroke-width="2.4" />
+        <text x="138" y="165" style="font: bold 33px Arial, sans-serif">A</text>
+        <image data-face="inlay" x="290" y="129" width="120" height="194" preserveAspectRatio="xMidYMid meet" />
+      </g>
+    </g>
+    <g class="printed">
+      {['A', 'B'].map(side => (
+        <image data-face={side} {...label} clip-path="url(#paper-edge)" preserveAspectRatio="xMidYMid meet" />
+      ))}
+      <rect {...label} rx="8" stroke="currentColor" stroke-width="1.5" fill="none" />
+    </g>
+  </g>
+  {spindles.map(({ cx, cy }) => (
+    <g class="printed" transform={`translate(${cx} ${cy}) scale(1.9)`}>
+      <circle r="12" stroke="#fbfbf8" stroke-width="7" fill="none" />
+      <use href="/favicon.svg#socket" />
+    </g>
+  ))}
+</svg>

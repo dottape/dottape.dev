@@ -1,0 +1,15 @@
+[tools]
+node = "24.22.1"
+pnpm = "12.25.1"
+
+[tasks.install]
+description = "Install the locked workspace"
+run = "pnpm install --frozen-lockfile --strict-peer-dependencies"
+
+[tasks.dev]
+description = "Serve the documentation locally"
+run = "pnpm dev"
+
+[tasks.verify]
+description = "Check sources, build the static site and test the output"
+run = "pnpm verify"

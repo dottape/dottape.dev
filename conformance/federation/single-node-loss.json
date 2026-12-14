@@ -1,0 +1,29 @@
+{
+  "edition": "example:harbour-lights-1",
+  "expected": {
+    "manifest": "Harbour Lights / A Leaving / B Staying",
+    "sideA": "synthetic audio A / ferry",
+    "sideB": "synthetic audio B / pier",
+    "cover": "synthetic artwork / harbour"
+  },
+  "nodes": {
+    "label": {
+      "registry": { "example:harbour-lights-1": ["label", "archive"] },
+      "assets": {
+        "manifest": "Harbour Lights / A Leaving / B Staying",
+        "sideA": "synthetic audio A / ferry",
+        "sideB": "synthetic audio B / pier",
+        "cover": "synthetic artwork / harbour"
+      }
+    },
+    "archive": {
+      "registry": { "example:harbour-lights-1": ["label", "archive"] },
+      "assets": {
+        "manifest": "Harbour Lights / A Leaving / B Staying",
+        "sideA": "synthetic audio A / ferry",
+        "sideB": "synthetic audio B / pier",
+        "cover": "synthetic artwork / harbour"
+      }
+    }
+  }
+}

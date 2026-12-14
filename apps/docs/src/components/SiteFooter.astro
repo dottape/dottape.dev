@@ -1,0 +1,58 @@
+---
+import { language, localPath } from '../i18n/languages';
+import { siteText } from '../i18n/site';
+
+const lang = language(Astro.url.pathname);
+const t = siteText(lang);
+---
+<footer class="site-footer">
+  <span lang="en">Made with love for music</span>
+  <nav aria-label={t('Project')}>
+    <a href={localPath('/contributors/', lang)}>{t('Contributors')}</a>
+    <a href={localPath('/governance/', lang)}>{t('Governance')}</a>
+    <a href="https://github.com/dottape/dottape.dev">GitHub <span aria-hidden="true">↗</span></a>
+  </nav>
+</footer>
+<style>
+  .site-footer, nav {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: .75rem 1.5rem;
+  }
+  .site-footer {
+    justify-content: space-between;
+    border-top: 1px solid var(--sl-color-white);
+    padding-block: 1.5rem;
+    color: var(--soft, var(--sl-color-gray-3));
+    font: 500 .75rem/1.5 var(--mono, var(--sl-font-mono));
+    text-transform: uppercase;
+    letter-spacing: .045em;
+  }
+  .site-footer > span {
+    display: inline-flex;
+    align-items: center;
+    gap: .65rem;
+  }
+  .site-footer > span::before {
+    content: '';
+    width: 1.25em;
+    height: 1.25em;
+    background: currentColor;
+    mask: url('/favicon.svg') center / contain no-repeat;
+  }
+  a {
+    padding-block: .25rem;
+    text-decoration: none;
+    color: inherit;
+  }
+  a:hover, a:focus-visible {
+    color: var(--sl-color-white);
+    text-decoration: underline;
+    text-underline-offset: .23em;
+  }
+  @media (max-width: 42rem) {
+    .site-footer { flex-direction: column; align-items: flex-start; }
+    nav { gap: .5rem 1rem; }
+  }
+</style>

@@ -1,0 +1,184 @@
+import { diagnostic } from '../i18n/diagnostics';
+import { locale, t } from '../i18n/current';
+import type { Inspection } from './inspect.worker';
+import type { Manifest } from './manifest';
+import { cassetteFormat } from './capacity';
+import { readPosition } from './position';
+import { displayDesign, clearDesign, showCassetteSide } from './design';
+
+const get = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
+const input = get<HTMLInputElement>('file');
+const preview = get<HTMLDetailsElement>('preview');
+const report = get('report');
+const status = get('status');
+const error = get('error');
+let worker: Worker | undefined;
+let request: AbortController | undefined;
+let current: Inspection | undefined;
+let controls: { destroy(): void; pause(): void } | undefined;
+
+function element(tag: string, value: string) {
+  const node = document.createElement(tag);
+  node.textContent = value;
+  return node;
+}
+
+function time(ms: number) {
+  const seconds = String(Math.floor(ms / 1000) % 60).padStart(2, '0');
+  return Math.floor(ms / 60000) + ':' + seconds + (ms % 1000 ? '.' + String(ms % 1000).padStart(3, '0') : '');
+}
+
+function sequence(manifest: Manifest) {
+  const list = get('sequence');
+  list.replaceChildren();
+  for (const { label, items } of manifest.sides) {
+    const total = items.reduce((sum, item) => sum + item.durationMs, 0);
+    const heading = element('h4', t('Side ') + label);
+    heading.append(element('span', time(total) + ' / ' + time(manifest.sideCapacityMs)));
+    const rows = document.createElement('ol');
+    for (const [i, item] of items.entries()) {
+      const row = document.createElement('li');
+      const name = element('bdi', item.title ?? t('Silence'));
+      row.append(element('small', label + String(i + 1).padStart(2, '0')), name,
+        element('small', t(item.kind)), element('span', time(item.durationMs)));
+      rows.append(row);
+    }
+    list.append(heading, rows);
+  }
+}
+
+function metadata({ publisher, editionId, credits, policy, certification }: Manifest) {
+  const data = get('metadata');
+  data.replaceChildren();
+  const field = (name: string, value: string) => data.append(element('dt', name), element('dd', value));
+  field(t('Publisher'), publisher);
+  field(t('Edition ID'), editionId);
+  for (const credit of credits ?? []) field(credit.role, credit.id + ' · ' + credit.scope);
+  if (!credits?.length) field(t('Credits'), t('None listed'));
+  if (policy) {
+    field(t('Authority'), policy.authority);
+    field(t('Holder modes'), policy.holderModes.join(', ') || t('None'));
+    field(t('Guest modes'), policy.guestModes.join(', ') || t('None'));
+    field(t('Public performance'), policy.publicPerformance ? t('Listed') : t('Excluded'));
+  } else field(t('Policy'), t('None listed'));
+  if (certification) field(t('Copy limit'), String(certification.maxCopies));
+  field(t('Scope'), t('Declared terms only. No ownership or playback grant has been verified.'));
+}
+
+function show(result: Inspection, sample: boolean) {
+  const { manifest, audio, signatureCount } = result;
+  current = result;
+  get('size').textContent = result.size.toLocaleString(locale) + t(' bytes');
+  get('title').textContent = manifest.title;
+  get('publisher').textContent = manifest.publisher;
+  get('profile').textContent = 'v' + manifest.version + ' · ' + manifest.profile;
+  get('format').textContent = cassetteFormat(manifest.sideCapacityMs) + ' · ' + time(manifest.sideCapacityMs) + t(' per side');
+  if (manifest.design) {
+    displayDesign(manifest, manifest.design, result.images);
+    if (readPosition(result.editionDigest, manifest.sideCapacityMs)?.side === 1) showCassetteSide('B');
+  }
+  get('archive').textContent = 'ZIP32 · ' + result.fileCount + (result.fileCount === 1 ? t(' file') : t(' files'));
+  get('audio').textContent = audio.size ? audio.size + (audio.size === 1 ? t(' WAV hash verified') : t(' WAV hashes verified')) : t('Silence only');
+  get('signatures').textContent = signatureCount ? signatureCount + t(' Ed25519 verified') : t('Unsigned');
+  get('trust').textContent = signatureCount
+    ? t('Signatures match the keys in this file. Author identities and copy ownership remain unverified.')
+    : t('This file is unsigned. Its internal checks cannot establish who created it.');
+  get('digest').replaceChildren(result.editionDigest.slice(0, 32),
+    document.createElement('wbr'), result.editionDigest.slice(32));
+  get('json').textContent = JSON.stringify(manifest, null, 2);
+  get('hint').textContent = sample
+    ? t('Each side starts with a one-second tone. After a flip, rewind to zero to hear it.')
+    : t('Only preview material you have permission to play.');
+  sequence(manifest);
+  metadata(manifest);
+  status.textContent = t('Valid .tape file. ') + manifest.title;
+  status.className = 'sr-only';
+  report.hidden = false;
+}
+
+function fail(message: string) {
+  status.textContent = '';
+  error.textContent = message;
+  error.hidden = false;
+}
+
+async function inspect(file?: File, illustrated = false) {
+  worker?.terminate();
+  request?.abort();
+  const controller = request = new AbortController();
+  controls?.destroy();
+  clearDesign();
+  controls = current = undefined;
+  report.hidden = error.hidden = true;
+  for (const details of report.querySelectorAll('details')) details.open = false;
+  const example = get<HTMLAnchorElement>(illustrated ? 'download-design' : 'download');
+  get('name').textContent = file?.name ?? example.download;
+  get('size').textContent = '';
+  status.className = '';
+  status.textContent = t('Checking archive, manifest and media…');
+  try {
+    let source: Blob;
+    if (file) source = file;
+    else {
+      const response = await fetch(example.href, { signal: controller.signal });
+      if (!response.ok) throw new Error(t('Example file unavailable. Open a local .tape instead.'));
+      source = await response.blob();
+    }
+    if (controller.signal.aborted) return;
+    const job = worker = new Worker(new URL('./inspect.worker.ts', import.meta.url), { type: 'module' });
+    job.onmessage = ({ data }: MessageEvent<Inspection | { error: string }>) => {
+      job.terminate();
+      if (controller.signal.aborted) return;
+      if ('error' in data) fail(diagnostic(data.error, locale));
+      else show(data, !file);
+    };
+    job.onerror = () => {
+      job.terminate();
+      if (!controller.signal.aborted) fail(t('The browser could not run the validator.'));
+    };
+    job.postMessage(source);
+  } catch (e) {
+    if (!controller.signal.aborted) fail(e instanceof Error ? e.message : t('Unable to open file.'));
+  }
+}
+
+// Playback is an optional diagnostic. Neither validation nor inspection loads Web Audio.
+preview.ontoggle = async () => {
+  if (!preview.open) return controls?.pause();
+  const result = current;
+  if (!result || controls) return;
+  get('play-error').textContent = '';
+  try {
+    const { attachPreview } = await import('./preview');
+    if (preview.open && result === current && !controls) controls = attachPreview(result, time);
+  } catch {
+    get('play-error').textContent = t('Preview unavailable. File inspection is still available.');
+  }
+};
+
+function loadExample(illustrated: boolean) {
+  history.replaceState(null, '', illustrated ? '?example=illustrated' : location.pathname);
+  void inspect(undefined, illustrated);
+}
+get('example').onclick = () => loadExample(false);
+get('illustrated').onclick = () => loadExample(true);
+get('open').onclick = () => input.click();
+input.onchange = () => {
+  if (input.files?.length) void inspect(input.files[0]);
+  input.value = '';
+};
+window.addEventListener('dragover', (event) => {
+  event.preventDefault();
+  if (event.dataTransfer?.types.includes('Files')) document.body.classList.add('dragging');
+});
+window.addEventListener('dragleave', (event) => {
+  if (!event.relatedTarget) document.body.classList.remove('dragging');
+});
+window.addEventListener('drop', (event) => {
+  event.preventDefault();
+  document.body.classList.remove('dragging');
+  const file = event.dataTransfer?.files[0];
+  if (file) void inspect(file);
+});
+window.addEventListener('pagehide', () => controls?.pause());
+void inspect(undefined, new URLSearchParams(location.search).get('example') === 'illustrated');

@@ -1,0 +1,13 @@
+{
+  "editionDigest": "de553fd19ade4f89d593ad7f5540f0df98803fccdd47533467686b2c60bcb73d",
+  "signatures": [
+    {
+      "author": "artist-a",
+      "signature": "H2Mp-Q6S-4O_oqLpsT4goh5BKMoxAKLrahVagNiialfXq8kqdmq1pvKzjk2GWXJ5n-fDguaz-7IhaVAldjRCCQ"
+    },
+    {
+      "author": "artist-b",
+      "signature": "Vx4lt-xI81WjRfApFzAUOhHmn5SDv01JmryMTYziudCb32w5rUYgtqufvPk7uSjkrh05-dhSkHZPbc9l_txMCQ"
+    }
+  ]
+}

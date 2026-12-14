@@ -1,0 +1,43 @@
+---
+import Select from '@astrojs/starlight/components/Select.astro';
+import { codes, language, languages, localPath } from '../i18n/languages';
+const path = Astro.url.pathname;
+const current = language(path);
+---
+<div data-language>
+  <Select
+    icon="translate"
+    label={Astro.locals.t('languageSelect.accessibleLabel')}
+    options={codes.map(code => ({
+      value: localPath(path, code),
+      label: languages[code],
+      selected: current === code,
+    }))}
+    width="8em"
+  />
+</div>
+<script>
+  import { language } from '../i18n/languages';
+  for (const select of document.querySelectorAll<HTMLSelectElement>('[data-language] select')) {
+    select.addEventListener('change', () => {
+      const url = new URL(location.href);
+      url.pathname = select.value;
+      const code = language(url.pathname);
+      url.searchParams.delete('lang');
+      try { localStorage.setItem('dottape.language', code); }
+      catch { if (code === 'en') url.searchParams.set('lang', code); }
+      location.assign(url);
+    });
+    window.addEventListener('pageshow', () => {
+      select.selectedIndex = Array.from(select.options).findIndex(option => option.defaultSelected);
+    });
+  }
+</script>
+<style is:global>
+  :is([data-language], starlight-theme-select) select {
+    font: 500 .85rem/1.35 SFMono-Regular, Menlo, Consolas, monospace;
+    border-radius: 0;
+  }
+  starlight-theme-select label { --sl-select-width: 7em !important; }
+  html[lang="es"] starlight-theme-select label { --sl-select-width: 9.5em !important; }
+</style>

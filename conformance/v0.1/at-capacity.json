@@ -1,0 +1,5 @@
+{
+  "input": "../../examples/minimal.json",
+  "replace": {},
+  "expected": { "result": "pass" }
+}

@@ -1,0 +1,160 @@
+{
+  "version": "0.1",
+  "profile": "illustrated",
+  "editionId": "example:harbour-lights-illustrated-1",
+  "title": "Harbour Lights",
+  "publisher": "The Breakwater",
+  "sideCapacityMs": 900000,
+  "sides": [
+    {
+      "label": "A",
+      "items": [
+        {
+          "kind": "track",
+          "title": "Leaving",
+          "asset": "leaving",
+          "durationMs": 1000
+        }
+      ]
+    },
+    {
+      "label": "B",
+      "items": [
+        {
+          "kind": "track",
+          "title": "Staying",
+          "asset": "staying",
+          "durationMs": 1000
+        }
+      ]
+    }
+  ],
+  "assets": {
+    "leaving": {
+      "path": "audio/leaving.wav",
+      "mediaType": "audio/wav",
+      "byteLength": 16044,
+      "sha256": "578fd372171614600e1294bd7096149e73c1facad272d2ad1f811840f6af28b1"
+    },
+    "staying": {
+      "path": "audio/staying.wav",
+      "mediaType": "audio/wav",
+      "byteLength": 16044,
+      "sha256": "4ecbbaba9ad611380154b62d6691209cfeffc368cab1de7b20531366b75f4b23"
+    }
+  },
+  "credits": [
+    {
+      "id": "Robin Vale",
+      "role": "composer",
+      "scope": "edition",
+      "publicKey": "loziMB42xOqkp3pWwa3y3BiIXK3Fw4asQ4sZaMfNPaI"
+    },
+    {
+      "id": "Kit Ellis",
+      "role": "lyricist",
+      "scope": "edition",
+      "publicKey": "mYMVNmGD_hCaBEkjfI-jISVFpXl40fCf-3xTx82hQgk"
+    },
+    {
+      "id": "Eden Rowe",
+      "role": "designer",
+      "scope": "edition",
+      "publicKey": "C6AApp2RvB0f_f5pjY4ghd6kwEqIlneJWerYW7n-a8U"
+    }
+  ],
+  "design": {
+    "cover": "cover",
+    "back": "back",
+    "spine": "spine",
+    "labels": {
+      "A": "label-a",
+      "B": "label-b"
+    },
+    "images": {
+      "cover": {
+        "path": "artwork/cover.png",
+        "mediaType": "image/png",
+        "byteLength": 65232,
+        "sha256": "cde733f22ce3b0cd2a10c79ee94a4a7b74d06a05c774ceef88ae7a4855b65cfb",
+        "alt": "Harbour Lights by The Breakwater. Side A, Leaving. From the ferry, a figure waits beside the lighthouse under a vermilion sun. HL–01."
+      },
+      "back": {
+        "path": "artwork/back.png",
+        "mediaType": "image/png",
+        "byteLength": 53609,
+        "sha256": "c7fd3d987af479db5cb41353b38290bbb9dba63c60997df6e0870cc6bd7399ec",
+        "alt": "Harbour Lights by The Breakwater. 01 Leaving, 02 Staying. Side B shows the ferry crossing a band of reflected sunlight, seen from the pier. Written across the water. HL–01."
+      },
+      "spine": {
+        "path": "artwork/spine.png",
+        "mediaType": "image/png",
+        "byteLength": 15767,
+        "sha256": "dc3d35b5e004731a15f780087078b115c33bb6605621a1a270a92344b12aafb0",
+        "alt": "Harbour Lights · The Breakwater · HL–01, printed in cream on midnight blue."
+      },
+      "label-a": {
+        "path": "artwork/label-a.png",
+        "mediaType": "image/png",
+        "byteLength": 29979,
+        "sha256": "5d7a4c47428255f5058defe9a43ba0a9535fe386cf3654f861cc50745cd032e1",
+        "alt": "Harbour Lights · Side A · Leaving · HL–01. Cream paper, blue lines and a red sun."
+      },
+      "label-b": {
+        "path": "artwork/label-b.png",
+        "mediaType": "image/png",
+        "byteLength": 29396,
+        "sha256": "16282c5f4b1af1dfd2bdc2b8106a47a54d03094be2188eaff9bb8799eae79172",
+        "alt": "Harbour Lights · Side B · Staying · HL–01. The paper turns vermilion and the sun turns white."
+      },
+      "after": {
+        "path": "artwork/after.png",
+        "mediaType": "image/png",
+        "byteLength": 37384,
+        "sha256": "4668629110e313345e71294e2d2d1490d15634dd982d76e75c6e1bceb19987a4",
+        "alt": "After the horn. A study in distance. The ferry crosses the setting sun above a dark sea. A + B, HL–01."
+      }
+    },
+    "pages": [
+      {
+        "kind": "notes",
+        "title": "Two people, one crossing",
+        "text": "We wrote both sides at the same kitchen table. To write Leaving, we sat facing the harbour. For Staying, we turned the chairs around.\n\nYou can hear the same horn from either seat. How far away it sounds depends on who is speaking.\n\n— The Breakwater"
+      },
+      {
+        "kind": "lyrics",
+        "title": "Low Water",
+        "track": {
+          "side": "A",
+          "index": 0
+        },
+        "text": "I counted windows on the hill\nuntil the town was one small light.\nI kept my finger on the glass\nto hold that dot of light in sight.\n\nThe boat went on. My hand stayed still."
+      },
+      {
+        "kind": "thanks",
+        "title": "The lights on the pier",
+        "text": "To Jo, who kept the lights on at the end of the pier until we were out of sight.\n\nTo the night crew for letting us sit in the ticket office long after the last sailing."
+      },
+      {
+        "kind": "artwork",
+        "title": "After the horn",
+        "image": "after",
+        "text": "A study in distance. The same red circle sits behind the lighthouse on one side of the sleeve and slips behind the ferry in this print."
+      },
+      {
+        "kind": "lyrics",
+        "title": "The answer",
+        "track": {
+          "side": "B",
+          "index": 0
+        },
+        "text": "I left the light on down the pier\nand watched the white line of your wake\ncome all the way back in to shore.\n\nIt was the long way home you took.\nIt was the short way home I walked."
+      },
+      {
+        "kind": "credits",
+        "title": "The Breakwater",
+        "text": "Music — Robin Vale\nWords — Kit Ellis\nSleeve, labels and prints — Eden Rowe\n\nHL–01 · Illustrated edition\n\nA fictional release for the DotTape Playground. The two one-second tones stand in for the songs. These lyrics and credits illustrate the booklet."
+      }
+    ]
+  }
+}

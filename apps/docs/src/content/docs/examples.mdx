@@ -1,0 +1,80 @@
+---
+title: Example and fixtures
+description: Inspect a two-sided .tape archive, its author signatures and a proposed NFT, then test a one-millisecond overrun.
+---
+import { Code } from '@astrojs/starlight/components';
+import example from '../../../../../examples/minimal.json?raw';
+import equality from '../../../../../conformance/v0.1/at-capacity.json?raw';
+import overflow from '../../../../../conformance/v0.1/side-overflow.json?raw';
+import archive from '../../../../../examples/harbour-lights/harbour-lights.tape?url&no-inline';
+import illustrated from '../../../../../examples/harbour-lights-illustrated/harbour-lights-illustrated.tape?url&no-inline';
+import manifest from '../../../../../examples/harbour-lights/manifest.json?raw';
+import proofs from '../../../../../examples/harbour-lights/proofs.json?raw';
+import metadata from '../../../../../examples/harbour-lights/metadata.json?raw';
+import certificate from '../../../../../examples/harbour-lights/certificate.json?raw';
+
+## Harbour Lights · Copy 17
+
+[Open the Playground](/playground/) to inspect the file and check the signatures. Drop your own `.tape` file to inspect it locally.
+
+This C30 has one second of sound at the start of each 15-minute side. Open **Audio preview**. Play the first tone on A, pause and turn to B. The counter shows the same physical point from the opposite end. Press **Rewind** and let it run to zero, then press **Play** to hear the second tone. Press a winding control again to stop it early. **Reverse audio** plays the sound backwards on the current side. **Auto-reverse** turns the tape once at the physical end during forward playback. The browser remembers the position locally for this edition.
+
+The [experimental file profile](/spec/v0.1/) describes the portable edition. [RFC 0004](/rfc/0004/) proposes a separate NFT for each certified copy.
+The [network proposal](/adr/0003/) uses Base Sepolia as an example. No token has been issued.
+
+<a href={archive} download="harbour-lights.tape">Download the experimental .tape file</a>
+
+Each side contains a one-second synthetic tone. Side A plays 330 Hz and Side B answers at 440 Hz. You can also inspect the ZIP with an archive viewer.
+The two Ed25519 signatures use disposable test keys. They demonstrate integrity without establishing any real artist’s identity.
+
+### Inside the file
+
+<Code code={manifest} lang="json" title="manifest.json" />
+<Code code={proofs} lang="json" title="proofs/authors.json" />
+
+### Outside the file
+
+The public metadata describes copy 17. The simulated contract record binds that metadata to the edition.
+The null contract address deliberately prevents this example from identifying a real NFT.
+
+<Code code={metadata} lang="json" title="Public token metadata" />
+<Code code={certificate} lang="json" title="Proposed contract state · illustration only" />
+
+## Harbour Lights · Illustrated edition
+
+[Open the illustrated edition](/playground/?example=illustrated) to unfold the cover, enlarge either label and turn the six pages of the booklet. Read *Low Water* on page two and the acknowledgement on page three. The line about Jo changes what the light on the cover means.
+
+<a href={illustrated} download="harbour-lights-illustrated.tape">Download the illustrated .tape file</a>
+
+In **Edition**, the Playground mounts each label on the cassette drawing from the home page. Switch sides in **Audio preview** to turn the cassette over. If a tape has no labels, the cover appears between the reels.
+
+The preview uses a fixed template. To align your artwork with the spindle openings, use a 1260 × 620 px canvas with centres at (242, 344) and (1022, 344), measured from the top left. These dimensions apply only to the preview. The unfolded artwork shows the full image and the signed file stays unchanged.
+
+This separate edition includes six local PNGs, original demonstration lyrics and fictional credits. Both editions use the same two short test tones. The `illustrated` manifest binds the artwork and words to the music. Three disposable keys sign it, including a key for the designer. Copy 17 and its simulated certificate refer only to the base example.
+
+## Ebb · Testing a side limit
+
+An artist leaves a breath between movements of an album. A curator leaves a pause after a song on a mixtape. In either case, the silence takes up time on the side,
+just as the song does. This experiment isolates the capacity rule in the [v0.1 draft](/spec/v0.1/#draft-requirements).
+The following JSON is a timing fixture. It omits the profile, publisher and asset map required in a complete manifest. Use *Harbour Lights* to test the Playground.
+
+### A timing fixture without audio files
+
+*Ebb* uses silence so the timing can be checked without fetching or decoding a recording.
+
+<Code code={example} lang="json" title="examples/minimal.json" />
+
+### At capacity
+
+Start from the example. Side A fills its budget exactly. Side B uses one second. Both fit.
+
+<Code code={equality} lang="json" title="conformance/v0.1/at-capacity.json" />
+
+### One millisecond over
+
+Start again from the same example and replace the first duration on Side A.
+The spare time on Side B cannot absorb the extra millisecond.
+
+<Code code={overflow} lang="json" title="conformance/v0.1/side-overflow.json" />
+
+See [RFC 0001](/rfc/0001/) for the tradeoffs behind this experiment.

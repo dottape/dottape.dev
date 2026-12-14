@@ -1,0 +1,43 @@
+---
+import ThemeProvider from '@astrojs/starlight/components/ThemeProvider.astro';
+import LanguageHead from '../components/LanguageHead.astro';
+import { codes, localPath } from '../i18n/languages';
+import '../styles/theme.css';
+
+const copy = {
+  en: ['Page not found', 'Return to DotTape'],
+  it: ['Pagina non trovata', 'Torna a DotTape'],
+  fr: ['Page introuvable', 'Retour à DotTape'],
+  es: ['Página no encontrada', 'Volver a DotTape'],
+};
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <LanguageHead isError />
+    <ThemeProvider />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>404 — DotTape</title>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  </head>
+  <body>
+    <main>
+      <span>404 / .tape</span>
+      {codes.map(code => (
+        <section lang={code}>
+          <h1>{copy[code][0]}</h1>
+          <a href={localPath('/', code)}>{copy[code][1]} →</a>
+        </section>
+      ))}
+    </main>
+  </body>
+</html>
+<style>
+  body { margin: 0; display: grid; min-height: 100vh; place-items: center; background: var(--paper); color: var(--ink); font: 1rem var(--mono); }
+  main { margin: 1.5rem; border-top: 1px solid; padding-block: 1rem; }
+  section { display: none; }
+  html[lang="en"] [lang="en"], html[lang="it"] [lang="it"], html[lang="fr"] [lang="fr"], html[lang="es"] [lang="es"] { display: block; }
+  h1 { font: bold clamp(2rem, 6vw, 5rem) / 1 system-ui; letter-spacing: -.05em; }
+  a { color: inherit; text-underline-offset: .3em; }
+</style>

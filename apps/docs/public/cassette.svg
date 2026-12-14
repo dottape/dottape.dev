@@ -1,0 +1,159 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" width="1600" height="1000" role="img" aria-labelledby="title description">
+  <title id="title">Harbour Lights · Compact cassette</title>
+  <desc id="description">Front and side views of an illustrative cassette. Side A is Leaving and Side B is Staying. Nominal drawing dimensions are illustrative only.</desc>
+  <defs>
+    <style>
+      svg { color: #181a1b; }
+      text { font: 16px 'SFMono-Regular', Menlo, Consolas, monospace; fill: currentColor; stroke: none; }
+      .axis { stroke: currentColor; stroke-width: .95; stroke-dasharray: 14 5 2 5; fill: none; }
+      .dim { stroke: currentColor; stroke-width: 1.1; marker-start: url(#arrow); marker-end: url(#arrow); }
+      .number { font-size: 19px; text-anchor: middle; }
+      .label { font-size: 14px; letter-spacing: 1px; }
+      .album { font: bold 33px Arial, sans-serif; letter-spacing: -1.6px; }
+    </style>
+    <marker id="arrow" markerWidth="12" markerHeight="8" refX="10" refY="4" orient="auto-start-reverse" markerUnits="userSpaceOnUse">
+      <path d="M0 1 11 4 0 7Z" fill="#181a1b"/>
+    </marker>
+    <pattern id="paper" width="14" height="14" patternUnits="userSpaceOnUse">
+      <rect width="14" height="14" fill="#fbfbf8"/>
+      <circle cx="7" cy="7" r=".8" fill="#cdd0cc"/>
+    </pattern>
+    <pattern id="ribs" width="4" height="4" patternUnits="userSpaceOnUse">
+      <path d="M1 0v4" stroke="#181a1b" stroke-width=".95"/>
+    </pattern>
+    <pattern id="hatch" width="5" height="5" patternUnits="userSpaceOnUse">
+      <path d="M0 5 5 0" stroke="#181a1b" stroke-width=".85"/>
+    </pattern>
+    <!-- External SVG instances in WebKit need explicit presentation attributes. -->
+    <g id="screw">
+      <circle r="9" stroke="currentColor" stroke-width="1.4" fill="none"/>
+      <circle r="6.4" stroke="currentColor" stroke-width=".95" fill="none"/>
+      <path d="M-1-5H1V-1H5V1H1V5H-1V1H-5V-1H-1Z" fill="#181a1b" transform="rotate(32)"/>
+    </g>
+    <g id="tooth">
+      <path d="M-5-27v7q0 2 2 2h6q2 0 2-2v-7" stroke="currentColor" stroke-width="1.4" fill="none"/>
+      <path d="M-2.5-26v5h5v-5" stroke="currentColor" stroke-width=".95" fill="none"/>
+      <circle cy="-33" r="2" stroke="currentColor" stroke-width=".95" fill="none"/>
+    </g>
+    <g id="hub">
+      <circle r="45" stroke="currentColor" stroke-width="2.4" fill="#fbfbf8"/>
+      <circle r="41.5" stroke="currentColor" stroke-width="1.4" fill="none"/>
+      <circle r="38" stroke="currentColor" stroke-width=".95" fill="none"/>
+      <circle r="30" stroke="currentColor" stroke-width="1.4" fill="none"/>
+      <circle r="27" stroke="currentColor" stroke-width="1.4" fill="none"/>
+      <use href="#tooth"/><use href="#tooth" transform="rotate(60)"/>
+      <use href="#tooth" transform="rotate(120)"/><use href="#tooth" transform="rotate(180)"/>
+      <use href="#tooth" transform="rotate(240)"/><use href="#tooth" transform="rotate(300)"/>
+      <path d="M-12 0h24M0-12v24" stroke="currentColor" stroke-width=".95" fill="none"/>
+      <circle r="3" stroke="currentColor" stroke-width=".95" fill="none"/>
+    </g>
+    <g id="roller">
+      <circle r="14" stroke="currentColor" stroke-width="1.4" fill="none"/>
+      <circle r="10.5" stroke="currentColor" stroke-width=".95" fill="none"/>
+      <circle r="4.5" stroke="currentColor" stroke-width="1.4" fill="none"/>
+      <path d="M-19 0h38M0-19v38" stroke="currentColor" stroke-width=".95" fill="none"/>
+    </g>
+    <g id="register" stroke="currentColor" stroke-width=".95" fill="none">
+      <circle r="8"/><path d="M-15 0h30M0-15v30"/>
+    </g>
+    <g id="scale">
+      <path d="M0 0v9m6-9v5m6-5v5m6-5v5m6-5v5" stroke="currentColor" stroke-width=".95" fill="none"/>
+    </g>
+    <clipPath id="window"><rect x="287" y="215" width="126" height="58" rx="4"/></clipPath>
+  </defs>
+
+  <rect width="800" height="500" fill="url(#paper)"/>
+  <path stroke="currentColor" stroke-width="1.4" fill="none" d="M34 14H14v20m752-20h20v20M14 466v20h20m752-20v20h-20"/>
+
+  <!-- Extension lines and illustrative dimensions -->
+  <g stroke="currentColor" stroke-width=".95" fill="none">
+    <path d="M90 95V30M610 95V30M94 92H27M94 425H27M680 95V30M742 95V30"/>
+    <path d="M610 92H753M610 425H753" stroke-dasharray="6 5"/>
+  </g>
+  <g class="dim">
+    <path d="M90 44H610"/><path d="M41 92V425"/><path d="M680 44H742"/>
+  </g>
+  <g fill="#fbfbf8">
+    <rect x="325" y="29" width="50" height="29"/>
+    <rect x="22" y="242" width="38" height="31"/>
+    <rect x="696" y="29" width="30" height="29"/>
+  </g>
+  <g>
+    <text class="number" x="350" y="51">100</text>
+    <text class="number" x="41" y="264">64</text>
+    <text class="number" x="711" y="51">12</text>
+  </g>
+
+  <!-- Front elevation, shell and label -->
+  <g id="shell">
+    <rect x="90" y="92" width="520" height="333" rx="15" stroke="currentColor" stroke-width="2.4" fill="#fbfbf8"/>
+    <rect x="95" y="97" width="510" height="323" rx="11" stroke="currentColor" stroke-width="1.4" fill="none"/>
+    <path d="M134 92v7h47v-7m338 0v7h47v-7M123 104h454" stroke="currentColor" stroke-width="1.4" fill="none"/>
+    <path d="M138 108h424v6H138zM100 146h8v159h-8zm492 0h8v159h-8z" fill="url(#hatch)"/>
+  </g>
+  <g id="label-frame">
+    <rect x="113" y="120" width="474" height="212" rx="12" stroke="currentColor" stroke-width="1.4" fill="none"/>
+    <rect x="118" y="125" width="464" height="202" rx="8" stroke="currentColor" stroke-width=".95" fill="none"/>
+  </g>
+  <path d="M119 182h462M119 187h462M119 299h462M119 294h462" stroke="currentColor" stroke-width="1.4" fill="none"/>
+  <path d="M124 191h452v99H124z" fill="url(#ribs)" opacity=".34"/>
+  <rect x="130" y="135" width="39" height="37" rx="2" stroke="currentColor" stroke-width="2.4" fill="#fbfbf8"/>
+  <text x="138" y="165" class="album">A</text>
+  <text x="183" y="165" class="album">Harbour Lights</text>
+  <path d="M422 158h144m-14-6 14 6-14 6" stroke="currentColor" stroke-width="1.4" fill="none"/>
+  <text x="132" y="319" class="label">A / LEAVING</text>
+  <text x="335" y="319" class="label">B / STAYING</text>
+  <text x="566" y="319" text-anchor="end" style="font:bold 18px Arial, sans-serif">.tape</text>
+
+  <!-- Tape packs, scale, hubs and registration marks -->
+  <g id="transport">
+    <rect x="181" y="193" width="338" height="98" rx="48" stroke="currentColor" stroke-width="2.4" fill="#fbfbf8"/>
+    <rect x="186" y="197" width="328" height="90" rx="44" stroke="currentColor" stroke-width=".95" fill="none"/>
+    <rect x="284" y="212" width="132" height="64" rx="6" stroke="currentColor" stroke-width="1.4" fill="none"/>
+  </g>
+  <g clip-path="url(#window)">
+    <circle cx="240" cy="244" r="94" fill="url(#hatch)" stroke="currentColor" stroke-width="2"/>
+    <circle cx="460" cy="244" r="65" fill="url(#hatch)" stroke="currentColor" stroke-width="2"/>
+    <path d="M323 215q9 29 0 58m-4-58q9 29 0 58m-4-58q9 29 0 58m-4-58q9 29 0 58m-4-58q9 29 0 58m98-58q-14 29 0 58m5-58q-14 29 0 58" stroke="currentColor" stroke-width=".95" fill="none"/>
+  </g>
+  <g id="reels">
+    <rect x="287" y="215" width="126" height="58" rx="4" stroke="currentColor" stroke-width="1.4" fill="none"/>
+    <use href="#scale" x="290" y="215"/><use href="#scale" x="320" y="215"/>
+    <use href="#scale" x="350" y="215"/><use href="#scale" x="380" y="215"/>
+    <path d="M410 215v9m-60 49v-10m-30 10v-6m60 6v-6" stroke="currentColor" stroke-width=".95" fill="none"/>
+    <use href="#hub" x="240" y="244"/><use href="#hub" x="460" y="244"/>
+  </g>
+  <g id="lower-shell">
+    <use href="#screw" x="108" y="110"/><use href="#screw" x="592" y="110"/>
+    <use href="#screw" x="108" y="407"/><use href="#screw" x="592" y="407"/>
+
+    <!-- Lower shell, guide rollers and head recess -->
+    <path d="M100 338h500v13H100z" fill="url(#ribs)"/>
+    <path stroke="currentColor" stroke-width="1.4" fill="none" d="M100 338h500m-500 13h500M100 356h500"/>
+    <path stroke="currentColor" stroke-width="2.4" fill="#fbfbf8" d="M163 425l21-76q1-5 7-5h318q6 0 7 5l21 76Z"/>
+    <path stroke="currentColor" stroke-width="1.4" fill="none" d="M171 420l19-68q1-2 5-2h310q4 0 5 2l19 68Z"/>
+    <path d="M177 414h346m-333-60h320" stroke="currentColor" stroke-width=".95" fill="none"/>
+    <use href="#screw" x="350" y="370"/>
+    <use href="#roller" x="136" y="380"/><use href="#roller" x="564" y="380"/>
+    <g stroke="currentColor" stroke-width="1.4" fill="none">
+      <circle cx="219" cy="393" r="12"/><circle cx="481" cy="393" r="12"/>
+      <circle cx="219" cy="393" r="9"/><circle cx="481" cy="393" r="9"/>
+      <rect x="255" y="371" width="22" height="22" rx="6"/><rect x="423" y="371" width="22" height="22" rx="6"/>
+      <path d="M295 414v-8h24v8m62 0v-8h24v8M329 414v-17h42v17"/>
+    </g>
+    <path stroke="currentColor" stroke-width=".95" fill="none" d="M201 393h36m-18-18v36m244-18h36m-18-18v36m-215-38v15m-7-8h14m161-7v15m-7-8h14"/>
+  </g>
+  <!-- Right elevation -->
+  <rect x="680" y="92" width="62" height="333" rx="6" stroke="currentColor" stroke-width="2.4" fill="#fbfbf8"/>
+  <path stroke="currentColor" stroke-width="1.4" fill="none" d="M685 93v331m52-331v331m-29-332v333m6-333v333M681 109h60m-60 299h60"/>
+  <path stroke="currentColor" stroke-width=".95" fill="none" d="M690 115h13v285h-13zm29 0h13v285h-13zM687 102h18m12 0h18m-48 313h18m12 0h18"/>
+  <path fill="url(#hatch)" d="M690 123h13v58h-13zm29 0h13v58h-13zM690 335h13v58h-13zm29 0h13v58h-13z"/>
+  <path stroke="currentColor" stroke-width="1.4" fill="none" d="M690 186h13m16 0h13m-42 145h13m16 0h13"/>
+  <rect x="694" y="210" width="5" height="96" rx="2" stroke="currentColor" stroke-width=".95" fill="none"/>
+  <rect x="723" y="210" width="5" height="96" rx="2" stroke="currentColor" stroke-width=".95" fill="none"/>
+
+  <path class="axis" d="M240 175v126m220-126v126M64 244h704M350 66v63m0 43v127m0 28v117M711 69v375"/>
+  <use href="#register" x="350" y="92"/><use href="#register" x="350" y="425"/>
+  <text class="label" x="350" y="470" text-anchor="middle">01 / FRONT VIEW</text>
+  <text class="label" x="711" y="470" text-anchor="middle">02 / PROFILE</text>
+</svg>

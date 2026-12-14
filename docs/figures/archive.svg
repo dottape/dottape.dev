@@ -1,0 +1,104 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="448" viewBox="0 0 720 448" role="img" aria-labelledby="title description">
+  <title id="title">Inside the Harbour Lights .tape file</title>
+  <desc id="description">An exploded view shows the manifest that sequences sides A and B, the Leaving and Staying WAV recordings, and the optional Ed25519 author signatures over the edition digest.</desc>
+  <defs>
+    <style>
+      .ink { stroke: #181a1b; fill: none; stroke-width: 1.4; stroke-linejoin: round; }
+      .axis { stroke: #565956; stroke-width: .9; stroke-dasharray: 8 4 2 4; fill: none; }
+      .heading { font: bold 23px 'Helvetica Neue', Arial, sans-serif; letter-spacing: -.65px; fill: #181a1b; }
+      .path { font: 17px 'SFMono-Regular', Menlo, Consolas, monospace; fill: #181a1b; }
+      .note { font: 17px 'Helvetica Neue', Arial, sans-serif; fill: #565956; }
+    </style>
+    <pattern id="grid" width="14" height="14" patternUnits="userSpaceOnUse">
+      <rect width="14" height="14" fill="#fbfbf8"/>
+      <circle cx="7" cy="7" r=".7" fill="#c7cac6"/>
+    </pattern>
+    <pattern id="hatch" width="5" height="5" patternUnits="userSpaceOnUse">
+      <rect width="5" height="5" fill="#fbfbf8"/>
+      <path d="M-1 4 4-1M0 8 8 0" stroke="#181a1b" stroke-width=".8"/>
+    </pattern>
+    <g id="plate" class="ink">
+      <path d="M37 93v8l126 46.2v-8Z" fill="url(#hatch)"/>
+      <path d="M163 139.2v8l198-72.6v-8Z" fill="#fbfbf8"/>
+      <path d="m37 93 198-72.6 126 46.2-198 72.6Z" fill="#fbfbf8" stroke-width="1.8"/>
+      <path d="m176 138.5 68-24.94m41-15.04 64-23.47" stroke-width=".85"/>
+    </g>
+    <g id="callout" class="ink">
+      <path d="M353 68h24l17-17h11" stroke-width="1.1"/>
+      <circle cx="353" cy="68" r="3" fill="#181a1b"/>
+    </g>
+    <g id="register" class="ink" stroke-width=".9">
+      <path d="M-11 0h22M0-11v22"/>
+      <circle r="6.5"/>
+    </g>
+    <g id="sine">
+      <path d="M0 0q4-23 8 0t8 0 8 0 8 0 8 0 8 0 8 0 8 0"/>
+    </g>
+    <g id="key" class="ink" stroke-width="2">
+      <path d="M13-4a14 14 0 1 0 0 8h9v5h6V4h5v5h6V4h5v-8Z"/>
+      <circle cx="-4" r="4"/>
+    </g>
+  </defs>
+
+  <rect width="720" height="448" fill="url(#grid)"/>
+  <use href="#register" x="37" y="34"/>
+  <use href="#register" x="37" y="414"/>
+  <path class="axis" d="M37 68v325M163 122v309M235 11v295M361 48v325"/>
+
+  <!-- Signature sheet, with one key and one mark per credited author. -->
+  <g transform="translate(0 274)">
+    <use href="#plate"/>
+    <g transform="matrix(.9 -.33 .9 .33 37 93)" class="ink">
+      <rect x="11" y="11" width="198" height="118" stroke-width="1.8"/>
+      <path d="M11 70h198M78 11v118M89 55h108M89 114h108" stroke-width="1.5"/>
+      <use href="#key" x="29" y="40"/>
+      <use href="#key" x="29" y="99"/>
+      <path stroke-width="2.6" d="M90 47q24-32 19-9t-6 7c2-12 22-29 17-11s-6 21 3 12 14-13 9-5 3 6 8 1 6-1 6 1 7-1 10-5c0 12 10 5 17 2l19-5M91 105c17-3 44-31 34-27-12 4-36 37-15 28s31-22 26-21-19 25-4 19 23-19 19-12-5 15 2 9 10-8 9-4 12 3 25-4"/>
+    </g>
+    <use href="#callout"/>
+  </g>
+
+  <!-- Two independent media entries. -->
+  <g transform="translate(0 137)">
+    <use href="#plate"/>
+    <g transform="matrix(.9 -.33 .9 .33 37 93)" class="ink">
+      <path d="M13 13h194v50H13ZM13 77h194v50H13Z" stroke-width="1.8"/>
+      <path d="M19 38h181M19 102h181" stroke-width=".8" stroke-dasharray="4 3"/>
+      <g stroke-width="2.3">
+        <g transform="translate(23 38) scale(1.35 1.5)">
+          <use href="#sine"/><use href="#sine" x="64"/>
+        </g>
+        <g transform="translate(23 102) scale(.9 1.5)">
+          <use href="#sine"/><use href="#sine" x="64"/><use href="#sine" x="128"/>
+        </g>
+      </g>
+    </g>
+    <use href="#callout"/>
+  </g>
+
+  <!-- Manifest sheet, folded at the upper right. -->
+  <use href="#plate"/>
+  <g transform="matrix(.9 -.33 .9 .33 37 93)" class="ink">
+    <path d="M12 12h170l26 26v90H12Z" stroke-width="1.8"/>
+    <path d="M182 12v26h26M12 49h196M50 49v79M12 88h196" stroke-width="1.7"/>
+    <path d="M24 26h87" stroke-width="6"/>
+    <path d="M24 38h143M61 62h69M61 74h91M61 101h88M61 113h75M167 74h29M167 113h29" stroke-width="2"/>
+    <g fill="#181a1b" stroke="none" text-anchor="middle" font-family="Arial, sans-serif" font-weight="bold" font-size="26">
+      <text x="31" y="78">A</text>
+      <text x="31" y="117">B</text>
+    </g>
+  </g>
+  <use href="#callout"/>
+
+  <g transform="translate(416 0)">
+    <text class="heading" y="58">Sequence &amp; credits</text>
+    <text class="path" y="86">manifest.json</text>
+    <text class="note" y="111">Side A, then Side B</text>
+    <text class="heading" y="195">Recordings</text>
+    <text class="path" y="223">audio/leaving.wav</text>
+    <text class="path" y="248">audio/staying.wav</text>
+    <text class="heading" y="332">Author signatures</text>
+    <text class="path" y="360">proofs/authors.json</text>
+    <text class="note" y="385">Optional · Ed25519</text>
+  </g>
+</svg>

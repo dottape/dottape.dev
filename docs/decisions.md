@@ -1,0 +1,42 @@
+# Decision register
+
+Snapshot for M1 and M2, 14 December 2026. **Approved** means the project owner selected this direction. **Proposed** means reviewers can still replace it. **Open** means there is no selection. A draft requirement can express an approved principle while its encoding remains open.
+
+## Approved direction
+
+| Area | Decision | Scope |
+| --- | --- | --- |
+| Cultural purpose | Help artists and curators choose what is essential to a story and give listeners time to decide what deserves their attention | Two finite sides and a turning point encourage deliberate listening. Neither a storyline nor a visual cassette is required |
+| Visual authorship | Give creators space to design the tape and tell part of the story through artwork and an ordered booklet | The design travels with the edition. Private dedications stay separate |
+| Cassette lengths | The creator chooses C30, C60 or C90 and composes the turn between sides | Each side holds 15, 30 or 45 minutes respectively. Tracks fit in full on one side. Spare time stays on that side |
+| Listening position | Resume at one position on the tape. Turning it preserves the physical position | Fast-forward and rewind are the only navigation controls. Backwards audio and optional automatic side changes serve different purposes |
+| Independence | Define a portable digital cassette with two finite sides and preserved sequence | No particular player, account provider, payment rail or ledger is required to read the sequence |
+| Playback targets | Support Android, Apple devices, desktop and a WebAssembly player on the web | A shared conformance suite should test the same tapes across platforms. The application stays downstream |
+| Compression direction | Keep ZIP STORE and pursue lossless FLAC and compact Opus representations | RFC 0005 proposes the encoding and verification details. Experimental v0.1 remains PCM WAV only |
+| Certified ownership | Use an NFT to establish ownership of an individual certified copy and bind evidence of authorship and playback permissions | Verify who authored the material, who holds the copy and who may play it under which conditions separately |
+| Federation | Support independent nodes with DotTape as registry custodian. Losing any one node must leave the complete published edition reachable | DT-07 covers federated publication. Standalone tapes can still circulate directly |
+| Authorship | Support original releases and curated mixes, retain credits, distinguish editions from copies and protect private dedications | Private copy storage remains open |
+| Publication | Give revisions of published content a new edition identity | Identifier syntax and the test for an editorial change remain open |
+| Documentation | Keep the versioned specification in standalone Markdown and build the public site from that source | ADR 0001 records the M0 tooling and the static hosting target |
+| Scope | Define the experimental v0.1 file and implement a browser parser and validator with an optional audio preview | Public release, deployment and DNS changes require separate authorization |
+
+## Experimental choices for v0.1
+
+The approved scope covers a local proof of concept. These choices remain subject to review before a stable release.
+
+- **ADR 0002** selects a self-contained ZIP32 STORE archive with a JSON manifest and PCM WAV recordings. Referenced media remain a proposal.
+- **Illustrated edition** adds an experimental `illustrated` profile alongside the existing `self-contained` profile. A cover, optional spine, back, side labels and booklet use local artwork and readable text. The precise encoding remains experimental.
+- **RFC 0001** describes the integer millisecond limits, rounding and physical position model. The Playground stores progress locally by edition digest and turns once per activation of auto-reverse.
+- **RFC 0004** supplies the edition digest, SHA-256 media commitments and optional Ed25519 signatures. The Playground can verify signatures against the included keys. It cannot authenticate the people behind those keys or establish listening rights.
+
+## Proposed or open
+
+- **ADR 0003, proposed** compares NEAR and Base for initial project-funded minting. The existing Base Sepolia example is illustrative. Production adoption, issuance and deployment require separate decisions.
+- **RFC 0002, proposed** maps edition identifiers to independent authorized replicas and makes registry records readable through multiple nodes. The record structure, replication strategy and operational policy remain open.
+- **RFC 0003, proposed** separates signed contributions, NFT holder evidence and playback grants. The proposed modes, transfer rules, expiry windows and technical mechanisms are open for review. No blockchain has been selected.
+- **RFC 0004, proposed** extends the local file with external issuer bindings, copy serials and NFT metadata. The sample certificate is simulated.
+- **Open** questions include schema technology, required features, compatibility guarantees, key trust, serials, governance and licenses. No SDK language or format extension registry has been selected.
+
+## How to read the records
+
+An RFC asks for review of a specific change. An ADR records a choice, its status and its consequences. An accepted tooling decision has no authority over the format. Only the versioned specification defines draft requirements. If an example conflicts with a rule, report the discrepancy and review the example before changing the rule.

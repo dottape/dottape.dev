@@ -1,0 +1,17 @@
+{
+  "name": "dottape",
+  "private": true,
+  "packageManager": "pnpm@12.25.1",
+  "engines": { "node": "24.22.1" },
+  "scripts": {
+    "dev": "nx run docs:dev",
+    "build": "nx run docs:build",
+    "preview": "nx run docs:preview",
+    "check": "nx run docs:check",
+    "test": "node --test scripts/*.test.mjs",
+    "verify": "pnpm test && pnpm check && pnpm build && node scripts/check-site.mjs"
+  },
+  "devDependencies": {
+    "nx": "24.1.1"
+  }
+}

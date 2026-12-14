@@ -1,0 +1,25 @@
+{
+  "edition": "harbour-lights-1",
+  "credits": [
+    { "id": "artist-a", "role": "composer" },
+    { "id": "artist-b", "role": "lyricist" }
+  ],
+  "attestations": [
+    { "id": "artist-a", "role": "composer", "signedEdition": "harbour-lights-1" },
+    { "id": "artist-b", "role": "lyricist", "signedEdition": "harbour-lights-1" }
+  ],
+  "certificate": {
+    "issuerVerified": true,
+    "edition": "harbour-lights-1",
+    "token": "example-ledger/example-collection/17"
+  },
+  "state": { "token": "example-ledger/example-collection/17", "holder": "listener-a", "period": 1, "current": true },
+  "guestGrant": {
+    "token": "example-ledger/example-collection/17",
+    "listener": "listener-c",
+    "period": 1,
+    "mode": "private-stream",
+    "expiresAt": "2026-12-15T00:00:00Z",
+    "revoked": false
+  }
+}

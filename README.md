@@ -1,0 +1,84 @@
+# DotTape
+
+**One story. Two sides.** DotTape is an independent project defining `.tape`, a portable music format inspired by the audio cassette. An artist can compose a concept album around the turn from Side A to Side B. A curator can tell a story through the choices and omissions of a mixtape. Both have two finite sides.
+
+[Website](https://dottape.dev/) · [Manifesto](https://dottape.dev/manifesto/) · [Draft v0.1](spec/v0.1/index.md) · [Try the illustrated tape](https://dottape.dev/playground/?example=illustrated) · [Contributors](https://dottape.dev/contributors/)
+
+**Public review.** Code and documentation licenses are pending. See [governance](docs/governance.md) and [how to contribute](CONTRIBUTING.md).
+
+**M1–M2 · Experimental v0.1 · 14 December 2026.** The [specification](spec/v0.1/index.md) defines a self-contained profile and an experimental illustrated profile. The [browser implementation](apps/docs/src/tape/) reads ZIP32 STORE packages, validates the manifest and PCM WAV assets, checks optional Ed25519 signatures and provides an optional audio preview. Independent interoperability testing is still needed.
+
+[Open the illustrated example locally](http://localhost:4321/playground/?example=illustrated) to unfold the J-card, inspect the cassette labels and read the booklet. The [illustrated archive](examples/harbour-lights-illustrated/harbour-lights-illustrated.tape) carries its own images and text. Its three test signatures cover a separate edition. The base file remains unchanged.
+
+The public site is available in English, Italian, French and Spanish. The language selector follows the [translation and routing conventions](translations/README.md). Light, dark and automatic themes share one preference across the site.
+
+## Read the draft
+
+- Start with the [manifesto](docs/manifesto.md) and [design principles](docs/principles.md).
+- Follow one recording through the [domain model](docs/domain-model.md) and [glossary](docs/glossary.md).
+- Compare [the timing example](examples/minimal.json) with [two timing cases](conformance/v0.1/README.md).
+- Check the [decision register](docs/decisions.md), [governance proposal](docs/governance.md), [open questions](docs/open-questions.md) and [roadmap](docs/roadmap.md).
+- Review the [documentation decision](docs/adr/0001-documentation.md), [packaging decision](docs/adr/0002-packaging.md) and [timing RFC](docs/rfc/0001-timing.md).
+- Review [RFC 0005](docs/rfc/0005-portable-audio.md) for lossless and portable audio across Android, Apple devices, desktop and the WebAssembly player.
+- Explore the [federation RFC](docs/rfc/0002-federation.md) and [node loss fixture](conformance/federation/single-node-loss.json). DotTape keeps the registry. Federated editions must remain retrievable after one node fails. The workspace models this requirement locally and runs no registry or federation service.
+- Review the [authorship, ownership and playback RFC](docs/rfc/0003-ownership.md) and [copy 17 fixture](conformance/ownership/copy-17.json). NFT-backed ownership applies to certified copies. The example separates artist attestations, current holder evidence and permission to play.
+- Inspect the [experimental package and proposed NFT profile](docs/rfc/0004-package-and-certificate.md), [network comparison](docs/adr/0003-certificate-network.md) and [Harbour Lights example](examples/harbour-lights/). The experimental ZIP contains two synthetic WAV tones and author test signatures. Its metadata and simulated contract state are separate. No token exists.
+
+## Cassette formats
+
+C30, C60 and C90 provide 15, 30 and 45 minutes on each side. The creator chooses the sequence and the turn. On a C60, flipping at A 10:00 lands at B 20:00. Only fast rewind and fast forward move the head without listening. Reverse audio plays the same side backwards. Auto-reverse turns the tape once at the end of normal forward playback.
+
+## Run locally
+
+Install [mise](https://mise.jdx.dev/getting-started.html). Review the project’s [mise.toml](mise.toml) before trusting it. From the repository root, run the following commands.
+
+```sh
+mise trust ./mise.toml
+mise install
+mise run install
+mise run verify
+mise run dev
+```
+
+`mise install` prepares Node and pnpm. `mise run install` installs the locked workspace with strict peer checks. The dev server normally opens at [localhost:4321](http://localhost:4321/). Use [the versioned page](http://localhost:4321/spec/v0.1/) to inspect the draft. Stop a foreground server with Ctrl+C. If Astro reports a background process, run `mise exec -- pnpm --dir apps/docs exec astro dev stop`.
+
+Open the [local Playground](http://localhost:4321/playground/). Expand **Audio preview**. Play the one-second tone at the start of Side A of *Harbour Lights*. Pause and flip to Side B, then rewind to zero to hear its answer. The preview remembers position and direction by edition digest in browser storage. Clearing site data removes these positions. With storage blocked, progress survives only in memory on this page. Inspect the credits, policy and signature results. Drop a local `.tape` file to repeat the checks without uploading it. A damaged archive should produce an error and disable playback. Use a secure browser context such as localhost with Web Crypto support for Ed25519.
+
+| Command | Purpose |
+| --- | --- |
+| `mise exec -- pnpm test` | Check Markdown, archive parsing, manifest validation, timing, playback, signatures, node loss and simulated ownership |
+| `mise exec -- pnpm check` | Run Astro diagnostics, including TypeScript checks |
+| `mise exec -- pnpm build` | Run the Nx static build into `apps/docs/dist/` |
+| `mise exec -- pnpm preview` | Serve the last build with Astro |
+| `mise run verify` | Run tests, diagnostics, build and local link and output checks in sequence |
+
+See the [toolchain notes](docs/toolchain.md) for verified versions, sources and the MDX compatibility pin. The archive inspection test uses Info-ZIP `unzip` when available. It reports a skip if the executable is missing. Key and metadata tests run directly in Node.
+
+## Edit once
+
+The pnpm workspace has one Nx application, `docs`. The specification, examples and conformance cases remain ordinary files with no package or framework dependency. Future schemas and SDKs need their own review before adding projects.
+
+1. Edit normative prose in `spec/v0.1/index.md`. Start each public Markdown document with one H1 and a blank line. Keep site-specific presentation in `apps/docs/`.
+2. For a new public document, add its path to [the public page map](apps/docs/content.mjs) and its navigation entry to [the Astro configuration](apps/docs/astro.config.mjs). Restart the dev server after changing the map. The site derives the title from the H1. Never edit `src/content/docs/generated/`.
+3. Update example data and expectations with the rule. The [MDX walkthrough](apps/docs/src/content/docs/examples.mdx) imports the original JSON and sample archive directly. Changes to the signed edition require fresh disposable keys, signatures and commitments. Keep private keys out of fixtures.
+4. Run `mise run verify`. The examples use synthetic data. They cannot certify a live federation, authenticate an artist, verify a real token or enforce playback restrictions.
+
+## Machine-readable documentation
+
+Start with [llms.txt](https://dottape.dev/llms.txt) or the [English Markdown collection](https://dottape.dev/llms-full.txt). The [English draft](https://dottape.dev/markdown/spec/v0.1.md) is served directly from the canonical text. Translations are informative. HTML documentation pages advertise their Markdown counterpart through a `text/markdown` alternate link. Site-relative links and diagrams in the sources are resolved when the website is built.
+
+## Static hosting
+
+[Wrangler configuration](apps/docs/wrangler.jsonc) serves the built assets on `https://dottape.dev` with trailing slashes and a static 404 document. There is no application server or database. The custom domain is the only public route. Deployment is manual and separate from the build.
+
+After building, test the Cloudflare routing locally without an account.
+
+```sh
+mise exec -- pnpm --dir apps/docs exec wrangler dev --local --ip 127.0.0.1 --port 8793
+```
+
+Open [the local draft](http://127.0.0.1:8793/spec/v0.1/) and try a missing page. Deployment, remote publication and DNS changes require separate authorization.
+
+## Project boundaries
+
+Downstream apps, including Unstream, have no implementation here. Format decisions stay independent of players, hosting services, payments and ledgers. Code and specification licenses are pending approval. This repository grants no music or artwork clearance.

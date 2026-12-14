@@ -1,0 +1,74 @@
+{
+  "version": "0.1",
+  "profile": "self-contained",
+  "editionId": "example:harbour-lights-1",
+  "title": "Harbour Lights",
+  "publisher": "example:label",
+  "sideCapacityMs": 900000,
+  "sides": [
+    {
+      "label": "A",
+      "items": [
+        {
+          "kind": "track",
+          "title": "Leaving",
+          "asset": "leaving",
+          "durationMs": 1000
+        }
+      ]
+    },
+    {
+      "label": "B",
+      "items": [
+        {
+          "kind": "track",
+          "title": "Staying",
+          "asset": "staying",
+          "durationMs": 1000
+        }
+      ]
+    }
+  ],
+  "assets": {
+    "leaving": {
+      "path": "audio/leaving.wav",
+      "mediaType": "audio/wav",
+      "byteLength": 16044,
+      "sha256": "578fd372171614600e1294bd7096149e73c1facad272d2ad1f811840f6af28b1"
+    },
+    "staying": {
+      "path": "audio/staying.wav",
+      "mediaType": "audio/wav",
+      "byteLength": 16044,
+      "sha256": "4ecbbaba9ad611380154b62d6691209cfeffc368cab1de7b20531366b75f4b23"
+    }
+  },
+  "credits": [
+    {
+      "id": "artist-a",
+      "role": "composer",
+      "scope": "edition",
+      "publicKey": "AWyy71kfQCtn7goqojsXTql79qfHaOt7tMGbA_paTbI"
+    },
+    {
+      "id": "artist-b",
+      "role": "lyricist",
+      "scope": "edition",
+      "publicKey": "cjD9ir6rQvbb5B1ix2j_DmatK2LVsGGoi-BpGo0tA10"
+    }
+  ],
+  "policy": {
+    "authority": "example:label",
+    "holderModes": [
+      "private-stream",
+      "offline"
+    ],
+    "guestModes": [
+      "private-stream"
+    ],
+    "publicPerformance": false
+  },
+  "certification": {
+    "maxCopies": 100
+  }
+}

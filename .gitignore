@@ -1,0 +1,17 @@
+node_modules/
+.nx/
+.astro/
+.wrangler/
+.cloudflare/
+dist/
+.env
+.env.*
+.dev.vars*
+mise.local.toml
+/PROJECT_CONTEXT.md
+.DS_Store
+apps/docs/src/content/docs/generated/
+
+output/playwright/
+.playwright-cli/
+apps/docs/public/drawings/

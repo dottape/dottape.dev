@@ -1,0 +1,81 @@
+---
+title: Ejemplo y casos de prueba
+description: Examina un archivo .tape de dos caras, sus firmas de autor y una propuesta de NFT. Después prueba un exceso de un milisegundo.
+---
+
+import { Code } from '@astrojs/starlight/components';
+import example from '../../../../../../examples/minimal.json?raw';
+import equality from '../../../../../../conformance/v0.1/at-capacity.json?raw';
+import overflow from '../../../../../../conformance/v0.1/side-overflow.json?raw';
+import archive from '../../../../../../examples/harbour-lights/harbour-lights.tape?url&no-inline';
+import illustrated from '../../../../../../examples/harbour-lights-illustrated/harbour-lights-illustrated.tape?url&no-inline';
+import manifest from '../../../../../../examples/harbour-lights/manifest.json?raw';
+import proofs from '../../../../../../examples/harbour-lights/proofs.json?raw';
+import metadata from '../../../../../../examples/harbour-lights/metadata.json?raw';
+import certificate from '../../../../../../examples/harbour-lights/certificate.json?raw';
+
+## Harbour Lights · Copia 17
+
+[Abre el entorno de pruebas](/es/playground/) para inspeccionar el archivo y comprobar las firmas. Arrastra tu propio archivo `.tape` para examinarlo localmente.
+
+Este C30 contiene un segundo de sonido al inicio de cada cara de 15 minutos. Abre **Vista previa de audio**. Escucha el primer tono en A, pausa y gira el casete a B. El contador indica el mismo punto físico desde el otro extremo. Pulsa **Rebobinar**, espera hasta cero y pulsa **Reproducir** para escuchar el segundo tono. Pulsa de nuevo el control de desplazamiento para detenerlo antes. **Audio al revés** invierte el sonido en la misma cara. **Auto-reverse** gira el casete una vez al final físico durante la reproducción normal. El navegador recuerda la posición localmente para esta edición.
+
+El [perfil de archivo experimental](/es/spec/v0.1/) describe la edición portátil. La [RFC 0004](/es/rfc/0004/) propone un NFT separado por cada copia certificada.
+La [propuesta de red](/es/adr/0003/) usa Base Sepolia como ejemplo. No se ha emitido ningún token.
+
+<a href={archive} download="harbour-lights.tape">Descargar el archivo .tape experimental</a>
+
+Cada cara contiene un tono sintético de un segundo. La cara A suena a 330 Hz y la B responde a 440 Hz. También puedes examinar el ZIP con un visor de archivos.
+Las dos firmas Ed25519 usan claves de prueba desechables. Demuestran la integridad sin acreditar la identidad de ningún artista real.
+
+### Dentro del archivo
+
+<Code code={manifest} lang="json" title="manifest.json" />
+<Code code={proofs} lang="json" title="proofs/authors.json" />
+
+### Fuera del archivo
+
+Los metadatos públicos describen la copia 17. El registro simulado del contrato vincula esos metadatos con la edición.
+La dirección nula del contrato impide deliberadamente que el ejemplo identifique un NFT real.
+
+<Code code={metadata} lang="json" title="Metadatos públicos del token" />
+<Code code={certificate} lang="json" title="Estado del contrato propuesto · solo ilustrativo" />
+
+## Harbour Lights · Edición ilustrada
+
+[Abre la edición ilustrada](/es/playground/?example=illustrated) para desplegar la portada, ampliar las etiquetas y recorrer las seis páginas del libreto. Lee *Low Water* en la segunda página y el agradecimiento en la tercera. La frase sobre Jo cambia el significado de la luz de la portada.
+
+<a href={illustrated} download="harbour-lights-illustrated.tape">Descargar el archivo .tape ilustrado</a>
+
+En **Edición**, el entorno de pruebas coloca cada etiqueta en el dibujo del casete de la página de inicio. Cambia de cara en **Vista previa de audio** para darle la vuelta al casete. Si no tiene etiquetas, la portada aparece entre las bobinas.
+
+La vista previa usa una plantilla fija. Para alinear el diseño con los orificios de los ejes, usa un lienzo de 1260 × 620 px con centros en (242, 344) y (1022, 344), medidos desde la esquina superior izquierda. Estas dimensiones solo se aplican a la vista previa. El diseño desplegado muestra la imagen completa y el archivo firmado permanece intacto.
+
+Esta edición independiente incluye seis PNG locales, letras originales de demostración y créditos ficticios. Ambas ediciones usan los mismos dos tonos cortos de prueba. El manifiesto `illustrated` vincula el diseño y las palabras con la música. Lo firman tres claves desechables, incluida una de quien hizo el diseño. La copia 17 y su certificado simulado corresponden solo al ejemplo básico.
+
+## Ebb · Probar el límite de una cara
+
+Un artista deja un respiro entre movimientos de un álbum. Quien prepara una mixtape deja una pausa tras una canción. En ambos casos, el silencio ocupa tiempo en la cara igual que la canción. Este experimento aísla la regla de capacidad del [borrador v0.1](/es/spec/v0.1/#requisitos-del-borrador).
+
+El JSON siguiente es un caso de prueba de duración. Omite el perfil, el editor y el mapa de recursos obligatorios en un manifiesto completo. Usa *Harbour Lights* para probar el entorno.
+
+### Una prueba de duración sin archivos de audio
+
+*Ebb* usa silencios para comprobar la duración sin obtener ni decodificar una grabación.
+
+<Code code={example} lang="json" title="examples/minimal.json" />
+
+### Al límite de capacidad
+
+Parte del ejemplo. La cara A agota exactamente el tiempo disponible. La B usa un segundo. Ambas caben.
+
+<Code code={equality} lang="json" title="conformance/v0.1/at-capacity.json" />
+
+### Un milisegundo de más
+
+Vuelve al mismo ejemplo y cambia la primera duración de la cara A.
+El tiempo sobrante de la B no puede absorber ese milisegundo de más.
+
+<Code code={overflow} lang="json" title="conformance/v0.1/side-overflow.json" />
+
+Consulta la [RFC 0001](/es/rfc/0001/) para conocer las ventajas e inconvenientes de este experimento.

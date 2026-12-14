@@ -1,0 +1,11 @@
+---
+import Pagination from '@astrojs/starlight/components/Pagination.astro';
+import SiteFooter from './SiteFooter.astro';
+---
+<div class="docs-footer">
+  <Pagination />
+  <SiteFooter />
+</div>
+<style>
+  .docs-footer { margin-top: 3rem; display: grid; gap: 2rem; }
+</style>

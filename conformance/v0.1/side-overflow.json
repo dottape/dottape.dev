@@ -1,0 +1,9 @@
+{
+  "input": "../../examples/minimal.json",
+  "replace": { "/sides/0/items/0/durationMs": 900001 },
+  "expected": {
+    "result": "fail",
+    "code": "SIDE_CAPACITY_EXCEEDED",
+    "side": "A"
+  }
+}

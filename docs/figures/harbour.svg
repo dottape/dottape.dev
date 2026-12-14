@@ -1,0 +1,95 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="398" viewBox="0 0 800 398" role="img" aria-labelledby="title description">
+  <title id="title">Harbour Lights · A ship’s horn heard twice</title>
+  <desc id="description">A ferry sails left as a figure watches from the end of the pier. The same horn sounds close aboard the ferry on Side A and distant from the shore on Side B.</desc>
+  <defs>
+    <pattern id="grid" width="14" height="14" patternUnits="userSpaceOnUse"><circle cx="7" cy="7" r=".75" fill="#c7cac6"/></pattern>
+    <pattern id="hatch" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(32)"><path d="M0 0V5" stroke="#181a1b" stroke-width="1.4"/></pattern>
+    <pattern id="rail" width="12" height="12" patternUnits="userSpaceOnUse"><path d="M1 0V12" stroke="#181a1b" stroke-width="1.2"/></pattern>
+    <pattern id="glass" width="17" height="20" patternUnits="userSpaceOnUse"><path fill="#181a1b" d="M1 0H14V20H1Z"/><path d="M5 0V20" stroke="#fbfbf8" stroke-width=".8"/></pattern>
+    <pattern id="port" width="14" height="14" patternUnits="userSpaceOnUse"><circle cx="7" cy="7" r="2.3" fill="#fbfbf8"/></pattern>
+    <g id="mark" fill="none" stroke="#181a1b"><circle r="7"/><path d="M-12 0H12M0-12V12"/></g>
+    <g id="post" stroke="#181a1b" stroke-width="1.5">
+      <path d="M-5 0H5L4 44H-4Z" fill="#fbfbf8"/><path d="M0 0H5V44H0Z" fill="url(#hatch)"/>
+      <path d="M-5 6H5M-5 10H5M-7 32H7M-7 35H7"/>
+    </g>
+    <path id="ripples" d="M0 0h19m4 0h43m-57 5h24m7 0h7m-17 5h28m4 0h12m-58 5h19" fill="none" stroke="#181a1b"/>
+    <path id="bird" d="M0 0Q7-1 11 5Q15-3 23-3" stroke="#181a1b" stroke-width="1.6" fill="none"/>
+    <style>
+      text { font: 16px Menlo, Consolas, monospace; fill: #181a1b; letter-spacing: 1px }
+      .name { font: bold 28px 'Helvetica Neue', Arial, sans-serif; letter-spacing: -1px }
+      .paper { fill: #fbfbf8 }
+      .black { fill: #181a1b }
+      .line { fill: none; stroke: #181a1b; stroke-width: 1.6; stroke-linejoin: round; stroke-linecap: round }
+      .fine { stroke-width: 1 }
+      .axis { fill: none; stroke: #565956; stroke-width: .9; stroke-dasharray: 14 5 2 5 }
+    </style>
+  </defs>
+  <rect width="800" height="398" fill="#fbfbf8"/>
+  <rect width="800" height="398" fill="url(#grid)"/>
+  <use href="#mark" x="400" y="35"/>
+  <path class="axis" d="M400 53V375M17 269H783"/>
+  <g class="line fine"><path d="M19 41V18H42M758 18H781V41M19 357V380H42M758 380H781V357"/></g>
+  <g>
+    <rect x="46" y="35" width="35" height="35" class="black"/>
+    <text class="name paper" x="53" y="62">A</text><text x="94" y="62" class="name">Leaving</text>
+    <rect x="447" y="35" width="35" height="35" class="black"/>
+    <text class="name paper" x="455" y="62">B</text><text x="495" y="62" class="name">Staying</text>
+    <text x="47" y="96">ON THE FERRY</text><text x="448" y="96">ON THE PIER</text>
+  </g>
+  <!-- A single harbour seen from two sides of the story. -->
+  <g class="line fine">
+    <path d="M17 243L45 235L66 241L93 237L150 247M277 246L316 237L352 244L379 239L423 246L467 237L495 241L555 228L592 239L628 225L715 238L782 214"/>
+    <path d="M17 251H783M318 245L351 248L367 244M419 248L453 242M476 246L533 235M485 247L565 233"/>
+    <path d="M666 226V213L679 204L691 213V219M711 218V203H736V209M742 211V193L752 186L762 193V208M765 212V200H781"/>
+    <path d="M719 208H729M749 195H754M749 202H754M674 215H678"/>
+  </g>
+  <g class="line" stroke-width="1.2">
+    <path class="paper" d="M618 226L626 151H645L652 226Z"/>
+    <path class="black" d="M624 173L647 162L648 179L622 190ZM621 205L650 191L651 207L619 221Z"/>
+    <path class="paper" d="M619 146H652V152H619ZM626 126H645V146H626Z"/>
+    <path d="M619 146V138H652V146M623 146V138M648 146V138M631 127V145M640 127V145M635.5 110V118"/>
+    <path class="black" d="M621 126L635 116L650 126ZM634 157H637V163H634Z"/>
+    <path class="fine" d="M623 133L532 118M623 135L532 150M648 134L764 116M648 136L765 152"/>
+  </g>
+  <use href="#bird" x="440" y="164"/><use href="#bird" transform="translate(480 148) scale(.73)"/>
+  <use href="#bird" transform="translate(346 124) scale(.7)"/>
+  <!-- Ferry, bridge, deck rails, mast and wake. -->
+  <g class="line">
+    <path class="paper" d="M80 237L98 200H249L263 219H310V239Z"/>
+    <path class="paper" d="M110 200L119 177H180V199Z"/>
+    <path class="black" d="M199 200L193 163H216L228 200Z"/>
+    <path stroke="#fbfbf8" stroke-width="5" d="M196 175H220"/>
+    <path d="M190 163H219M114 177H185M94 200H253M106 204H257M87 220H266M151 176V120M141 136H161M142 148H166"/>
+    <path class="fine" d="M120 177L151 129L188 198M169 177L151 135M109 197L152 154M151 120V112"/>
+    <path class="black" d="M152 120L175 124L152 129Z"/>
+    <path fill="url(#glass)" d="M119 182H175V193H115ZM100 206H248V216H94Z"/>
+    <path fill="url(#rail)" d="M67 235V225H303V235M265 219V208H304V219"/>
+    <path d="M65 225H307M264 208H306"/>
+    <path class="black" d="M44 229L138 236H334L314 256L308 263H81Q65 256 44 229Z"/>
+    <path d="M56 236Q79 241 140 241H323M79 257H313" stroke="#fbfbf8" stroke-width="1.3"/>
+    <path fill="url(#port)" stroke="none" d="M89 244H289V255H89Z"/>
+    <path d="M69 266H324M311 264L348 258L335 264L370 261"/>
+    <path class="fine" d="M83 253L75 248M57 265H85M91 263H335M355 264L384 262"/>
+    <path class="black" d="M114 174V162L130 167V171Z"/>
+    <path class="fine" d="M130 169H137V177"/>
+    <path d="M106 161Q99 168 106 175M99 155Q87 168 99 181M92 149Q74 168 92 187"/>
+  </g>
+  <!-- Pier and listener. -->
+  <g class="line">
+    <path d="M536 233L600 264M600 233L536 264M611 233L675 264M675 233L611 264M686 233L750 264M750 233L686 264"/>
+    <use href="#post" x="532" y="222"/><use href="#post" x="606" y="222"/><use href="#post" x="681" y="222"/><use href="#post" x="755" y="222"/>
+    <path class="paper" d="M516 218H783V232H516Z"/>
+    <path fill="url(#hatch)" d="M516 222H783V231H516Z"/>
+    <path d="M518 216H783M529 215V196M599 215V196M675 215V196M750 215V196M529 197Q571 210 599 197Q636 210 675 197Q712 210 750 197L783 204"/>
+    <path class="black" d="M555 215L560 197L555 196L559 173Q563 168 567 175L570 199L566 199L568 215H564L562 201L558 215Z"/>
+    <circle cx="562" cy="165" r="5" class="black"/>
+    <path d="M559 176L551 188L547 185M567 175L572 190"/>
+    <path class="fine" d="M483 187Q489 192 483 197M489 184Q497 192 489 200"/>
+  </g>
+  <g class="line fine">
+    <path d="M24 270H365M420 270H775M23 258H47M336 255H389M414 256H452M476 260H524M345 278H430M325 286H375M443 287H486M447 280H530M679 290H756M288 303H322M215 294H262M145 281H223M87 292H133"/>
+    <use href="#ripples" x="42" y="277"/><use href="#ripples" x="117" y="285"/><use href="#ripples" x="194" y="273"/><use href="#ripples" x="267" y="279"/><use href="#ripples" x="515" y="277"/><use href="#ripples" x="593" y="283"/><use href="#ripples" x="670" y="275"/>
+  </g>
+  <path class="axis" d="M46 323H754"/>
+  <text x="46" y="358">01 / THE HORN SOUNDS</text><text x="448" y="358">02 / THE HORN FADES</text>
+</svg>

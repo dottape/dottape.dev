@@ -1,0 +1,153 @@
+---
+import ThemeProvider from '@astrojs/starlight/components/ThemeProvider.astro';
+import '../styles/theme.css';
+import LanguageHead from '../components/LanguageHead.astro';
+import { language, localPath } from '../i18n/languages';
+import { playgroundText } from '../i18n/playground';
+import SiteHeader from '../components/SiteHeader.astro';
+import SiteFooter from '../components/SiteFooter.astro';
+import EditionCassette from '../components/EditionCassette.astro';
+import example from '../../../../examples/harbour-lights/harbour-lights.tape?url&no-inline';
+import illustrated from '../../../../examples/harbour-lights-illustrated/harbour-lights-illustrated.tape?url&no-inline';
+import '../styles/playground.css';
+
+const lang = language(Astro.url.pathname);
+const t = playgroundText(lang);
+const url = (path: string) => localPath(path, lang);
+---
+<!doctype html>
+<html lang={lang}>
+  <head>
+    <meta charset="utf-8" />
+    <LanguageHead />
+    <ThemeProvider />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Playground — DotTape</title>
+    <meta name="description" content={t('Open a .tape file locally. Check its structure, side durations, audio hashes and signatures against the experimental v0.1 profile.')} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="canonical" href={new URL(Astro.url.pathname, Astro.site)} />
+  </head>
+  <body>
+    <SiteHeader />
+    <main>
+      <div class="intro">
+        <div>
+          <h1>Playground</h1>
+          <p>{t('Inspect a')} <strong>.tape</strong> {t('file against the')} <a href={url('/spec/v0.1/')}>{t('v0.1 specification')}</a>.</p>
+        </div>
+        <div class="tools">
+          <input type="file" id="file" accept=".tape" hidden />
+          <button type="button" class="link" id="example">{t('Base example')}</button>
+          <button type="button" class="link" id="illustrated">{t('Illustrated example')}</button>
+          <button type="button" class="primary" id="open">
+            <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+              <path d="M1 15V3h6l2 2h7v10H1Z"/><path d="M1 8h15"/>
+            </svg>{t('Open .tape')}
+          </button>
+        </div>
+      </div>
+      <div id="drop" role="status">{t('Drop a .tape file to inspect it')}</div>
+      <div class="source">
+        <div class="filename"><span class="hatch"></span><b id="name"></b><span id="size"></span></div>
+        <span>{t('Drop a file anywhere · Local only · 256 MiB max')}</span>
+      </div>
+      <noscript>{t('Enable JavaScript to inspect files in this browser.')}</noscript>
+      <p id="status" role="status">{t('Loading the example…')}</p>
+      <p id="error" role="alert" hidden></p>
+      <div id="report" hidden>
+        <div id="design" class="columns" hidden>
+          <section aria-labelledby="visuals">
+            <h2 id="visuals">{t('Edition artwork')} <b id="image-count"></b></h2>
+            <div class="art-board">
+              <div id="sleeve"></div>
+              <div id="labels"></div>
+            </div>
+            <small>{t('Open any image to enlarge it and read its description.')}</small>
+          </section>
+          <section id="booklet" aria-labelledby="booklet-heading">
+            <h2 id="booklet-heading">{t('Booklet')} <span id="page-number"></span></h2>
+            <div class="book-controls">
+              <button id="previous-page" aria-label={t('Previous page')}>←</button>
+              <select id="contents" aria-label={t('Booklet contents')}></select>
+              <button id="next-page" aria-label={t('Next page')}>→</button>
+            </div>
+            <article id="book-page" aria-live="polite" aria-atomic="true"></article>
+          </section>
+        </div>
+        <dialog id="art-detail" aria-labelledby="art-heading">
+          <div><h4 id="art-heading"></h4><form method="dialog"><button autofocus>{t('Close ×')}</button></form></div>
+          <img id="enlarged" alt="" />
+          <p id="art-description" dir="auto"></p>
+        </dialog>
+        <div class="columns">
+          <section aria-labelledby="edition">
+            <h2 id="edition"><span>01</span>{t('Edition')} <b id="format"></b></h2>
+            <div class="plate">
+              <div><h3 id="title" dir="auto"></h3><span id="publisher" dir="auto"></span></div>
+              <EditionCassette />
+            </div>
+            <div id="sequence"></div>
+            <details id="preview">
+              <summary>{t('Audio preview')}</summary>
+              <div class="inset">
+                <p id="hint"></p>
+                <div class="controls">
+                  <div class="pair">
+                    <button id="a" aria-pressed="true">{t('Side A')}</button>
+                    <button id="b" aria-pressed="false">{t('Side B')}</button>
+                  </div>
+                  <span id="clock"></span>
+                </div>
+                <progress aria-label={t('Position on side')} id="position" max="1" value="0"></progress>
+                <div id="playing" aria-live="polite"></div>
+                <div class="deck">
+                  <button id="rewind" aria-pressed="false">{t('Rewind')}</button>
+                  <button class="primary" id="play" disabled>{t('Play')}</button>
+                  <button id="forward" aria-pressed="false">{t('Fast forward')}</button>
+                </div>
+                <div class="modes">
+                  <label title={t('Play backwards on the current side.')}><input type="checkbox" id="reverse" />{t('Reverse audio')}</label>
+                  <label title={t('Turn once at the end of forward playback.')}><input type="checkbox" id="auto-reverse" />{t('Auto-reverse')} · 1×</label>
+                </div>
+                <p class="note">{t('Position is saved locally. Turning the tape keeps the head in place.')}</p>
+                <p id="play-error" role="alert"></p>
+              </div>
+            </details>
+          </section>
+          <section aria-labelledby="validation">
+            <h2 id="validation"><span>02</span>{t('Validation')} <b>{t('✓ Valid file')}</b></h2>
+            <dl class="checks">
+              <dt>{t('Archive')}</dt><dd id="archive"></dd>
+              <dt>{t('Manifest')}</dt><dd id="profile"></dd>
+              <dt>{t('Timing')}</dt><dd>{t('Both sides within capacity')}</dd>
+              <dt>{t('Audio integrity')}</dt><dd id="audio"></dd>
+              <dt>{t('Signatures')}</dt><dd id="signatures"></dd>
+            </dl>
+            <div class="digest">
+              <h4>{t('Edition digest · SHA-256')}</h4>
+              <code id="digest"></code>
+            </div>
+            <p class="note" id="trust"></p>
+            <details>
+              <summary>{t('Credits & playback terms')}</summary>
+              <div class="inset"><dl id="metadata"></dl></div>
+            </details>
+          </section>
+        </div>
+        <details id="raw">
+          <summary>{t('Manifest')} <span>manifest.json</span></summary>
+          <pre tabindex="0"><code id="json"></code></pre>
+        </details>
+      </div>
+      <div class="downloads">
+        <a href={example} download="harbour-lights.tape" id="download">{t('Download example ↓')}</a>
+        <a href={illustrated} download="harbour-lights-illustrated.tape" id="download-design">{t('Download illustrated tape ↓')}</a>
+        <a href={url('/examples/')}>{t('Example & fixtures ↗')}</a>
+      </div>
+    </main>
+    <SiteFooter />
+    <script>
+      import '../tape/playground';
+    </script>
+  </body>
+</html>

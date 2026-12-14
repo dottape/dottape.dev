@@ -1,0 +1,16 @@
+{
+  "version": "0.1",
+  "editionId": "example:ebb-1",
+  "title": "Ebb",
+  "sideCapacityMs": 900000,
+  "sides": [
+    {
+      "label": "A",
+      "items": [{ "kind": "silence", "durationMs": 900000 }]
+    },
+    {
+      "label": "B",
+      "items": [{ "kind": "silence", "durationMs": 1000 }]
+    }
+  ]
+}

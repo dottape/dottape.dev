@@ -1,0 +1,167 @@
+---
+import SiteHeader from '../components/SiteHeader.astro';
+import SiteFooter from '../components/SiteFooter.astro';
+
+import ThemeProvider from '@astrojs/starlight/components/ThemeProvider.astro';
+import '../styles/theme.css';
+import LanguageHead from '../components/LanguageHead.astro';
+import { language, localPath } from '../i18n/languages';
+import { siteText } from '../i18n/site';
+const lang = language(Astro.url.pathname);
+const t = siteText(lang);
+const url = (path: string) => localPath(path, lang);
+const drawing = lang === 'en' ? '/cassette.svg' : '/drawings/cassette-' + lang + '.svg';
+const chapters = [
+  ['01', 'Manifesto', 'How a concept album and a mixtape tell their stories.', '/manifesto/'],
+  ['02', 'Domain model', 'Follow a song from an artist’s album to a new mix.', '/domain-model/'],
+  ['03', 'Example & fixtures', 'Why a pause counts as part of the music.', '/examples/'],
+  ['04', 'Decision register', 'See what’s settled and what’s open.', '/decisions/'],
+] as const;
+---
+<!doctype html>
+<html lang={lang}>
+  <head>
+    <meta charset="utf-8" />
+    <LanguageHead />
+    <ThemeProvider />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>DotTape — {t('One story.')} {t('Two sides.')}</title>
+    <meta name="description" content={t('Inspired by the audio cassette, DotTape is an open music format for original albums and curated mixtapes. Tell a story across Side A and Side B.')} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="canonical" href={new URL(Astro.url.pathname, Astro.site)} />
+  </head>
+  <body>
+    <SiteHeader />
+    <main>
+      <section class="hero" aria-labelledby="headline">
+        <div class="intro">
+          <p class="label"><span class="hatch"></span>{t('Open music format')}</p>
+          <h1 id="headline">{t('One story.')}<br />{t('Two sides.')}</h1>
+          <p class="summary">{t('Inspired by the audio cassette,')} <strong>.tape</strong> {t('gives artists and curators two finite sides to tell a story.')}</p>
+          <p class="detail">{t('Making a concept album or a mixtape means choosing what’s essential. When Side A ends, the choice is yours. Turn it over, listen again or let the last song linger.')}</p>
+          <div class="actions">
+            <a class="button" href={url('/manifesto/')}>{t('Read the manifesto')} <span aria-hidden="true">→</span></a>
+            <a href={url('/spec/v0.1/')}>{t('Explore the draft')}</a>
+          </div>
+        </div>
+        <a class="drawing" href={drawing} aria-label={t('View full-size drawing of the Harbour Lights cassette')}>
+          <figure>
+            <img src={drawing} width="800" height="500" alt={t('Harbour Lights, front and side views. Side A follows the one who leaves. Side B follows the one who stays.')} />
+            <figcaption class="label">
+              <span>Fig. 01</span><span>{t('Compact cassette')}</span><span>{t('Ref. only · mm')}</span>
+              <span aria-hidden="true">↗</span>
+            </figcaption>
+          </figure>
+        </a>
+      </section>
+      <section aria-labelledby="index">
+        <h2 id="index" class="label">{t('Document index')}</h2>
+        <div class="chapters">
+          {chapters.map(([number, title, note, href]) => (
+            <a href={url(href)}>
+              <span class="label">{number} <span aria-hidden="true">↗</span></span>
+              <h3>{t(title)}</h3>
+              <p>{t(note)}</p>
+            </a>
+          ))}
+        </div>
+      </section>
+    </main>
+    <SiteFooter />
+  </body>
+</html>
+
+<style>
+  :global(*) { box-sizing: border-box; }
+  body {
+    margin: auto;
+    padding: 0 clamp(1.25rem, 5vw, 5rem);
+    max-width: 1540px;
+    background: var(--paper);
+    color: var(--ink);
+    font: 16px/1.48 'Helvetica Neue', Arial, sans-serif;
+  }
+  a { color: inherit; text-decoration: none; }
+  a:focus-visible { outline: 2px solid currentColor; outline-offset: 4px; }
+  .actions, .button, .label { display: flex; align-items: center; }
+  .chapters .label { justify-content: space-between; }
+  .label {
+    font: 500 .81rem/1.4 var(--mono);
+    text-transform: uppercase;
+    letter-spacing: .045em;
+  }
+  .chapters a:hover h3 { text-decoration: underline; text-underline-offset: .23em; }
+  .drawing:hover figcaption span:last-child { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+  .hero {
+    display: grid;
+    grid-template-columns: 39fr 56fr;
+    align-items: center;
+    gap: 5%;
+    padding: clamp(3rem, 5.2vw, 5rem) 0;
+  }
+  .hatch {
+    width: 2.5rem;
+    height: .85rem;
+    background: repeating-linear-gradient(-55deg, var(--ink) 0 1px, transparent 1px 4px);
+    margin-right: .8rem;
+  }
+  h1 { font-size: clamp(4rem, 6.75vw, 6.5rem); line-height: .96; letter-spacing: -.045em; margin: 1.65rem 0; }
+  :global(html:not([lang="en"])) h1 { font-size: clamp(3rem, 5.85vw, 5.65rem); }
+  p, figure, h2 { margin: 0; }
+  .summary { font-size: clamp(1.15rem, 1.55vw, 1.42rem); line-height: 1.38; letter-spacing: -.02em; max-width: 23em; }
+  .summary strong { font-family: var(--mono); font-size: .92em; }
+  .detail { max-width: 28rem; margin-top: 1rem; color: var(--soft); }
+  .actions { margin-top: 2rem; flex-wrap: wrap; gap: 1.1rem 1.5rem; font: 500 .9rem var(--mono); }
+  .actions a:last-child { text-decoration: underline; text-underline-offset: .35em; }
+  .actions a:last-child:hover { text-decoration-thickness: 2px; }
+  .button { background: var(--ink); color: var(--paper); padding: .85rem 1rem; gap: 1rem; }
+  .button span, .chapters .label span { font: 1.3rem/1 Arial, sans-serif; }
+  .button:hover { background: var(--hover); }
+  .button:focus-visible { outline-color: var(--ink); }
+
+  .drawing { border: 1px solid; cursor: zoom-in; min-width: 0; }
+  .drawing img { display: block; width: 100%; height: auto; }
+  :global(html[data-theme="dark"]) .drawing img { filter: invert(1); }
+  figcaption.label { display: grid; grid-template-columns: auto 1fr auto auto; border-top: 1px solid; font-size: clamp(.7rem, 1vw, .84rem); }
+  figcaption > * { padding: .65rem .85rem; }
+  figcaption > * + * { border-left: 1px solid; }
+  figcaption span:last-child { align-self: stretch; display: grid; place-items: center; font: 1.1rem/1 Arial, sans-serif; }
+  #index { gap: 1rem; margin-bottom: .85rem; }
+  #index::after { content: ''; height: 1px; flex: 1; background: var(--rule); }
+  .chapters { display: grid; grid-template-columns: repeat(4, 1fr); border-top: 1px solid; }
+  .chapters a { padding: 1.15rem 1.35rem 1.6rem; }
+  .chapters a + a { border-left: 1px solid var(--rule); }
+  h3 { margin: 1.25rem 0 .4rem; letter-spacing: -.035em; font-size: clamp(1.18rem, 1.6vw, 1.5rem); }
+  .chapters p { color: var(--soft); font-size: .96rem; }
+  @media (max-width: 1050px) {
+    .hero { grid-template-columns: 43fr 54fr; gap: 3%; }
+    .actions { font-size: .8rem; gap: 1rem; }
+    .button { padding: .8rem; gap: .6rem; }
+    figcaption > * { padding: .55rem; }
+    .chapters a { padding: 1rem; }
+  }
+  @media (max-width: 900px) {
+    .hero { grid-template-columns: 1fr; gap: 0; padding: 3rem 0; }
+    .intro { display: contents; }
+    .drawing { grid-row: 4; margin: 1.75rem 0 .65rem; }
+    .summary, .detail { text-wrap: pretty; }
+    h1, :global(html:not([lang="en"])) h1 { font-size: clamp(3.35rem, 11vw, 5.75rem); }
+    .summary, .detail { max-width: 35rem; }
+    .chapters { grid-template-columns: 1fr 1fr; }
+    .chapters a:nth-child(odd) { border-left: none; }
+    .chapters a:nth-child(n+3) { border-top: 1px solid var(--rule); }
+  }
+  @media (max-width: 680px) {
+    .hero { padding: 2.5rem 0; }
+    h1, :global(html:not([lang="en"])) h1 { margin: 1.2rem 0; font-size: clamp(2.4rem, 13.2vw, 5rem); }
+    .actions { margin-top: 1.55rem; }
+    .label { font-size: .72rem; }
+    figcaption.label { font-size: clamp(.56rem, 2.55vw, .7rem); letter-spacing: 0; }
+    figcaption > * { padding: .54rem .4rem; }
+    .drawing { margin: 1.4rem 0 .4rem; }
+    .chapters { grid-template-columns: 1fr; }
+    .chapters a + a { border-left: none; border-top: 1px solid var(--rule); }
+    .chapters a { padding: 1.15rem 0; }
+    h3 { margin: .4rem 0; }
+  }
+</style>

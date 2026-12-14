@@ -1,0 +1,19 @@
+# Contributors
+
+## Behind DotTape
+
+[Walter Franchetti](https://github.com/frnwtr) created DotTape and designed its two-sided listening experience. He started with a question. When every song is within reach, what gives us a reason to choose one and leave another out?
+
+That question shaped the [manifesto](/manifesto/) and the first draft of the [format](/spec/v0.1/).
+
+## Bring a tape to the discussion
+
+You can help shape DotTape with a listening note, a translation or a test case.
+
+- **Make music?** Tell us where you would turn the tape on a record of your own and what you want the listener to hear next.
+- **Listen or curate?** Open the [illustrated edition](/playground/?example=illustrated). Tell us if a credit is hard to find or a page of the booklet is difficult to read.
+- **Write or build tools?** Point out a sentence that two readers could interpret differently. A small example that shows the difference is especially helpful.
+
+[Open an issue on GitHub](https://github.com/dottape/dottape.dev/issues) or propose a change in the [repository](https://github.com/dottape/dottape.dev). Keep private dedications out of public reports and share only material you have permission to publish.
+
+Read [how DotTape reviews proposals](/governance/) to see how an idea can become part of the standard.

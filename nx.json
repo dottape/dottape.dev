@@ -1,0 +1,23 @@
+{
+  "$schema": "./node_modules/nx/schemas/nx-schema.json",
+  "namedInputs": {
+    "documentation": [
+      "{projectRoot}/**/*",
+      "!{projectRoot}/dist/**/*",
+      "!{projectRoot}/.astro/**/*",
+      "!{projectRoot}/.wrangler/**/*",
+      "!{projectRoot}/src/content/docs/generated/**/*",
+      "{workspaceRoot}/spec/**/*.md",
+      "{workspaceRoot}/translations/**/*.md",
+      "{workspaceRoot}/docs/**/*.md",
+      "{workspaceRoot}/docs/figures/*.svg",
+      "!{projectRoot}/public/drawings/**/*",
+      "{workspaceRoot}/examples/**/*.json",
+      "{workspaceRoot}/examples/**/*.tape",
+      "{workspaceRoot}/conformance/**/*",
+      "{workspaceRoot}/mise.toml",
+      "{workspaceRoot}/pnpm-workspace.yaml",
+      "{workspaceRoot}/pnpm-lock.yaml"
+    ]
+  }
+}

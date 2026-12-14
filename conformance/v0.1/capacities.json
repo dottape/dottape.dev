@@ -1,0 +1,8 @@
+{
+  "supported": [
+    { "format": "C30", "sideCapacityMs": 900000 },
+    { "format": "C60", "sideCapacityMs": 1800000 },
+    { "format": "C90", "sideCapacityMs": 2700000 }
+  ],
+  "unsupported": [1000, 899999, 900001, 1799999, 1800001, 2699999, 2700001, 3600000]
+}

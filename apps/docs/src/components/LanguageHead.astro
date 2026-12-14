@@ -1,0 +1,39 @@
+---
+import { codes, language, localPath } from '../i18n/languages';
+const path = Astro.url.pathname;
+const { isDoc = false, isError = false } = Astro.props;
+const markdown = isDoc && !isError && !path.endsWith('/examples/');
+---
+{!isError && <link rel="help" type="text/plain" href="/llms.txt" title="DotTape documentation for agents" />}
+{markdown && <link rel="alternate" type="text/markdown" href={`/markdown${path.replace(/\/$/, '')}.md`} />}
+{!isDoc && !isError && codes.map(code => (
+  <link rel="alternate" hreflang={code} href={new URL(localPath(path, code), Astro.site)} />
+))}
+{language(path) === 'en' && <script is:inline data-codes={codes.join(',')} data-error={String(isError)}>
+  (() => {
+    const script = document.currentScript;
+    const codes = script?.getAttribute('data-codes')?.split(',') ?? [];
+    const url = new URL(location.href);
+    const forced = url.searchParams.get('lang');
+    let saved;
+    try { saved = localStorage.getItem('dottape.language'); } catch {}
+    const preferred = (navigator.languages?.length ? navigator.languages : [navigator.language])
+      .map(tag => tag.toLowerCase().split('-')[0]).find(code => codes.includes(code));
+    const choice = [forced, saved, preferred].find(code => codes.includes(code)) || 'en';
+    const explicit = codes.find(code => url.pathname.startsWith('/' + code + '/'));
+    // A single static error document serves missing paths in all languages.
+    if (script?.dataset.error === 'true') {
+      document.documentElement.lang = explicit || choice;
+      return;
+    }
+    if (codes.includes(forced)) {
+      url.searchParams.delete('lang');
+      try { localStorage.setItem('dottape.language', forced); } catch {}
+      history.replaceState(history.state, '', url);
+    }
+    if (choice !== 'en' && !explicit) {
+      url.pathname = '/' + choice + url.pathname;
+      location.replace(url);
+    }
+  })();
+</script>}
