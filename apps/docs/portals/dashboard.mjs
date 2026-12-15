@@ -46,9 +46,9 @@ export function dashboard(data,lang,url) {
   const start = data.start || Math.min(...data.rows.map(r=>r.start)), end = data.end ?? data.generatedAt;
   const reading = (id,key,latest=false) => {
     const rows = series(id,key), last = rows.at(-1), value = latest ? last?.value : sum(rows);
-    return `<a class="pulse" href="${href('web',key,id)}"><span>${metricName(id,lang)} ↗</span>
+    return `<a class="pulse" href="${href('web',key,id)}"><span>${metricName(id,lang)}&nbsp;↗</span>
       <strong>${value == null ? '—' : number(value)}</strong>
-      ${last ? plot(rows,start,end) : ''}<small>${last ? (latest ? date(last.start)+' UTC' : date(rows[0].start)+' – '+date(last.end-1)) : c.availability.insufficient_data}</small></a>`;
+      ${last ? plot(rows,start,end) : ''}<small>${last ? (latest || date(rows[0].start)===date(last.end-1) ? date(last.start)+' UTC' : date(rows[0].start)+' – '+date(last.end-1)) : c.availability.insufficient_data}</small></a>`;
   };
   const rank = (items,limit=8) => {
     items.sort((a,b)=>b.value-a.value);
@@ -117,9 +117,10 @@ export const dashboardCSS = `
 .zone>div,.dash-embed{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem}
 .dash-embed{margin:2rem 0;align-items:center}
 .pulse{display:flex;flex-direction:column;justify-content:space-between;font:500 .9rem/1.35 var(--mono);text-decoration:none;padding-block:.5rem;min-width:0}
+.zone .pulse>span{min-height:2.7em;text-wrap:balance}
 .pulse:hover span,.dash-rank a:hover span{text-decoration:underline}
 .pulse strong,.dash-panels>section>strong{font:600 clamp(2rem,4vw,3rem)/1.3 var(--mono);letter-spacing:-.06em}
-.pulse small{font-size:.77rem;color:var(--soft);margin-top:.4rem}
+.pulse small{min-height:2.7em;text-wrap:balance;font-size:.77rem;color:var(--soft);margin-top:.4rem}
 .pulse svg{width:100%;height:4.2rem}
 .dash-rank{margin:1rem 0;list-style:decimal-leading-zero;padding-left:2.1rem}
 .dash-rank li::marker{font:.83rem var(--mono);color:var(--soft)}

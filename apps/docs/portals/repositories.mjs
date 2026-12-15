@@ -78,6 +78,8 @@ export function repositories(data,lang,url) {
   const primary = filter ? [filter] : kpis.filter(id => metrics.some(m => m.id === id));
   const compare = repos.length > 1;
   const maxima = Object.fromEntries(primary.map(id => [id,Math.max(0,...repos.map(r => r.readings[id]?.value ?? 0))]));
+  // Keep the same four axes across repositories and put measures with activity first.
+  const visible = compare ? [...primary].sort((a,b)=>Number(maxima[b]>0)-Number(maxima[a]>0)).slice(0,4) : primary;
   const href = property => {
     const query = new URLSearchParams({section:'github'});
     if (property) query.set('property',property);
@@ -111,14 +113,14 @@ export function repositories(data,lang,url) {
       `<a href="https://github.com/${name}">${t.open} ↗</a>` : '';
     return `<section class="repo-panel"><h3>${branch}${link}</h3>
       ${!values.length ? `<p>${t.missing}</p>` : ''}
-      <dl>${primary.map(id => measure(repo,id)).join('')}</dl>
+      <dl>${visible.map(id => measure(repo,id)).join('')}</dl>
       ${other.length ? `<h4>${t.activity}</h4><dl>${other.map(m => measure(repo,m.id)).join('')}</dl>` : ''}
       ${publicLink}</section>`;
   }
   const sources = [...new Set(metrics.map(m => data.sources.find(s => s.id === m.source)?.name ?? m.source))];
   return `<section class="repos"><h2 class="dt-section-title"><span class="dt-index">GIT</span>${t.title}<b>${period}</b></h2>
     <p class="repo-meta">${sources.map(escape).join(' · ')} · ${t.day}</p>
-    <p>${t.note}${compare && Object.values(maxima).some(Boolean) ? ' ' + t.scale : ''} · — ${t.missing}</p>
+    <p>${t.note}${compare && Object.values(maxima).some(Boolean) ? ' ' + t.scale : ''}</p>
     ${selected ? `<a class="repo-back" href="${href()}">← ${t.back}</a>` : ''}
     <div class="repo-grid">${repos.map(panel).join('')}</div></section>`;
 }
