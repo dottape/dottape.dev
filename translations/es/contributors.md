@@ -8,7 +8,7 @@ De esa pregunta nacieron el [manifiesto](/manifesto/) y el primer borrador del [
 
 ## Trae una cinta a la conversación
 
-Puedes contribuir a DotTape con una impresión al escuchar un disco, una traducción o un caso de prueba. [Elige una pregunta](/community/) y prepara tu respuesta sin una cuenta de GitHub.
+Puedes contribuir a DotTape con una impresión al escuchar un disco, una traducción o un caso de prueba. [Elige una pregunta](/community/) y comparte tu ejemplo en Openheard.
 
 - **¿Haces música?** Cuéntanos en qué momento de uno de tus discos le darías la vuelta a la cinta y qué te gustaría que se oyera después.
 - **¿Escuchas música o preparas recopilaciones?** Abre la [edición ilustrada](/playground/?example=illustrated). Dinos si te cuesta encontrar un nombre en los créditos o leer una página del libreto.

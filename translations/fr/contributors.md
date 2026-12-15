@@ -8,7 +8,7 @@ Cette question a inspiré le [manifeste](/manifesto/) et la première ébauche d
 
 ## Partagez votre expérience de la cassette
 
-Vous pouvez contribuer à DotTape avec une impression d’écoute, une traduction ou un cas de test. [Choisissez une question](/community/) et préparez une réponse sans compte GitHub.
+Vous pouvez contribuer à DotTape avec une impression d’écoute, une traduction ou un cas de test. [Choisissez une question](/community/) et partagez votre exemple sur Openheard.
 
 - **Vous faites de la musique ?** Dites-nous à quel moment vous retourneriez la cassette pour l’un de vos albums et ce que vous aimeriez faire entendre ensuite.
 - **Vous écoutez de la musique ou préparez des compilations ?** Ouvrez l’[édition illustrée](/playground/?example=illustrated). Signalez-nous si vous avez du mal à retrouver un nom dans les crédits ou à lire une page du livret.

@@ -8,7 +8,7 @@ That question shaped the [manifesto](/manifesto/) and the first draft of the [fo
 
 ## Bring a tape to the discussion
 
-You can help shape DotTape with a listening note, a translation or a test case. [Choose a question](/community/) and draft a reply without a GitHub account.
+You can help shape DotTape with a listening note, a translation or a test case. [Choose a question](/community/) and share your example on Openheard.
 
 - **Make music?** Tell us where you would turn the tape on a record of your own and what you want the listener to hear next.
 - **Listen or curate?** Open the [illustrated edition](/playground/?example=illustrated). Tell us if a credit is hard to find or a page of the booklet is difficult to read.

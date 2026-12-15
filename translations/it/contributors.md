@@ -8,7 +8,7 @@ Da questa domanda sono nati il [manifesto](/manifesto/) e la prima bozza del [fo
 
 ## Porta una cassetta nella discussione
 
-Puoi contribuire a DotTape con un’impressione d’ascolto, una traduzione o un caso di prova. [Scegli una domanda](/community/) e prepara la tua risposta anche senza un account GitHub.
+Puoi contribuire a DotTape con un’impressione d’ascolto, una traduzione o un caso di prova. [Scegli una domanda](/community/) e condividi il tuo esempio su Openheard.
 
 - **Fai musica?** Raccontaci in quale punto di un tuo disco gireresti la cassetta e cosa vorresti far sentire subito dopo.
 - **Ascolti musica o prepari raccolte?** Apri l’[edizione illustrata](/playground/?example=illustrated). Segnalaci se fai fatica a trovare un nome nei crediti o a leggere una pagina del libretto.

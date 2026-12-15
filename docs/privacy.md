@@ -2,7 +2,7 @@
 
 15 December 2026 · dottape.dev
 
-You can read proposals, try the format and draft a reply without an account. **Copying a draft keeps it on your device.** Anyone can read and copy a published comment.
+You can read proposals and try the format without an account. **Anyone can read and copy a published comment.**
 
 ## Who handles your data
 
@@ -48,7 +48,7 @@ We keep hourly counts for 32 days, daily counts for 13 months and up to 52 compl
 
 ## If you participate
 
-You can read every RFC without signing in. We host the [Openheard board](https://community.dottape.dev/) for public feedback. The embedded discussion connects to community.dottape.dev and can use your community session. Your local draft stays on your device unless you paste it into a comment and publish it.
+You can read every RFC without signing in. We host the [Openheard board](https://community.dottape.dev/) for public feedback. The embedded discussion connects to community.dottape.dev and can use your community session.
 
 **Accounts.** To provide the service you request, we process your alias, identifier, login method, session and verification information. Email access requires an address to deliver a code via Cloudflare. GitHub may provide a username, image, email, identifier and authorization credentials. We encrypt stored OAuth tokens. Linking your GitHub account is optional. Your email address stays private.
 

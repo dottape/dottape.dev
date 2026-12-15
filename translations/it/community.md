@@ -11,7 +11,7 @@ Una cassetta contiene dieci brani. La licenza del beat della settima traccia con
 - **[Discuti la RFC 0006 su Openheard](https://community.dottape.dev/p/6)**. Per pubblicare, accedi con il codice che DotTape ti invia per email.
 - [Sfoglia le discussioni](https://community.dottape.dev/). Puoi votare a favore o contro una proposta, cambiare il voto o ritirarlo. Solo una decisione documentata può modificare la specifica.
 - Per suggerimenti sul lettore, usa la [bacheca di Unstream](https://community.dottape.dev/?board=unstream).
-- **Senza account** puoi leggere tutte le proposte e preparare una risposta sul tuo dispositivo.
+- **Senza account** puoi leggere tutte le proposte e le relative discussioni.
 
 ![Una cassetta fra due fumetti. Uno contiene una forma d’onda, l’altro un segno di spunta.](figures/community.svg "Fig. 21 · Una cassetta, due voci")
 
@@ -29,10 +29,10 @@ Scopri come vorremmo riconoscere i primi contributi nella [proposta Founding Con
 
 ## Invia un esempio
 
-In fondo a ogni RFC puoi preparare una risposta. Racconta cosa hai provato, cosa ti aspettavi e cosa cambieresti. Quando copi il testo, rimane sul tuo dispositivo. **Non viene inviato nulla.**
+Racconta cosa hai provato, cosa ti aspettavi e cosa cambieresti.
 
-- **Hai ricevuto un invito?** Incolla la risposta nella conversazione in cui l’hai ricevuto. Indica se chi ti ha invitato può condividere una sintesi anonima.
-- **Vuoi partecipare in pubblico?** Incolla la risposta nella discussione in fondo alla RFC e scegli Pubblica commento. Puoi anche aprire la bacheca completa. Ogni proposta ha una sola discussione per le quattro lingue.
+- **Hai ricevuto un invito?** Rispondi nella conversazione in cui l’hai ricevuto. Indica se chi ti ha invitato può condividere una sintesi anonima.
+- **Vuoi partecipare in pubblico?** Accedi e pubblica un commento nella discussione in fondo alla RFC oppure segui il link a Openheard. Ogni proposta ha una sola discussione per le quattro lingue.
 
 Usa un caso inventato. Lascia fuori contratti, musica inedita, messaggi privati e dati personali. Puoi scrivere in italiano, inglese, francese o spagnolo.
 

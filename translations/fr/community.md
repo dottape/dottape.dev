@@ -11,7 +11,7 @@ Une cassette contient dix morceaux. La licence du beat de la septième piste aut
 - **[Discuter de la RFC 0006 sur Openheard](https://community.dottape.dev/p/6)**. Pour publier, saisissez le code que DotTape vous envoie par e-mail.
 - [Parcourir les discussions](https://community.dottape.dev/). Vous pouvez voter pour ou contre une proposition, modifier votre vote ou le retirer. Seule une décision documentée peut modifier la spécification.
 - Pour donner votre avis sur le lecteur, utilisez le [forum Unstream](https://community.dottape.dev/?board=unstream).
-- **Sans compte**, vous pouvez lire toutes les propositions et préparer une réponse sur votre appareil.
+- **Sans compte**, vous pouvez lire toutes les propositions et les discussions associées.
 
 ![Une cassette entre deux bulles. L’une contient une forme d’onde, l’autre une coche.](figures/community.svg "Fig. 21 · Une cassette, deux voix")
 
@@ -29,10 +29,10 @@ Découvrez comment nous envisageons de reconnaître les premières contributions
 
 ## Envoyez un exemple
 
-Préparez votre réponse au bas de la RFC. Décrivez votre essai, le résultat attendu et un changement souhaité. Le texte copié reste sur votre appareil. **Rien n’est envoyé automatiquement.**
+Décrivez votre essai, le résultat attendu et un changement souhaité.
 
-- **Vous avez reçu une invitation ?** Collez la réponse dans la conversation d’origine. Précisez si la personne qui vous a invité peut partager un résumé anonyme.
-- **Vous souhaitez contribuer publiquement ?** Collez votre réponse dans la discussion en fin de RFC et choisissez Publier le commentaire. Vous pouvez aussi ouvrir le forum complet. Chaque proposition a un seul fil pour les quatre langues.
+- **Vous avez reçu une invitation ?** Répondez dans la conversation d’origine. Précisez si la personne qui vous a invité peut partager un résumé anonyme.
+- **Vous souhaitez contribuer publiquement ?** Connectez-vous et publiez un commentaire dans la discussion en fin de RFC ou suivez le lien vers Openheard. Chaque proposition a un seul fil pour les quatre langues.
 
 Utilisez un cas fictif. Omettez contrats, musique inédite, messages privés et données personnelles. Écrivez en français, anglais, italien ou espagnol.
 

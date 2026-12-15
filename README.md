@@ -53,7 +53,7 @@ The website uses the hosted [Unstream Embed v1](https://unstream.app/developers/
 ## Read the draft
 
 - Start with the [portable v0.2 experiment](spec/v0.2/index.md), its [manifest schema](spec/v0.2/manifest.schema.json) and the [Tidal Hours lab](examples/tidal-hours/README.md) to compare a full C90 in FLAC and Ogg Opus. Playground also reads illustrated Opus and FLAC using portable-alpha2.
-- [Choose a review question](https://dottape.dev/community/) and prepare a reply locally, with or without an account.
+- [Choose a review question](https://dottape.dev/community/) and read the discussion without an account. Sign in to comment or vote.
 - [Discuss the RFCs](https://community.dottape.dev/?board=rfc) or inspect the [community integration](docs/community.md).
 - Follow the [DotTape Network roadmap](docs/roadmap.md) from [peer delivery](docs/rfc/0013-peer-network.md) and [three storage slots](docs/rfc/0014-three-tape-storage.md) through [DotTracks](docs/rfc/0015-dottracks.md), [verification](docs/rfc/0016-peer-verification.md), [privacy](docs/rfc/0017-peer-privacy.md) and [governance](docs/rfc/0018-network-governance.md). The [pilot cases](conformance/federation/peer-pilot.json) use simulated transfers. No points are issued.
 

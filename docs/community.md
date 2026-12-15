@@ -8,7 +8,7 @@ The board has its own EU D1 database, KV cache and EU R2 bucket. Public counts a
 
 ## Embedded board
 
-The homepage opens the featured thread on demand. The Community page and each RFC include a lazy-loaded panel, with a direct board link for readers without JavaScript. The only allowed external frame ancestor is `https://dottape.dev`. The host supplies a locale and optional numeric post ID, and sends theme changes to that exact origin. Comments, votes and login are handled inside Openheard. No draft text or bearer token crosses into the parent page.
+The homepage opens the featured thread on demand. The Community page and each RFC include a lazy-loaded panel, with a direct board link for readers without JavaScript. The only allowed external frame ancestor is `https://dottape.dev`. The host supplies a locale and optional numeric post ID, and sends theme changes to that exact origin. Comments, votes and login are handled inside Openheard. Openheard is the sole reply form. The embedded thread reports its height so the page can accommodate comments. The parent checks the origin and frame, and bounds the height. No draft text or bearer token crosses into the parent page.
 
 The board requires migration `0022_downvote.sql`. In the aggregate API, `votes` remains the number of positive votes and `downvotes` counts negative votes. Neither direction is a binding decision.
 
@@ -16,7 +16,7 @@ The board requires migration `0022_downvote.sql`. In the aggregate API, `votes` 
 
 The following describes the earlier pilot, retained for local tests and historical context. The production board replaces discussion, voting and mirroring. The existing email code and node sign-in paths still use the pilot authentication configuration.
 
-The public [review path](rfc-review.md) works without a database. Readers can copy their reply locally and return it to whoever invited them, or post it themselves on GitHub. Opening a link never carries the draft. The account, comment, moderation, sync and voting features below require separate configuration and remain disabled in the default deployment.
+The [review guide](rfc-review.md) and RFC text remain readable without a database. Openheard provides the only comment form. The direct link to the same thread remains available if the widget cannot load. The account, comment, moderation, sync and voting features below require separate configuration and remain disabled in the default deployment.
 
 Each [proposal](open-questions.md) is static, public and translatable. Accounts are for posting and voting through the optional service. The cassette, its signatures, offline listening and the Markdown exports have no dependency on this service. The four languages share one thread per RFC. Comments are never inserted into generated documentation.
 
@@ -35,7 +35,7 @@ The sign-in and manual linking buttons serve unmodified marks from `apps/docs/pu
 
 [Privacy notice](privacy.md) · [Public discussion](https://github.com/dottape/dottape.dev/discussions/2)
 
-The optional production configuration sets `COMMUNITY_PILOT_RFC=0006`. Only this RFC accepts sign-in and votes. The service reserves at most 75 email requests per UTC day across all recipients during the pilot. This limit is independent of the provider’s shared account quota. Sign-in requires the migrated database, the authorized mail binding and the Better Auth secret. Without these, the site falls back to local replies. When `commenting` is false the page keeps the local reply and GitHub link available. Comment and review writes stay closed until moderation credentials, the moderator and the discussion mirror are configured. Other RFCs remain readable. The default configuration without a pilot still requires moderation for accounts.
+The optional production configuration sets `COMMUNITY_PILOT_RFC=0006`. Only this RFC accepts sign-in and votes. The service reserves at most 75 email requests per UTC day across all recipients during the pilot. This limit is independent of the provider’s shared account quota. Sign-in requires the migrated database, the authorized mail binding and the Better Auth secret. Comment and review writes stay closed until moderation credentials, the moderator and the discussion mirror are configured. Other RFCs remain readable. The default configuration without a pilot still requires moderation for accounts.
 
 For authorized pilot releases, set `DOTTAPE_D1_ID` in the release environment to the UUID of the migrated EU database. Set `DOTTAPE_REGISTRY_ID` to the separate [public demo registry](../scripts/federation/production.md) database and retain `DOTTAPE_EMAILFLARE_SERVICE=emailflare-unstream` for the login mail binding. Run `mise exec -- node scripts/community-release.mjs` after building. Use `--config .env.community.wrangler.json` with Wrangler in apps/docs for the dry run and deployment. The generated file is ignored. The normal static configuration omits the database, mail and scheduled bindings. Deploying it over the pilot disables these integrations. Keep all credentials in Worker secrets. The cron handler skips unconfigured services.
 

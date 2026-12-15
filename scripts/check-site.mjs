@@ -149,15 +149,15 @@ for (const lang of ['en', 'it', 'fr', 'es']) {
     }
     if (slug === 'community') assert.ok(page.includes(proposal) && page.includes(comment), file);
     if (/^rfc\/\d{4}$/.test(slug)) {
-      const intro = page.slice(page.indexOf('id="discussion"'), page.indexOf('id="local-reply"'));
+      const intro = page.slice(page.indexOf('id="discussion"'), page.indexOf('data-widget-url='));
       assert.ok(intro.includes('id="discussion-title"') && intro.includes('<svg'), file + ' public discussion panel');
-      for (const token of ['id="discussion"', 'id="local-reply"', `data-rfc="${slug.slice(4)}"`]) {
+      for (const token of ['id="discussion"', `data-rfc="${slug.slice(4)}"`]) {
         assert.ok(page.includes(token), file + ' ' + token);
       }
       assert.ok(intro.includes(`href="https://community.dottape.dev/p/${Number(slug.slice(4))}"`), file + ' Openheard thread');
       assert.ok(!page.includes('id="poll"') && !page.includes('id="thread"'), file + ' legacy poll');
-      const draft = page.slice(page.indexOf('id="local-reply"'), page.indexOf('id="copy-reply"'));
-      assert.ok(draft.includes(`href="/${prefix}privacy/"`), file + ' privacy before copy');
+      assert.doesNotMatch(page, /id="(?:local-reply|copy-reply|manual-copy)"|data-prompt/, file + ' duplicate reply form');
+      assert.ok(intro.includes(`href="/${prefix}privacy/"`), file + ' privacy before widget');
     }
     const info = inspect(page, route);
     assert.deepEqual(metadataIssues(info, route, preview ? 'preview' : 'production'), [], file);

@@ -2,7 +2,7 @@
 
 15 dicembre 2026 · dottape.dev
 
-Puoi leggere le RFC, provare il formato e preparare una risposta senza creare un account. **Copiare una bozza non la pubblica.** I commenti inviati per la pubblicazione, invece, possono essere letti e copiati da chiunque.
+Puoi leggere le RFC e provare il formato senza creare un account. **Chiunque può leggere e copiare i commenti pubblicati.**
 
 ## Chi tratta i dati
 
@@ -48,7 +48,7 @@ Conserviamo i conteggi orari per 32 giorni, quelli giornalieri per 13 mesi e que
 
 ## Se scegli di partecipare
 
-Puoi leggere tutte le RFC senza accedere. Ospitiamo la [bacheca Openheard](https://community.dottape.dev/) per i contributi pubblici. La discussione incorporata si collega a community.dottape.dev e può usare la tua sessione della community. La bozza locale resta sul dispositivo finché non la incolli in un commento e la pubblichi.
+Puoi leggere tutte le RFC senza accedere. Ospitiamo la [bacheca Openheard](https://community.dottape.dev/) per i contributi pubblici. La discussione incorporata si collega a community.dottape.dev e può usare la tua sessione della community.
 
 **Account.** Per fornirti il servizio richiesto trattiamo alias, identificativo, accesso scelto, sessione e dati di verifica. L’accesso via email richiede un indirizzo per ricevere il codice tramite Cloudflare. GitHub può fornire nome utente, immagine, email, identificativo e credenziali di autorizzazione. Conserviamo i token OAuth in forma cifrata. Il collegamento dell’account GitHub è facoltativo. Il tuo indirizzo email resta privato.
 

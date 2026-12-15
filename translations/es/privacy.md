@@ -2,7 +2,7 @@
 
 15 de diciembre de 2026 · dottape.dev
 
-Puedes leer las propuestas, probar el formato y preparar una respuesta sin cuenta. **Copiar un borrador no lo publica.** Cualquier persona puede leer y copiar un comentario publicado.
+Puedes leer las propuestas y probar el formato sin cuenta. **Cualquier persona puede leer y copiar un comentario publicado.**
 
 ## Quién trata tus datos
 
@@ -48,7 +48,7 @@ Conservamos los recuentos horarios durante 32 días, los diarios durante 13 mese
 
 ## Si decides participar
 
-Puedes leer todas las RFC sin iniciar sesión. Alojamos [Openheard](https://community.dottape.dev/) para las aportaciones públicas. El debate integrado se conecta a community.dottape.dev y puede usar tu sesión. El borrador local permanece en tu dispositivo hasta que lo pegues en un comentario y lo publiques.
+Puedes leer todas las RFC sin iniciar sesión. Alojamos [Openheard](https://community.dottape.dev/) para las aportaciones públicas. El debate integrado se conecta a community.dottape.dev y puede usar tu sesión.
 
 **Cuenta.** Para prestar el servicio solicitado tratamos tu seudónimo, identificador, método de acceso, sesión y datos de verificación. El acceso por correo requiere una dirección para enviar el código mediante Cloudflare. GitHub puede facilitar nombre de usuario, imagen, correo, identificador y credenciales de autorización. Ciframos los tokens OAuth almacenados. Vincular tu cuenta de GitHub es opcional. Tu dirección de correo es privada.
 

@@ -22,65 +22,13 @@ const status = rfc === '0001' ? t.experimental
 ---
 <section id="discussion" aria-labelledby="discussion-title" data-rfc={rfc}>
   <CommunityPanel mode="discussion" title={t.accessTitle} rfc={rfc} />
-  <p id="discussion-status">{status} · <a href={localPath('/decisions/', lang)}>{t.decisions}</a> · <a href={localPath('/community/', lang)}>{t.community}</a></p>
+  <p id="discussion-status">{status} · <a href={localPath('/decisions/', lang)}>{t.decisions}</a> · <a href={localPath('/community/', lang)}>{t.community}</a> · <a {...privacyLink}>{privacy} <span aria-hidden="true">↗</span></a></p>
   {rfc === '0006' && <p>{t.trackRights}</p>}
   <p><a id="public-discussion" href={rfcDiscussion(rfc)} aria-label={siteText(lang)('Discuss on Openheard') + ' (' + unstreamText(lang).newTab + ')'} target="_blank" rel="noopener noreferrer">
     {siteText(lang)('Discuss on Openheard')} <span aria-hidden="true">↗</span>
-  </a></p>
+  </a> · <a {...privacyLink}>{privacy} <span aria-hidden="true">↗</span></a></p>
   <Openheard rfc={rfc} />
-  <section id="local-reply" aria-labelledby="draft-title">
-    <h3 id="draft-title">{t.draft}</h3>
-    <p>{t.draftHint}</p>
-    <small>{t.draftPrivacy} <a {...privacyLink}>{privacy} <span aria-hidden="true">↗</span></a></small>
-    {[t.tried, t.expected, t.observed].map((prompt, index) => (
-      <label>
-        <span aria-hidden="true">0{index + 1}</span> {prompt}
-        <textarea rows="2" autocomplete="off" spellcheck="false" maxlength="1200" data-prompt={prompt}></textarea>
-      </label>
-    ))}
-    <noscript>{t.noScript}</noscript>
-    <div class="actions">
-      <button id="copy-reply" type="button" hidden disabled data-done={t.copied} data-manual={t.manual}>{t.copyDraft}</button>
-    </div>
-    <p id="copy-result" role="status"></p>
-    <textarea id="manual-copy" readonly hidden rows="7" aria-label={t.copyDraft}></textarea>
-  </section>
 </section>
-<script>
-  function init(root: HTMLElement) {
-    const draft = root.querySelector<HTMLElement>('#local-reply')!;
-    const fields = [...draft.querySelectorAll<HTMLTextAreaElement>('textarea[data-prompt]')];
-    const copy = draft.querySelector<HTMLButtonElement>('#copy-reply')!;
-    const manual = draft.querySelector<HTMLTextAreaElement>('#manual-copy')!;
-    const copied = draft.querySelector<HTMLElement>('#copy-result')!;
-    copy.hidden = false;
-    draft.addEventListener('input', () => {
-      copied.textContent = '';
-      manual.hidden = true;
-      manual.value = '';
-      copy.disabled = !fields.some(field => field.value.trim());
-    });
-    copy.addEventListener('click', async () => {
-      const lines = fields.filter(field => field.value.trim())
-        .map(field => field.dataset.prompt + '\n' + field.value.trim());
-      const text = ['DotTape · RFC ' + root.dataset.rfc, ...lines].join('\n\n');
-      try {
-        await navigator.clipboard.writeText(text);
-        copied.textContent = copy.dataset.done!;
-        manual.hidden = true;
-      } catch {
-        copied.textContent = copy.dataset.manual!;
-        manual.value = text;
-        manual.hidden = false;
-        manual.focus();
-        manual.select();
-      }
-    });
-  }
-
-  const root = document.getElementById('discussion');
-  if (root) init(root);
-</script>
 <style>
   #discussion {
     border-block-start: 1px solid var(--sl-color-white);
@@ -89,25 +37,5 @@ const status = rfc === '0001' ? t.experimental
     overflow-wrap: anywhere;
     scroll-margin-top: calc(var(--sl-nav-height) + 1rem);
   }
-  #discussion [hidden] { display: none; }
-  #local-reply { display: grid; gap: .9rem; margin-block-start: 1.25rem; padding: clamp(.85rem, 3vw, 1.5rem); border: 1px solid var(--sl-color-gray-3); }
-  #local-reply > * { margin: 0; min-width: 0; }
-  #local-reply label span { font: .85rem var(--sl-font-mono); color: var(--sl-color-gray-3); margin-inline-end: .4rem; }
-  #local-reply textarea { box-sizing: border-box; font-size: 1rem; }
-  #local-reply #copy-result:empty { display: none; }
-  label { font-weight: 600; }
-  textarea {
-    display: block; width: 100%; margin-top: .3rem; padding: .6rem; background: var(--sl-color-black);
-    border: 1px solid var(--sl-color-gray-3); color: var(--sl-color-white); font: inherit; font-weight: 400;
-  }
-  textarea { resize: vertical; }
-  .actions { display: flex; align-items: center; flex-wrap: wrap; gap: .75rem; }
-  #discussion :global(button) {
-    justify-self: start; color: var(--sl-color-black); background: var(--sl-color-white); cursor: pointer;
-    font: 500 .875rem/1.5 var(--sl-font-mono); padding: .6rem 1rem; border: 1px solid var(--sl-color-white);
-  }
-  #discussion :global(button:disabled) { opacity: .65; cursor: wait; }
-  #discussion :global(button:hover) { text-decoration: underline; }
   #discussion :global(:focus-visible) { outline: 2px solid var(--sl-color-white); outline-offset: 3px; }
-  small { color: var(--sl-color-gray-3); font-size: .9rem; }
 </style>

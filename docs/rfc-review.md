@@ -11,7 +11,7 @@ A mixtape has ten tracks. The beat on track seven is licensed for streaming only
 - **[Discuss RFC 0006 on Openheard](https://community.dottape.dev/p/6)**. To post, sign in with the code DotTape emails you.
 - [Browse discussions](https://community.dottape.dev/). You can vote for or against a proposal, change your vote or withdraw it. Only a documented decision can change the specification.
 - For feedback on the player, use the [Unstream board](https://community.dottape.dev/?board=unstream).
-- **Without an account** you can read every proposal and prepare a reply on your device.
+- **Without an account** you can read every proposal and its discussion.
 
 ![A cassette between two speech bubbles. One contains a waveform and the other a check mark.](figures/community.svg "Fig. 21 · One tape, two voices")
 
@@ -29,10 +29,10 @@ See the [Founding Contributors proposal](/contributors/#founding-contributors) f
 
 ## Send one example
 
-At the end of each RFC, draft a reply. Include what you tried, what you expected and one change you would make. Copying keeps the text on your device. **It does not submit anything.**
+Describe what you tried, what you expected and one change you would make.
 
-- **Invited by someone?** Paste the reply into the conversation where you received the invitation. Say whether the person may share an anonymous summary.
-- **Want a public record?** Paste your reply into the discussion at the end of the RFC and choose Post comment. You can also open the full board. All four languages share one thread per proposal.
+- **Invited by someone?** Reply in the conversation where you received the invitation. Say whether the person may share an anonymous summary.
+- **Want a public record?** Sign in and post a comment in the discussion at the end of the RFC or follow the link to Openheard. All four languages share one thread per proposal.
 
 Use a fictional case. Leave out contracts, unreleased music, private messages and personal details. Write in English, Italian, French or Spanish.
 

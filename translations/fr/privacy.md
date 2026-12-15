@@ -2,7 +2,7 @@
 
 15 décembre 2026 · dottape.dev
 
-Vous pouvez lire les propositions, essayer le format et préparer une réponse sans compte. **Copier un brouillon ne le publie pas.** Tout le monde peut lire et copier un commentaire publié.
+Vous pouvez lire les propositions et essayer le format sans compte. **Tout le monde peut lire et copier un commentaire publié.**
 
 ## Qui traite vos données
 
@@ -48,7 +48,7 @@ Nous conservons les décomptes horaires pendant 32 jours, les décomptes quotidi
 
 ## Si vous participez
 
-Vous pouvez lire toutes les RFC sans vous connecter. Nous hébergeons [Openheard](https://community.dottape.dev/) pour les contributions publiques. La discussion intégrée se connecte à community.dottape.dev et peut utiliser votre session. Votre brouillon reste sur votre appareil tant que vous ne le collez pas dans un commentaire et ne le publiez pas.
+Vous pouvez lire toutes les RFC sans vous connecter. Nous hébergeons [Openheard](https://community.dottape.dev/) pour les contributions publiques. La discussion intégrée se connecte à community.dottape.dev et peut utiliser votre session.
 
 **Compte.** Pour fournir le service demandé, nous traitons votre pseudonyme, votre identifiant, le mode de connexion, la session et les données de vérification. La connexion par courriel nécessite une adresse pour envoyer le code via Cloudflare. GitHub peut fournir un nom d’utilisateur, une image, une adresse électronique, un identifiant et des données d’autorisation. Nous chiffrons les jetons OAuth conservés. Vous pouvez choisir d’associer votre compte GitHub. Votre adresse électronique reste privée.
 

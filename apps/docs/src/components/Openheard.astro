@@ -25,12 +25,20 @@ const title = rfc ? t('Vote and comment') + ' · RFC ' + rfc : t('Community disc
     const frame = template.content.querySelector('iframe')!;
     const url = new URL(frame.dataset.widgetUrl!);
     const look = () => {
-      const dark = document.documentElement.dataset.theme === 'dark';
+      const theme = document.documentElement.dataset.theme;
+      const dark = theme ? theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
       return { theme: dark ? 'dark' : 'light', accent: dark ? '#ff9167' : '#b63812', radius: 'sharp' };
     };
     function mount() {
       if (!panel.open || frame.isConnected) return;
       for (const [key, value] of Object.entries(look())) url.searchParams.set(key, value);
+      if (url.searchParams.has('post')) {
+        window.addEventListener('message', (event) => {
+          if (event.origin !== url.origin || event.source !== frame.contentWindow) return;
+          if (event.data?.type !== 'openheard:height' || !Number.isFinite(event.data.height)) return;
+          frame.style.height = Math.min(900, Math.max(320, Math.ceil(event.data.height))) + 'px';
+        });
+      }
       frame.src = url.href;
       panel.append(frame);
       // Change the theme in place. Reloading would lose an unfinished comment.
@@ -48,15 +56,19 @@ const title = rfc ? t('Vote and comment') + ' · RFC ' + rfc : t('Community disc
     grid-column: 1 / -1;
     margin-block: 1.25rem;
     padding: 0;
-    border: 1px solid currentColor;
+    border: var(--plate-rule);
+    background: var(--paper);
     min-width: 0;
     color: var(--sl-color-white, var(--ink));
   }
   details[data-openheard][hidden] { display: none; }
   details[data-openheard] summary {
     cursor: pointer;
-    padding: .875rem 1rem;
-    font: 600 .9375rem/1.5 var(--sl-font-mono, var(--mono, monospace));
+    padding: .875rem 1.25rem;
+    color: var(--ink);
+    letter-spacing: var(--label-tracking);
+    text-transform: uppercase;
+    font: 500 .8125rem/1.5 var(--sl-font-mono, var(--mono, monospace));
   }
   summary:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
   details[data-openheard] iframe {
