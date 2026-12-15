@@ -57,7 +57,7 @@ const main = 'https://dottape.dev' + path(lang);
               <label>{t.title}<input id="title" placeholder={t.untitled} maxlength="120" required /></label>
               <label>{t.artist}<input id="publisher" placeholder={t.name} maxlength="120" required /></label>
               <label>{t.length}
-                <select id="length">
+                <select id="length" class="dt-select">
                   {[15,30,45].map(minutes => <option value={minutes*60000}>C{minutes*2} · {minutes} {t.perSide}</option>)}
                 </select>
               </label>
@@ -66,7 +66,7 @@ const main = 'https://dottape.dev' + path(lang);
             <details>
               <summary>{t.settings}</summary>
               <label>{t.audio}
-                <select id="quality" aria-describedby="hint">
+                <select id="quality" aria-describedby="hint" class="dt-select">
                   <option value="auto">{t.auto}</option>
                   <option value="44100">{t.stereo}</option>
                   <option value="22050">{t.mono}</option>

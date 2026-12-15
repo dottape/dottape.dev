@@ -140,7 +140,7 @@ export function renderRegistry({ lang, catalog, url, detail, now = Date.now() })
   const form = `<form class="registry-search" method="get" role="search">
     <label for="query" class="dt-kicker">${t.search}</label>
     <input id="query" type="search" name="q" maxlength="256" value="${html(query)}">
-    <select name="node" aria-label="${t.filter}"><option value="">${t.all}</option>${options}</select>
+    <select name="node" aria-label="${t.filter}" class="dt-select"><option value="">${t.all}</option>${options}</select>
     <button class="dt-action">${t.find} ↗</button>${query || node ? `<a href="?">${t.reset}</a>` : ''}
   </form>`;
   const fold = value => String(value).normalize('NFD').replace(/\p{M}/gu, '').toLocaleLowerCase(lang);

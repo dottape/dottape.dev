@@ -13,7 +13,7 @@ const [title, copies, fee, total, remaining, excess, invalid] = {
   <h2 id="estimate-title">{title}</h2>
   <div class="fields">
     <label>{copies}<input id="copies" type="number" min="0" max="100000" required value="100000" /></label>
-    <label>{fee}<select id="fee">
+    <label>{fee}<select id="fee" class="dt-select">
       {[1, 2, 3, 5, 6, 10].map(mills => (
         <option value={mills} selected={mills === 2}>
           {(mills / 1000).toLocaleString(lang, { style: 'currency', currency: 'EUR', minimumFractionDigits: 3 })}

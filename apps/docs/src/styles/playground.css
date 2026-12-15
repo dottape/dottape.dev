@@ -137,15 +137,7 @@ pre { max-height: 32rem; overflow: auto; border-top: 1px dashed var(--rule); pad
 .book-controls { display: flex; border-bottom: 1px solid; }
 .book-controls select {
   font: .85rem var(--mono); flex: 1; min-width: 0; border: none; border-inline: 1px solid;
-  appearance: none; color: inherit; padding: 0 2.5rem 0 .9rem; border-radius: 0; text-overflow: ellipsis;
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5 6 6.5 11 1.5' stroke='%23181a1b' stroke-width='1.5' fill='none'/%3E%3C/svg%3E") no-repeat right .9rem center / .75rem .5rem;
-  cursor: pointer;
-}
-[data-theme="dark"] .book-controls select {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5 6 6.5 11 1.5' stroke='%23f3f3ee' stroke-width='1.5' fill='none'/%3E%3C/svg%3E");
-}
-@media (forced-colors: active) {
-  .book-controls select { appearance: auto; background: none; padding-right: .9rem; }
+  color: inherit; background-color: transparent;
 }
 .book-controls button { font: 1.3rem var(--mono); padding: .6rem 1rem; }
 .book-controls button:disabled { color: var(--rule); cursor: default; }

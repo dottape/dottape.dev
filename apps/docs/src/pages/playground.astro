@@ -72,7 +72,7 @@ const url = (path: string) => localPath(path, lang);
             <h2 id="booklet-heading">{t('Booklet')} <span id="page-number"></span></h2>
             <div class="book-controls">
               <button id="previous-page" aria-label={t('Previous page')}>←</button>
-              <select id="contents" aria-label={t('Booklet contents')}></select>
+              <select id="contents" aria-label={t('Booklet contents')} class="dt-select"></select>
               <button id="next-page" aria-label={t('Next page')}>→</button>
             </div>
             <article id="book-page" aria-live="polite" aria-atomic="true"></article>
