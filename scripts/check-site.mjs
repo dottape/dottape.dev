@@ -231,6 +231,7 @@ for (const lang of ['en', 'it', 'fr', 'es']) {
     for (const token of ['Made with love for music', `href="/${prefix}contributors/"`,
       `href="/${prefix}governance/"`, `href="/${prefix}privacy/"`, 'href="https://github.com/dottape/dottape.dev"',
       'href="https://www.facebook.com/dottapedev/"', 'aria-label="Facebook"',
+      'href="https://www.instagram.com/dottapedev/"', 'aria-label="Instagram"',
       'href="https://x.com/dottapedev"', 'aria-label="X"',
       'href="https://bsky.app/profile/dottape.bsky.social"', 'aria-label="Bluesky"']) {
       assert.ok(footer.includes(token), `${file} footer missing ${token}`);
