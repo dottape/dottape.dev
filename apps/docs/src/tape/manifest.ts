@@ -121,7 +121,7 @@ export function canonical(value: unknown): string {
   return '{' + Object.keys(fields).sort().map(key => JSON.stringify(key) + ':' + canonical(fields[key])).join(',') + '}';
 }
 
-async function hash(bytes: Uint8Array) {
+export async function hash(bytes: Uint8Array) {
   const input = bytes.buffer instanceof ArrayBuffer
     ? new Uint8Array(bytes.buffer, bytes.byteOffset, bytes.byteLength)
     : bytes.slice();
@@ -129,7 +129,7 @@ async function hash(bytes: Uint8Array) {
   return { raw, hex: Array.from(raw, byte => byte.toString(16).padStart(2, '0')).join('') };
 }
 
-function wavDuration(bytes: Uint8Array, path: string) {
+export function wavDuration(bytes: Uint8Array, path: string) {
   const invalid = `${path} must be a 16-bit PCM WAV with a standard 44-byte header.`;
   check(bytes.length > 44, invalid);
   const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.length);
