@@ -31,7 +31,7 @@ Studio follows the [Blueprint layout guide](../../docs/discoverability/blueprint
 
 ## Formats
 
-Drop WAV, MP3 or other browser-decodable recordings on either side. Studio creates only [v0.2 portable](../../spec/v0.2/index.md) tapes. It converts every recording locally to 48 kHz stereo PCM and uses one codec for the whole tape. The archive contains only encoded tracks, metadata and any artwork. Switching codecs starts from the original files and keeps the previous draft if conversion fails.
+Drop WAV, MP3 or other browser-decodable recordings on either side. Studio exports tapes using the [v0.2 working draft](../../spec/v0.2/index.md). It converts every recording locally to 48 kHz stereo PCM and uses one codec for the whole tape. The archive contains only encoded tracks, metadata and any artwork. Switching codecs starts from the original files and keeps the previous draft if conversion fails.
 
 - **Ogg Opus** is the compact default where the browser supports encoding and preview. The encoder targets 160 kbit/s.
 - **FLAC** preserves the normalized PCM samples exactly. Choose it for lossless audio or use it when the browser lacks Opus support. Longer recordings may exceed the size limit. Converting a lossy source cannot restore missing detail.

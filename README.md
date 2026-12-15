@@ -12,7 +12,7 @@
 
 | Profile | Inside the file | What works today |
 | --- | --- | --- |
-| [v0.2 portable](spec/v0.2/index.md) · working draft | Ogg Opus or FLAC | Studio creates only v0.2 tapes. Choose Ogg Opus for a compact file or FLAC for lossless audio. Both use alpha1 for audio alone and alpha2 for illustrated tapes. Playback depends on the decoder available to the reader. |
+| [v0.2 portable](spec/v0.2/index.md) · working draft | Ogg Opus or FLAC | Studio creates only v0.2 tapes. Choose Ogg Opus for a compact file or FLAC for lossless audio. Both use `portable-alpha1` for audio alone and `portable-alpha2` for illustrated tapes. Playback depends on the decoder available to the reader. |
 | [v0.1 archive](spec/v0.1/index.md) · superseded | PCM WAV in a ZIP32 STORE archive | Playground reads both self-contained and illustrated tapes and checks optional Ed25519 signatures. |
 
 The [reference reader](apps/docs/src/tape/) and [v0.2 test cases](conformance/v0.2/) help implementers check their work. Code and documentation licenses are pending. See [governance](docs/governance.md) and [how to contribute](CONTRIBUTING.md).
