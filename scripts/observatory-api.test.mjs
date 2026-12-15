@@ -29,12 +29,15 @@ test('read-only public contracts, empty providers, format validation and per-res
     const res = await get(path);
     assert.equal(res.status,200,path);
     assert.equal(res.headers.has('Set-Cookie'),false);
-    assert.match(res.headers.get('Cache-Control'),/max-age=60/);
+    assert.match(res.headers.get('Cache-Control'),/must-revalidate/);
     const body = await res.text();
     assert.doesNotMatch(body,/private-secret|private-repo|zoneKey|OBS_|dottape-demo-node|\.unstream\.app\/admin/);
     assert.deepEqual(JSON.parse(body).rows,[]);
     const check = await get(path,{headers:{'If-None-Match':res.headers.get('ETag')}});
     assert.equal(check.status,304);
+    const compressed = await get(path,{headers:{'If-None-Match':'"prior", W/'+res.headers.get('ETag')}});
+    assert.equal(compressed.status,304);
+    assert.equal((await get(path,{headers:{'If-None-Match':'"different"'}})).status,200);
     assert.equal(await (await get(path,{method:'HEAD'})).text(),'');
   }
   for (const query of ['country=IT','period=all&period=24h','property=studio%27','metric=constructor','period=all&granularity=hour','metric=github_stars','format=xml']) {

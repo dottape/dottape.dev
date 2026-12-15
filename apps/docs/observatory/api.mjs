@@ -62,8 +62,15 @@ export async function observatory(request,env,ctx,now = Date.now()) {
     options[key]=value;
   }
   const conditional = response => {
-    if (request.headers.get('If-None-Match')===response.headers.get('ETag')) return new Response(null,{status:304,headers:response.headers});
-    return request.method==='HEAD' ? new Response(null,{headers:response.headers}) : response;
+    // The CDN weakens validators when compressing a response. GET and HEAD
+    // use weak comparison, including comma-separated client validators.
+    const headers = new Headers(response.headers);
+    headers.set('Cache-Control','no-cache, must-revalidate');
+    const current = headers.get('ETag')?.replace(/^W\//,'');
+    const validators = request.headers.get('If-None-Match')?.split(',') ?? [];
+    const matches = validators.some(tag=>tag.trim()==='*' || tag.trim().replace(/^W\//,'')===current);
+    if (matches) return new Response(null,{status:304,headers});
+    return new Response(request.method==='HEAD' ? null : response.body,{headers});
   };
   try {
     const cache = globalThis.caches?.default;
