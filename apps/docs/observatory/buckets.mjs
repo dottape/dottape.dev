@@ -40,6 +40,20 @@ export function statements(db, source, property, result, definitions, now, thres
     const [grain,start] = key.split(':');
     writes.push(upsert(db,source,property,grain,Number(start),now,now,values));
   }
+  if (source === 'network' && property !== 'network') {
+    const sample = rows.find(row=>row.metric==='network_availability');
+    if (sample?.value === 0) {
+      // Only a completed failed probe can open an interval. Do not invent a
+      // recovery while the verifier is offline.
+      writes.push(db.prepare(`INSERT INTO obs_incidents
+        SELECT ?,?,'network','Node not ready',?,NULL,'observed','',?,'incident'
+        WHERE NOT EXISTS (SELECT 1 FROM obs_incidents WHERE property=? AND source='network' AND end IS NULL)
+        ON CONFLICT(property,id) DO NOTHING`).bind(property,'probe-'+sample.start,now,now,property));
+    } else if (sample) {
+      writes.push(db.prepare(`UPDATE obs_incidents SET end=?,updated=?,status='recovered'
+        WHERE property=? AND source='network' AND end IS NULL AND start<?`).bind(now,now,property,now));
+    }
+  }
   for (const item of (result.incidents ?? []).slice(0,150)) {
     const event = publicIncident(property,item);
     if (!event || source !== 'provider-status') continue;

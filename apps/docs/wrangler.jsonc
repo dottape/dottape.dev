@@ -8,7 +8,10 @@
     { "pattern": "dottape.dev", "custom_domain": true }
   ],
   "compatibility_date": "2026-12-14",
-  "ratelimits": [{ "name": "PLAY_LIMIT", "namespace_id": "19763", "simple": { "limit": 120, "period": 60 } }],
+  "ratelimits": [
+    { "name": "PLAY_LIMIT", "namespace_id": "19763", "simple": { "limit": 120, "period": 60 } },
+    { "name": "OBS_LIMIT", "namespace_id": "19764", "simple": { "limit": 120, "period": 60 } }
+  ],
   "assets": {
     "directory": "./dist",
     "binding": "ASSETS",

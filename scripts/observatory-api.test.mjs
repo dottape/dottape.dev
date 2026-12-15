@@ -1,0 +1,106 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { communityDB } from './helpers/community-db.mjs';
+import { observatory } from '../apps/docs/observatory/api.mjs';
+import { boundedFetch, execute } from '../apps/docs/observatory/scheduler.mjs';
+import { networkResults } from '../apps/docs/observatory/network.mjs';
+import { byProperty, hour, minute, day } from '../apps/docs/observatory/properties.mjs';
+import { definitions } from '../apps/docs/observatory/model.mjs';
+import { rollup } from '../apps/docs/observatory/buckets.mjs';
+
+const now = Date.parse('2026-12-15T12:05Z');
+function setup(t) {
+  const {db,DB} = communityDB(t);
+  db.exec(readFileSync('scripts/federation/observatory.sql','utf8'));
+  const env = {REGISTRY:DB,OBS_CF_TOKEN:'private-secret',OBS_GITHUB_TOKEN:'private-repo'};
+  const get = (path,options,time=now) => observatory(new Request('https://dottape.dev/api/analytics/v1/'+path,options),env,null,time);
+  const observe = (time,state) => execute(env,'network',byProperty.get('dottape'),time,
+    async ()=>networkResults([{id:'dottape',latency:41,verified:[],failures:0,state}],time).get('dottape'));
+  return {env,get,db,observe};
+}
+
+test('read-only public contracts, empty providers, format validation and per-resource budget', async t=>{
+  const {env,get} = setup(t);
+  const spec = await (await get('openapi.json')).json();
+  assert.equal(Object.keys(spec.paths).length,11);
+  for (const route of Object.keys(spec.paths)) {
+    const path = route.split('/').pop();
+    const res = await get(path);
+    assert.equal(res.status,200,path);
+    assert.equal(res.headers.has('Set-Cookie'),false);
+    assert.match(res.headers.get('Cache-Control'),/max-age=60/);
+    const body = await res.text();
+    assert.doesNotMatch(body,/private-secret|private-repo|zoneKey|OBS_|dottape-demo-node|\.unstream\.app\/admin/);
+    assert.deepEqual(JSON.parse(body).rows,[]);
+    const check = await get(path,{headers:{'If-None-Match':res.headers.get('ETag')}});
+    assert.equal(check.status,304);
+    assert.equal(await (await get(path,{method:'HEAD'})).text(),'');
+  }
+  for (const query of ['country=IT','period=all&period=24h','property=studio%27','metric=constructor','period=all&granularity=hour','metric=github_stars','format=xml']) {
+    assert.equal((await get('network?'+query)).status,400,query);
+  }
+  assert.equal((await get('collect')).status,404);
+  assert.equal((await get('music',{method:'POST'})).status,405);
+  env.OBS_LIMIT = {limit:({key})=>{assert.equal(key,'github'); return {success:false};}};
+  assert.equal((await get('github')).status,429);
+});
+
+test('one claim, no missed-check penalty, dated outage, unrolled tail, stale data and exact exports', async t=>{
+  const {env,db,get,observe} = setup(t);
+  await Promise.all([observe(now-hour,'unreachable'),observe(now-hour,'ready')]);
+  await rollup(env.REGISTRY,definitions,now);
+  await observe(now,'ready');
+  assert.equal(db.prepare("SELECT count(*) n FROM obs_buckets WHERE grain='raw'").get().n,2);
+  for(const period of ['24h','7d','30d','90d','1y','all']) {
+    const data = await (await get('network?period='+period)).json();
+    assert.equal(data.incidents[0].status,'recovered');
+    assert.equal(data.incidents[0].start,now-hour);
+    assert.equal(data.uptime[0].percent,50);
+    assert.equal(data.uptime[0].samples,2);
+  }
+  const csv = await (await get('network?format=csv&metric=network_latency')).text();
+  assert.match(csv,/network_latency/);
+  assert.doesNotMatch(csv,/network_availability/);
+  const text = await (await get('network?format=openmetrics')).text();
+  assert.match(text,/dottape_obs_network_availability\{property="dottape",source="network"\} 100/);
+  assert.match(text,/# EOF\n$/);
+  const stale = await (await get('network?property=dottape',{},now+hour)).json();
+  assert.equal(stale.availability,'stale');
+  assert.ok(stale.rows.every(r=>r.availability==='stale'));
+});
+
+test('scheduler bounds outbound traffic, isolates a provider failure and backs off without retaining error details', async t=>{
+  const {db,env,observe,get} = setup(t);
+  const transport = boundedFetch(async (url,options)=>{
+    assert.equal(options.redirect,'manual');
+    return new Response('private failure',{status:429,headers:{'Retry-After':'3600'}});
+  });
+  await assert.rejects(transport('https://invalid.example/'),/Rejected/);
+  let calls = 0;
+  const run = async () => {calls++;return transport('https://api.github.com/');};
+  await execute(env,'github',byProperty.get('standard'),now,run);
+  await execute(env,'github',byProperty.get('standard'),now+5*minute,run);
+  assert.equal(calls,1);
+  const job = db.prepare('SELECT * FROM obs_jobs').get();
+  assert.equal(job.state,'limited');
+  assert.ok(job.due>=now+hour);
+  assert.doesNotMatch(JSON.stringify(job),/private/);
+  await observe(now,'ready');
+  const body = await (await get('overview')).json();
+  assert.equal(body.availability,'partial');
+  assert.ok(body.rows.length);
+});
+
+test('complete daily traffic windows are replaced on replay and uniques never sum',async t=>{
+  const {env,get} = setup(t);
+  const start = Math.floor(now/day)*day;
+  const run = async ()=>({observations:[1,2].flatMap(n=>['github_views','github_unique_visitors'].map(metric=>({
+    metric,start:start-day*n,end:start-day*(n-1),value:n*10,
+  })))});
+  for (const time of [now-7*hour,now]) await execute(env,'github-traffic',byProperty.get('standard'),time,run);
+  await rollup(env.REGISTRY,definitions,now);
+  const data = await (await get('github?period=all')).json();
+  assert.equal(data.rows.find(r=>r.metric==='github_views').value,30);
+  assert.equal(data.rows.find(r=>r.metric==='github_unique_visitors').value,10);
+});

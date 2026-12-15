@@ -1,0 +1,89 @@
+import { ranges, report } from './report.mjs';
+import { definitions } from './model.mjs';
+import { byProperty } from './properties.mjs';
+
+const root = '/api/analytics/v1/';
+const resources = ['overview','properties','sources','metrics','music','web','github','network','infrastructure','incidents','methodology'];
+const filters = {
+  period:Object.keys(ranges), property:[...byProperty.keys()], metric:Object.keys(definitions),
+  granularity:['auto','hour','day','month'], format:['json','csv','openmetrics'],
+};
+const mime = { json:'application/json',csv:'text/csv',openmetrics:'application/openmetrics-text; version=1.0.0' };
+const base = { 'Access-Control-Allow-Origin':'*','X-Content-Type-Options':'nosniff','X-Robots-Tag':'noindex' };
+const openapi = {
+  openapi:'3.1.0',info:{title:'DotTape Open Analytics',version:'1.0.0',
+    description:'Read-only UTC aggregates. Times are Unix milliseconds. Coverage is a fraction. Missing readings are not zero.'},
+  servers:[{url:'https://stats.dottape.dev'}],
+  paths:Object.fromEntries(resources.map(name=>[root+name,{get:{
+    operationId:name,parameters:Object.entries(filters).map(([name,values])=>({name,in:'query',schema:{type:'string',enum:values}})),
+    responses:{200:{description:'Public aggregate snapshot',content:{
+      'application/json':{schema:{type:'object',required:['generatedAt','availability','rows','health','metrics','properties','sources','period'],
+        properties:{generatedAt:{type:'integer'},period:{type:'string'},rows:{type:'array',items:{type:'object',
+          required:['source','metric','property','quality','value','start','end','completeness','availability']}}}}},
+      'text/csv':{},'application/openmetrics-text':{}}},
+      304:{description:'Unchanged'},400:{description:'Invalid filter combination'},429:{description:'Read budget exceeded'},503:{description:'Storage unavailable'}},
+  }}])),
+};
+
+function csv(data,resource) {
+  const values = ['properties','sources','metrics','incidents'].includes(resource) ? data[resource]
+    : resource==='methodology' ? data.metrics : data.rows;
+  const quote = value => {
+    const s = typeof value==='object' && value!==null ? JSON.stringify(value) : String(value ?? '');
+    return '"' + (/^\s*[=+@-]/.test(s) ? "'" : '') + s.replaceAll('"','""') + '"';
+  };
+  const names = ['generatedAt','period',...Object.keys(values[0] ?? {property:'',metric:'',value:'',availability:''})];
+  return [names.join(','),...values.map(row=>names.map(name=>quote(name in row ? row[name] : data[name])).join(','))].join('\r\n')+'\r\n';
+}
+
+function exposition(data) {
+  const lines = ['# TYPE dottape_source_available gauge'];
+  for (const h of data.health) lines.push(`dottape_source_available{source="${h.source}",property="${h.property}"} ${Number(h.availability==='available')}`);
+  const latest = new Map(), types = new Set();
+  for (const row of data.rows) if (!Object.keys(row.dimensions).length) latest.set(row.metric+'/'+row.property,row);
+  for (const row of latest.values()) {
+    const name = 'dottape_obs_'+row.metric;
+    if (!types.has(name)) { lines.push('# TYPE '+name+' gauge'); types.add(name); }
+    lines.push(`${name}{property="${row.property}",source="${row.source}"} ${row.value}`);
+  }
+  return lines.join('\n')+'\n# EOF\n';
+}
+
+export async function observatory(request,env,ctx,now = Date.now()) {
+  const url = new URL(request.url), resource = url.pathname.slice(root.length);
+  const fail = (status,headers={}) => new Response(null,{status,headers:{...base,'Cache-Control':'no-store',...headers}});
+  if (!['GET','HEAD'].includes(request.method)) return fail(405,{Allow:'GET, HEAD'});
+  if (!resources.includes(resource) && resource!=='openapi.json') return fail(404);
+  const params = url.searchParams;
+  if (url.search.length>256 || (resource==='openapi.json' && params.size)) return fail(400);
+  const options = {period:'24h',granularity:'auto',format:'json'};
+  for (const [key,value] of params) {
+    if (!Object.hasOwn(filters,key) || !filters[key].includes(value) || params.getAll(key).length>1) return fail(400);
+    options[key]=value;
+  }
+  const conditional = response => {
+    if (request.headers.get('If-None-Match')===response.headers.get('ETag')) return new Response(null,{status:304,headers:response.headers});
+    return request.method==='HEAD' ? new Response(null,{headers:response.headers}) : response;
+  };
+  try {
+    const cache = globalThis.caches?.default;
+    if (options.format==='json') params.delete('format');
+    if (options.period==='24h') params.delete('period');
+    if (options.granularity==='auto') params.delete('granularity');
+    params.sort();
+    const cacheKey = new Request(url.href);
+    const cached = await cache?.match(cacheKey);
+    if (cached) return conditional(cached);
+    if (env.OBS_LIMIT && !(await env.OBS_LIMIT.limit({key:resource})).success) return fail(429,{'Retry-After':'60'});
+    const data = resource==='openapi.json' ? openapi : await report(env.REGISTRY,resource,options,now);
+    if (!data) return fail(400);
+    const {format} = options;
+    const body = format==='csv' ? csv(data,resource) : format==='openmetrics' ? exposition(data) : JSON.stringify(data);
+    const hash = await crypto.subtle.digest('SHA-256',new TextEncoder().encode(body));
+    const etag = '"' + Array.from(new Uint8Array(hash),n=>n.toString(16).padStart(2,'0')).join('') + '"';
+    const response = new Response(body,{headers:{...base,'Content-Type':mime[format]+'; charset=utf-8',
+      'Cache-Control':'public, max-age=60, s-maxage=60',ETag:etag}});
+    if (cache && ctx?.waitUntil) ctx.waitUntil(cache.put(cacheKey,response.clone()).catch(()=>{}));
+    return conditional(response);
+  } catch { return fail(503,{'Retry-After':'60'}); }
+}

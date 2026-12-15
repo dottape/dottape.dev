@@ -1,3 +1,5 @@
+import { observatory } from './observatory/api.mjs';
+import { dispatch } from './observatory/scheduler.mjs';
 import { live } from './registry/live.mjs';
 import { collect, prune, weekly } from './registry/counts.mjs';
 import { codes, language, localPath, markdownPath } from './src/i18n/languages.ts';
@@ -78,12 +80,14 @@ async function downloadLinks(response, db) {
 
 export default {
   async scheduled(_event, env) {
-    const jobs = await Promise.allSettled([pullDiscussion(env), syncFinance(env), refreshRegistry(env.REGISTRY, fetch, Date.now(), env), prune(env.REGISTRY)]);
+    const jobs = await Promise.allSettled([pullDiscussion(env), syncFinance(env), refreshRegistry(env.REGISTRY, fetch, Date.now(), env)
+      .then(checks => dispatch(env, checks, Date.now())), prune(env.REGISTRY)]);
     const failed = jobs.find(job => job.status === 'rejected');
     if (failed) throw failed.reason;
   },
-  async fetch(request, env) {
+  async fetch(request, env, ctx) {
     const url = new URL(request.url);
+    if (url.pathname.startsWith('/api/analytics/v1/')) return observatory(request, env, ctx);
     if (url.pathname === '/api/registry/v1/catalog') return catalog(request, env.REGISTRY);
     if (url.pathname.startsWith('/api/community/')) return community(request, env);
     if (url.pathname === '/api/analytics/play' || url.pathname === '/api/analytics/delivery') {

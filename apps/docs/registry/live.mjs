@@ -14,7 +14,7 @@ function range(period, now) {
     const hours = period === 'live' ? 23 : date.getUTCHours();
     return { grain: 'hour', start: slot(now - hours * hour, 13), end: slot(now, 13) };
   }
-  if (period === '7d' || period === '30d') {
+  if (['7d','30d','90d','365d'].includes(period)) {
     return { grain: 'day', start: slot(now - (parseInt(period, 10) - 1) * day, 10), end: slot(now, 10) };
   }
   const first = Date.UTC(date.getUTCFullYear(), date.getUTCMonth() - 11, 1);
