@@ -72,11 +72,22 @@ for (const [engine,width,scheme] of [[chromium,1340,'light'],[webkit,375,'dark']
       assert.equal(response.status(),200);
       await step('choose');
       await fits();
-      assert(await page.locator('.sheet img').evaluate(img=>img.naturalWidth===480));
-      assert.equal(await page.locator('.print-A').isVisible(),true);
-      if(!prefix) await page.screenshot({path:out+'/'+engine.name()+'.png',fullPage:true});
-      await page.check('[name=side][value=B]');
-      assert(await page.locator('.print-B').isVisible());
+      const frame = page.locator('#demo iframe[data-unstream]');
+      assert.equal(new URL(await frame.getAttribute('src')).searchParams.get('lang'),prefix.slice(0,-1)||'en');
+      await page.locator('.listen').click();
+      assert(page.url().endsWith('#demo'));
+      if (live) {
+        const deck = page.frameLocator('#demo iframe');
+        await deck.locator('#player.closed').waitFor({timeout:20000});
+        assert.equal(await deck.locator('#play.down').count(),0);
+        if (!prefix) {
+          await page.screenshot({path:out+'/'+engine.name()+'.png',fullPage:true});
+          await deck.locator('#play').click();
+          await deck.locator('#play.down').waitFor();
+          await deck.locator('#stop').click();
+          await deck.locator('#play.down').waitFor({state:'hidden'});
+        }
+      }
       await page.locator('.jump').click();
       assert(page.url().endsWith('#claim'));
     }

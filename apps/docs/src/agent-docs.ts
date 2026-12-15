@@ -57,7 +57,7 @@ export async function markdown(site: URL, slug: typeof routes[number], lang: Lan
     return [
       '# ' + t.headline, t.intro,
       `[${t.make}](https://studio.dottape.dev${localPath('/', lang)})`,
-      `[${t.listen}](https://unstream.app/?tape=demo&lang=${lang})`,
+      `[${t.listen}](https://unstream.app/?tape=demo)`,
       link(t.claim, '/ph/#claim'),
       '## ' + t.join, t.invitation,
       link(t.discussion, '/community/'),

@@ -44,7 +44,7 @@ const chapters = [
     <SiteHeader />
     <main id="main" tabindex="-1">
       <section class="hero dt-spread" aria-labelledby="headline">
-        <div class="intro dt-workbench">
+        <div class="intro">
           <p class="label dt-kicker dt-hatched">{t('Open music format')}</p>
           <h1 id="headline">{t('The art of')}<br />{t('choosing.')}</h1>
           <p class="summary">{copy.summary}</p>
@@ -128,9 +128,12 @@ const chapters = [
       </section>
       <section aria-labelledby="index">
         <h2 id="index" class="label">{t('Document index')}</h2>
-        <div id="format" class="definition">
-          <p>{format[lang].definition} {format[lang].status}</p>
-          <a href={url('/spec/v0.1/')}>{t('Specification')} v0.1</a> · <a href={url('/glossary/')}>{format[lang].glossary}</a>
+        <div id="format" class="definition dt-spread">
+          <p>{format[lang].definition}</p>
+          <div>
+            <p>{format[lang].status}</p>
+            <a href={url('/spec/v0.1/')}>{t('Specification')} v0.1</a> · <a href={url('/glossary/')}>{format[lang].glossary}</a>
+          </div>
         </div>
         <div class="chapters">
           {chapters.map(([number, title, note, href]) => (
@@ -194,7 +197,7 @@ const chapters = [
   .spread { align-items: start; border-top: var(--plate-rule); padding: 1.65rem 0 2.8rem; }
   .spread h2 { font-size: clamp(1.5rem, 2.2vw, 2rem); line-height: 1.1; letter-spacing: -.04em; }
   .spread p { color: var(--soft); }
-  .spread :is(h2,h3) + p { margin-top: .75rem; }
+  .spread div > :is(h2,h3) + p, .spread a > h3 + p { margin-top: .75rem; }
   .audience h2 { font-size: clamp(2.35rem, 3.75vw, 3.55rem); line-height: 1.02; text-wrap: balance; }
   .audience { row-gap: 2rem; }
   .audience > p { align-self: center; font-size: 1.125rem; margin: 0; }
@@ -235,9 +238,9 @@ const chapters = [
   figcaption.label { display: grid; grid-template-columns: auto 1fr auto; border-top: 1px solid; font-size: clamp(.7rem, 1vw, .84rem); background: var(--paper); }
   figcaption > * { padding: .65rem .85rem; }
   figcaption > * + * { border-left: 1px solid; }
-  .definition { max-width: 70ch; line-height: 1.5; margin-bottom: 1.5rem; }
-  .definition p { margin-bottom: .5rem; }
-  .definition a { color: inherit; text-underline-offset: .2em; }
+  .definition { align-items: start; margin-bottom: 1.5rem; text-wrap: pretty; }
+  .definition div p { margin-bottom: .5rem; color: var(--soft); }
+  .definition a { font: 500 .9rem var(--mono); text-decoration: underline; text-underline-offset: .25em; }
   #index { gap: 1rem; margin-bottom: .85rem; }
   #index::after { content: ''; height: 1px; flex: 1; background: var(--rule); }
   .chapters { display: grid; grid-template-columns: repeat(4, 1fr); border-top: 1px solid; }
@@ -257,6 +260,7 @@ const chapters = [
     .intro { display: contents; }
     .drawing { margin-top: 2rem; }
     .spread { grid-template-columns: 1fr; gap: 1.4rem; }
+    .definition { grid-template-columns: 1fr; gap: .75rem; }
     .plate .label { display: none; }
     .sides > div:first-child { padding-left: 0; border: 0; }
     h1, :global(html:not([lang="en"])) h1 { font-size: clamp(3.35rem, 11vw, 5.75rem); }
@@ -268,7 +272,20 @@ const chapters = [
   @media (max-width: 680px) {
     .hero { padding: 2.5rem 0; }
     h1, :global(html:not([lang="en"])) h1 { margin: 1.2rem 0; font-size: clamp(2.4rem, 13.2vw, 5rem); }
-    .actions { margin-top: 1.55rem; }
+    .actions { margin-top: 1.5rem; row-gap: .5rem; }
+    .actions a, .community .guide, .official a {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+      min-height: 44px;
+      text-wrap: balance;
+    }
+    .button, .official a { padding: 1rem 1.125rem; }
+    .community .guide { margin-top: .5rem; }
+    .community .actions { margin-top: 1.5rem; }
+    .community-plate, .official img { width: 100%; }
+    .community-plate { margin-top: 1rem; padding: .5rem; }
     .label { font-size: .72rem; }
     figcaption.label { font-size: clamp(.56rem, 2.55vw, .7rem); letter-spacing: 0; }
     figcaption > * { padding: .54rem .4rem; }
@@ -278,7 +295,7 @@ const chapters = [
     .sides > div:first-child { padding-right: 0; }
     .spread p { font-size: .98rem; }
     .community .label { font-size: .72rem; }
-    .spread { padding: 1.5rem 0 2rem; }
+    .spread { padding: 2rem 0; gap: 2rem; }
     .roles { grid-template-columns: 1fr; gap: 1.7rem; }
     .plate .label { display: block; }
     .chapters { grid-template-columns: 1fr; }
@@ -287,6 +304,7 @@ const chapters = [
     .chapters h3 { margin: .4rem 0; }
   }
   @media (max-width: 480px) {
+    .dt-frame { padding-inline: clamp(1.25rem, 6vw, 1.5rem); }
     .sides { grid-template-columns: 1fr; }
     .sides > div { padding-left: 0; border: 0; }
   }

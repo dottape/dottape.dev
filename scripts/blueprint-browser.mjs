@@ -49,13 +49,41 @@ for (const [engine, width, colorScheme] of [[chromium, 1240, 'light'], [chromium
       await page.evaluate(() => document.fonts.ready);
       await page.screenshot({ path: folder + name + '-' + width + '.png', caret: 'initial' });
       assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), name + ' overflow ' + width);
+      if (name === 'home') {
+        const [definition, draft] = await page.locator('#format > *').evaluateAll(items =>
+          items.map(item => item.getBoundingClientRect().toJSON()));
+        assert.ok(width > 900
+          ? draft.left > definition.right && Math.abs(draft.top - definition.top) < 1
+          : draft.top >= definition.bottom, 'Document index layout at ' + width);
+      }
+      if (name === 'home' && width > 900) {
+        const intro = page.locator('.hero .intro');
+        const fits = await intro.evaluate(el => el.scrollWidth <= el.clientWidth);
+        assert.ok(fits, 'Home introduction must stay in its column at ' + width);
+      }
+      if (name === 'home' && width <= 680) {
+        const narrow = await page.locator('main').evaluate(main => {
+          const content = main.getBoundingClientRect();
+          const items = main.querySelectorAll('.dt-sheet, .actions a, .community .guide, .official img, .official a');
+          return [...items].filter(item => {
+            const box = item.getBoundingClientRect();
+            return Math.abs(box.left - content.left) > 1 || Math.abs(box.right - content.right) > 1;
+          }).map(item => item.className || item.textContent.trim() || item.tagName);
+        });
+        assert.deepEqual(narrow, [], 'Home images and actions should span the content at ' + width);
+        const heights = await page.locator('.actions a, .community .guide, .official a')
+          .evaluateAll(links => links.map(link => link.getBoundingClientRect().height));
+        assert.ok(heights.every(height => height >= 44), 'Home actions need a 44px touch target');
+      }
       if (layout && width !== 800) {
         const columns = await page.locator(layout).first().evaluate(el => getComputedStyle(el).gridTemplateColumns.split(' ').length);
         assert.equal(columns, width === 375 ? 1 : 2, name + ' columns at ' + width);
       }
       if (name !== 'rfc') {
         const gutter = await page.locator('main').first().evaluate(el => el.getBoundingClientRect().left);
-        assert.ok(Math.abs(gutter - Math.max(20, width * .05)) <= 1, name + ' page edge at ' + width);
+        const expected = name === 'home' && width <= 480
+          ? Math.max(20, Math.min(24, width * .06)) : Math.max(20, width * .05);
+        assert.ok(Math.abs(gutter - expected) <= 1, name + ' page edge at ' + width);
       }
       for (const badge of await page.locator('.dt-section-title:visible b:visible').all()) {
         const aligned = await badge.evaluate(el => {

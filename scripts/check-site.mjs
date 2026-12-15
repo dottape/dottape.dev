@@ -100,13 +100,16 @@ for (const lang of ['en', 'it', 'fr', 'es']) {
     const header = html.get(prefix + route + 'index.html').match(/<header\b[^>]*>[\s\S]*?<\/header>/)?.[0];
     assert.ok(header?.includes(guide), `Missing Community navigation on ${prefix}${route}`);
   }
+  // The horizontal workbench would push the introduction underneath the drawing.
+  const hero = home.match(/<section class="hero dt-spread"[^>]*>[\s\S]*?<\/section>/)?.[0];
+  assert.ok(hero && !hero.includes('dt-workbench'), 'Unexpected home workbench layout: ' + lang);
   const community = home.match(/<section id="community"[^>]*>[\s\S]*?<\/section>/)?.[0];
   for (const link of [guide, proposal, comment]) {
     assert.ok(community?.includes(link), `Missing home community link on ${lang}: ${link}`);
   }
   assert.ok(home.includes('/unstream-wordmark.png'), prefix);
   assert.ok(home.includes('href="https://unstream.app/?tape=demo"'), prefix);
-  for (const slug of ['', 'examples/', 'playground/']) {
+  for (const slug of ['', 'examples/', 'playground/', 'ph/']) {
     const file = prefix + slug + 'index.html';
     const frames = html.get(file).match(/<iframe data-unstream [^>]+>/g);
     assert.equal(frames?.length, 1, file);
@@ -231,13 +234,14 @@ for (const lang of ['en', 'it', 'fr', 'es']) {
       assert.equal(markdown.split('\n')[0], source.split('\n')[0], path);
     } else if (slug === 'ph') {
       const t = launchText(lang);
+      assert.ok(info.ids.has('demo') && info.hrefs.includes('#demo'), file);
       assert.equal(info.title, t.title, file);
       assert.equal(info.description, t.description, file);
       assert.equal(node('WebPage').mainEntity['@id'], origin + '/#format');
       assert.ok(markdown.startsWith('# ' + t.headline + '\n\n' + t.intro), path);
       assert.ok(info.ids.has('claim') && markdown.includes('](' + origin + route + '#claim)'), path);
       for (const href of [
-        `https://studio.dottape.dev/${prefix}`, `https://unstream.app/?tape=demo&lang=${lang}`,
+        `https://studio.dottape.dev/${prefix}`, `https://unstream.app/?tape=demo`,
         `/${prefix}community/`, `/${prefix}spec/v0.2/`, 'https://community.dottape.dev/roadmap?board=dottape',
         'https://community.dottape.dev/?board=ideas', 'https://community.dottape.dev/?board=showcase',
       ]) {

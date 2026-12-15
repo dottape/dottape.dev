@@ -6,7 +6,7 @@ import LanguageHead from '../../components/LanguageHead.astro';
 import ClaimIdentity from '../../components/ClaimIdentity.astro';
 import { language, localPath } from '../../i18n/languages';
 import { launchText } from '../../i18n/launch';
-import art from '../../../portals/artwork.json';
+import Unstream from '../../components/Unstream.astro';
 import '../../styles/theme.css';
 
 export function getStaticPaths() {
@@ -23,11 +23,6 @@ const links = [
   [t.developers, 'https://community.dottape.dev/?board=developers'],
   [t.openFormat, url('/spec/v0.2/')],
 ];
-// Use the same signed edition artwork as the playable demo, served locally.
-const demo = art['2b2db448359640b91988306dff784cd6df1ec218975a7c022a5de1d5d4e7027a'];
-const images = import.meta.glob('../../../portals/public/art/*.png', { query: '?url&no-inline', eager: true, import: 'default' });
-const image = (name: keyof typeof demo.images) => String(images['../../../portals/public/art/' + demo.images[name].sha256 + '.png']);
-const sides = ['A','B'] as const;
 ---
 <!doctype html>
 <html lang={lang}>
@@ -48,32 +43,13 @@ const sides = ['A','B'] as const;
           <p class="intro">{t.intro}</p>
           <div class="actions">
             <a class="dt-action" href={'https://studio.dottape.dev'+url('/')}>{t.make} <span aria-hidden="true">↗</span></a>
-            <a class="dt-action listen" href={'https://unstream.app/?tape=demo&lang='+lang} target="_blank" rel="noopener noreferrer">{t.listen} <span aria-hidden="true">↗</span></a>
+            <a class="dt-action listen" href="#demo">{t.listen} <span aria-hidden="true">↓</span></a>
           </div>
           <a class="jump" href="#claim">{t.claim} <span aria-hidden="true">↓</span></a>
         </div>
-        <figure>
-          <div class="sheet">
-            <svg viewBox="87 89 526 339" fill="none" color="#181a1b" aria-hidden="true">
-              <use href="/cassette.svg#shell" />
-              <use href="/cassette.svg#lower-shell" />
-              <use href="/cassette.svg#label-frame" />
-              <path d="M119 215h462M119 219h462" stroke="currentColor" stroke-width="1.4" />
-              <g transform="translate(0 28)">
-                <use href="/cassette.svg#transport" />
-                <use href="/cassette.svg#reels" />
-              </g>
-              {sides.map(side => <image class={'print-'+side} href={image(side)} x="125" y="129" width="450" height="82" />)}
-            </svg>
-            <img src={image('cover')} alt={t.cover} width="480" height="720" fetchpriority="high" />
-          </div>
-          <figcaption>
-            <span lang="en">On the way home</span>
-            <div class="switch" role="radiogroup" aria-label={t.side}>
-              {sides.map(side => <label><input type="radio" name="side" value={side} checked={side==='A'} /><span>{t.side} {side}</span></label>)}
-            </div>
-          </figcaption>
-        </figure>
+        <div id="demo" tabindex="-1">
+          <Unstream />
+        </div>
       </section>
       <ClaimIdentity lang={lang} />
       <section class="join dt-spread" aria-labelledby="join-title">
@@ -92,7 +68,7 @@ const sides = ['A','B'] as const;
 <style>
   :global(*) { box-sizing: border-box; }
   body { background:var(--paper); color:var(--ink); font:1rem/1.5 var(--sans); }
-  p,figure,h1,h2 { margin:0; }
+  p,h1,h2 { margin:0; }
   main :global(a:not(.dt-action)) { color:inherit; text-underline-offset:.2em; }
   main :global(a:focus-visible) { outline:2px solid currentColor; outline-offset:4px; }
   .hero { padding-block:var(--block-space); }
@@ -104,24 +80,7 @@ const sides = ['A','B'] as const;
   a.listen:hover { color:var(--paper); }
   .jump { font:600 .92rem/1.45 var(--mono); display:inline-block; padding:.45rem 0; }
   .jump span { color:var(--accent); }
-  figure { border:var(--plate-rule); min-width:0; }
-  .sheet {
-    display:grid; grid-template-columns:7fr 3fr; align-items:center; gap:4%;
-    padding:9% 6%;
-    background:radial-gradient(var(--divider) 1px, transparent 1px) center / 14px 14px;
-  }
-  .sheet svg, .sheet img { display:block; width:100%; height:auto; }
-  .sheet img { border:1px solid #181a1b; }
-  .print-B, figure:has([value="B"]:checked) .print-A { display:none; }
-  figure:has([value="B"]:checked) .print-B { display:block; }
-  figcaption { display:flex; justify-content:space-between; flex-wrap:wrap; align-items:center; gap:.25rem; border-top:var(--plate-rule); font:500 .84rem/1.35 var(--mono); }
-  figcaption > span { padding:.65rem .9rem; }
-  .switch { display:flex; margin-left:auto; }
-  label { position:relative; }
-  label span { display:grid; min-height:2.8rem; place-items:center; border-left:var(--plate-rule); padding:0 .9rem; }
-  label input { appearance:none; margin:0; position:absolute; inset:0; width:100%; height:100%; cursor:pointer; }
-  label input:checked + span { background:var(--ink); color:var(--paper); }
-  label input:focus-visible { outline:3px solid var(--accent); outline-offset:-4px; }
+  #demo { min-width:0; scroll-margin-top:1rem; }
   .join, main :global(#claim) { border-top:var(--plate-rule); padding-block:clamp(2rem,4vw,4rem); }
   main :global(h2) { font-size:clamp(2.1rem,3.8vw,4rem); line-height:1.02; letter-spacing:-.055em; margin:0 0 1rem; text-wrap:balance; }
   .join ul { list-style:none; margin:0; padding:0; }
@@ -134,7 +93,5 @@ const sides = ['A','B'] as const;
     h1 { margin:.9rem 0; }
     .actions { margin:1rem 0 .45rem; }
     .actions a { flex:1 0 auto; max-width:100%; }
-    figcaption { font-size:.72rem; }
-    label span { padding:0 .6rem; }
   }
 </style>

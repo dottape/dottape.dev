@@ -1,5 +1,9 @@
 # Community and DotTape accounts
 
+## Launch page
+
+The localized launch page embeds the same Unstream demo as the home page. Playback starts on user action. The standalone player link, Studio, community links and username form remain independent of the embedded player. No account data is passed to the player.
+
 ## Username reservations
 
 The [launch page](https://dottape.dev/ph/#claim) uses the DotTape email session. A reservation is one lowercase username per verified account in this issuer's namespace. The primary key prevents a second claim by the same account. The unique constraint resolves competing claims, including mixed case. A repeat request returns the saved profile without overwriting edits. Openheard display names stay independent. External federation, public profile pages, transfers and self-service name changes remain open decisions.
