@@ -28,11 +28,15 @@ export async function refreshRegistry(db, transport = fetch, now = Date.now(), e
     FROM services s LEFT JOIN replicas r ON s.id=r.node AND r.grant_until>?
     LEFT JOIN managed m ON m.node=s.id AND m.archive=r.archive
     WHERE purpose='node' AND verified_until>? AND id IN (?,?)`).bind(now, now, ...nodes.map(n => n.id)).all();
-  await Promise.all(nodes.map(async ({ id, origin }) => {
+  return Promise.all(nodes.map(async ({ id, origin }) => {
     const records = results.filter(r => r.id === id && r.origin === origin);
     if (!records.length) return;
     const service = records[0];
+    const began = Date.now();
     const state = await health(transport, origin);
+    const latency = Date.now() - began;
+    const verified = [];
+    let failures = 0;
     const writes = [db.prepare(`UPDATE services SET health=?,sampled_at=?
       WHERE id=? AND origin=? AND verified_until=? AND sampled_at IS ?`)
       .bind(state, now, id, origin, service.verified_until, service.sampled_at)];
@@ -46,6 +50,8 @@ export async function refreshRegistry(db, transport = fetch, now = Date.now(), e
         const grant = records.find(r => r.archive === demo.archive);
         if (!grant) continue;
         const checked = await inspect(transport, origin, demo, renew ? null : grant.checked_at, now);
+        if (checked) verified.push({ archive: grant.archive, checked });
+        else failures++;
         if (managed.includes(grant) && checked !== now) renew = false;
         if (checked !== grant.checked_at) {
           writes.push(db.prepare(`UPDATE replicas SET checked_at=? WHERE node=? AND archive=?
@@ -56,6 +62,7 @@ export async function refreshRegistry(db, transport = fetch, now = Date.now(), e
       }
       if (renew) writes.push(...renewal(db, service, managed, now));
     }
-    await db.batch(writes);
+    const [update] = await db.batch(writes);
+    if (update.meta.changes) return { id, state, latency, failures, verified };
   }));
 }
