@@ -130,6 +130,23 @@ export async function audit(config: Config) {
     if (privateMaterial(ledger.text)) privateCount++;
     add('Open Finance ledger', valid ? 'PASS' : 'FAIL', observed(ledger));
   }
+  // Console links are valid only when their logged-out pages are reachable
+  // and private. Never add them to the indexed content inventory.
+  const invalidConsoles: string[] = [];
+  for (const lang of ['en', 'it', 'fr', 'es']) {
+    const path = lang === 'en' ? '/nodes/' : '/' + lang + '/nodes/';
+    const response = await get(path);
+    const page = inspect(response.text, path);
+    const headers = response.hop.headers;
+    const valid = !listed.has(path) && ok(response, 'text/html') && response.log.final === response.log.requested &&
+      page.lang === lang && page.main && page.ids.has('request-code') && /\bnoindex\b/i.test(page.robots) &&
+      /\bnoindex\b/i.test(headers['x-robots-tag'] ?? '') && /\bno-store\b/i.test(headers['cache-control'] ?? '');
+    if (privateMaterial(response.text)) privateCount++;
+    if (valid) targets.add(path);
+    else invalidConsoles.push(path);
+  }
+  add('Private node consoles', invalidConsoles.length ? 'FAIL' : 'PASS',
+    invalidConsoles.length ? invalidConsoles.join(', ') : 'Four login pages outside the sitemap, noindex and no-store');
   const errors = brokenLinks(pages, targets);
   add('Internal routes and fragments', errors ? 'FAIL' : 'PASS', errors + ' errors. Fragments checked on fetched pages.');
   let badImage = 0;

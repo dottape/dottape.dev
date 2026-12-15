@@ -130,11 +130,19 @@ test('offline audit validates static HTML and reports blocking regressions', asy
     if (path === draft.slice(0, -1)) return res.writeHead(308, { location: draft }).end();
     if (path.startsWith('/llms')) return respond('text/plain', '# DotTape\n' + canonical + '/markdown/spec/v0.1.md');
     if (path.endsWith('.md') || req.headers.accept === 'text/markdown') return respond('text/markdown', '# DT-01');
+    if (/^\/(?:it\/|fr\/|es\/)?nodes\/$/.test(path)) {
+      res.setHeader('X-Robots-Tag', 'noindex, nofollow');
+      res.setHeader('Cache-Control', broken ? 'public' : 'private, no-store');
+      return respond('text/html', page(path).replace('<head>', '<head><meta name="robots" content="noindex">')
+        .replace('lang=en', 'lang=' + (path.split('/').length === 4 ? path.split('/')[1] : 'en'))
+        .replace('<main>', '<main><form id="request-code"></form>'));
+    }
     if (!sample.includes(path)) return broken ? respond('text/html', page('/')) : res.writeHead(404).end();
     if (broken && path === draft) return respond('text/html', '<html>AGENTS.md</html>');
-    respond('text/html', page(path));
+    respond('text/html', page(path).replace('</main>', '<a href="/it/nodes/">Apply</a></main>'));
   });
   const good = await audit(settings);
+  assert.ok(good.data.checks.some(c => c.name === 'Private node consoles' && c.status === 'PASS'));
   assert.equal(good.failed(), false);
   assert.match(good.data.checks.find(c => c.name === 'Social previews').detail, /Check .*\/spec\/v0\.1\//);
   assert.ok(good.data.checks.some(c => c.name === 'Simulated GPTBot' && c.status === 'PASS'));
@@ -145,7 +153,7 @@ test('offline audit validates static HTML and reports blocking regressions', asy
   broken = true;
   const bad = await audit(settings);
   assert.equal(bad.failed(), true);
-  for (const name of ['Missing page', 'robots.txt policy', 'Static HTML and metadata', 'Private material markers']) {
+  for (const name of ['Missing page', 'robots.txt policy', 'Static HTML and metadata', 'Private material markers', 'Private node consoles', 'Internal routes and fragments']) {
     assert.ok(bad.data.checks.some(c => c.name === name && c.status === 'FAIL'), name);
   }
   assert.ok(bad.data.checks.some(c => c.name === 'Simulated GPTBot' && c.status === 'NOT RUN'));
