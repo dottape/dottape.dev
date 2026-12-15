@@ -8,9 +8,11 @@ Une cassette contient dix morceaux. La licence du beat de la septième piste aut
 
 [La proposition](/rfc/0006/) consiste à bloquer les deux téléchargements, à vérifier séparément les droits de diffusion et à permettre la publication d’une nouvelle édition sans ce morceau.
 
-- **[Voter sur DotTape](/rfc/0006/#discussion)** avec une adresse e-mail, GitHub ou un portefeuille compatible. Le vote est consultatif. Seuls les totaux sont publics.
-- **[Commenter sur GitHub](https://github.com/dottape/dottape.dev/discussions/2)** pour donner un exemple ou suggérer une autre règle. Un compte GitHub est nécessaire pour publier.
+- **[Voter ou commenter sur DotTape](/rfc/0006/#discussion)** avec une adresse e-mail, GitHub ou un portefeuille compatible. Seuls les totaux des votes sont publics. Les commentaires approuvés sont publiés ici et sur GitHub.
+- **[Commenter sur GitHub](https://github.com/dottape/dottape.dev/discussions/2)** si vous préférez répondre directement avec votre compte GitHub.
 - **Sans compte**, vous pouvez lire toutes les propositions et préparer une réponse sur votre appareil.
+
+![Une cassette entre deux bulles. L’une contient une forme d’onde, l’autre une coche.](figures/community.svg "Fig. 21 · Une cassette, deux voix")
 
 Découvrez comment nous envisageons de reconnaître les premières contributions dans la [proposition Founding Contributors](/contributors/#founding-contributors).
 

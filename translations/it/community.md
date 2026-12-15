@@ -8,9 +8,11 @@ Una cassetta contiene dieci brani. La licenza del beat della settima traccia con
 
 [La proposta](/rfc/0006/) è di bloccare entrambi i download, verificare a parte i permessi di streaming e consentire a chi ha curato la cassetta di pubblicare una nuova edizione senza quel brano.
 
-- **[Vota su DotTape](/rfc/0006/#discussion)** con email, GitHub o un wallet compatibile. Il voto è consultivo e sono pubblici solo i totali.
-- **[Commenta su GitHub](https://github.com/dottape/dottape.dev/discussions/2)** per raccontare un caso o suggerire una regola diversa. Per pubblicare serve un account GitHub.
+- **[Vota o commenta su DotTape](/rfc/0006/#discussion)** con email, GitHub o un wallet compatibile. Del voto si vedono solo i totali. I commenti approvati sono pubblici qui e su GitHub.
+- **[Commenta su GitHub](https://github.com/dottape/dottape.dev/discussions/2)** se preferisci rispondere direttamente dalla discussione con il tuo account GitHub.
 - **Senza account** puoi leggere tutte le proposte e preparare una risposta sul tuo dispositivo.
+
+![Una cassetta fra due fumetti. Uno contiene una forma d’onda, l’altro un segno di spunta.](figures/community.svg "Fig. 21 · Una cassetta, due voci")
 
 Scopri come vorremmo riconoscere i primi contributi nella [proposta Founding Contributors](/contributors/#founding-contributors).
 

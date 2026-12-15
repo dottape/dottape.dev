@@ -8,7 +8,7 @@ const labels = {
   'Privacy notice': ['Informativa privacy', 'Politique de confidentialité', 'Aviso de privacidad'],
   'How to participate': ['Come partecipare', 'Comment participer', 'Cómo participar'],
   'Open discussion': ['Discussione aperta', 'Discussion ouverte', 'Debate abierto'],
-  'Vote on DotTape': ['Vota su DotTape', 'Voter sur DotTape', 'Vota en DotTape'],
+  'Vote or comment on DotTape': ['Vota o commenta su DotTape', 'Voter ou commenter sur DotTape', 'Vota o comenta en DotTape'],
   'Comment on GitHub': ['Commenta su GitHub', 'Commenter sur GitHub', 'Comenta en GitHub'],
   'One beat is cleared for streaming only. What should the buyer see before paying for the tape?': [
     'Un beat è autorizzato solo in streaming. Cosa dovrebbe vedere chi acquista la cassetta prima di pagare?',

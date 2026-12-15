@@ -32,7 +32,7 @@ export async function markdown(site: URL, slug: typeof routes[number], lang: Lan
       '## ' + t('Community'),
       link(t('How to participate'), '/community/'),
       'RFC 0006 · ' + t('One beat is cleared for streaming only. What should the buyer see before paying for the tape?'),
-      link(t('Vote on DotTape'), '/rfc/0006/#discussion') + ' · [' + t('Comment on GitHub') + '](' + rightsDiscussion + ')',
+      link(t('Vote or comment on DotTape'), '/rfc/0006/#discussion') + ' · [' + t('Comment on GitHub') + '](' + rightsDiscussion + ')',
       player.official, player.invitation, `[${player.open}](https://unstream.app/?tape=demo)`,
       '## ' + copy.audience, copy.purpose,
       ...Object.entries(copy.roles).map(([role, [title, body]]) => '### ' + link(title, '/' + role + '/') + '\n\n' + body),

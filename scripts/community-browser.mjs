@@ -46,7 +46,8 @@ try {
     const url = site.origin + '/' + prefix + 'rfc/' + id + '/';
     await page.goto(url);
     await page.waitForSelector('#vote-totals');
-    assert.equal(await page.isVisible('#local-reply'), false);
+    assert.equal(await page.isVisible('#local-reply'), true);
+    assert.ok(await page.isVisible('#sign-in .dt-sheet svg'));
     assert.match(await page.textContent('#discussion-title'), new RegExp(id));
     const status = await page.textContent('#discussion-title + p');
     assert.equal(status.includes('v0.2'), id >= '0007' && id <= '0012');
@@ -58,6 +59,8 @@ try {
     user = { alias: 'Guest', github: mirror };
     await page.reload();
     await page.waitForSelector('#vote-options');
+    assert.equal(await page.isVisible('#local-reply'), false);
+    assert.ok(await page.isVisible('#signed-in > div:first-child svg'));
     assert.equal(await page.isVisible('#local-consent'), !mirror);
     assert.equal(await page.isVisible('#github-consent'), mirror);
     assert.ok(await page.locator('#discussion').evaluate(el => el.scrollWidth <= el.clientWidth + 1));

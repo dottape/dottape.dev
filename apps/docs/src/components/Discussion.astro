@@ -1,4 +1,5 @@
 ---
+import CommunityPanel from './CommunityPanel.astro';
 import { language, localPath } from '../i18n/languages';
 import { rightsDiscussion, siteText } from '../i18n/site';
 import { unstreamText } from '../i18n/unstream';
@@ -56,16 +57,8 @@ const messages = {
     <ol id="comments"></ol>
     <a {...privacyLink}>{privacy} <span aria-hidden="true">↗</span></a>
     <div id="sign-in">
+      <CommunityPanel mode="login" title={t.accessTitle} />
       <p id="login-description">{t.login}</p>
-      <div id="github-login" hidden>
-        <button type="button" class="secondary" id="github">{t.github}</button>
-        <small data-mirror hidden>{t.direct}</small>
-      </div>
-      <form id="wallet-form" method="post" hidden>
-        <small>{t.walletNotice}</small>
-        <label class="consent"><input type="checkbox" required />{t.walletConsent}</label>
-        <button id="wallet-login" class="secondary">{t.wallet}</button>
-      </form>
       <form id="request-code" method="post">
         <label>{t.email}<input name="email" type="email" required autocomplete="email" maxlength="254" /></label>
         <button>{t.send}</button>
@@ -79,8 +72,18 @@ const messages = {
           <button type="button" class="secondary" id="change-email">{t.change}</button>
         </div>
       </form>
+      <div id="github-login" hidden>
+        <button type="button" class="secondary" id="github">{t.github}</button>
+        <small data-mirror hidden>{t.direct}</small>
+      </div>
+      <form id="wallet-form" method="post" hidden>
+        <small>{t.walletNotice}</small>
+        <label class="consent"><input type="checkbox" required />{t.walletConsent}</label>
+        <button id="wallet-login" class="secondary">{t.wallet}</button>
+      </form>
     </div>
     <div id="signed-in" hidden>
+      <CommunityPanel mode="profile" title={t.profileTitle} />
       <div class="actions">
         <strong id="alias" dir="auto"></strong>
         <button class="secondary" id="logout">{t.logout}</button>
@@ -109,7 +112,7 @@ const messages = {
         <button>{t.post}</button>
       </form>
       <section id="moderation" hidden>
-        <h3>{t.queue}</h3>
+        <CommunityPanel mode="review" title={t.queue} />
         <ol id="queue"></ol>
       </section>
     </div>
@@ -275,7 +278,7 @@ const messages = {
       get('thread').hidden = !state.enabled && !state.comments.length && !Object.values(state.votes).some(Boolean);
       const votingOnly = state.enabled && state.commenting === false;
       root.querySelectorAll<HTMLElement>('[data-mirror]').forEach(node => node.hidden = !mirror || votingOnly);
-      draft.hidden = state.enabled && !votingOnly;
+      draft.hidden = !!user && !votingOnly;
       write.hidden = votingOnly;
       get('pilot-description').hidden = !votingOnly || !!user;
       get('login-description').hidden = votingOnly;
@@ -470,10 +473,18 @@ const messages = {
   h2 { font-size: 1.6rem; letter-spacing: -.025em; }
   #discussion-result { padding: .8rem; background: var(--sl-color-gray-6); }
   #discussion-result, #thread, form, #moderation { margin-block-start: 1rem; }
-  #poll { margin-block-end: 1.25rem; }
+  #sign-in, #signed-in { margin-top: 1.5rem; }
+  #poll { margin-block-end: 1.25rem; border-block: 1px solid; padding-block: 1rem; }
+  #poll h3 { margin: 0; }
+  #thread #vote-totals { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 8.5rem), 1fr)); gap: .5rem; }
+  #vote-totals div { display: flex; gap: .5rem; justify-content: space-between; align-items: center; padding: .5rem .65rem; border: 1px solid var(--sl-color-gray-3); line-height: 1.25; }
+  #vote-totals dd { margin: 0; font: 600 1.2rem var(--sl-font-mono); }
+  #link-methods { margin-block: 1rem; }
+  #moderation { padding-top: 1rem; }
   #vote-options, #vote-totals { margin-block: .75rem; }
-  #vote-totals div { display: flex; gap: .5rem; }
-  #vote-totals dd { margin: 0; font-weight: 700; }
+  #github-login, #wallet-form { border-top: 1px solid var(--sl-color-gray-5); margin-top: 1.25rem; padding-top: 1rem; }
+  #github-login small { display: block; }
+  #discussion #github, #discussion #wallet-login { padding-left: 0; }
   #discussion button[aria-pressed="false"] { background: transparent; color: var(--sl-color-white); }
   #discussion button[aria-pressed="true"]::before { content: '✓ '; }
   form { display: grid; gap: .85rem; }

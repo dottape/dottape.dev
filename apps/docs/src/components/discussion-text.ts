@@ -67,6 +67,8 @@ const copy = {
     'Connectez-vous pour voter. La première connexion crée un compte. Votre adresse reste privée.',
     'Inicia sesión para votar. El primer acceso crea una cuenta. Tu correo se mantiene privado.'
   ],
+  accessTitle: ['Join the discussion', 'Partecipa alla discussione', 'Participer à la discussion', 'Participa en el debate'],
+  profileTitle: ['Your account', 'Il tuo account', 'Votre compte', 'Tu cuenta'],
   login: [
     'Sign in to vote, comment or report a post. Your first email code sign-in creates a DotTape account. Your alias is public. Your email stays private.',
     'Accedi per votare, commentare o segnalare un intervento. Al primo accesso con codice email crei un account DotTape. Lo pseudonimo è pubblico. La tua email resta privata.',

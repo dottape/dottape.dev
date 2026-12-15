@@ -64,12 +64,15 @@ const chapters = [
         <div>
           <h2 id="community-title">{t('Community')}</h2>
           <a class="guide" href={url('/community/')}>{t('How to participate')} <span aria-hidden="true">→</span></a>
+          <div class="dt-sheet community-plate">
+            <img src={`/drawings/fig-21${lang === 'en' ? '' : '-' + lang}.svg`} alt="" loading="lazy" decoding="async" width="800" height="300" />
+          </div>
         </div>
         <div>
           <p class="label"><span class="hatch"></span>{t('Open discussion')} · RFC 0006</p>
           <p class="question">{t('One beat is cleared for streaming only. What should the buyer see before paying for the tape?')}</p>
           <div class="actions">
-            <a class="button" href={url('/rfc/0006/#discussion')}>{t('Vote on DotTape')} <span aria-hidden="true">→</span></a>
+            <a class="button" href={url('/rfc/0006/#discussion')}>{t('Vote or comment on DotTape')} <span aria-hidden="true">→</span></a>
             <a href={rightsDiscussion}>{t('Comment on GitHub')} <span aria-hidden="true">↗</span></a>
           </div>
         </div>
@@ -227,6 +230,8 @@ const chapters = [
   .sides h3 { margin: 0; gap: .75rem; font-weight: 600; }
   .sides h3 span { border: 1px solid; font: bold 1.2rem/1.35 'Helvetica Neue', Arial, sans-serif; width: 1.45em; text-align: center; }
   .actions { margin-top: 2rem; flex-wrap: wrap; gap: 1.1rem 1.5rem; font: 500 .9rem var(--mono); }
+  .community-plate { width: min(100%, 17rem); margin-top: 1.1rem; }
+  .community { align-items: center; }
   .community h2 { font-size: clamp(2.2rem, 3.75vw, 3.55rem); }
   .community .guide { display: inline-block; font: 500 .9rem/1.5 var(--mono); margin-top: .85rem; text-decoration: underline; text-underline-offset: .3em; }
   .community .question { color: var(--ink); margin-top: .85rem; font-size: clamp(1.25rem, 1.8vw, 1.65rem); line-height: 1.28; letter-spacing: -.025em; max-width: 34em; }

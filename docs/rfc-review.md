@@ -8,9 +8,11 @@ A mixtape has ten tracks. The beat on track seven is licensed for streaming only
 
 [Read the proposal](/rfc/0006/) to block both downloads, check streaming rights separately and let the curator issue a new edition without that track.
 
-- **[Vote on DotTape](/rfc/0006/#discussion)** with an email address, GitHub or a compatible wallet. The vote is advisory. Only the totals are public.
-- **[Comment on GitHub](https://github.com/dottape/dottape.dev/discussions/2)** to share an example or suggest another rule. Public replies require a GitHub account.
+- **[Vote or comment on DotTape](/rfc/0006/#discussion)** with an email address, GitHub or a compatible wallet. Vote totals are public. Approved comments appear here and on GitHub.
+- **[Comment on GitHub](https://github.com/dottape/dottape.dev/discussions/2)** if you prefer to reply there with your GitHub account.
 - **Without an account** you can read every proposal and prepare a reply on your device.
+
+![A cassette between two speech bubbles. One contains a waveform and the other a check mark.](figures/community.svg "Fig. 21 · One tape, two voices")
 
 See the [Founding Contributors proposal](/contributors/#founding-contributors) for how we plan to recognise early contributions.
 
