@@ -6,7 +6,7 @@ const current = language(path);
 ---
 <noscript>
   {codes.filter(code => code !== current).map(code =>
-    <a lang={code} hreflang={code} href={localPath(path, code)} title={languages[code]}>{code.toUpperCase()}</a>)}
+    <a lang={code} hreflang={code} href={code === 'en' && localPath(path, code) === '/' ? '/?lang=en' : localPath(path, code)} title={languages[code]}>{code.toUpperCase()}</a>)}
 </noscript>
 <div data-language>
   <Select
@@ -28,8 +28,14 @@ const current = language(path);
       url.pathname = select.value;
       const code = language(url.pathname);
       url.searchParams.delete('lang');
-      try { localStorage.setItem('dottape.language', code); }
-      catch { if (code === 'en') url.searchParams.set('lang', code); }
+      try { localStorage.setItem('dottape.language', code); } catch {}
+      // The Worker needs the preference before it serves the next homepage.
+      try {
+        const secure = location.protocol === 'https:' ? '; Secure' : '';
+        document.cookie = `dottape.language=${code}; Path=/; Max-Age=15552000; SameSite=Lax${secure}`;
+      } catch {}
+      // Keep English reachable even if the browser blocks storage.
+      if (url.pathname === '/') url.searchParams.set('lang', 'en');
       location.assign(url);
     });
     window.addEventListener('pageshow', () => {

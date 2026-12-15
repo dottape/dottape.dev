@@ -1,5 +1,6 @@
 // Run from the repository root with PLAYWRIGHT_MODULE pointing to an installed Playwright index.mjs.
 import { mkdir, writeFile } from 'node:fs/promises';
+import assert from 'node:assert/strict';
 import { parseArgs } from 'node:util';
 
 const playwright = await import(process.env.PLAYWRIGHT_MODULE ?? 'playwright');
@@ -77,6 +78,34 @@ async function accessibility(engine, browser) {
   await context.close();
 }
 
+async function homepageLanguage(engine, browser) {
+  for (const javaScriptEnabled of [true, false]) {
+    const context = await isolatedContext(browser, { locale: 'it-IT', javaScriptEnabled });
+    const page = await context.newPage();
+    page.setDefaultTimeout(6000);
+    await page.goto(base.href + '?source=test');
+    assert.equal(page.url(), base.href + 'it/?source=test');
+    if (javaScriptEnabled) {
+      const select = page.locator('[data-language] select').first();
+      await select.selectOption('/');
+      await page.waitForURL(base.href + '?source=test');
+      await page.goto(base.href);
+      assert.equal(page.url(), base.href, 'English selection must survive a fresh visit');
+      await select.selectOption('/fr/');
+      await page.waitForURL(base.href + 'fr/');
+      await page.goto(base.href);
+      assert.equal(page.url(), base.href + 'fr/', 'Saved French must override Italian');
+    } else {
+      await page.locator('noscript a[hreflang=en]').first().click();
+      await page.waitForURL(base.href + '?lang=en');
+    }
+    await page.goto(base.href + 'spec/v0.1/');
+    assert.equal(page.url(), base.href + 'spec/v0.1/');
+    report.checks.push({ engine, path: '/', locale: 'it-IT', javaScriptEnabled, failed: [] });
+    await context.close();
+  }
+}
+
 function observeLab() {
   const metrics = window.lab = { lcpMs: null, cls: 0, interactionSamplesMs: [] };
   let first = 0, last = 0, score = 0;
@@ -137,6 +166,7 @@ for (const engine of ['chromium', 'firefox', 'webkit']) {
     browser = await playwright[engine].launch();
     await accessibility(engine, browser);
     if (engine === 'chromium') await lab(browser);
+    await homepageLanguage(engine, browser);
   } catch (error) {
     report.errors.push(`${engine} ${error.message.split('\n')[0]}`);
   } finally {

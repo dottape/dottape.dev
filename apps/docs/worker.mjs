@@ -1,11 +1,10 @@
-import { language, markdownPath } from './src/i18n/languages.ts';
+import { codes, language, localPath, markdownPath } from './src/i18n/languages.ts';
 import { summary, syncFinance } from './finance/sync.mjs';
 import { reportLines } from './finance/display.mjs';
 import { pullDiscussion } from './community/import.mjs';
 import { community } from './community/index.mjs';
 
-// Require an explicit Markdown preference. Browser wildcards alone keep HTML.
-function prefersMarkdown(accept) {
+function preferenceWeights(accept) {
   const weights = new Map();
   for (const range of accept.toLowerCase().split(',')) {
     const [type, ...params] = range.split(';').map(part => part.trim());
@@ -15,9 +14,34 @@ function prefersMarkdown(accept) {
       weights.set(type, Math.max(weights.get(type) ?? 0, Number(value)));
     }
   }
+  return weights;
+}
+
+// Require an explicit Markdown preference. Browser wildcards alone keep HTML.
+function prefersMarkdown(weights) {
   const markdown = weights.get('text/markdown') ?? 0;
   const html = weights.get('text/html') ?? weights.get('text/*') ?? weights.get('*/*') ?? 0;
   return markdown > 0 && markdown >= html;
+}
+
+function homepageLanguage(request) {
+  // Bot Management is optional. User agents are only a routing hint.
+  const agent = request.headers.get('User-Agent') ?? '';
+  if (request.cf?.botManagement?.verifiedBot || request.cf?.verifiedBotCategory ||
+      /bot\b|crawler|spider|chatgpt-user|claude-user|perplexity-user|meta-external|facebookexternalhit|google-inspectiontool/i.test(agent)) return 'en';
+
+  const saved = request.headers.get('Cookie')?.match(/(?:^|;\s*)dottape\.language=([^;]+)/)?.[1];
+  if (codes.includes(saved)) return saved;
+  let choice = 'en';
+  let best = 0;
+  for (const [tag, weight] of preferenceWeights(request.headers.get('Accept-Language') ?? '')) {
+    const code = tag.split('-')[0];
+    if (weight > best && codes.includes(code)) {
+      choice = code;
+      best = weight;
+    }
+  }
+  return choice;
 }
 
 export default {
@@ -47,9 +71,18 @@ export default {
       request = new Request(request);
       for (const key of ['If-None-Match', 'If-Modified-Since', 'Range']) request.headers.delete(key);
     }
-    if (!direct && prefersMarkdown(request.headers.get('Accept') ?? '')) {
+    const accept = preferenceWeights(request.headers.get('Accept') ?? '');
+    const markdown = !direct && prefersMarkdown(accept);
+    const homepage = !markdown && url.pathname === '/' && !url.searchParams.has('lang');
+    if (markdown) {
       url.pathname = markdownPath(url.pathname);
       asset = await ASSETS.fetch(new Request(url, request));
+    } else if (homepage && accept.get('text/html') > 0) {
+      const lang = homepageLanguage(request);
+      if (lang !== 'en') {
+        url.pathname = localPath('/', lang);
+        asset = Response.redirect(url, 302);
+      }
     }
     if (!asset || asset.status === 404) asset = await ASSETS.fetch(request);
 
@@ -66,6 +99,10 @@ export default {
       response.headers.set('Cache-Control', 'no-store');
     }
     response.headers.append('Vary', 'Accept');
+    if (homepage) {
+      response.headers.append('Vary', 'Accept-Language, Cookie, User-Agent');
+      response.headers.set('Cache-Control', 'private, no-store');
+    }
     if (url.origin !== 'https://dottape.dev' || response.status >= 400) {
       response.headers.set('X-Robots-Tag', 'noindex, nofollow');
     }
