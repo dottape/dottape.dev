@@ -1,0 +1,101 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { renderObservatory, reportQuery } from '../apps/docs/portals/observatory.mjs';
+import { copy, localDefinition, metricName } from '../apps/docs/portals/observatory-labels.mjs';
+import { definitions } from '../apps/docs/observatory/model.mjs';
+import worker from '../apps/docs/portals/worker.mjs';
+
+const origin = 'https://stats.dottape.dev';
+const now = Date.parse('2026-12-15T12:00Z');
+const hour = 3600000;
+const metric = { id:'http_requests', unit:'requests', quality:'sampled', source:'cloudflare-http',
+  aggregation:'sum', description:'Requests received at the edge.' };
+const fixture = {
+  generatedAt:now, period:'24h', periods:['24h','7d'], granularities:['auto','hour'], availability:'partial',
+  properties:[{id:'docs',name:'dottape.dev'}], metrics:[metric], sources:[{id:metric.source,name:'Cloudflare HTTP',interval:900}],
+  health:[{property:'docs',source:metric.source,availability:'stale',lastSuccess:now-hour}],
+  rows:[0,1,3].map((n,i) => ({property:'docs',metric:metric.id,source:metric.source,unit:metric.unit,
+    value:[0,28,12][i],quality:'sampled',start:now+(n-4)*hour,end:now+(n-3)*hour,dimensions:{},
+    collectedAt:now,publishedAt:now,availability:'partial',completeness:0.75})),
+  limitations:['Only published aggregates.'], incidents:[],
+};
+const requestUrl = (section='web') => new URL(origin + '/?section=' + section + '&property=docs&metric=http_requests&extra=private');
+const render = (snapshot=fixture, lang='en', section='web') => renderObservatory({lang,url:requestUrl(section),snapshot});
+
+test('server-rendered observatory preserves measured zero, gaps and exact data in four languages', () => {
+  for (const [lang,t] of Object.entries(copy)) {
+    const page = render(fixture,lang);
+    for (const text of [...t.sections,t.availability.partial,t.availability.stale,t.availability.sampled,t.details,t.latest,localDefinition(metric.id,lang) ?? metric.description]) {
+      assert.ok(page.includes(text),text);
+    }
+    assert.deepEqual([...page.matchAll(/class="dt-index">(\d+)</g)].map(m => m[1]),['01','02','03','04']);
+    assert.match(page, /<td>0<\/td>/);
+    assert.match(page, /<td>28<\/td>/);
+    assert.match(page, /75\s?%/);
+    assert.match(page, /<svg [^>]+role="img"[^>]+Cloudflare HTTP · requests · 24 h/);
+    assert.equal(page.match(/<circle [^>]+><title>/g).length,3);
+    assert.match(page, /cx="202.00"/);
+    assert.doesNotMatch(page, /extra=|private|<script|style=|period=90d|value="month"|NaN|undefined/);
+    assert.match(page, /<summary>[^<]+<\/summary>\s*<div [^>]+tabindex="0">/);
+    assert.match(page, /format=csv/);
+    assert.match(page, /format=openmetrics/);
+    assert.match(page, /openapi.json/);
+    assert.ok(render(null,lang).includes(t.failure));
+    assert.ok(render({...fixture,rows:[]},lang).includes(t.empty));
+  }
+});
+
+test('dimension rows, provider messages and unavailable data cannot inject active content or fake readings', () => {
+  const page = render({...fixture, availability:'unavailable',
+    rows:[{...fixture.rows[0], dimensions:{country:'<img src=x>'},value:null,completeness:null}],
+    incidents:[{property:'docs',title:'<script>',url:'javascript:alert(1)',start:now,status:'investigating'}],
+  }, 'it','infrastructure');
+  assert.match(page,/&lt;img src=x&gt;/);
+  assert.match(page,/&lt;script&gt;/);
+  assert.match(page,/Non disponibile/);
+  assert.doesNotMatch(page, /<script|<img|javascript:|<td>0<\/td>|role="img"/);
+  assert.match(page,/<details open>/);
+});
+
+test('section routing keeps music on the original API and strips unrelated filters', () => {
+  for (const key of ['music','bad','']) assert.equal(reportQuery(requestUrl(key)), null);
+  for (const key of ['overview','network','web','github','infrastructure','transparency']) {
+    assert.equal(reportQuery(requestUrl(key)), '/api/analytics/v1/' + (key === 'transparency' ? 'methodology' : key) + '?property=docs&metric=http_requests');
+  }
+  assert.match(render(fixture,'es','network'), /https:\/\/network.dottape.dev\/es\//);
+  const methodology = render(fixture,'fr','transparency');
+  assert.match(methodology, /Définitions des mesures/);
+  assert.match(methodology, /\/fr\/privacy\//);
+});
+
+test('stats worker fetches public reports and passes validators without forwarding private headers', async t => {
+  const upstream = t.mock.method(globalThis, 'fetch', async (url,options) => {
+    assert.equal(url, 'https://dottape.dev/api/analytics/v1/web?period=7d');
+    const headers = new Headers(options.headers);
+    assert.equal(headers.has('Cookie'),false);
+    assert.equal(headers.has('Authorization'),false);
+    if (headers.get('If-None-Match') === '"v1"') return new Response(null,{status:304,headers:{ETag:'"v1"'}});
+    return Response.json(fixture);
+  });
+  const result = await worker.fetch(new Request(origin+'/?section=web&period=7d'),{
+    ASSETS:{fetch:async () => new Response('<main>__PORTAL_CONTENT__</main>')},
+  });
+  assert.equal(result.status,200);
+  assert.match(await result.text(), /Requests received at the edge/);
+  const response = await worker.fetch(new Request(origin+'/api/analytics/v1/web?period=7d',{
+    headers:{Cookie:'private',Authorization:'private','If-None-Match':'"v1"'},
+  }),{});
+  assert.equal(response.status,304);
+  assert.equal(response.headers.get('ETag'),'"v1"');
+  assert.equal((await worker.fetch(new Request(origin+'/api/analytics/v1/admin'),{})).status,404);
+  assert.equal(upstream.mock.callCount(),2);
+});
+
+test('every public metric has a localized title and definition', () => {
+  for (const id of Object.keys(definitions)) {
+    for (const lang of ['it','fr','es']) {
+      assert.notEqual(metricName(id,lang),id);
+      assert.ok(localDefinition(id,lang),id);
+    }
+  }
+});

@@ -1,5 +1,6 @@
 import { renderNetwork } from './network.mjs';
 import { renderRegistry } from './registry.mjs';
+import { renderObservatory, reportQuery } from './observatory.mjs';
 import { renderStats } from './stats.mjs';
 import { demos } from '../registry/pins.mjs';
 
@@ -44,6 +45,16 @@ export default {
       paths.map(p => '<url><loc>' + site + p + '</loc></url>').join('') + '</urlset>', 'application/xml');
     if (paths.includes(path + '/')) return Response.redirect(url.origin + url.pathname + '/' + url.search, 308);
     try {
+      if (portal === 'stats' && /^\/api\/analytics\/v1\/(?:overview|music|web|github|network|infrastructure|methodology|incidents|properties|sources|metrics|openapi\.json)$/.test(path)) {
+        const headers = new Headers();
+        for (const key of ['Accept','If-None-Match']) {
+          if (request.headers.has(key)) headers.set(key,request.headers.get(key));
+        }
+        const upstream = await fetch(base + path + url.search, {
+          method, headers, redirect: 'manual', credentials: 'omit', signal: AbortSignal.timeout(8000),
+        });
+        return new Response(method === 'HEAD' ? null : upstream.body, { status: upstream.status, headers: upstream.headers });
+      }
       if ((portal === 'registry' && [catalog, '/v1/catalog'].includes(path)) ||
           (portal === 'stats' && [live, weekly, '/api/analytics/metrics'].includes(path))) {
         const upstream = await read(portal === 'registry' ? catalog + url.search : path === live ? live + url.search : path, base);
@@ -54,15 +65,16 @@ export default {
       const edition = url.searchParams.get('edition');
       const detail = portal === 'registry' && demos.some(pin => pin.edition === edition);
       const period = url.searchParams.get('period');
+      const observatory = portal === 'stats' && reportQuery(url);
       const report = ['today','7d','30d','12m','all'].includes(period) ? live + '?period=' + period : live;
       const [shell, directory, stats] = await Promise.all([
         asset('/' + portal + '/' + lang + '/'),
         portal === 'stats' ? null : json(catalog + (detail ? '?edition=' + edition : ''), base),
-        portal === 'stats' ? json(report, base).catch(() => null) : null,
+        portal === 'stats' ? json(observatory || report, base).catch(() => null) : null,
       ]);
       if (!shell.ok) throw new Error('Missing shell');
       const page = await shell.text();
-      const content = portals[portal]({ lang, catalog: directory, url, snapshot: stats, detail: detail && directory.editions[0] });
+      const content = (observatory ? renderObservatory : portals[portal])({ lang, catalog: directory, url, snapshot: stats, detail: detail && directory.editions[0] });
       const headers = new Headers(responseHeaders);
       // Cloudflare reuses the response nonce for its same-origin JS detection.
       const nonce = btoa(String.fromCharCode(...crypto.getRandomValues(new Uint8Array(18))));

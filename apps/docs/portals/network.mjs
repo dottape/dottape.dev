@@ -1,3 +1,4 @@
+import { copy as observatoryCopy } from './observatory-labels.mjs';
 import { cassette, preview } from './edition-art.mjs';
 import { demos, nodes } from '../registry/pins.mjs';
 
@@ -175,6 +176,7 @@ export function renderNetwork({ lang, catalog, now = Date.now() }) {
         <p class="dt-kicker dt-hatched">${t.strap}</p>
         <h1>${title}</h1>
         <p class="portal-lead">${t.intro}</p>
+        <a class="network-history" href="https://stats.dottape.dev/${lang === 'en' ? '' : lang + '/'}?section=network">${observatoryCopy[lang].history} ↗</a>
       </div>
       ${blueprint(t, services, lang)}
     </div>
@@ -239,6 +241,7 @@ export const networkCSS = `
 .network-totals dt{font:500 clamp(.69rem,1.25vw,.87rem)/1.35 var(--mono);color:var(--soft);overflow-wrap:anywhere}
 .network-page section{display:grid;grid-template-columns:minmax(0,27fr) minmax(0,70fr);gap:var(--column-gap);margin-top:var(--block-space);align-items:start}
 .network-heading p{font-size:1rem;margin-top:1.1rem;text-wrap:pretty}
+.network-history{display:inline-block;margin-top:1rem}
 .network-downloads{display:inline-block;font:500 .9rem/1.45 var(--mono);margin-bottom:1.5rem}
 .network-heading h2{overflow-wrap:anywhere}
 .network-matrix table{border-collapse:collapse;width:100%;table-layout:fixed;border-top:1px solid var(--ink)}

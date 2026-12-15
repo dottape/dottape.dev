@@ -1,3 +1,5 @@
+import { navigation } from './observatory.mjs';
+import { copy } from './observatory-labels.mjs';
 import { cassette, preview } from './edition-art.mjs';
 import { demos, nodes, players } from '../registry/pins.mjs';
 const periods = ['live', 'today', '7d', '30d', '12m', 'all'];
@@ -158,7 +160,7 @@ function breakdown(data, metric, t, lang, number) {
 export function renderStats({ lang, url, snapshot: data }) {
   const t = labels[lang];
   const title = `<div class="live-title portal-hero dt-spread"><div><p class="dt-kicker dt-hatched">${t.strap}</p>
-    <h1 lang="en">Open Analytics <span>Live</span></h1></div><div class="live-deck">${cassette(demos[1], lang)}</div></div>`;
+    <h1 lang="en">Open Analytics <span>Live</span></h1></div><div class="live-deck">${cassette(demos[1], lang)}</div></div>${navigation(lang, "music")}`;
   if (!valid(data)) return `<div class="live-page" data-live-dashboard>${title}<p role="status">${t.unavailable}</p></div>`;
   const requested = url.searchParams.get('view');
   const view = views.includes(requested) ? requested : data.totals.downloads && !data.totals.listens ? 'downloads' : 'edition';
@@ -207,6 +209,7 @@ export function renderStats({ lang, url, snapshot: data }) {
     </div>
     <div class="live-foot"><p>${t.note}</p>
       <a href="https://dottape.dev/${lang === 'en' ? '' : lang + '/'}open-analytics/">${t.method} ↗</a>
+      <a href="?section=network">${copy[lang].history}</a>
       <nav aria-label="${t.exports}"><a href="/api/analytics/live?period=${period}">JSON ↗</a><a href="/api/analytics/metrics">OpenMetrics ↗</a></nav>
     </div>
   </div>`;

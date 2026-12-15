@@ -34,5 +34,7 @@ async function refresh(force = false) {
     // Keep the last successful snapshot and its visible timestamp during outages.
   } finally { pending = false; }
 }
-setInterval(() => refresh(), 30000);
-document.addEventListener('visibilitychange', () => refresh(true));
+if (document.querySelector('[data-live-dashboard]')) {
+  setInterval(() => refresh(), 30000);
+  document.addEventListener('visibilitychange', () => refresh(true));
+}
