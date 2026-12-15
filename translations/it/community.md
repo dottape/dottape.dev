@@ -9,7 +9,7 @@ Una cassetta contiene dieci brani. La licenza del beat della settima traccia con
 [La proposta](/rfc/0006/) è di bloccare entrambi i download, verificare a parte i permessi di streaming e consentire a chi ha curato la cassetta di pubblicare una nuova edizione senza quel brano.
 
 - **[Discuti la RFC 0006 su Openheard](https://community.dottape.dev/p/6)**. Per pubblicare, accedi con il codice che DotTape ti invia per email.
-- [Sfoglia le discussioni](https://community.dottape.dev/). Un voto positivo indica interesse. Solo una decisione documentata può modificare la specifica.
+- [Sfoglia le discussioni](https://community.dottape.dev/). Puoi votare a favore o contro una proposta, cambiare il voto o ritirarlo. Solo una decisione documentata può modificare la specifica.
 - **Senza account** puoi leggere tutte le proposte e preparare una risposta sul tuo dispositivo.
 
 ![Una cassetta fra due fumetti. Uno contiene una forma d’onda, l’altro un segno di spunta.](figures/community.svg "Fig. 21 · Una cassetta, due voci")
@@ -31,7 +31,7 @@ Scopri come vorremmo riconoscere i primi contributi nella [proposta Founding Con
 In fondo a ogni RFC puoi preparare una risposta. Racconta cosa hai provato, cosa ti aspettavi e cosa cambieresti. Quando copi il testo, rimane sul tuo dispositivo. **Non viene inviato nulla.**
 
 - **Hai ricevuto un invito?** Incolla la risposta nella conversazione in cui l’hai ricevuto. Indica se chi ti ha invitato può condividere una sintesi anonima.
-- **Vuoi partecipare in pubblico?** Segui il link a Openheard in fondo alla RFC e incolla la risposta. Ogni proposta ha una sola discussione per le quattro lingue.
+- **Vuoi partecipare in pubblico?** Incolla la risposta nella discussione in fondo alla RFC e scegli Pubblica commento. Puoi anche aprire la bacheca completa. Ogni proposta ha una sola discussione per le quattro lingue.
 
 Usa un caso inventato. Lascia fuori contratti, musica inedita, messaggi privati e dati personali. Puoi scrivere in italiano, inglese, francese o spagnolo.
 

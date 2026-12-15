@@ -3,12 +3,12 @@ export const copy = {
   en: {
     uptime:'Period availability', checks:'Ready checks / completed checks. Missing checks are excluded.', overlap:'Overlapping events', active:'Active now',
     community: {
-      labels:['All discussions', 'Posts', 'Comments', 'Upvotes', 'Published changelog entries', 'Posts by board', 'Posts by status', 'View discussions'],
+      labels:['All discussions', 'Posts', 'Comments', 'Upvotes', 'Downvotes', 'Published changelog entries', 'Posts by board', 'Posts by status', 'View discussions'],
       boards:['RFC', 'Ideas', 'Support', 'Showcase', 'Developers'],
       statuses:['Open', 'Under review', 'Planned', 'In progress', 'Shipped', 'Closed'],
     },
     leads: {
-      community:'Current public discussions, comments and upvotes. RFC upvotes show interest and do not decide the specification.',
+      community:'Current public discussions, comments, upvotes and downvotes. RFC votes are advisory and do not decide the specification.',
       web:'Compare requests, visits and cached traffic across public sites.',
       github:'Explore repository activity, clones and the reach of published releases.',
       network:'Track node readiness, response times and verified replicas over time.',
@@ -34,12 +34,12 @@ export const copy = {
   it: {
     uptime:'Disponibilità nel periodo', checks:'Controlli con esito pronto / controlli completati. Sono esclusi quelli mancanti.', overlap:'Eventi sovrapposti', active:'In corso',
     community: {
-      labels:['Tutte le discussioni', 'Post', 'Commenti', 'Voti positivi', 'Aggiornamenti pubblicati', 'Post per sezione', 'Post per stato', 'Apri le discussioni'],
+      labels:['Tutte le discussioni', 'Post', 'Commenti', 'Voti positivi', 'Voti negativi', 'Aggiornamenti pubblicati', 'Post per sezione', 'Post per stato', 'Apri le discussioni'],
       boards:['RFC', 'Idee', 'Assistenza', 'Progetti', 'Sviluppatori'],
       statuses:['Aperti', 'In esame', 'Pianificati', 'In corso', 'Completati', 'Chiusi'],
     },
     leads: {
-      community:'Discussioni, commenti e voti positivi pubblici attuali. I voti sulle RFC indicano interesse e non determinano le scelte sulla specifica.',
+      community:'Discussioni, commenti e voti positivi e negativi. I voti sulle RFC indicano interesse e non determinano le scelte sulla specifica.',
       web:'Confronta richieste, visite e traffico servito dalla cache sui siti pubblici.',
       github:'Esplora attività dei repository, clonazioni e diffusione delle versioni pubblicate.',
       network:'Segui nel tempo la disponibilità dei nodi, i tempi di risposta e le repliche verificate.',
@@ -65,12 +65,12 @@ export const copy = {
   fr: {
     uptime:'Disponibilité sur la période', checks:'Contrôles prêts / contrôles terminés. Les contrôles manquants sont exclus.', overlap:'Événements simultanés', active:'En cours',
     community: {
-      labels:['Toutes les discussions', 'Publications', 'Commentaires', 'Votes positifs', 'Notes de version publiées', 'Publications par rubrique', 'Publications par état', 'Voir les discussions'],
+      labels:['Toutes les discussions', 'Publications', 'Commentaires', 'Votes positifs', 'Votes négatifs', 'Notes de version publiées', 'Publications par rubrique', 'Publications par état', 'Voir les discussions'],
       boards:['RFC', 'Idées', 'Assistance', 'Projets', 'Développeurs'],
       statuses:['Ouvertes', 'En examen', 'Planifiées', 'En cours', 'Terminées', 'Fermées'],
     },
     leads: {
-      community:'Discussions, commentaires et votes positifs publics à ce jour. Les votes sur les RFC indiquent un intérêt et ne décident pas de la spécification.',
+      community:'Discussions, commentaires et votes positifs et négatifs. Les votes sur les RFC indiquent un intérêt et ne décident pas de la spécification.',
       web:'Comparez les requêtes, les visites et le trafic en cache des sites publics.',
       github:'Explorez l’activité des dépôts, les clonages et la diffusion des versions publiées.',
       network:'Suivez la disponibilité des nœuds, les temps de réponse et les répliques vérifiées.',
@@ -96,12 +96,12 @@ export const copy = {
   es: {
     uptime:'Disponibilidad del periodo', checks:'Controles con resultado listo / controles completados. Se excluyen los ausentes.', overlap:'Eventos coincidentes', active:'En curso',
     community: {
-      labels:['Todos los debates', 'Publicaciones', 'Comentarios', 'Votos positivos', 'Novedades publicadas', 'Publicaciones por sección', 'Publicaciones por estado', 'Ver debates'],
+      labels:['Todos los debates', 'Publicaciones', 'Comentarios', 'Votos positivos', 'Votos negativos', 'Novedades publicadas', 'Publicaciones por sección', 'Publicaciones por estado', 'Ver debates'],
       boards:['RFC', 'Ideas', 'Ayuda', 'Proyectos', 'Desarrolladores'],
       statuses:['Abiertas', 'En revisión', 'Planificadas', 'En curso', 'Completadas', 'Cerradas'],
     },
     leads: {
-      community:'Debates, comentarios y votos positivos públicos actuales. Los votos sobre las RFC indican interés y no deciden la especificación.',
+      community:'Debates, comentarios y votos positivos y negativos. Los votos sobre las RFC indican interés y no deciden la especificación.',
       web:'Compara las solicitudes, las visitas y el tráfico en caché de los sitios públicos.',
       github:'Explora la actividad de los repositorios, las clonaciones y el alcance de las versiones publicadas.',
       network:'Sigue la disponibilidad de los nodos, los tiempos de respuesta y las réplicas verificadas.',

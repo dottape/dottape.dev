@@ -58,7 +58,7 @@ Musica, grafica, esecuzioni e note di copertina hanno autorizzazioni proprie. Un
 
 ## Revisione della v0.2
 
-Ogni RFC ha una discussione pubblica su [Openheard](https://community.dottape.dev/). Descrivi la modifica che proponi e come verificarla. Un voto positivo indica interesse. Solo una decisione documentata può modificare la specifica.
+Ogni RFC ha una discussione pubblica su [Openheard](https://community.dottape.dev/). Descrivi la modifica che proponi e come verificarla. Puoi votare a favore o contro una proposta, cambiare il voto o ritirarlo. Solo una decisione documentata può modificare la specifica.
 
 Prima di adottare una regola, registrare esempio, proposta, obiezioni ed esito di una prova indipendente. Per la [successione del registro](/rfc/0011/) nominare in anticipo i fiduciari e simulare un passaggio contestato. Per il [ritiro di copie private](/rfc/0010/) segnalare le repliche in sospeso senza pubblicare i dati dei destinatari. Un commento o un voto da soli non modificano un’edizione firmata.
 

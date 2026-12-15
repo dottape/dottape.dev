@@ -1,10 +1,16 @@
 # Community and DotTape accounts
 
-The production configuration selects Openheard with `COMMUNITY_BOARD=openheard`. The [board](https://community.dottape.dev/) hosts feedback, with one shared thread per RFC across languages. RFC 0001 through 0018 use post IDs 1 through 18. Assign and verify a post ID before linking any subsequent RFC. Upvotes express interest only. The original write routes return 410 and the scheduled task skips GitHub discussion imports. Keep the node, registry and finance jobs.
+The production configuration selects Openheard with `COMMUNITY_BOARD=openheard`. The [board](https://community.dottape.dev/) hosts feedback, with one shared thread per RFC across languages. RFC 0001 through 0018 use post IDs 1 through 18. Assign and verify a post ID before linking any subsequent RFC. Upvotes and downvotes are advisory. A signed-in member can change or withdraw a vote. The board keeps positive and negative totals separate. The original write routes return 410 and the scheduled task skips GitHub discussion imports. Keep the node, registry and finance jobs.
 
 The community Worker calls the DotTape Worker through the private `DOTTAPE_IDENTITY` binding to request and verify email codes. The stable identity is the pair of the DotTape origin and the immutable DotTape user ID. Openheard uses that same ID for its local profile. Sessions, service roles and account permissions remain separate. A verified email alone cannot merge two existing IDs. Other services must verify the issuer and subject before granting a local session, and grant their own permissions. The format and offline playback have no identity dependency. An external federation protocol and cross-service sign-out remain open.
 
 The board has its own EU D1 database, KV cache and EU R2 bucket. Public counts at `/api/dottape/analytics` feed [Open Analytics](https://stats.dottape.dev/?section=community). The main Worker uses the private `COMMUNITY_STATS` service binding for this fixed public endpoint. Exclude merged posts, pending review, internal comments and unpublished updates. The board limits the summary to its configured public categories. Keep that list in sync with the reader when adding boards.
+
+## Embedded board
+
+The homepage opens the featured thread on demand. The Community page and each RFC include a lazy-loaded panel, with a direct board link for readers without JavaScript. The only allowed external frame ancestor is `https://dottape.dev`. The host supplies a locale and optional numeric post ID, and sends theme changes to that exact origin. Comments, votes and login are handled inside Openheard. No draft text or bearer token crosses into the parent page.
+
+The board requires migration `0022_downvote.sql`. In the aggregate API, `votes` remains the number of positive votes and `downvotes` counts negative votes. Neither direction is a binding decision.
 
 ## Legacy RFC pilot
 

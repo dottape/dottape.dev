@@ -137,6 +137,16 @@ for (const lang of ['en', 'it', 'fr', 'es']) {
     const page = html.get(file);
     assert.ok(page, file);
     const route = '/' + file.slice(0, -10);
+    const embeds = [...page.matchAll(/data-widget-url="([^"]+)"/g)];
+    const isRFC = /^rfc\/\d{4}$/.test(slug);
+    assert.equal(embeds.length, !slug || isRFC || slug === 'community' ? 1 : 0, file + ' widget scope');
+    if (embeds.length) {
+      const widget = new URL(embeds[0][1].replaceAll('&amp;', '&'));
+      assert.equal(widget.origin + widget.pathname, 'https://community.dottape.dev/widget');
+      assert.deepEqual(Object.fromEntries(widget.searchParams), {
+        inline:'true', lang, ...(slug === 'community' ? {} : {post:slug ? String(Number(slug.slice(4))) : '6'}),
+      });
+    }
     if (slug === 'community') assert.ok(page.includes(proposal) && page.includes(comment), file);
     if (/^rfc\/\d{4}$/.test(slug)) {
       const intro = page.slice(page.indexOf('id="discussion"'), page.indexOf('id="local-reply"'));

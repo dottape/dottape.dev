@@ -6,6 +6,8 @@ export function rfcDiscussion(rfc: string) {
 }
 
 const labels = {
+  'Vote and comment': ['Vota e commenta', 'Voter et commenter', 'Vota y comenta'],
+  'Community discussions': ['Discussioni della community', 'Discussions de la communauté', 'Debates de la comunidad'],
   'Create a tape': ['Crea una cassetta', 'Créer une cassette', 'Crear una cinta'],
   'Main': ['Principale', 'Navigation principale', 'Principal'],
   'Community': ['Community', 'Communauté', 'Comunidad'],

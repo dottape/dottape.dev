@@ -1,4 +1,5 @@
 ---
+import Openheard from '../components/Openheard.astro';
 import SiteHeader from '../components/SiteHeader.astro';
 import SiteFooter from '../components/SiteFooter.astro';
 import Listen from '../components/Listen.astro';
@@ -77,6 +78,7 @@ const chapters = [
             <a href={rfcDiscussion('0006')}>{t('Discuss on Openheard')} <span aria-hidden="true">↗</span></a>
           </div>
         </div>
+        <Openheard rfc="0006" collapsed />
       </section>
       <aside class="official" aria-label="Unstream">
         <img src="/unstream-wordmark.png" width="546" height="87" alt="" />

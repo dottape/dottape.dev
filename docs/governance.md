@@ -58,7 +58,7 @@ Music, artwork, performances and liner notes have their own permissions. A proje
 
 ## Review of v0.2
 
-Each RFC has a public discussion on [Openheard](https://community.dottape.dev/). Describe the change you want and how to test it. An upvote shows interest. Only a documented decision can change the specification.
+Each RFC has a public discussion on [Openheard](https://community.dottape.dev/). Describe the change you want and how to test it. You can vote for or against a proposal, change your vote or withdraw it. Only a documented decision can change the specification.
 
 Before adopting a rule, record the example, the recommended answer, objections and the result of an independent test. For [registry succession](/rfc/0011/), name the trustees in advance and rehearse a contested handover. For [private withdrawal](/rfc/0010/), report outstanding replicas without publishing recipient details. A comment or vote alone cannot change a signed edition.
 

@@ -1,4 +1,5 @@
 ---
+import Openheard from './Openheard.astro';
 import Pagination from '@astrojs/starlight/components/Pagination.astro';
 import { rfcs } from '../../community/topics.mjs';
 import SiteFooter from './SiteFooter.astro';
@@ -12,6 +13,7 @@ const rfc = rfcs.find(id => canonicalPath === '/rfc/' + id + '/');
 ---
 <div class="docs-footer">
   {rfc && <Discussion rfc={rfc} />}
+  {canonicalPath === '/community/' && <Openheard />}
   {path === localPath('/open-finance/', language(path)) && <MintEstimate />}
   <Pagination />
   <SiteFooter />

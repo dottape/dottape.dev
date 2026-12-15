@@ -266,13 +266,13 @@ export function renderObservatory({lang, url, snapshot: data}) {
       table(label,[label,labels[1]],keys.map((key,i)=>[names[i],count(group+'_'+key)]));
     const details = rows.length ? `
       ${heading(labels[0])}
-      ${table(labels[0],[t.metric,labels[0],'RFC'],['posts','comments','votes'].map((key,i)=>[labels[i+1],count(key),count('rfc_'+key)]))}
-      <p>${labels[4]} · <strong>${count('changelog')}</strong></p>
-      ${breakdown(labels[5],'boards',['rfc','ideas','support','showcase','developers'],boards)}
-      ${breakdown(labels[6],'statuses',['open','review','planned','progress','done','closed'],statuses)}` : `<p role="status">${t.failure}</p>`;
+      ${table(labels[0],[t.metric,labels[0],'RFC'],['posts','comments','votes','downvotes'].map((key,i)=>[labels[i+1],count(key),count('rfc_'+key)]))}
+      <p>${labels[5]} · <strong>${count('changelog')}</strong></p>
+      ${breakdown(labels[6],'boards',['rfc','ideas','support','showcase','developers'],boards)}
+      ${breakdown(labels[7],'statuses',['open','review','planned','progress','done','closed'],statuses)}` : `<p role="status">${t.failure}</p>`;
     return `<div class="obs">${intro}
       <p class="obs-stamp">${t.collected} · ${time(health[0]?.lastSuccess)} UTC · ${state(data.availability)}</p>
-      <a href="https://community.dottape.dev/">${labels[7]} ↗</a>
+      <a href="https://community.dottape.dev/">${labels[8]} ↗</a>
       ${details}<details class="obs-sources"><summary>${ui.sources}</summary>${freshness()}</details>
       ${exportLinks()}</div>`;
   }

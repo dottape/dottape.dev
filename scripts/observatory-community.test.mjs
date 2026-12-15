@@ -7,10 +7,10 @@ import portal from '../apps/docs/portals/worker.mjs';
 
 const now = Date.parse('2026-12-15T12:05Z');
 const data = {
-  asOf:new Date(now).toISOString(),posts:19,comments:4,votes:10,changelog:2,
+  asOf:new Date(now).toISOString(),posts:19,comments:4,votes:10,downvotes:3,changelog:2,
   boards:{rfc:18,ideas:1,support:0,showcase:0,developers:0},
   statuses:{open:18,review:0,planned:1,progress:0,done:0,closed:0},
-  rfc:{posts:18,comments:0,votes:8},
+  rfc:{posts:18,comments:0,votes:8,downvotes:2},
 };
 const path = '/api/analytics/v1/community';
 const request = (query='', origin='https://dottape.dev') => observatory(
@@ -32,11 +32,12 @@ test('only current public aggregate gauges enter the community reports and local
   assert.equal(transport.mock.callCount(),0);
   const snapshot = await (await request()).json();
   assert.equal(snapshot.availability,'available');
-  assert.equal(snapshot.rows.length,18);
+  assert.equal(snapshot.rows.length,20);
   assert.equal(snapshot.rows.find(r=>r.metric==='community_rfc_comments').value,0);
   const csv = await (await request('?format=csv')).text();
   const metrics = await (await request('?format=openmetrics')).text();
   assert.match(csv,/community_boards_ideas/);
+  assert.match(csv,/community_rfc_downvotes/);
   assert.match(metrics,/dottape_obs_community_statuses_planned\{[^}]+\} 1\n/);
   assert.doesNotMatch(JSON.stringify(snapshot)+csv+metrics,/private|confidential|my-secret/);
   for (const [lang,t] of Object.entries(copy)) {
@@ -44,6 +45,7 @@ test('only current public aggregate gauges enter the community reports and local
     assert.ok(html.includes(t.community.labels[2]));
     assert.ok(html.includes(t.community.statuses[5]));
     assert.match(html,/<td>19<\/td><td>18<\/td>/);
+    assert.match(html,/<td>3<\/td><td>2<\/td>/);
     assert.match(html,/<td>4<\/td><td>0<\/td>/);
     assert.match(html,/community\?format=csv/);
     assert.doesNotMatch(html,/undefined|NaN|<script|<select/);

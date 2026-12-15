@@ -1,0 +1,71 @@
+---
+import { language } from '../i18n/languages';
+import { siteText } from '../i18n/site';
+
+interface Props { rfc?: string; collapsed?: boolean }
+const { rfc, collapsed = false } = Astro.props;
+const lang = language(Astro.url.pathname);
+const t = siteText(lang);
+const url = new URL('https://community.dottape.dev/widget');
+url.searchParams.set('inline', 'true');
+url.searchParams.set('lang', lang);
+if (rfc) url.searchParams.set('post', String(Number(rfc)));
+const title = rfc ? t('Vote and comment') + ' · RFC ' + rfc : t('Community discussions');
+---
+<details data-openheard hidden open={!collapsed}>
+  <summary>{title}</summary>
+  <template>
+    <iframe title={title} data-widget-url={url.href} loading="lazy" referrerpolicy="no-referrer"
+      sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox"></iframe>
+  </template>
+</details>
+<script>
+  for (const panel of document.querySelectorAll<HTMLDetailsElement>('details[data-openheard]')) {
+    const template = panel.querySelector('template')!;
+    const frame = template.content.querySelector('iframe')!;
+    const url = new URL(frame.dataset.widgetUrl!);
+    const look = () => {
+      const dark = document.documentElement.dataset.theme === 'dark';
+      return { theme: dark ? 'dark' : 'light', accent: dark ? '#ff9167' : '#b63812', radius: 'sharp' };
+    };
+    function mount() {
+      if (!panel.open || frame.isConnected) return;
+      for (const [key, value] of Object.entries(look())) url.searchParams.set(key, value);
+      frame.src = url.href;
+      panel.append(frame);
+      // Change the theme in place. Reloading would lose an unfinished comment.
+      new MutationObserver(() => {
+        frame.contentWindow?.postMessage({ type: 'openheard:config', config: look() }, url.origin);
+      }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+    }
+    panel.hidden = false;
+    panel.addEventListener('toggle', mount);
+    mount();
+  }
+</script>
+<style>
+  details[data-openheard] {
+    grid-column: 1 / -1;
+    margin-block: 1.25rem;
+    padding: 0;
+    border: 1px solid currentColor;
+    min-width: 0;
+    color: var(--sl-color-white, var(--ink));
+  }
+  details[data-openheard][hidden] { display: none; }
+  details[data-openheard] summary {
+    cursor: pointer;
+    padding: .875rem 1rem;
+    font: 600 .9375rem/1.5 var(--sl-font-mono, var(--mono, monospace));
+  }
+  summary:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+  details[data-openheard] iframe {
+    display: block;
+    margin: 0;
+    width: 100%;
+    height: clamp(26rem, 72svh, 42rem);
+    box-sizing: border-box;
+    border: 0;
+    border-top: 1px solid currentColor;
+  }
+</style>

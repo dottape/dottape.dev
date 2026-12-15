@@ -48,15 +48,15 @@ Conservamos los recuentos horarios durante 32 días, los diarios durante 13 mese
 
 ## Si decides participar
 
-Puedes leer todas las RFC sin iniciar sesión. Alojamos [Openheard](https://community.dottape.dev/) para las aportaciones públicas.
+Puedes leer todas las RFC sin iniciar sesión. Alojamos [Openheard](https://community.dottape.dev/) para las aportaciones públicas. El debate integrado se conecta a community.dottape.dev y puede usar tu sesión. El borrador local permanece en tu dispositivo hasta que lo pegues en un comentario y lo publiques.
 
 **Cuenta.** Para prestar el servicio solicitado tratamos tu seudónimo, identificador, método de acceso, sesión y datos de verificación. El acceso por correo requiere una dirección para enviar el código mediante Cloudflare. GitHub puede facilitar nombre de usuario, imagen, correo, identificador y credenciales de autorización. Ciframos los tokens OAuth almacenados. Vincular tu cuenta de GitHub es opcional. Tu dirección de correo es privada.
 
 **Perfil de la comunidad.** Para publicar, usa el código de DotTape que recibes por correo. Openheard usa tu identificador, nombre y correo para gestionar el perfil. El foro y las solicitudes de nodos tienen sesiones y permisos independientes.
 
-**Aportaciones públicas.** Cualquiera puede ver tu nombre visible, tus publicaciones, tus comentarios, las fechas de publicación y los archivos que adjuntes a tus aportaciones públicas. Inicia sesión para votar. Registramos los votos positivos y mostramos los totales. Openheard también puede mostrar tu nombre y avatar entre los de quienes han votado recientemente. Openheard no copia las aportaciones en GitHub. Evita publicar contratos, datos personales y música inédita.
+**Aportaciones públicas.** Cualquiera puede ver tu nombre visible, tus publicaciones, tus comentarios, las fechas de publicación y los archivos que adjuntes a tus aportaciones públicas. Inicia sesión para votar. Registramos tu elección y mostramos por separado los votos a favor y en contra. Openheard puede mostrar tu nombre y avatar entre los votos recientes a favor. El foro público no enumera a quienes votaron en contra. Openheard no copia las aportaciones en GitHub. Evita publicar contratos, datos personales y música inédita.
 
-Para la comunidad, [Open Analytics](/open-analytics/) solo publica recuentos agregados de tableros, estados, publicaciones sobre las RFC, comentarios públicos, votos positivos y actualizaciones publicadas. Estas estadísticas excluyen los datos privados.
+Para la comunidad, [Open Analytics](/open-analytics/) solo publica recuentos agregados de tableros, estados, publicaciones sobre las RFC, comentarios públicos, votos a favor y en contra y actualizaciones publicadas. Estas estadísticas excluyen los datos privados.
 
 ## Gestionar un nodo
 

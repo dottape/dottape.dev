@@ -48,15 +48,15 @@ We keep hourly counts for 32 days, daily counts for 13 months and up to 52 compl
 
 ## If you participate
 
-You can read every RFC without signing in. We host the [Openheard board](https://community.dottape.dev/) for public feedback.
+You can read every RFC without signing in. We host the [Openheard board](https://community.dottape.dev/) for public feedback. The embedded discussion connects to community.dottape.dev and can use your community session. Your local draft stays on your device unless you paste it into a comment and publish it.
 
 **Accounts.** To provide the service you request, we process your alias, identifier, login method, session and verification information. Email access requires an address to deliver a code via Cloudflare. GitHub may provide a username, image, email, identifier and authorization credentials. We encrypt stored OAuth tokens. Linking your GitHub account is optional. Your email address stays private.
 
 **Community profile.** Sign in with a DotTape email code to post. Openheard uses your account identifier, name and email to maintain your profile. The board and node applications have separate sessions and permissions.
 
-**Public contributions.** Your display name, posts, comments, publication dates and any files you attach to public contributions are visible to everyone. Sign in to upvote a proposal. We record upvotes and display totals. Openheard can also show your name and avatar among recent voters. Openheard does not copy posts to GitHub. Keep contracts, personal details and unreleased music private.
+**Public contributions.** Your display name, posts, comments, publication dates and any files you attach to public contributions are visible to everyone. Sign in to vote. We record the direction of your vote and display separate totals. Openheard can show your name and avatar among recent upvoters. The public board does not list downvoters. Openheard does not copy posts to GitHub. Keep contracts, personal details and unreleased music private.
 
-For the community, [Open Analytics](/open-analytics/) publishes only aggregate counts of boards, statuses, RFC posts, public comments, upvotes and published updates. These statistics exclude private data.
+For the community, [Open Analytics](/open-analytics/) publishes only aggregate counts of boards, statuses, RFC posts, public comments, upvotes and downvotes and published updates. These statistics exclude private data.
 
 ## Operating a node
 

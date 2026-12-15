@@ -58,7 +58,7 @@ La musique, les illustrations, les interprétations et les notes de pochette ont
 
 ## Examen de la v0.2
 
-Chaque RFC a sa discussion publique sur [Openheard](https://community.dottape.dev/). Décrivez la modification souhaitée et la manière de la tester. Un vote positif indique un intérêt. Seule une décision documentée peut modifier la spécification.
+Chaque RFC a sa discussion publique sur [Openheard](https://community.dottape.dev/). Décrivez la modification souhaitée et la manière de la tester. Vous pouvez voter pour ou contre une proposition, modifier votre vote ou le retirer. Seule une décision documentée peut modifier la spécification.
 
 Avant d’adopter une règle, consigner le cas, la recommandation, les objections et le résultat d’un test indépendant. Pour la [succession du registre](/rfc/0011/), désigner les dépositaires à l’avance et simuler une transmission contestée. Pour le [retrait privé](/rfc/0010/), signaler les répliques en attente sans publier les coordonnées des destinataires. Un commentaire ou un vote seul ne modifie pas une édition signée.
 

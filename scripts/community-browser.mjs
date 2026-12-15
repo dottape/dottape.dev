@@ -39,6 +39,16 @@ try {
       assert.equal(await reader.locator('#local-reply form').count(), 0);
       assert.equal(await reader.locator('#discussion a[href="/' + prefix + 'community/"]').count(), 1);
       const target = 'https://community.dottape.dev/p/' + Number(id);
+      const frame = reader.locator('#discussion iframe');
+      assert.equal(await frame.count(), javaScriptEnabled ? 1 : 0);
+      if (javaScriptEnabled) {
+        const url = new URL(await frame.getAttribute('src'));
+        assert.equal(url.origin + url.pathname,'https://community.dottape.dev/widget');
+        assert.equal(url.searchParams.get('post'),String(Number(id)));
+        assert.equal(url.searchParams.get('lang'),prefix.slice(0,-1) || 'en');
+        assert.equal(await frame.getAttribute('referrerpolicy'),'no-referrer');
+        assert.ok(await frame.getAttribute('title'));
+      }
       await reader.locator('#local-reply textarea').first().fill(sample);
       if (javaScriptEnabled) {
         await reader.click('#copy-reply');

@@ -9,7 +9,7 @@ Una cinta contiene diez temas. La licencia de la base del séptimo tema solo per
 [La propuesta](/rfc/0006/) es bloquear ambas descargas, comprobar por separado los permisos de escucha en línea y permitir que quien preparó la cinta publique una nueva edición sin ese tema.
 
 - **[Comenta la RFC 0006 en Openheard](https://community.dottape.dev/p/6)**. Para publicar, introduce el código que DotTape te envía por correo.
-- [Explora los debates](https://community.dottape.dev/). Un voto positivo indica interés. Solo una decisión documentada puede cambiar la especificación.
+- [Explora los debates](https://community.dottape.dev/). Puedes votar a favor o en contra de una propuesta, cambiar el voto o retirarlo. Solo una decisión documentada puede cambiar la especificación.
 - **Sin cuenta** puedes leer todas las propuestas y preparar una respuesta en tu dispositivo.
 
 ![Una cinta entre dos bocadillos. Uno contiene una onda de sonido y el otro una marca de verificación.](figures/community.svg "Fig. 21 · Una cinta, dos voces")
@@ -31,7 +31,7 @@ Descubre cómo queremos reconocer las primeras contribuciones en la [propuesta F
 Prepara tu respuesta al final de la RFC. Cuenta qué probaste, qué esperabas y qué cambiarías. El texto copiado se queda en tu dispositivo. **No se envía nada automáticamente.**
 
 - **¿Has recibido una invitación?** Pega la respuesta en la conversación original. Indica si quien te invitó puede compartir un resumen anónimo.
-- **¿Quieres participar en público?** Sigue el enlace a Openheard al final de la RFC y pega tu respuesta. Cada propuesta tiene un único hilo para los cuatro idiomas.
+- **¿Quieres participar en público?** Pega tu respuesta en el debate al final de la RFC y elige Publicar comentario. También puedes abrir el foro completo. Cada propuesta tiene un único hilo para los cuatro idiomas.
 
 Usa un caso ficticio. Omite contratos, música inédita, mensajes privados y datos personales. Puedes escribir en español, inglés, italiano o francés.
 

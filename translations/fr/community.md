@@ -9,7 +9,7 @@ Une cassette contient dix morceaux. La licence du beat de la septième piste aut
 [La proposition](/rfc/0006/) consiste à bloquer les deux téléchargements, à vérifier séparément les droits de diffusion et à permettre la publication d’une nouvelle édition sans ce morceau.
 
 - **[Discuter de la RFC 0006 sur Openheard](https://community.dottape.dev/p/6)**. Pour publier, saisissez le code que DotTape vous envoie par e-mail.
-- [Parcourir les discussions](https://community.dottape.dev/). Un vote positif indique un intérêt. Seule une décision documentée peut modifier la spécification.
+- [Parcourir les discussions](https://community.dottape.dev/). Vous pouvez voter pour ou contre une proposition, modifier votre vote ou le retirer. Seule une décision documentée peut modifier la spécification.
 - **Sans compte**, vous pouvez lire toutes les propositions et préparer une réponse sur votre appareil.
 
 ![Une cassette entre deux bulles. L’une contient une forme d’onde, l’autre une coche.](figures/community.svg "Fig. 21 · Une cassette, deux voix")
@@ -31,7 +31,7 @@ Découvrez comment nous envisageons de reconnaître les premières contributions
 Préparez votre réponse au bas de la RFC. Décrivez votre essai, le résultat attendu et un changement souhaité. Le texte copié reste sur votre appareil. **Rien n’est envoyé automatiquement.**
 
 - **Vous avez reçu une invitation ?** Collez la réponse dans la conversation d’origine. Précisez si la personne qui vous a invité peut partager un résumé anonyme.
-- **Vous souhaitez contribuer publiquement ?** Suivez le lien Openheard en fin de RFC et collez votre réponse. Chaque proposition a un seul fil pour les quatre langues.
+- **Vous souhaitez contribuer publiquement ?** Collez votre réponse dans la discussion en fin de RFC et choisissez Publier le commentaire. Vous pouvez aussi ouvrir le forum complet. Chaque proposition a un seul fil pour les quatre langues.
 
 Utilisez un cas fictif. Omettez contrats, musique inédite, messages privés et données personnelles. Écrivez en français, anglais, italien ou espagnol.
 

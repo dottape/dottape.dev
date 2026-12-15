@@ -1,7 +1,7 @@
 // Fixed keys only. Never copy a board title, author, message or provider error to an export.
 const boards = ['rfc','ideas','support','showcase','developers'];
 const statuses = ['open','review','planned','progress','done','closed'];
-const counts = ['posts','comments','votes'];
+const counts = ['posts','comments','votes','downvotes'];
 const property = 'community', source = 'openheard';
 const endpoint = 'https://community.dottape.dev/api/dottape/analytics';
 

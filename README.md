@@ -36,7 +36,7 @@ flowchart LR
 | [Network](https://network.dottape.dev/) | Check which replicas can serve each edition. Both pilot nodes use Cloudflare. |
 | [Register a node](https://dottape.dev/nodes/) | Start with the [empty template](https://github.com/dottape/node-cloudflare#apply-to-the-dottape-registry). [Private review](scripts/federation/admission-proposal.md) is separate from permission to publish each replica. |
 | [Open Analytics Live](https://stats.dottape.dev/) | Compare [plays by player](https://stats.dottape.dev/#players) and [downloads by node](https://stats.dottape.dev/#nodes) over six periods. |
-| [Community](https://dottape.dev/community/) | Read proposals, post feedback and upvote ideas on [Openheard](https://community.dottape.dev/). |
+| [Community](https://dottape.dev/community/) | Read proposals, post feedback and vote on ideas on [Openheard](https://community.dottape.dev/). |
 
 Only public demos qualify for [analytics](docs/open-analytics.md). A complete eligible download counts from the first delivery. With consent, Unstream Web can report qualifying plays of an exact public copy, including one opened locally. Private files and Studio or Playground previews are excluded. [Privacy notice](docs/privacy.md) · [Operator guide](scripts/federation/production.md)
 

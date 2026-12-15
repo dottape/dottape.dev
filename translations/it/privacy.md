@@ -48,15 +48,15 @@ Conserviamo i conteggi orari per 32 giorni, quelli giornalieri per 13 mesi e que
 
 ## Se scegli di partecipare
 
-Puoi leggere tutte le RFC senza accedere. Ospitiamo la [bacheca Openheard](https://community.dottape.dev/) per i contributi pubblici.
+Puoi leggere tutte le RFC senza accedere. Ospitiamo la [bacheca Openheard](https://community.dottape.dev/) per i contributi pubblici. La discussione incorporata si collega a community.dottape.dev e può usare la tua sessione della community. La bozza locale resta sul dispositivo finché non la incolli in un commento e la pubblichi.
 
 **Account.** Per fornirti il servizio richiesto trattiamo alias, identificativo, accesso scelto, sessione e dati di verifica. L’accesso via email richiede un indirizzo per ricevere il codice tramite Cloudflare. GitHub può fornire nome utente, immagine, email, identificativo e credenziali di autorizzazione. Conserviamo i token OAuth in forma cifrata. Il collegamento dell’account GitHub è facoltativo. Il tuo indirizzo email resta privato.
 
 **Profilo della community.** Per pubblicare, accedi con il codice DotTape inviato per email. Openheard usa identificativo, nome e indirizzo email per gestire il profilo. La bacheca e le candidature dei nodi hanno sessioni e permessi separati.
 
-**Contributi pubblici.** Chiunque può vedere il nome visualizzato, gli interventi, i commenti, le date di pubblicazione e i file che alleghi ai contributi pubblici. Per votare devi accedere. Registriamo i voti positivi e mostriamo i totali. Openheard può mostrare il tuo nome e il tuo avatar tra quelli di chi ha votato di recente. Openheard non copia i contributi su GitHub. Evita contratti, dati personali e musica inedita.
+**Contributi pubblici.** Chiunque può vedere il nome visualizzato, gli interventi, i commenti, le date di pubblicazione e i file che alleghi ai contributi pubblici. Per votare devi accedere. Registriamo il voto e mostriamo separatamente i totali favorevoli e contrari. Openheard può mostrare il tuo nome e il tuo avatar tra i voti favorevoli recenti. La bacheca pubblica non elenca chi ha votato contro. Openheard non copia i contributi su GitHub. Evita contratti, dati personali e musica inedita.
 
-Per la community, [Open Analytics](/open-analytics/) pubblica solo conteggi aggregati di bacheche, stati, interventi sulle RFC, commenti pubblici, voti positivi e aggiornamenti pubblicati. Queste statistiche escludono i dati privati.
+Per la community, [Open Analytics](/open-analytics/) pubblica solo conteggi aggregati di bacheche, stati, interventi sulle RFC, commenti pubblici, voti favorevoli e contrari e aggiornamenti pubblicati. Queste statistiche escludono i dati privati.
 
 ## Gestire un nodo
 
