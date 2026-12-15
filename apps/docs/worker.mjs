@@ -10,6 +10,7 @@ import { reportLines } from './finance/display.mjs';
 import { pullDiscussion } from './community/import.mjs';
 import { community } from './community/index.mjs';
 import { analyticsResponse } from './analytics.mjs';
+import { metaEvent } from './meta-events.mjs';
 import { demos } from './registry/pins.mjs';
 import { catalog } from './registry/catalog.mjs';
 import { refreshRegistry } from './registry/monitor.mjs';
@@ -90,6 +91,7 @@ export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
     if (url.pathname.startsWith('/api/analytics/v1/')) return observatory(request, env, ctx);
+    if (url.pathname === '/api/analytics/meta') return metaEvent(request, env);
     if (url.pathname === '/api/registry/v1/applications') return applications(request, env);
     if (url.pathname === '/api/registry/v1/catalog') return catalog(request, env.REGISTRY);
     if (url.pathname.startsWith('/api/community/')) return community(request, env);

@@ -18,6 +18,14 @@ Questa informativa riguarda il sito e la [community di DotTape](/community/). Ch
 - **File e lettore.** Il controllo del file avviene sul dispositivo. Quando si carica il lettore incorporato, il browser contatta unstream.app e gli comunica dati di connessione. Solo se scegli di aprire il tuo file nel lettore, il browser gli passa una copia completa, inclusi i metadati interni, senza nome del file o data di modifica. Il file non viene allegato alle discussioni.
 - **Bozze.** Puoi copiare il testo negli appunti del dispositivo. Se lo incolli in un altro servizio, si applicano anche le regole di quel servizio.
 
+## Misurazione facoltativa delle inserzioni Meta
+
+**La misurazione è disattivata per impostazione predefinita.** Sulla pagina della campagna puoi accettarla o rifiutarla. In entrambi i casi puoi usare tutte le funzioni della pagina. Il cookie `dottape.meta` ricorda la scelta per 180 giorni solo su dottape.dev. Puoi cambiarla in qualsiasi momento nelle [preferenze pubblicitarie in fondo alla pagina della campagna](/ph/#ad-settings). Se revochi il consenso, gli invii futuri si interrompono.
+
+Con il tuo consenso, DotTape comunica a Meta Platforms Ireland le visite a quella pagina e i clic sui suoi link a Studio e Product Hunt per misurare l’efficacia delle inserzioni. Il browser richiede l’immagine del Pixel di Meta senza caricare script di Meta. Il nostro server invia lo stesso evento tramite l’API Conversions. Un identificativo casuale permette a Meta di riconoscere i due invii dello stesso evento.
+
+Meta riceve il tipo e l’ora dell’evento, il percorso della pagina della campagna, l’identificativo dell’evento, l’indirizzo IP e lo user agent del browser. Escludiamo i parametri di ricerca dell’URL, l’audio e i dati inseriti nel modulo per riservare il nome utente. A seconda delle impostazioni del browser, Meta può anche ricevere e usare i propri cookie. Consulta l’[informativa sulla privacy di Meta](https://www.facebook.com/privacy/policy/).
+
 ## Misurazioni dell’ecosistema
 
 L’[osservatorio](/open-analytics/) legge i rapporti pubblici dei nodi e dei fornitori e, quando autorizzato, le statistiche aggregate di GitHub e Cloudflare. I fornitori trattano le richieste secondo le proprie informative sulla privacy. Per queste misurazioni DotTape non aggiunge cookie di tracciamento, identificatori dei visitatori o impronte del browser. Non ricostruisce le sessioni né collega le visite tra siti.

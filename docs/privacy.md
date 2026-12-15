@@ -18,6 +18,14 @@ This notice covers the website and [DotTape community](/community/). Operators o
 - **Files and player.** File inspection runs on your device. Loading the embedded Unstream player connects your browser to unstream.app and shares connection information. Only when you choose to open your file in that player does the browser pass it a complete copy, including embedded metadata, without its filename or modification date. The file stays out of discussions.
 - **Drafts.** You can copy text to your device clipboard. If you paste it into another service, that service’s rules also apply.
 
+## Optional measurement of Meta ads
+
+**Measurement is off by default.** On the campaign page you can accept or decline it. Either way, the page works in full. A cookie named `dottape.meta` remembers your choice for 180 days on dottape.dev only. You can change your choice at any time in [ad preferences at the bottom of the campaign page](/ph/#ad-settings). Withdrawing consent stops future reports.
+
+With your consent, DotTape reports visits to that page and clicks there on links to Studio and Product Hunt to Meta Platforms Ireland to measure ad performance. Your browser sends a Meta Pixel image request without loading a Meta script. Our server sends the same event via the Conversions API. A random ID lets Meta match the two reports of each event.
+
+Meta receives the event type and time, campaign page path, event ID, IP address and browser user agent. We exclude URL query strings, audio and claim form entries. Depending on your browser settings, Meta may also receive and use its own cookies. See [Meta’s privacy policy](https://www.facebook.com/privacy/policy/).
+
 ## Ecosystem measurements
 
 The [observatory](/open-analytics/) reads public node and provider reports and, where authorized, aggregate statistics from GitHub and Cloudflare. Providers process requests under their own privacy policies. DotTape adds no tracking cookies, visitor identifiers or browser fingerprints for these measurements and does not reconstruct sessions or link visits across sites.

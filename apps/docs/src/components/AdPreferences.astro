@@ -1,0 +1,125 @@
+---
+import { language, localPath } from '../i18n/languages';
+
+const lang = language(Astro.url.pathname);
+const t = {
+  en: {
+    title: 'Ad preferences', yes: 'Allow', no: 'Decline', privacy: 'Privacy',
+    text: 'May we use Meta cookies and share this visit and clicks to Studio and Product Hunt with Meta to measure ads? The page works either way.',
+    on: 'Measurement on', off: 'Measurement off', blocked: 'Could not save your choice. Measurement is off.'
+  },
+  it: {
+    title: 'Preferenze pubblicitarie', yes: 'Accetta', no: 'Rifiuta', privacy: 'Privacy',
+    text: 'Possiamo usare i cookie di Meta e condividere con Meta la visita e i clic verso Studio e Product Hunt per misurare le inserzioni? La pagina funziona anche se rifiuti.',
+    on: 'Misurazione attiva', off: 'Misurazione disattivata', blocked: 'Scelta non salvata. Misurazione disattivata.'
+  },
+  fr: {
+    title: 'Préférences publicitaires', yes: 'Accepter', no: 'Refuser', privacy: 'Confidentialité',
+    text: 'Pouvons-nous utiliser les cookies de Meta et partager avec Meta cette visite et les clics vers Studio et Product Hunt pour mesurer les publicités ? La page fonctionne aussi en cas de refus.',
+    on: 'Mesure activée', off: 'Mesure désactivée', blocked: 'Choix non enregistré. Mesure désactivée.'
+  },
+  es: {
+    title: 'Preferencias publicitarias', yes: 'Aceptar', no: 'Rechazar', privacy: 'Privacidad',
+    text: '¿Podemos utilizar cookies de Meta y compartir con Meta esta visita y los clics hacia Studio y Product Hunt para medir los anuncios? La página funciona aunque rechaces.',
+    on: 'Medición activada', off: 'Medición desactivada', blocked: 'No se guardó tu elección. Medición desactivada.'
+  },
+}[lang];
+---
+<aside id="ad-settings" aria-label={t.title} hidden data-on={t.on} data-off={t.off} data-blocked={t.blocked}>
+  <button type="button" aria-expanded="false" aria-controls="ad-options">{t.title}</button>
+  <span role="status"></span>
+  <div id="ad-options" hidden>
+    <p>{t.text} <a href={localPath('/privacy/',lang)}>{t.privacy}</a></p>
+    <button type="button" value="no">{t.no}</button>
+    <button type="button" value="yes">{t.yes}</button>
+  </div>
+</aside>
+<script>
+  const panel = document.querySelector<HTMLElement>('#ad-settings')!;
+  const footerPosition = panel.nextElementSibling!;
+  const toggle = panel.querySelector('button')!;
+  const options = panel.querySelector<HTMLElement>('#ad-options')!;
+  const status = panel.querySelector('span')!;
+  function expand(open: boolean) {
+    toggle.setAttribute('aria-expanded', String(open));
+    options.hidden = !open;
+    const prompt = open && !choice() && location.hash !== '#ad-settings';
+    panel.classList.toggle('prompt', prompt);
+    const anchor = prompt ? document.querySelector('main')! : footerPosition;
+    if (panel.nextElementSibling !== anchor) anchor.before(panel);
+  }
+  function choice() {
+    try {
+      const cookies = document.cookie.split(';').map(c => c.trim()).filter(c => c.startsWith('dottape.meta='));
+      if (cookies.length === 1 && cookies[0] === 'dottape.meta=v1-yes') return 'yes';
+      if (cookies.length === 1 && cookies[0] === 'dottape.meta=v1-no') return 'no';
+    } catch { /* Cookies disabled. */ }
+    return '';
+  }
+
+  let blocked = false;
+  let counted = false;
+  function report(event: 'PageView' | 'StudioClick' | 'ProductHuntClick') {
+    if (blocked || choice() !== 'yes' || !crypto.randomUUID) return;
+    if (event === 'PageView') {
+      if (counted) return;
+      counted = true;
+    }
+    const id = crypto.randomUUID();
+    const path = location.pathname;
+    // The image Pixel keeps third-party scripts away from the account form and player.
+    const pixel = new Image(1,1);
+    pixel.referrerPolicy = 'no-referrer';
+    pixel.src = 'https://www.facebook.com/tr/?' + new URLSearchParams({
+      id: '1465042739047922', ev: event, eid: id, dl: location.origin + path, ts: String(Date.now())
+    });
+    void fetch('/api/analytics/meta', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      referrerPolicy: 'origin', keepalive: true, body: JSON.stringify({ path, event, id })
+    }).catch(() => { /* Measurement must not interrupt navigation. */ });
+  }
+  function render() {
+    const saved = choice();
+    status.textContent = blocked ? panel.dataset.blocked! :
+      saved === 'yes' ? panel.dataset.on! : saved === 'no' ? panel.dataset.off! : '';
+    expand(!saved || location.hash === '#ad-settings');
+  }
+  if (location.origin === 'https://dottape.dev' && /^\/(?:(it|fr|es)\/)?ph\/$/.test(location.pathname)) {
+    panel.hidden = false;
+    render();
+    toggle.addEventListener('click', () => expand(!!options.hidden));
+    options.querySelectorAll('button').forEach(button => button.addEventListener('click', () => {
+      const value = button.value;
+      try {
+        document.cookie = 'dottape.meta=v1-' + value + '; Path=/; Max-Age=15552000; SameSite=Lax; Secure';
+      } catch { /* Check whether the preference was actually saved below. */ }
+      blocked = choice() !== value;
+      render();
+      expand(blocked);
+      toggle.focus({preventScroll:true});
+      if (!blocked && value === 'yes') report('PageView');
+    }));
+    window.addEventListener('pageshow', render);
+    window.addEventListener('hashchange', () => { if (location.hash === '#ad-settings') expand(true); });
+    document.addEventListener('click', e => {
+      if (!e.isTrusted || e.defaultPrevented || !(e.target instanceof Element)) return;
+      const link = e.target.closest('a');
+      if (link?.origin === 'https://studio.dottape.dev') report('StudioClick');
+      if (link?.classList.contains('product-hunt') && link.origin === 'https://www.producthunt.com') report('ProductHuntClick');
+    });
+    report('PageView');
+  }
+</script>
+<style>
+  #ad-settings { padding: .8rem 0; font: .9rem/1.45 var(--sans); color: var(--ink); background: var(--paper); }
+  #ad-settings.prompt { margin: 0 0 1.2rem; padding: 1rem; border: 1px solid var(--ink); }
+  #ad-settings [hidden] { display: none; }
+  button, a { color: inherit; text-underline-offset: .2em; }
+  button { background: transparent; padding: .55rem .9rem; font: 600 .85rem var(--sans); cursor: pointer; border: 1px solid currentColor; min-height: 44px; }
+  button[aria-controls] { padding-inline: 0; border: 0; text-decoration: underline; }
+  span { margin-inline-start: .7rem; }
+  #ad-options { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; }
+  p { flex: 1 1 32rem; margin: 0; }
+  button[value] { min-width: 7rem; }
+  button[value]:is(:focus-visible,:hover) { color: var(--paper); background: var(--ink); }
+</style>

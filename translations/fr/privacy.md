@@ -18,6 +18,14 @@ Cette notice concerne le site et la [communauté DotTape](/community/). Les resp
 - **Fichiers et lecteur.** La vérification se fait sur votre appareil. Au chargement du lecteur intégré Unstream, le navigateur contacte unstream.app et lui communique des données de connexion. Si vous choisissez d’y ouvrir un fichier, le navigateur transmet au lecteur une copie intégrale, métadonnées incluses, sans nom de fichier ni date de modification. Le fichier reste en dehors des discussions.
 - **Brouillons.** Vous pouvez copier le texte dans le presse-papiers de votre appareil. Si vous le collez dans un autre service, ses règles s’appliquent également.
 
+## Mesure facultative des publicités Meta
+
+**La mesure est désactivée par défaut.** Sur la page de la campagne, vous pouvez l’accepter ou la refuser. Toutes les fonctions de la page restent disponibles dans les deux cas. Le cookie `dottape.meta` mémorise votre choix pendant 180 jours sur dottape.dev uniquement. Vous pouvez le modifier à tout moment dans les [préférences publicitaires au bas de la page de la campagne](/ph/#ad-settings). Le retrait du consentement interrompt les envois futurs.
+
+Avec votre accord, DotTape transmet à Meta Platforms Ireland les visites de cette page et les clics sur ses liens vers Studio et Product Hunt pour mesurer l’efficacité des publicités. Votre navigateur demande l’image du Pixel Meta sans charger de script Meta. Notre serveur transmet le même événement via l’API Conversions. Un identifiant aléatoire permet à Meta de rapprocher les deux envois pour chaque événement.
+
+Meta reçoit le type et l’heure de l’événement, le chemin de la page de la campagne, l’identifiant de l’événement, l’adresse IP et la chaîne « User-Agent » du navigateur. Nous excluons les paramètres de requête de l’URL, les fichiers audio et les données du formulaire de réservation du nom d’utilisateur. Selon les réglages de votre navigateur, Meta peut aussi recevoir et utiliser ses propres cookies. Consultez la [politique de confidentialité de Meta](https://www.facebook.com/privacy/policy/).
+
 ## Mesures de l’écosystème
 
 L’[observatoire](/open-analytics/) consulte les rapports publics des nœuds et des fournisseurs et, sur autorisation, les statistiques agrégées de GitHub et Cloudflare. Les fournisseurs traitent les requêtes selon leurs propres politiques de confidentialité. Pour ces mesures, DotTape n’ajoute aucun cookie de suivi, identifiant de visiteur ou empreinte du navigateur. DotTape ne reconstitue pas les sessions et ne relie pas les visites entre sites.
