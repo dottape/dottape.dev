@@ -26,6 +26,17 @@ Test 16-bit mono and stereo FLAC at 44.1 and 48 kHz first. For Opus, start with 
 
 Measure audible duration before device resampling. For FLAC, check decoded frame counts against the stream metadata. For Opus, account for pre-skip, the initial granule position and end trimming on the 48 kHz timeline. A seek needs decoder pre-roll without replaying that material to the listener. Apply the edition’s timing rule to the resulting duration. Keep codec padding separate from authored silence.
 
+```mermaid
+%% Fig. 26 · Measuring the music before resampling
+%% Count decoded frames for FLAC. For Opus, account for the start and end trims at 48 kHz. Apply the same timing rule to the audible duration in either case.
+flowchart TD
+  flac["FLAC"] --> b["Count frames"]
+  a["Ogg Opus"] --> c["Trim at 48 kHz"]
+  b --> focus["Audible duration"]
+  c --> focus
+  focus --> e["Timing rule"]
+```
+
 In v0.1 the signed manifest commits to exact asset hashes. Transcoding changes the digest and invalidates the old signatures for the changed file. A future design could sign the editorial sequence once and have an authorized publisher separately sign a mapping from its digest to each representation, its recording IDs, durations and exact file hashes. Verify both bindings. A matching title, duration or edition ID alone cannot establish equivalence. Keep a remaster distinct from a new encoding. Resolve signing authority and revocation before using such mappings for certified copies.
 
 ## Reader architecture to evaluate

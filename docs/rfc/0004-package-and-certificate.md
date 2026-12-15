@@ -79,6 +79,17 @@ The complete token reference is the tuple `(chainId, contract, tokenId)`. Use un
 
 Example copy 17 has the illustrative token ID `"17001"`. Its serial is 17 of a maximum of 100. The cap says nothing about the number already issued. The fixture’s null contract makes it deliberately ineligible as a live certificate. The edition digest and copy number together identify the intended certified copy independently of its storage locations.
 
+```mermaid
+%% Fig. 25 · One edition, two serial numbers
+%% Copies 17 and 18 share the same music and edition digest. Each has a separate token. The limit of 100 does not count how many have been issued.
+flowchart TD
+  focus["Harbour Lights"] --> a["Edition digest"]
+  a --> b["Copy 17"]
+  a --> c["Copy 18"]
+  b --> d["Token 17001"]
+  c --> e["Another token"]
+```
+
 ## 4. Publish minimal metadata
 
 Expose the ERC-721 metadata extension. The proposed `tokenURI` points to public JSON through a content-addressed locator or a resolver with independent mirrors. Verify its canonical digest against the immutable copy record. The locator can be replaced without changing what the reader accepts. Keep another copy of the metadata with the federation.

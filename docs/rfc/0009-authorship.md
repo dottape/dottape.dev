@@ -8,6 +8,16 @@ Give parties, works, recordings and contributions distinct IDs. Link each contri
 
 Mira signs once for `c1` and `c2`. Sol signs for `c3`. Each signs the UTF-8 prefix `DotTape/authorship/v0.2\n` ending in LF followed by the raw SHA-256 of UTF-8 JCS(`{editionDigest, partyId, contributionIds}`) with Ed25519. Sort unique ASCII contribution IDs in ascending order. Verify the [edition](/rfc/0007/), signer’s key binding and ownership of each listed role. Reject duplicate or foreign references. A missing signature leaves authorship incomplete. An invalid signature fails verification. Only complete coverage by all authors earns a complete authorship label.
 
+```mermaid
+%% Fig. 30 · Three contributions, two signatures
+%% Mira signs for c1 and c2 together. Sol signs for c3. Together their signatures cover these three contributions.
+flowchart TD
+  a["Mira"] --> c["c1 + c2"]
+  b["Sol"] --> d["c3"]
+  c --> focus["2 signatures"]
+  d --> focus
+```
+
 ## Can this edition be downloaded?
 
 Build the inventory independently of grants. For each requested action, territory, time and encoding, check every applicable master, work, performance, beat, sample, image and text under [RFC 0006](/rfc/0006/). Keep contracts and evidence private. A missing or contradictory permission puts the use on hold. A streaming-only beat blocks both complete downloads. Check streaming separately. A verified signature alone grants no permission.

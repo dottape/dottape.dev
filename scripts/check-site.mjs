@@ -133,6 +133,8 @@ for (const lang of ['en', 'it', 'fr', 'es']) {
     const route = '/' + file.slice(0, -10);
     if (slug === 'community') assert.ok(page.includes(vote) && page.includes(comment), file);
     if (/^rfc\/\d{4}$/.test(slug)) {
+      const intro = page.slice(page.indexOf('id="discussion"'), page.indexOf('id="thread"'));
+      assert.ok(intro.includes('id="discussion-title"') && intro.includes('<svg'), file + ' public discussion panel');
       for (const token of ['id="discussion"', 'id="local-reply"', `data-rfc="${slug.slice(4)}"`]) {
         assert.ok(page.includes(token), file + ' ' + token);
       }
@@ -226,7 +228,8 @@ for (const lang of ['en', 'it', 'fr', 'es']) {
     13: 'rfc/0002', 14: 'governance', 15: 'rfc/0003', 16: 'rfc/0013',
     17: 'rfc/0014', 18: 'rfc/0015', 19: 'rfc/0016', 20: 'roadmap', 21: 'community',
   };
-  for (let figure = 2; figure <= 21; figure++) {
+  for (let rfc = 1; rfc <= 18; rfc++) owners[21 + rfc] = 'rfc/' + String(rfc).padStart(4, '0');
+  for (let figure = 2; figure <= 39; figure++) {
     const filename = 'fig-' + String(figure).padStart(2, '0') + (prefix ? '-' + lang : '') + '.svg';
     assert.ok(existsSync(join(dist, 'drawings', filename)), filename);
     if (figure >= 10 && figure <= 12) assert.ok(home.includes('/drawings/' + filename), filename);

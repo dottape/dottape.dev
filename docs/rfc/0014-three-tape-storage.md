@@ -10,6 +10,16 @@ Use slots 1 and 2 for personal picks. Reserve slot 3 for a suggested edition wit
 
 One slot holds one exact archive. FLAC and Opus take two places if shared together. A partial download reserves its slot but cannot earn storage credit. Count overlapping availability of the same archive only once per account across devices. A backup creates no new certified copy.
 
+```mermaid
+%% Fig. 35 · One edition takes two slots
+%% Sharing both versions of one edition occupies the two personal slots. The third is reserved for a suggestion.
+flowchart TD
+  a["One edition"] --> b["1 · FLAC"]
+  a --> c["2 · Opus"]
+  b --> focus["2 of 3 occupied"]
+  c --> focus
+```
+
 ## What fits?
 
 Three archives the size of the [Tidal Hours experiment](/spec/v0.2/) would need about **327 MB in Opus** or **509 MB in FLAC**, excluding working space. The experiment is a size reference only. Its simulated permissions exclude public distribution.

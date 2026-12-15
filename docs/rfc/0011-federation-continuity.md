@@ -18,6 +18,17 @@ A [certificate migration](/rfc/0004/) must bind the old and new records to one s
 
 If a backup reports the same sale after a failure, reconcile the unique sale ID against the original [sales node agreement](/rfc/0002/). On €10 net at 5%, allocate €0.50 once. A €4 net refund reduces the fee to €0.30. Record only the €0.20 adjustment once per refund ID and update each share. Never bill again for a download. Disputed amounts remain pending review.
 
+```mermaid
+%% Fig. 32 · One fee after a failover
+%% Two reports with the same sale ID incur one €0.50 fee. A €4 refund reduces it by €0.20 to €0.30.
+flowchart TD
+  a["Sales node"] --> focus["Same sale ID"]
+  b["Backup"] --> focus
+  focus --> c["One fee €0.50"]
+  c --> d["Refund €4"]
+  d --> e["Final fee €0.30"]
+```
+
 **Recommended decision.** Publish a signed succession rule and test restoration before admitting a registry to the federation. A surviving server cannot appoint itself custodian.
 
 [Discuss the six proposals on GitHub](https://github.com/dottape/dottape.dev/issues/1).

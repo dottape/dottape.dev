@@ -8,6 +8,16 @@ A curator has permission to stream ten songs. The beat in song seven cannot be d
 
 **Keep the sequence intact.** Offer the stream only if every relevant permission covers that service, audience, territory and time. Withhold the entire download, including the smaller Opus version. Removing song seven creates a new edition. A private draft can record missing evidence without claiming permission to share the music.
 
+```mermaid
+%% Fig. 27 · Track seven changes the offer
+%% The streaming-only beat blocks both complete downloads. Streaming the ten tracks still requires permission for every track and the intended use.
+flowchart TD
+  focus["Track 7"] --> a["Full download"]
+  focus --> b["Streaming"]
+  a --> c["No download"]
+  b --> d["Check all ten"]
+```
+
 ## What travels with a track
 
 One entry points to a finished recording. That recording can use several works. For a medley, identify each composition and its lyrics separately, then the producer of the master, performers, beats and samples. A cover needs a new recording record and still refers to the underlying work. Separate studio stems are optional and need their own permissions if distributed.

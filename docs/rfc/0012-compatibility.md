@@ -20,6 +20,17 @@ Optional loudness measurements must name their method, units and scope. They nev
 
 A player lacking synchronized lyrics can still play *Harbour Lights* if lyrics are optional and their integrity checks pass. A changed lyrics file with a mismatched digest makes the package invalid. If the feature is required, the same player reports unsupported.
 
+```mermaid
+%% Fig. 33 · A player without synchronized lyrics
+%% If synchronized lyrics are optional, a matching hash lets the player play the audio without lyrics. A mismatch invalidates the package.
+flowchart TD
+  a["Optional lyrics"] --> focus["Check hash"]
+  focus --> c["Match"]
+  focus --> d["Mismatch"]
+  c --> e["Play"]
+  d --> f["Invalid"]
+```
+
 **Recommended decision.** Admit an optional extension only after two readers demonstrate identical core playback with and without support for that feature.
 
 [Discuss the six proposals on GitHub](https://github.com/dottape/dottape.dev/issues/1).

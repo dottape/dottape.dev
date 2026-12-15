@@ -17,4 +17,14 @@ A peer is an app whose user volunteers [up to three storage slots](/rfc/0014/). 
 
 Disconnect both peers. An edition advertised as federated must still be retrievable from either authorized node independently. Repeat with one node offline. A peer can leave at any moment. Peer count never satisfies the [independence requirement](/rfc/0011/).
 
+```mermaid
+%% Fig. 34 · Can either node finish alone?
+%% Disconnect all peers. Test each node on its own and check that each can deliver the whole archive.
+flowchart TD
+  a["No peers"] --> b["A alone"]
+  a --> c["B alone"]
+  b --> focus["Full archive"]
+  c --> focus
+```
+
 **Community question.** Should apps always try peers first? We recommend offering a choice before any peer contact and keeping node-only downloads available without a surcharge. The [desktop trial](/roadmap/) should measure completion time and fallback traffic.

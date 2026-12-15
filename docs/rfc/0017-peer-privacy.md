@@ -19,6 +19,17 @@ Offer a choice for each eligible archive before discovery. Direct peer-to-peer c
 
 For example, Ana chooses relay only for a public Opus download. Reject direct connections if the relay goes offline. Reject a request for the FLAC version unless that archive has its own [verified descriptor](/rfc/0016/), permission and consent.
 
+```mermaid
+%% Fig. 38 · When Ana’s relay goes offline
+%% Ana allows only a relay for Opus. A working relay carries the transfer. An outage pauses it without a direct connection.
+flowchart TD
+  a["Opus"] --> b["Relay only"]
+  b --> c["Online"]
+  b --> d["Offline"]
+  c --> e["Via relay"]
+  d --> focus["Pause"]
+```
+
 For browser trials, review [WebRTC address handling](https://www.rfc-editor.org/rfc/rfc8828.html) before choosing a transport.
 
 ## Withdrawal and expiry

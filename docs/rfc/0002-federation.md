@@ -76,6 +76,16 @@ Keep a private, unique sale ID and the agreed split. Count a sale once even if t
 
 An edition whose permissions prohibit replication can still exist as a standalone tape. Registration cannot create rights the publisher lacks.
 
+```mermaid
+%% Fig. 23 · Can each node serve the whole edition?
+%% Test each node with the other offline. If either path lacks a required asset, publication stays pending.
+flowchart TD
+  focus["Test both nodes alone"] --> a["Both intact"]
+  focus --> b["Missing file"]
+  a --> c["List edition"]
+  b --> d["Pending"]
+```
+
 ## Retrieve during an outage
 
 A fresh reader starts with an edition identifier, valid access and the federation’s discovery configuration. It has no previous copy or cached registry response.

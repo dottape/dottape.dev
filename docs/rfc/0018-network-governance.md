@@ -15,6 +15,16 @@ Publish the rule version, limits and appeal channel before a trial. Apply change
 
 A phone and a laptop submit the same receipt. Reject the duplicate. Owning two devices alone gives no grounds for suspension. If evidence suggests coordinated false deliveries, hold the disputed claims. Never let an operator approve its own appeal. Reject a second reversal of the same credit.
 
+```mermaid
+%% Fig. 39 · Appealing one disputed credit
+%% Only the disputed credit is held. An independent reviewer considers the appeal. The operator then releases the credit or records one reversal.
+flowchart TD
+  a["Credit on hold"] --> b["Appeal"]
+  b --> focus["Independent review"]
+  focus --> d["Release"]
+  focus --> e["Reverse once"]
+```
+
 ## Keep points separate from money
 
 The [sales node](/rfc/0002/) charges one agreed fee and pays replicas from it. Neither serving a block nor earning [DotTracks](/rfc/0015/) creates another sale, royalty or publisher charge. DTK is provisional. No token price, cash redemption, transfer or minting is proposed.

@@ -1,7 +1,7 @@
 import type { Language } from '../i18n/languages';
 
 const copy = {
-  title: ['Discuss RFC', 'Discuti la RFC', 'Discuter de la RFC', 'Debate sobre la RFC'],
+  loginTitle: ['Sign in to DotTape', 'Accedi a DotTape', 'Se connecter à DotTape', 'Accede a DotTape'],
   trackRights: [
     'RFC 0006 proposes checking permissions for each track. If one beat is licensed for streaming only, the full tape cannot be offered for download.',
     'La RFC 0006 propone di verificare i permessi per ogni traccia. Se un beat è autorizzato solo in streaming, il download della cassetta completa resta bloccato.',

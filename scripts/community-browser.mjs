@@ -71,7 +71,7 @@ try {
     assert.equal(await page.isVisible('#local-reply'), true);
     assert.ok(await page.isVisible('#sign-in .dt-sheet svg'));
     assert.match(await page.textContent('#discussion-title'), new RegExp(id));
-    const status = await page.textContent('#discussion-title + p');
+    const status = await page.textContent('#discussion-status');
     assert.equal(status.includes('v0.2'), id >= '0007' && id <= '0012');
     if (id >= '0013') assert.match(status, /network|rete|réseau|red/);
     assert.equal(await page.textContent('#total-support'), '5');
@@ -165,6 +165,8 @@ try {
       await reader.goto(site.origin + '/' + prefix + 'rfc/' + id + '/#discussion');
       await reader.waitForSelector('#local-reply');
       assert.equal(await reader.isVisible('#sign-in'), false);
+      assert.ok(await reader.isVisible('#discussion > .panel svg'));
+      assert.match(await reader.innerText('#discussion-title'), new RegExp(id));
       assert.equal(await reader.isVisible('#copy-reply'), javaScriptEnabled);
       assert.equal(await reader.locator('#local-reply textarea[data-prompt]').count(), 3);
       assert.equal(await reader.locator('#local-reply form').count(), 0);

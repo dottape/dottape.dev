@@ -37,6 +37,16 @@ Give both sides a budget of 900,000 milliseconds. Use a single silence entry on 
 
 The second case catches a reader that checks total duration only. The fixture diagnostic code is local to this test. The specification defines the manifest fields.
 
+```mermaid
+%% Fig. 22 · One millisecond over on A
+%% On a C30, 900000 ms fits on side A. One more millisecond fails even with space left on B.
+flowchart TD
+  focus["C30 · Side A"] --> a["900000 ms"]
+  focus --> b["900001 ms"]
+  a --> c["Fits"]
+  b --> d["Over limit"]
+```
+
 ## Alternatives
 
 Integer milliseconds are easy to compare but can lose fractions of a sample interval. Counting samples is precise at a known rate but complicates mixed-rate tapes. Rational time could preserve precision at the cost of more complex arithmetic. Rounding each entry can produce a different total from rounding once per side.

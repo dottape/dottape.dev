@@ -27,6 +27,15 @@ For this trial, group storage by account and exact archive digest. If several de
 
 One rare copy available for 24 hours earns 0.20 DTK. Delivering 750 MB earns 0.75 DTK. The account earns 0.95 DTK. If a third device delivers another 2.50 GB that day, the total stops at 3 DTK. A second claim for the same delivery adds nothing.
 
+```mermaid
+%% Fig. 36 · Why 0.45 DTK earns no credit
+%% The account starts with 0.95 DTK. Another 2.50 GB brings the calculation to 3.45 DTK, of which only 3 DTK count that day.
+flowchart TD
+  a["0.95 DTK"] --> b["+ 2.50 GB"]
+  b --> c["3.45 DTK"]
+  c --> focus["3 DTK credited"]
+```
+
 Require [verifiable evidence](/rfc/0016/) before crediting service. Hold disputed claims under the [review process](/rfc/0018/). Bonuses for 30 consecutive days or emergency preservation remain paused.
 
 ## Community question

@@ -34,8 +34,8 @@ const messages = {
 };
 ---
 <section id="discussion" aria-labelledby="discussion-title" data-labels={JSON.stringify(messages)} data-lang={lang} data-rfc={rfc}>
-  <h2 id="discussion-title">{t.title} {rfc}</h2>
-  <p>{status} · <a href={localPath('/decisions/', lang)}>{t.decisions}</a> · <a href={localPath('/community/', lang)}>{t.community}</a></p>
+  <CommunityPanel mode="discussion" title={t.accessTitle} rfc={rfc} />
+  <p id="discussion-status">{status} · <a href={localPath('/decisions/', lang)}>{t.decisions}</a> · <a href={localPath('/community/', lang)}>{t.community}</a></p>
   {rfc === '0006' && <p>{t.trackRights}</p>}
   <p><a id="public-issue" href={reviewUrl} target="_blank" rel="noopener noreferrer">{sharedReview || rfc === '0006' ? t.issue : t.newIssue} ↗</a></p>
   <p id="discussion-result" role="status" tabindex="-1"></p>
@@ -57,7 +57,7 @@ const messages = {
     <ol id="comments"></ol>
     <a {...privacyLink}>{privacy} <span aria-hidden="true">↗</span></a>
     <div id="sign-in">
-      <CommunityPanel mode="login" title={t.accessTitle} />
+      <CommunityPanel mode="login" title={t.loginTitle} />
       <p id="login-description">{t.login}</p>
       <form id="request-code" method="post">
         <label>{t.email}<input name="email" type="email" required autocomplete="email" maxlength="254" /></label>
@@ -482,7 +482,6 @@ const messages = {
   #local-reply label span { font: .85rem var(--sl-font-mono); color: var(--sl-color-gray-3); margin-inline-end: .4rem; }
   #local-reply textarea { box-sizing: border-box; font-size: 1rem; }
   #local-reply #copy-result:empty { display: none; }
-  h2 { font-size: 1.6rem; letter-spacing: -.025em; }
   #discussion-result { padding: .8rem; background: var(--sl-color-gray-6); }
   #discussion-result, #thread, form, #moderation { margin-block-start: 1rem; }
   #sign-in, #signed-in { margin-top: 1.5rem; }

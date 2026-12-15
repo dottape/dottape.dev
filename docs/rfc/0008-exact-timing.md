@@ -8,6 +8,17 @@ For each item store the master’s audible frame count and sample rate. Express 
 
 A clip of 48,023 frames at 48 kHz rounds to 1,000 ms. Repeating it 900 times gives **900,431.25 ms**. Reject it on one C30 side, even if the display says 15:00. Accept exactly 900 seconds.
 
+```mermaid
+%% Fig. 29 · Why a C30 can overflow at 15:00
+%% Rounding each of 900 clips gives an apparent 15:00. The exact sum exceeds the side by 431.25 ms.
+flowchart TD
+  focus["900 clips"] --> a["Rounded"]
+  focus --> b["Exact sum"]
+  a --> c["15:00"]
+  b --> d["+431.25 ms"]
+  d --> e["Reject"]
+```
+
 ## Compare encodings
 
 Verify [FLAC and Ogg Opus](/rfc/0005/) against the same master timeline. Check FLAC frames at the source rate. At 48 kHz map each cumulative boundary to the nearest frame, rounding ties up. Subtract adjacent boundaries to obtain the required Opus length after pre-skip and end trimming. Exclude seek pre-roll. Reject a mismatch. When a repeated asset would need two different lengths, supply separate matching encodings or reject the representation.

@@ -102,6 +102,16 @@ During launch, [DotTape only](/rfc/0002/) requires explicit agreement and a loca
 
 Recover on a trusted device or with a personal recovery code that unlocks an encrypted key backup. Recheck permissions and remove the lost device from future access. Signing in again or linking a wallet cannot recover keys. With neither recovery method, the sender must still have the files and permission to issue a fresh invitation. Otherwise the material may be unrecoverable.
 
+```mermaid
+%% Fig. 24 · Recovering a private tape after losing a phone
+%% A trusted device or recovery code can restore the keys. Without either, a new invitation depends on the sender still having the files and permission.
+flowchart TD
+  focus["Lost phone"] --> a["Device or code"]
+  focus --> b["Neither"]
+  a --> c["Recover keys"]
+  b --> d["Check rights"]
+```
+
 Cancel pending invitations on every participating node. After acceptance, revoke the relevant grant separately. For deletion, remove the affected encrypted objects and key material on each node, track acknowledgements and prevent restoration from stale replicas. Report pending cleanup until offline nodes and retained backups are accounted for. A clear download already delivered cannot be recalled.
 
 The local model in `scripts/private-copy.test.mjs` uses invented accounts and temporary keys. Identity, rights and coordination are simulated. Protocol selection, device trust, backup retention and independent security review remain open.

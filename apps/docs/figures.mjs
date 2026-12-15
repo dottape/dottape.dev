@@ -14,7 +14,8 @@ const escape = text => text.replaceAll('&', '&amp;').replaceAll('<', '&lt;')
 
 function diagram(code, title, alt) {
   // Keep the type local, including when a reader opens the SVG on its own.
-  const svg = renderMermaidSVG(code, theme).replace(/^\s*@import url\([^)]*\);/gm, '');
+  const layout = code.startsWith('flowchart TD') ? { ...theme, padding: 14, nodeSpacing: 20 } : theme;
+  const svg = renderMermaidSVG(code, layout).replace(/^\s*@import url\([^)]*\);/gm, '');
   return svg.replace('<style>', `<title>${escape(title)}</title>
 <desc>${escape(alt)}</desc>
 <style>
@@ -30,7 +31,7 @@ function diagram(code, title, alt) {
 // Authors use plain Markdown images or fenced Mermaid with two caption comments.
 // Only the website projection adds the drawing frame and caption.
 export function renderFigures(markdown, emit, lang = 'en') {
-  function sheet(number, title, alt, svg) {
+  function sheet(number, title, alt, svg, flow = false) {
     const name = `fig-${number}${lang === 'en' ? '' : '-' + lang}.svg`;
     const [, width, height] = svg.match(/viewBox="0 0 ([\d.]+) ([\d.]+)"/);
     // Let the viewBox fill the viewport when the standalone file is opened.
@@ -39,7 +40,8 @@ export function renderFigures(markdown, emit, lang = 'en') {
     const colour = svg.includes('data-colour="original"') ? ' data-colour="original"' : '';
     const img = `<img${colour} src="${url}" alt="${escape(alt)}" width="${Math.round(Number(width))}" height="${Math.round(Number(height))}" loading="lazy" decoding="async" />`;
     const caption = `<figcaption><span>Fig. ${number}</span><span>${escape(title)}</span></figcaption>`;
-    return `<figure class="dt-sheet">${img}${caption}</figure>`;
+    const note = flow ? `<p class="diagram-note" aria-hidden="true">${escape(alt)}</p>` : '';
+    return `<figure class="dt-sheet"${flow ? ' data-diagram' : ''}>${img}${note}${caption}</figure>`;
   }
   return markdown.replace(/^!\[([^\n]+?)\]\((?:\.\.?\/)?figures\/([a-z-]+\.svg) "Fig\. (\d+) · ([^"\n]+)"\)$/gm,
     (_, alt, file, number, title) => sheet(number, title, alt,
@@ -48,6 +50,6 @@ export function renderFigures(markdown, emit, lang = 'en') {
       const match = /^%% Fig\. (\d+) · (.+)\n%% (.+)\n([\s\S]+)$/.exec(body);
       if (!match) throw new Error('Mermaid figures need a numbered caption and an accessible description.');
       const [, number, title, alt, code] = match;
-      return sheet(number, title, alt, diagram(code, title, alt));
+      return sheet(number, title, alt, diagram(code, title, alt), code.startsWith('flowchart TD'));
     });
 }

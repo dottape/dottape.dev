@@ -1,5 +1,8 @@
 ---
-interface Props { mode: 'login' | 'profile' | 'review'; title: string }
+type Props = { title: string } & (
+  | { mode: 'discussion'; rfc: string }
+  | { mode: 'login' | 'profile' | 'review' }
+);
 const { mode, title } = Astro.props;
 ---
 <div class="panel">
@@ -17,16 +20,23 @@ const { mode, title } = Astro.props;
       ))}
       <rect x="47" y="32" width="10" height="6" rx="1"/>
       <circle cx="92" cy="43" r="20" fill="var(--sl-color-black)"/>
+      {mode === 'discussion' && <g>
+        <path d="M80 34h24v16H93l-7 6v-6h-6Z"/>
+        <path d="M85 42h2m4 0h2m4 0h2" stroke-width="2.5"/>
+      </g>}
       {mode === 'login' && <g><path d="M86 40V36a6 6 0 0 1 12 0v4"/><rect x="83" y="40" width="18" height="14" rx="2"/><path d="M92 45v5" stroke-width="3"/></g>}
       {mode === 'profile' && <g><circle cx="92" cy="38" r="6"/><path d="M81 54a11 9 0 0 1 22 0Z"/></g>}
       {mode === 'review' && <g><circle cx="90" cy="41" r="10"/><path d="M97 48l8 8 M85 41l4 4 6-8" stroke-width="2.25"/></g>}
     </svg>
   </div>
-  <h3>{title}</h3>
+  {Astro.props.mode === 'discussion'
+    ? <h2 id="discussion-title"><span>RFC {Astro.props.rfc}</span>{title}</h2>
+    : <h3>{title}</h3>}
 </div>
 <style>
   .panel { display: flex; align-items: stretch; border: 1px solid; margin: 0 0 1rem; }
   .dt-sheet { display: grid; align-items: center; flex: 0 0 28%; max-width: 8rem; border: 0; border-right: 1px solid; }
   svg { display: block; width: 100%; }
-  h3 { margin: 0; align-self: center; padding: .6rem clamp(.65rem, 3vw, 1.15rem); font-size: clamp(1.05rem, 3vw, 1.4rem); line-height: 1.15; }
+  h2, h3 { margin: 0; align-self: center; padding: .6rem clamp(.65rem, 3vw, 1.15rem); font-size: clamp(1.05rem, 3vw, 1.4rem); line-height: 1.15; }
+  h2 span { display: block; font: 500 .78rem/1.5 var(--sl-font-mono); letter-spacing: .05em; margin-bottom: .15rem; }
 </style>

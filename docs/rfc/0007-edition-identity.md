@@ -21,6 +21,17 @@ Repacking changes only the archive hash when the contents are identical. A signe
 
 Keep progress private per listener and verified edition. Reject substitution by title or recording ID alone. A remaster, changed sequence or changed edition terms requires a fresh edition.
 
+```mermaid
+%% Fig. 28 · Resume copy 17
+%% Opus and FLAC must both match the certified edition before a listener can resume at the saved position.
+flowchart TD
+  focus["Copy 17"] --> a["Opus"]
+  focus --> b["FLAC"]
+  a --> c["Edition verified"]
+  b --> c
+  c --> d["Resume"]
+```
+
 **Recommendation for review.** Accept spelling fixes through a [signed correction](/rfc/0009/) and preserve the original credit history. Require a new edition for a change of author.
 
 [Discuss the six proposals on GitHub](https://github.com/dottape/dottape.dev/issues/1).
