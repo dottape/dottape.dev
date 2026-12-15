@@ -1,0 +1,88 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="398" viewBox="0 0 1120 398" fill="none" stroke="#181a1b" stroke-width="1.3" role="img" aria-labelledby="title description">
+  <title id="title">DotTape · Same head position, two sides</title>
+  <desc id="description">Front elevation of the two reels of a C60. At ten minutes on side A, turning the cassette puts the head twenty minutes into side B. The two scales run in opposite directions.</desc>
+  <defs>
+    <style>
+      text { font: 16px Menlo, Consolas, monospace; fill: #181a1b; stroke: none; }
+      .bold { font-weight: bold; letter-spacing: 1px; }
+      .time { font: bold 31px Arial, sans-serif; letter-spacing: -1px; }
+      .axis { stroke: #787b77; stroke-dasharray: 11 4 2 4; stroke-width: 1; }
+      @media (prefers-color-scheme: dark) {
+        svg { stroke: #f3f3ee }
+        text, [fill="#181a1b"] { fill: #f3f3ee }
+        [fill="#fbfbf8"] { fill: #181a1b }
+        .signal, [fill="#b63812"] { fill: #ff9167 }
+        [stroke="#b63812"] { stroke: #ff9167 }
+      }
+    </style>
+    <pattern id="section" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(35)">
+      <path d="M1 0V5" stroke-width=".8"/>
+    </pattern>
+    <pattern id="scale" width="15" height="12" patternUnits="userSpaceOnUse" x="600">
+      <path d="M0 0V10" stroke-width="2"/>
+    </pattern>
+    <g id="reel">
+      <circle r="55" fill="#fbfbf8"/><circle r="51"/><circle r="42" stroke-width="2"/>
+      <path id="tooth" d="M-5-42V-32H5V-42" fill="#181a1b"/>
+      <use href="#tooth" transform="rotate(60)"/><use href="#tooth" transform="rotate(120)"/>
+      <use href="#tooth" transform="rotate(180)"/><use href="#tooth" transform="rotate(240)"/>
+      <use href="#tooth" transform="rotate(300)"/>
+      <path d="M-13 0H13M0-13V13" stroke-width=".9"/>
+    </g>
+    <g id="roller">
+      <circle r="13"/><circle r="9"/><circle r="4"/>
+      <path d="M-20 0H20M0-20V20" stroke-width=".8"/>
+    </g>
+    <g id="screw">
+      <circle r="7"/><path d="M-3.5-3.5l7 7m0-7-7 7"/>
+    </g>
+    <g id="ruler">
+      <rect width="450" height="11" fill="url(#scale)" stroke="none"/>
+      <path d="M0 0H450M0 0V16M75 0V16M150 0V16M225 0V16M300 0V16M375 0V16M450 0V16"/>
+    </g>
+  </defs>
+  <rect x="1" y="1" width="1118" height="396" fill="#fbfbf8" stroke-width="2"/>
+  <path d="M1 44H1119M1 351H1119M546 1V397M137 351V397M929 351V397"/>
+  <rect x="20" y="15" width="42" height="14" fill="url(#section)" stroke="none"/>
+  <text x="78" y="28" class="bold">01 / TAPE TRANSPORT</text>
+  <text x="566" y="28" class="bold">02 / TURN THE CASSETTE</text>
+  <text x="1098" y="28" text-anchor="end">C60</text>
+  <g transform="translate(52 57)">
+    <rect width="442" height="282" rx="12" stroke-width="2"/>
+    <rect x="4" y="4" width="434" height="274" rx="9"/>
+    <path d="M31 9H411M10 230H432M10 235H432M41 0V6H82V0M360 0V6H401V0"/>
+    <use href="#screw" x="14" y="14"/><use href="#screw" x="428" y="14"/>
+    <use href="#screw" x="14" y="268"/><use href="#screw" x="428" y="268"/>
+    <circle cx="128" cy="122" r="95" fill="url(#section)"/><circle cx="128" cy="122" r="90"/>
+    <circle cx="314" cy="122" r="78" fill="url(#section)"/><circle cx="314" cy="122" r="73"/>
+    <path d="M128 14V226M314 14V226M-17 122H459" class="axis"/>
+    <use href="#reel" x="128" y="122"/><use href="#reel" x="314" y="122"/>
+    <path d="M34 136L22 249Q22 268 41 268H401Q420 268 420 249L391 106" stroke-width="3"/>
+    <use href="#roller" x="35" y="254"/><use href="#roller" x="407" y="254"/>
+    <path d="M63 281L75 237H367L379 281ZM70 274H372M179 280V269H196V280M246 280V269H263V280"/>
+    <use href="#screw" x="221" y="249"/>
+    <path d="M200 280V264H242V280" fill="#fbfbf8"/>
+    <path d="M202 267H240" stroke="#b63812" stroke-width="4"/>
+    <path d="M88 252H147L139 247M147 252L139 257M295 252H354L346 247M354 252L346 257"/>
+  </g>
+  <text x="600" y="108" class="time">A</text>
+  <text x="1050" y="108" text-anchor="end" class="time">10:00</text>
+  <path d="M645 98H939L929 91M939 98L929 105"/>
+  <use href="#ruler" x="600" y="144"/>
+  <rect x="600" y="128" width="150" height="16" fill="url(#section)"/>
+  <rect x="750" y="128" width="300" height="16"/>
+  <text x="600" y="183">00</text><text x="1050" y="183" text-anchor="end">30</text>
+  <text x="600" y="222">30</text><text x="1050" y="222" text-anchor="end">00</text>
+  <use href="#ruler" transform="translate(600 245) scale(1 -1)"/>
+  <rect x="600" y="245" width="150" height="16"/>
+  <rect x="750" y="245" width="300" height="16" fill="url(#section)"/>
+  <path d="M750 115V274" stroke="#b63812" stroke-width="2"/>
+  <path d="M743 111H757L750 122ZM743 278H757L750 267Z" fill="#b63812" stroke="none"/>
+  <text x="600" y="314" class="time">B</text>
+  <text x="1050" y="314" text-anchor="end" class="time">20:00</text>
+  <path d="M939 304H645L655 297M645 304L655 311"/>
+  <text x="20" y="380" class="bold">.tape</text>
+  <text x="157" y="380">SIDE A + SIDE B</text>
+  <text x="566" y="380">10:00 + 20:00 = 30:00</text>
+  <text x="1098" y="380" text-anchor="end">MIN : SEC</text>
+</svg>

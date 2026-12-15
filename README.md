@@ -1,34 +1,63 @@
 # <img src="apps/docs/public/brands/dottape.png" alt="" width="44" height="44" align="absmiddle"> DotTape
 
-**One story. Two sides.** DotTape is an independent project defining `.tape`, a portable music format inspired by the audio cassette. An artist can compose a concept album around the turn from Side A to Side B. A curator can tell a story through the choices and omissions of a mixtape. Both have two finite sides.
+**One story. Two sides.** A `.tape` holds an ordered sequence of music, a point where the listener turns the cassette and, optionally, a sleeve and booklet. An artist can write an album around the turn. A curator can make a mixtape for one person.
 
-[Website](https://dottape.dev/) · [Manifesto](https://dottape.dev/manifesto/) · [Draft v0.1](spec/v0.1/index.md) · [Try the illustrated tape](https://dottape.dev/playground/?example=illustrated) · [Contributors](https://dottape.dev/contributors/)
+[Create a tape](https://studio.dottape.dev/) · [Inspect an example](https://dottape.dev/playground/?example=illustrated) · [Listen](https://unstream.app/?tape=demo) · [Read the draft](https://dottape.dev/spec/v0.1/) · [Join the discussion](https://dottape.dev/community/)
 
-**Public review.** Code and documentation licenses are pending. See [governance](docs/governance.md) and [how to contribute](CONTRIBUTING.md).
+![C60 transport and mirrored scales. Turning at 10 minutes on side A puts the head at 20 minutes on side B.](docs/blueprint/tape-path.svg)
 
-**M1–M2 · Experimental v0.1 · 14 December 2026.** The [specification](spec/v0.1/index.md) defines a self-contained profile and an experimental illustrated profile. The [browser implementation](apps/docs/src/tape/) reads ZIP32 STORE packages, validates the manifest and PCM WAV assets, checks optional Ed25519 signatures and provides an optional audio preview. Independent interoperability testing is still needed.
+## Which profile should I use?
 
-[Open the illustrated example locally](http://localhost:4321/playground/?example=illustrated) to unfold the J-card, inspect both printed cassette faces and read the booklet. The [illustrated archive](examples/harbour-lights-illustrated/harbour-lights-illustrated.tape) carries its own images and text. The second illustrated edition declares both sides as `full` in `design.faceTypes`. It reuses the original art and audio with three fresh disposable test keys and a distinct edition ID. The base file remains unchanged.
+| Profile | Inside the file | What works today |
+| --- | --- | --- |
+| [v0.1 draft](spec/v0.1/index.md) | PCM WAV in a ZIP32 STORE archive | Studio creates unsigned self-contained tapes. Playground reads both self-contained and illustrated tapes and checks optional Ed25519 signatures. |
+| [v0.2 portable-alpha1](spec/v0.2/index.md) · experimental | Ogg Opus or FLAC | Studio can export Opus in supported browsers. FLAC creation is a lab workflow. Playback depends on the decoder available to the reader. |
 
-The public site is available in English, Italian, French and Spanish. The language selector follows the [translation and routing conventions](translations/README.md). Light, dark and automatic themes share one preference across the site.
+The [reference reader](apps/docs/src/tape/) and [test cases](conformance/v0.1/README.md) help implementers check their work. Independent interoperability testing is still needed. Code and documentation licenses are pending. See [governance](docs/governance.md) and [how to contribute](CONTRIBUTING.md).
+
+## From a local file to a public demo
+
+```mermaid
+flowchart LR
+  Studio["Studio or another editor"] --> File["Local .tape"]
+  File --> Inspector["Playground"]
+  File --> Player["Compatible player"]
+  Catalog["Public demo catalog"] --> Replica["Choose a verified replica"]
+  Replica -->|Download| File
+  Replica -->|Complete delivery| Nodes["Downloads by node"]
+  Player -->|Public match and consent| Plays["Plays by player"]
+```
+
+[Studio](apps/studio/README.md) works locally. Add audio to both sides, preview and reorder the tracks, then save the file. The editor has no publishing step. The demo network currently carries three approved v0.1 archives.
+
+| Service | Purpose |
+| --- | --- |
+| [Catalog](https://registry.dottape.dev/) | Find editions, sides, credits and download sources. [Public JSON](https://dottape.dev/api/registry/v1/catalog) |
+| [Network](https://network.dottape.dev/) | Check which replicas can serve each edition. The [node template](https://github.com/dottape/node-cloudflare) starts empty. Both pilot nodes use Cloudflare. |
+| [Open Analytics Live](https://stats.dottape.dev/) | Compare [plays by player](https://stats.dottape.dev/#players) and [downloads by node](https://stats.dottape.dev/#nodes) over six periods. |
+| [Community](https://dottape.dev/community/) | Read proposals, vote where enabled or take part in [GitHub Discussions](https://github.com/dottape/dottape.dev/discussions). |
+
+Only public demos qualify for [analytics](docs/open-analytics.md). A complete eligible download counts from the first delivery. With consent, Unstream Web can report qualifying plays of an exact public copy, including one opened locally. Private files and Studio or Playground previews are excluded. [Privacy notice](docs/privacy.md) · [Operator guide](scripts/federation/production.md)
 
 ## Listen to a tape
-
-[DotTape Studio](https://studio.dottape.dev/) creates unsigned v0.1 files locally and offers an experimental [v0.2 Opus](spec/v0.2/index.md) export on supported browsers. Add audio to both sides, preview and reorder the tracks, then save the file. [Studio development and release notes](apps/studio/README.md).
 
 [Unstream](https://unstream.app/?tape=demo) is the first official app for listening to `.tape` files. Play *On the way home* and turn the tape after twenty seconds to hear the reply. The [listening guide](docs/listen.md) explains how to open a local file and how the embedded player works. Anyone can build another compatible player, editor or validator from the [independent draft](spec/v0.1/index.md).
 
 The website uses the hosted [Unstream Embed v1](https://unstream.app/developers/embed/) in a separate frame. The wordmark is a raster capture of the public Unstream masthead. The player implementation stays on unstream.app. The Playground can still validate a file, inspect it and preview its audio locally if the frame is blocked. Sending a validated tape to the player takes a separate click, followed by confirmation inside the frame. The Playground and player exchange no local paths or listening history.
 
+[Open the illustrated example locally](http://localhost:4321/playground/?example=illustrated) to unfold the J-card, inspect both printed cassette faces and read the booklet. The [illustrated archive](examples/harbour-lights-illustrated/harbour-lights-illustrated.tape) carries its own images and text. The second illustrated edition declares both sides as `full` in `design.faceTypes`. It reuses the original art and audio with three fresh disposable test keys and a distinct edition ID. The base file remains unchanged.
+
+[The website](https://dottape.dev/) is available in English, Italian, French and Spanish. See the [translation conventions](translations/README.md) and the [Blueprint design system](docs/discoverability/blueprint.md) for shared page layouts and technical illustrations.
+
 ## Read the draft
 
 - Start with the [portable v0.2 experiment](spec/v0.2/index.md), its [manifest schema](spec/v0.2/manifest.schema.json) and the [Tidal Hours lab](examples/tidal-hours/README.md) to compare a full C90 in FLAC and Ogg Opus. The current Playground still targets v0.1.
 - [Choose a review question](https://dottape.dev/community/) and prepare a reply locally, with or without GitHub.
-- [Review RFCs 0007–0012](https://github.com/dottape/dottape.dev/issues/1) or inspect the [per-RFC discussion and voting prototype](docs/community.md).
+- [Review RFCs 0007–0012](https://github.com/dottape/dottape.dev/issues/1) or inspect the [discussion and voting service](docs/community.md).
 - Follow the [DotTape Network roadmap](docs/roadmap.md) from [peer delivery](docs/rfc/0013-peer-network.md) and [three storage slots](docs/rfc/0014-three-tape-storage.md) through [DotTracks](docs/rfc/0015-dottracks.md), [verification](docs/rfc/0016-peer-verification.md), [privacy](docs/rfc/0017-peer-privacy.md) and [governance](docs/rfc/0018-network-governance.md). The [pilot cases](conformance/federation/peer-pilot.json) use simulated transfers. No points are issued.
 
 - Start with the [manifesto](docs/manifesto.md) and [design principles](docs/principles.md).
-- Inspect the [public demo catalog](https://dottape.dev/api/registry/v1/catalog), try the [local operator registry](scripts/federation/README.md) and review [Open Analytics](docs/open-analytics.md). The trial verifies public replicas and uses synthetic listening totals. Reporting is disabled.
+- Try the [local operator registry](scripts/federation/README.md) with synthetic data. The local simulation runs independently of the public network.
 - Review [Open Finance](docs/open-finance.md) for projected sponsorship and the [historical expense ledger](apps/docs/public/open-finance.csv). Each language renders the same CSV into HTML and Markdown. Keep private receipts outside the repository. Leave undocumented amounts pending. See the [optional reporting service](docs/finance-sync.md) for automated Base fees and Cloudflare charges. The historical ledger and live figures can overlap. Never add them together.
 - Read how [artists](https://dottape.dev/artists/) might fund a recording, how [curators](https://dottape.dev/curators/) can make a mixtape for one person and what [listeners](https://dottape.dev/listeners/) can discover by hearing a whole album.
 - Follow one recording through the [domain model](docs/domain-model.md) and [glossary](docs/glossary.md).
@@ -79,9 +108,9 @@ To test a release build, run local Wrangler as described below, then run `mise e
 
 ## Edit once
 
-The pnpm workspace has one Nx application, `docs`. The specification, examples and conformance cases remain ordinary files with no package or framework dependency. Future schemas and SDKs need their own review before adding projects.
+Nx runs the `docs` application. The verification task also builds Studio and the three portals. The specification, examples and conformance cases remain ordinary files with no package or framework dependency. Future schemas and SDKs need their own review before adding projects.
 
-1. Edit normative prose in `spec/v0.1/index.md`. Start each public Markdown document with one H1 and a blank line. Keep site-specific presentation in `apps/docs/`.
+1. Edit the v0.1 draft in `spec/v0.1/index.md`. Keep the separate experiment in `spec/v0.2/index.md`. Start each public Markdown document with one H1 and a blank line. Keep site-specific presentation in `apps/docs/`.
 2. For a new public document, add its path to [the public page map](apps/docs/content.mjs) and its navigation entry to [the Astro configuration](apps/docs/astro.config.mjs). Restart the dev server after changing the map. The site derives the title from the H1. Never edit `src/content/docs/generated/`.
 3. Update example data and expectations with the rule. The [MDX walkthrough](apps/docs/src/content/docs/examples.mdx) imports the original JSON and sample archive directly. Changes to the signed edition require fresh disposable keys, signatures and commitments. Keep private keys out of fixtures.
 4. Run `mise run verify`. The examples use synthetic data. They cannot certify a live federation, authenticate an artist, verify a real token or enforce playback restrictions.
@@ -96,9 +125,9 @@ For the source inventory, crawler registry, local Worker checks, preview isolati
 
 ## Website hosting
 
-For the RFC 0006 account pilot, use the [community release configuration](docs/community.md#rfc-0006-pilot) to preserve its bindings. The [privacy notice](docs/privacy.md) covers local playback, accounts and public discussions.
+The main Worker serves documentation, community APIs and the registry. Preserve its bindings with the [community release configuration](docs/community.md#rfc-0006-pilot) and [registry instructions](scripts/federation/production.md). Studio and the three read-only portals have separate builds. [Studio](apps/studio/README.md) uses a static Worker. The [portals Worker](apps/docs/portals/wrangler.jsonc) serves Network, Catalog and Analytics.
 
-[Wrangler configuration](apps/docs/wrangler.jsonc) serves the built assets on `https://dottape.dev` with trailing slashes and a static 404 document. A small Worker selects the representation for page requests. Astro preview serves the static files directly. The custom domain is the only public route. Deployment is manual and separate from the build.
+[Wrangler configuration](apps/docs/wrangler.jsonc) serves the built assets on `https://dottape.dev` with trailing slashes and a static 404 document. A small Worker selects the representation for page requests. Astro preview serves the static files directly. The documentation Worker runs on `dottape.dev`. Deployment is manual and separate from the build.
 
 After building, test the Cloudflare routing locally without an account.
 
@@ -118,4 +147,4 @@ Deployment, remote publication and DNS changes require separate authorization.
 
 ## Project boundaries
 
-Downstream apps, including Unstream, have no implementation here. Format decisions stay independent of players, hosting services, payments and ledgers. Code and specification licenses are pending approval. This repository grants no music or artwork clearance.
+Unstream is maintained separately. The [contributors](https://dottape.dev/contributors/) welcome independent implementations. Format decisions stay independent of players, hosting services, payments and ledgers. Code and specification licenses are pending approval. This repository grants no music or artwork clearance.

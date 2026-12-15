@@ -1,6 +1,21 @@
 # Public catalog pilot
 
-For the deployed demo registry and its D1 read path, see the [operator guide](production.md). The following exercise is the isolated local experiment for RFCs 0002, 0009 and 0011. Run in a separate SQLite database with Node 24. No production endpoints, DNS changes, login database, listening events or audio storage. Studio exports stay off the network. A publisher or authorized curator must separately clear public indexing, hosting and complete public downloads for the named node, archive and validity period. The demo simulates that decision for one known public fixture.
+The [DotTape](../../README.md) demo registry lists three public v0.1 archives. [Network](https://network.dottape.dev/) shows which replicas are ready. The [catalog](https://registry.dottape.dev/) lets you choose where to download. See the [operator guide](production.md) for the deployed D1 read path and [Cloudflare node template](https://github.com/dottape/node-cloudflare) for the replica software.
+
+```mermaid
+flowchart LR
+  A["Approved archive"] --> B["DotTape replica"]
+  A --> C["Unstream replica"]
+  B -->|Full deliveries| D["Downloads by node"]
+  C -->|Full deliveries| D
+  E["Recognized public copy"] -->|Consent and qualifying playback| F["Plays by player"]
+```
+
+[Open Analytics Live](https://stats.dottape.dev/) publishes both breakdowns separately. A player can recognize a local copy without knowing which node delivered it.
+
+## Local simulation
+
+The following exercise is the isolated local experiment for RFCs 0002, 0009 and 0011. Run in a separate SQLite database with Node 24. No production endpoints, DNS changes, login database, listening events or audio storage. Studio exports stay off the network. A publisher or authorized curator must separately clear public indexing, hosting and complete public downloads for the named node, archive and validity period. The demo simulates that decision for one known public fixture.
 
 ## Admission contract
 
@@ -21,8 +36,8 @@ Use the updated node template on loopback. Prepare its local R2 storage with the
 
 1. Choose a temporary directory outside source control. Set `DB` to an unused SQLite filename there, `DEMO` to the demo archive, and `PORT` to the local node port.
 2. Run `mise exec -- node scripts/federation/local.mjs issue "$DB" > /path/to/temporary/domain.txt`. From the template directory, run `npx cf r2 objects put verification/domain.txt --bucket-name TAPES-dottape-node --local --file /path/to/temporary/domain.txt` against the same local persistence as the node.
-3. Run `mise exec -- node scripts/federation/local.mjs check "$DB" "$PORT" "$DEMO"`. The proposed name `https://tapes.unstream.app` is simulated. All requests go to `127.0.0.1`. The output contains verified locations, track occurrences and credits. The demo has no author credits. Remove the proof from local storage after verification.
+3. Run `mise exec -- node scripts/federation/local.mjs check "$DB" "$PORT" "$DEMO"`. The local transport simulates `https://tapes.unstream.app`. All requests go to `127.0.0.1`. The output contains verified locations, track occurrences and credits. The demo has no author credits. Remove the proof from local storage after verification.
 4. Run `mise exec -- node scripts/federation/local.mjs lookup "$DB" node unstream`. Other filters are `recording`, `archive`, `author` (reviewed profile ID) and `edition`. The trial requires a healthy observation in the past five minutes. It has no scheduled polling. Repeat steps 2 and 3 to refresh the fixture.
-5. For a reviewed reporting batch, see [analytics](analytics.md). The demo grants no reporting rights. To test consent, attribution, failover and withdrawal on synthetic data, run `mise exec -- node --test scripts/federation*.test.mjs`.
+5. For a reviewed reporting batch, see [analytics](analytics.md). The isolated fixture grants no reporting rights. To test consent, attribution, failover and withdrawal on synthetic data, run `mise exec -- node --test scripts/federation*.test.mjs`.
 
 The trusted review API is in `registry.mjs`. Its publication grant binds one node and archive to separate public indexing, hosting and download decisions with an expiry in Unix milliseconds. Optional `analyticsFrom` is the earliest approved instant for a public reporting period. Calling `linkProfile` attests an independently reviewed public attribution for that edition and party, including approval to show the author in aggregate results where reporting is permitted. Pass null to unlink. Each health probe reads liveness, readiness and two aggregate gauges, independent of the audio checks. Schedule sparingly before any hosted trial, since readiness probes and archive verification can incur storage operations.

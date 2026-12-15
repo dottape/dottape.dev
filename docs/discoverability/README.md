@@ -1,6 +1,8 @@
 # DotTape discoverability
 
-Engineering notes for dottape.dev. These files stay outside the published site and its public Markdown collection. Do not include private configuration or identifying event details here.
+Engineering notes for [DotTape](../../README.md). These files stay outside the published site and its public Markdown collection. Do not include private configuration or identifying event details here.
+
+The crawler checks target the main documentation site. For the other origins, use the [Studio checks](../../apps/studio/README.md), [portal checks](../../scripts/federation/production.md#open-analytics-live-and-public-portals) and [Blueprint layout checks](blueprint.md).
 
 ## Work log · 14 December 2026
 
@@ -43,7 +45,7 @@ Replace the example preview origin with an authorized HTTPS deployment. Local mo
 
 ## What runs
 
-- `pnpm verify` runs offline Node tests, the toolkit typecheck, Astro diagnostics, the Nx build and `scripts/check-site.mjs`. Build gates compare the routing inventory, all translations, sitemap, public Markdown, canonical version, article IDs, term anchors, link targets, social assets and indexing policy. The project has no standalone ESLint command.
+- `pnpm verify` runs offline Node tests, the toolkit typecheck, Astro diagnostics, the Nx build, `scripts/check-site.mjs`, Studio diagnostics and builds for Studio and the three portals. Build gates compare the routing inventory, all translations, sitemap, public Markdown, canonical version, article IDs, term anchors, link targets, social assets and indexing policy. The project has no standalone ESLint command.
 - `scripts/discoverability/` separates configuration, transport, DNS and TLS, policy parsing, HTML and link inspection, the audit and reports. The robots parser covers public ASCII paths. The sitemap parser intentionally accepts only the generated XML profile. The HTML checks inspect known static markup. These checks do not replace general standards validators or secret scanning.
 - One request runs at a time with an eight-second per-attempt timeout, at most one retry for temporary network or selected gateway errors, a redirect limit and a 2 MiB response cap. Remote probes start at least 500 ms apart. They sample seven HTML pages and evaluate crawler rules for every listed path. Local probes cover all pages. Reserve --all on a remote target for a justified full audit. The client rejects cross-origin redirects, query-bearing destinations and inputs containing credentials. No IP spoofing, session reuse or challenge solving.
 - The CLI and GitHub step summary provide an overview. report.json records UTC times, requested and final URLs, attempts, user agent, status, safe headers, duration, decoded bytes, SHA-256, challenge indicators and available Ray IDs. report.md summarizes findings. Browser output is in output/discoverability/browser.json. Keep these local artifacts out of version control.
@@ -54,5 +56,3 @@ Replace the example preview origin with an authorized HTTPS deployment. Local mo
 [GitHub Actions](../../.github/workflows/discoverability.yml) runs a clean build and local Wrangler probes on pull requests and pushes to main. It has read-only repository permission and no deployment step. A separate mode checks the live domain Tuesdays at 06:27 UTC, on workflow dispatch and on successful production deployment events. A manual Wrangler deploy does not itself create a GitHub deployment event. Trigger the production check manually after one. Consult Actions → Discoverability → run summary and the seven-day report artifact. A job that fails before the toolkit starts has only its step logs.
 
 Block publication on failed tests, non-indexable production content, blanket crawler denial, failing homepage, missing main text, critical canonical or redirect errors, broken internal links, invalid sitemap, unexpected private material or inconsistent generated resources. Once a representation or structured field is part of the build, keep its local contract under test. Inspect live warnings for partial coverage, simulation differences, metadata improvements and optional experimental features. Field performance, editorial opportunities, index inclusion and model citations are separate observations. Do not relax gates to improve a report.
-
-See [Blueprint composition](blueprint.md) for shared layouts, drawings and visual checks.

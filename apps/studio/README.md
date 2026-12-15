@@ -2,9 +2,23 @@
 
 [Create a tape](https://studio.dottape.dev/) in a separate static Astro app. Audio stays in the browser. The editor uses no account, API, persistent draft storage, blockchain or cloud encoder. Download before leaving the page. Artist names and titles are part of the exported file. Check permissions before sharing.
 
+![A C30 with three minutes left on Side A and six on Side B](side-plan.svg)
+
+A C30 gives each side fifteen minutes. In this example a four-minute track fits on B only. Time left on one side cannot extend the other.
+
+```mermaid
+flowchart LR
+  A["01 · Name the edition"] --> B["02 · Arrange sides A and B"]
+  B --> C["Check both clocks and file size"]
+  C -->|Fits| D["03 · Download .tape"]
+  C -->|Over limit| B
+```
+
+Open the saved file in [Playground](https://dottape.dev/playground/) to inspect it. Studio does not publish to the catalog. Studio and Playground previews never count as public plays. See the [DotTape overview](../../README.md) and [listening privacy](../../docs/privacy.md).
+
 ## Blueprint interface
 
-Studio uses the shared DotTape typography, controls and theme. The theme selector stores only the display choice on this origin. The numbered sections keep edition details, track order and export in reading order. Studio serves the official cassette drawing on its own origin and references only the front shell and mechanism. The preview updates the label, capacity and elapsed duration of each side. The preview is not embedded as artwork in the exported tape.
+Studio follows the [Blueprint layout guide](../../docs/discoverability/blueprint.md). The theme selector stores only the display choice on this origin. The numbered sections keep edition details, track order and export in reading order. Studio serves the official cassette drawing on its own origin and references only the front shell and mechanism. The preview updates the label, capacity and elapsed duration of each side. The preview is not embedded as artwork in the exported tape.
 
 ## Formats
 
@@ -12,11 +26,11 @@ Drop WAV, MP3 or any files the browser can decode on either side. Studio convert
 
 - **Music** writes v0.1 self-contained, unsigned PCM WAV at 44.1 kHz, retaining one or two channels. Stereo allows about 25 minutes total under the v0.1 archive limit.
 - **Mono** averages stereo channels and uses 22.05 kHz. A C90 fits at reduced fidelity. Always keep the originals.
-- **Stereo Opus** is an optional [v0.2 portable-alpha1](../../spec/v0.2/index.md) test. It needs browser support for Opus encoding and preview, 48 kHz stereo PCM and Ed25519. The encoder targets 160 kbit/s. A new temporary key signs the edition and representation on each export. No private key leaves the browser. There is one self-declared publisher credit per track, local test playback only, no verified artist or author attestations and no external delivery proof. Open exports locally in the Playground or the standalone Unstream web player. Older v0.1-only readers cannot open these files.
+- **Stereo Opus** is an experimental [v0.2 portable-alpha1](../../spec/v0.2/index.md) test. It needs browser support for Opus encoding and preview, 48 kHz stereo PCM and Ed25519. The encoder targets 160 kbit/s. A new temporary key signs the edition and representation on each export. No private key leaves the browser. There is one self-declared publisher credit per track, local test playback only, no verified artist or author attestations and no external delivery proof. Open exports locally in the Playground or the standalone Unstream web player. Older v0.1-only readers cannot open these files.
 
 Canonical PCM WAV with a 44-byte header at 48 kHz, stereo, 16 bits supplies the exact source samples for v0.2. Other inputs pass through the browser decoder. The digest covers the normalized PCM, which may differ across decoders even for FLAC.
 
-The browser decodes one input file at a time in memory. Long recordings may exceed device memory. Studio caps each input and the complete archive at 256 MiB in both modes. This is a product limit below the v0.2 laboratory ceiling. The two metadata records leave room for up to 254 recordings in v0.2, versus 255 in v0.1. The cassette drawing previews the title and publisher. It is not embedded artwork.
+The browser decodes one input file at a time in memory. Long recordings may exceed device memory. Studio caps each input and the complete archive at 256 MiB in both modes. This is a product limit below the v0.2 laboratory ceiling. The two metadata records leave room for up to 254 recordings in v0.2, versus 255 in v0.1.
 
 ## Local verification and release
 

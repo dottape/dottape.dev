@@ -2,6 +2,18 @@
 
 A local C90 with six original, procedurally generated instrumental movements. Side A moves from *Mooring Lights* to *Glass Buoys* and *The Last Ferry*. Side B continues with *Soundings*, *Eastward Current* and *Apricot Sky*. Each movement contains 43,200,000 stereo frames at 48 kHz. Five PNGs provide a cover, spine, side labels and booklet.
 
+This [DotTape](../../README.md) experiment exercises [v0.2 portable-alpha1](../../spec/v0.2/index.md). The lab builds both representations. [Studio](../../apps/studio/README.md) offers the Opus experiment alongside its v0.1 WAV modes.
+
+```mermaid
+flowchart LR
+  A["One C90 edition"] --> B["FLAC archive"]
+  A --> C["Opus archive"]
+  B --> D["Verify decoded PCM hash"]
+  C --> E["Verify audible length"]
+  D --> F["Copy 17 simulation"]
+  E --> F
+```
+
 ## Run from the repository root
 
 Use the repository’s Node 24, Python 3.10+, a C11 compiler, FFmpeg and ffprobe with FLAC and libopus support. The local schema check uses Ajv 8.20.0. The current pnpm workspace already includes it indirectly. In a separate environment, point `NODE_PATH` at a directory containing Ajv 8. No runtime or site dependency is required.

@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="880" height="264" viewBox="0 0 880 264" role="img" aria-labelledby="title desc">
+  <title id="title">DotTape Studio · C30 side plan</title>
+  <desc id="desc">The two sides each have a fifteen-minute budget. Side A contains twelve minutes and Side B nine. Hatching marks the three and six minutes left on each side.</desc>
+  <style>
+    svg { color: #181a1b; background: #fbfbf8 }
+    text { font: 15px ui-monospace, Menlo, monospace; fill: currentColor; text-anchor: middle; stroke: none }
+    .heading { font-weight: bold; letter-spacing: 1px }
+    .side { font: bold 29px Helvetica, Arial, sans-serif }
+    @media (prefers-color-scheme: dark) { svg { color: #f3f3ee; background: #181a1b } }
+  </style>
+  <defs>
+    <pattern id="unused" width="6" height="6" patternUnits="userSpaceOnUse">
+      <path d="M-1 1L1 -1M0 6L6 0M5 7L7 5" stroke="currentColor" stroke-width=".7"/>
+    </pattern>
+    <g id="minute">
+      <path d="M0 0v9m8-9v4m8-4v4m8-4v4m8-4v4m8-4v4"/>
+    </g>
+    <g id="five">
+      <use href="#minute"/><use href="#minute" x="48"/><use href="#minute" x="96"/>
+      <use href="#minute" x="144"/><use href="#minute" x="192"/>
+    </g>
+    <g id="ruler">
+      <use href="#five"/><use href="#five" x="240"/><use href="#five" x="480"/>
+      <path d="M0 0v14M240 0v14M480 0v14M720 0v14"/>
+    </g>
+    <g id="side">
+      <rect width="720" height="55"/>
+      <use href="#ruler"/>
+      <rect x="-62" y="6" width="42" height="42" rx="3"/>
+      <path d="M-7 0H0M720 0h7M-7 55H0M720 55h7"/>
+    </g>
+  </defs>
+  <g fill="none" stroke="currentColor">
+    <rect x="1" y="1" width="878" height="262"/>
+    <path d="M1 43H879M92 1V43M625 1V43"/>
+    <text class="heading" x="47" y="28">C30</text>
+    <text class="heading" x="358" y="28">STUDIO · SIDE PLAN</text>
+    <text x="752" y="28">15:00 PER SIDE</text>
+    <g transform="translate(104 82)">
+      <text x="0" y="-13">00:00</text><text x="240" y="-13">05:00</text>
+      <text x="480" y="-13">10:00</text><text x="720" y="-13">15:00</text>
+      <use href="#side"/>
+      <text class="side" x="-41" y="37">A</text>
+      <path d="M192 0v55M432 0v55M576 0v55"/>
+      <text x="96" y="37">A1 · 04:00</text><text x="312" y="37">A2 · 05:00</text><text x="504" y="37">A3 · 03:00</text>
+      <rect x="576" y="14" width="144" height="41" fill="url(#unused)" stroke="none"/>
+      <path d="M576 55v8h144v-8"/>
+      <text x="648" y="79">03:00 LEFT</text>
+      <g transform="translate(0 88)">
+        <use href="#side"/>
+        <text class="side" x="-41" y="37">B</text>
+        <path d="M240 0v55M432 0v55"/>
+        <text x="120" y="37">B1 · 05:00</text><text x="336" y="37">B2 · 04:00</text>
+        <rect x="432" y="14" width="288" height="41" fill="url(#unused)" stroke="none"/>
+        <path d="M432 55v8h288v-8"/>
+        <text x="576" y="79">06:00 LEFT</text>
+      </g>
+    </g>
+  </g>
+</svg>

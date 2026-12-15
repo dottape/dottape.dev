@@ -1,8 +1,10 @@
 # Conformance cases · v0.1 draft
 
+These fixtures cover the [DotTape v0.1 draft](../../spec/v0.1/index.md). For the experimental v0.2 profile, use its separate [timing cases](../v0.2/timing.json) and [C90 lab](../../examples/tidal-hours/README.md). See the [project overview](../../README.md) for the full verification command.
+
 ## Side capacity
 
-Test data for the **DT-02** rule in `spec/v0.1/index.md`. The creator chooses one of three formats for the whole edition. The same limit applies separately to Side A and Side B. Tracks, introductions and silence all use that budget.
+The **DT-02** rule gives each side its own budget. The creator chooses one of three formats for the whole edition. The same limit applies separately to Side A and Side B. Tracks, introductions and silence all use that budget.
 
 | Format | Total minutes | Minutes per side | `sideCapacityMs` |
 | --- | ---: | ---: | ---: |
@@ -10,11 +12,11 @@ Test data for the **DT-02** rule in `spec/v0.1/index.md`. The creator chooses on
 | C60 | 60 | 30 | 1800000 |
 | C90 | 90 | 45 | 2700000 |
 
-Use `capacities.json` to check the three supported limits and reject custom values, including the 60-minute side of a C120. For each supported limit, fill both sides exactly, then overrun one side by a millisecond while leaving time free on the other. Repeat with the sides exchanged. Reject each overrun on its own side. A creator can shorten the sequence, move a whole track to the other side or choose a larger available format.
+Use [capacities.json](capacities.json) to check the three supported limits and reject custom values, including the 60-minute side of a C120. For each supported limit, fill both sides exactly, then overrun one side by a millisecond while leaving time free on the other. Repeat with the sides exchanged. Reject each overrun on its own side. A creator can shorten the sequence, move a whole track to the other side or choose a larger available format.
 
 ## Worked C30 examples
 
-The input is a partial timing fixture. Use `examples/harbour-lights/harbour-lights.tape` for a complete package. Passing both calculations says nothing about archive safety, media, rights or full format support.
+The input is a partial timing fixture. Use [Harbour Lights](../../examples/harbour-lights/harbour-lights.tape) for a complete package. Passing both calculations says nothing about archive safety, media, rights or full format support.
 
 For each descriptor, load a fresh copy of the local JSON file named by `input`, relative to the descriptor. Each `replace` key names an existing value by JSON Pointer. Replace that value before summing durations. The empty object leaves the input unchanged. The descriptors are test instructions and never part of a tape.
 
