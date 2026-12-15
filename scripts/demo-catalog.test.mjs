@@ -15,6 +15,7 @@ const request = (query = '', method = 'GET') =>
 function setup(t) {
   const { db, DB } = communityDB(t);
   db.exec(readFileSync(new URL('./federation/catalog.sql', import.meta.url), 'utf8'));
+  db.exec(readFileSync(new URL('./federation/managed.sql', import.meta.url), 'utf8'));
   const run = (sql, ...args) => db.prepare(sql).run(...args);
   const get = async query => {
     const response = await catalog(request(query), DB, now);
@@ -43,7 +44,7 @@ function setup(t) {
 test('demo catalog returns only pinned public locations and keeps track lists behind edition lookup', async t => {
   const { get } = setup(t);
   const result = await get();
-  assert.deepEqual(result.nodes, nodes.map(({ id, origin }) => ({ id, origin, status: 'ready', sampledAt: now })));
+  assert.deepEqual(result.nodes, nodes.map(({ id, origin }) => ({ id, origin, status: 'ready', sampledAt: now, authorizedUntil: new Date(now + 1).toISOString(), renewedAt: null })));
   assert.equal(result.editions.length, 1);
   const [entry] = result.editions;
   assert.equal(entry.digest, demo.edition);

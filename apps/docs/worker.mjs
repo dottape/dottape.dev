@@ -1,9 +1,11 @@
+import { collect, prune, weekly } from './registry/counts.mjs';
 import { codes, language, localPath, markdownPath } from './src/i18n/languages.ts';
 import { summary, syncFinance } from './finance/sync.mjs';
 import { reportLines } from './finance/display.mjs';
 import { pullDiscussion } from './community/import.mjs';
 import { community } from './community/index.mjs';
 import { analyticsResponse } from './analytics.mjs';
+import { demos } from './registry/pins.mjs';
 import { catalog } from './registry/catalog.mjs';
 import { refreshRegistry } from './registry/monitor.mjs';
 
@@ -47,9 +49,35 @@ function homepageLanguage(request) {
   return choice;
 }
 
+// Keep bundled previews available offline. Only explicit download links use a
+// currently active public replica, so loading a Playground page is never a delivery.
+async function downloadLinks(response, db) {
+  const snapshot = await catalog(new Request('https://dottape.dev/api/registry/v1/catalog'), db);
+  if (!snapshot.ok) return response;
+  const { editions } = await snapshot.json();
+  const links = new Map(demos.slice(0, 2).map(demo => [
+    demo.profile === 'illustrated' ? 'harbour-lights-illustrated.tape' : 'harbour-lights.tape',
+    editions.find(entry => entry.digest === demo.edition)?.replicas[0]?.url,
+  ]));
+  const result = new HTMLRewriter().on('a[download]', {
+    element(anchor) {
+      const url = links.get(anchor.getAttribute('download'));
+      const original = anchor.getAttribute('href');
+      if (!url || !original?.startsWith('/_astro/')) return;
+      anchor.setAttribute('data-preview', original);
+      anchor.setAttribute('href', url);
+      anchor.setAttribute('rel', 'noreferrer');
+    },
+  }).transform(response);
+  result.headers.delete('ETag');
+  result.headers.delete('Last-Modified');
+  result.headers.set('Cache-Control', 'no-store');
+  return result;
+}
+
 export default {
   async scheduled(_event, env) {
-    const jobs = await Promise.allSettled([pullDiscussion(env), syncFinance(env), refreshRegistry(env.REGISTRY)]);
+    const jobs = await Promise.allSettled([pullDiscussion(env), syncFinance(env), refreshRegistry(env.REGISTRY, fetch, Date.now(), env), prune(env.REGISTRY)]);
     const failed = jobs.find(job => job.status === 'rejected');
     if (failed) throw failed.reason;
   },
@@ -57,8 +85,11 @@ export default {
     const url = new URL(request.url);
     if (url.pathname === '/api/registry/v1/catalog') return catalog(request, env.REGISTRY);
     if (url.pathname.startsWith('/api/community/')) return community(request, env);
+    if (url.pathname === '/api/analytics/play' || url.pathname === '/api/analytics/delivery') {
+      return collect(request, env);
+    }
     if (url.pathname === '/api/analytics/weekly' || url.pathname === '/api/analytics/metrics') {
-      return analyticsResponse(request, env.ANALYTICS_SNAPSHOT);
+      return env.REGISTRY ? weekly(request, env.REGISTRY) : analyticsResponse(request, env.ANALYTICS_SNAPSHOT);
     }
     if (url.pathname === '/api/finance/summary') {
       if (!['GET', 'HEAD'].includes(request.method)) return new Response(null, { status: 405, headers: { Allow: 'GET, HEAD' } });
@@ -112,6 +143,10 @@ export default {
     }
     if (url.origin !== 'https://dottape.dev' || response.status >= 400) {
       response.headers.set('X-Robots-Tag', 'noindex, nofollow');
+    }
+    if (env.REGISTRY && !markdown && request.method === 'GET' && response.status === 200 &&
+        /^\/(?:it\/|fr\/|es\/)?(?:examples|playground)\/$/.test(url.pathname)) {
+      return downloadLinks(response, env.REGISTRY);
     }
     return response;
   },

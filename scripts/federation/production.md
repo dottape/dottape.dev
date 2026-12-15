@@ -1,13 +1,13 @@
 # Public demo registry
 
-The read-only [catalog](https://dottape.dev/api/registry/v1/catalog) lives on the DotTape documentation Worker. Its `REGISTRY` binding connects only to the separate `dottape-registry` D1 database. Never run these statements against the community or finance database. The node Workers have no D1 binding. Each receives only its own R2 bucket.
+The read-only [catalog](https://dottape.dev/api/registry/v1/catalog) lives on the DotTape documentation Worker. Its `REGISTRY` binding connects only to the separate `dottape-registry` D1 database. Never run these statements against the community or finance database. The node Workers have no D1 binding. Each receives its own R2 bucket and a separate origin proof secret.
 
 | Node | Worker | Private R2 bucket | Public origin |
 | --- | --- | --- | --- |
 | dottape | dottape-demo-node | dottape-public-demos | https://tapes.dottape.dev |
 | unstream | unstream-demo-node | unstream-public-demos | https://tapes.unstream.app |
 
-The two origins share infrastructure and an account. They test replica routing, not independence from Cloudflare or a registry outage. There are no artist uploads, payments, personal copies, client relays or listening reports. This does not change player embed permissions. The registry returns approved download locations, not streaming licenses or proof of authorship.
+The two origins share infrastructure and an account. They test replica routing, not independence from Cloudflare or a registry outage. There are no artist uploads, payments, personal copies or client relays. Public demo listening is opt-in. This does not change player embed permissions. The registry returns approved download locations, not streaming licenses or proof of authorship.
 
 ## Query
 
@@ -22,12 +22,21 @@ Use an isolated operator directory outside source control and the approved [node
 3. Run `mise exec -- node scripts/federation/admit.mjs verify "$DIR" "$UNSTREAM_DEMO"` using the public On the way home archive. The command checks each exact HTTPS origin, the node profile, availability and all three local hashes before preparing any releases. Remove both challenge objects. Keep the local admission database private.
 4. For each of the three reviewed digests put the prepared ZIP into `public/<digest>.tape` on each node. Only after verifying the file, put the matching marker into `published/<digest>.json`. A marker for another file cannot extend the deployed allowlist.
 5. Run `mise exec -- node scripts/federation/admit.mjs seed "$DIR"`. Inspect `seed.sql` in that directory. Import it only into the verified empty registry. Expect two services, three editions, six locations, five edition credits and 724 occurrences. Do not commit generated SQL. Use the [release configuration](../../docs/community.md) with both distinct database bindings.
-6. Run `mise exec -- node scripts/federation/smoke.mjs` after release. Verify fresh health and probe times on the published catalog. Download each advertised URL without credentials or redirects, check the exact length and SHA-256, then check a 206 range response. A scheduled check must update both node observations. Never force an outage on the live service for a test.
+6. Apply `scripts/federation/managed.sql` once after approving the two origins, the six existing demo grants, and reporting for all six. This step activates collection. Do not replay the activation after a withdrawal. Deploy the registry with both bindings before the nodes. Provision separate 32-byte random secrets encoded as lowercase hexadecimal for each operator. Map the corresponding registry secrets `DOTTAPE_PROOF_KEY` and `UNSTREAM_PROOF_KEY` to each node’s own `DOMAIN_PROOF_KEY`. Never commit the values.
+7. Run `mise exec -- node scripts/federation/smoke.mjs` after release. Verify fresh health and probe times on the published catalog. Download each advertised URL without credentials or redirects, check the exact length and SHA-256, then check a 206 range response. A scheduled check must update both node observations. Never force an outage on the live service for a test.
 
 ## Operation
 
 Every five minutes the existing cron checks `/healthz`, `/readyz`, `/metrics` and each approved archive's tail range. The full digest is checked hourly and after a failed range or digest. Monitoring requests use only fixed deployment pins. It cannot grant permissions or discover new objects. Suppress stale observations at 15 minutes, stale full-file proofs at two hours, and expired authorizations immediately. Check storage operation and Worker usage as traffic changes.
 
-Origin checks and explicit demo permissions last up to 30 days. Before expiry reconfirm clearance and repeat the challenge and verification steps in a fresh directory. Recheck all six files with the `seed` command, then inspect and apply only `renew.sql` before expiry. The renewal statements update existing approved rows only. Never replay the initial import to restore missing grants. Review the current `verified_until` and `grant_until` in UTC. If an operator or domain changes, suspend discovery pending a new review.
+At activation and within seven days of expiry, a fresh nonce and per-origin HMAC confirm the enrolled HTTPS service. The monitor repeats all full hashes before extending a managed 30-day lease. Only matching unexpired grants and revisions can renew. A changed operator or domain requires a new admission review. Disable automation by removing the corresponding managed rows. A failed check leaves the original deadline in force. After expiry, repeat admission and review permissions manually. Never replay the initial import to restore missing grants.
+
+## Counts and public portals
+
+The registry collects only the pinned public demos. Set `analytics_from` to NULL to stop reporting for a grant. Node deliveries are HMAC-authenticated and use separate domain prefixes from challenges. A random replay nonce expires after two minutes and is purged by the next five-minute cron. Label every full technical probe with `X-DotTape-Probe: 1`. The two example download buttons use a ready replica while previews keep their static URLs. Direct access to a bundled asset does not enter the counters.
+
+Browser plays are best-effort, self-reported and limited by a shared per-track rate cap. Neither metric is fraud-resistant or suitable for settlement. The current week plus 52 closed weeks are retained. The public JSON and OpenMetrics endpoints only expose closed-week counts of at least 20 rounded down to tens. A grant must still be valid for its reports to appear. No author attribution is inferred from an edition credit.
+
+Run `mise exec -- pnpm build:portals` before previewing the separate read-only Worker in `apps/docs/portals/wrangler.jsonc`. With a local routes-free config on port 8818 and the registry Worker on 8816, run `scripts/portal-browser.mjs` via Node with PLAYWRIGHT_MODULE set. For approved releases use the portals configuration, then check with `--live`. The three custom domains read only public endpoints and require no account or database bindings.
 
 To withdraw a demo, remove its release markers from both buckets and delete only the matching registry grants. Confirm both endpoints return 404 and the catalog no longer advertises it. Removing a registry listing alone does not disable direct downloads. For a service incident, revoke its grants, expire the service and check the other location. Roll back a faulty Worker version separately, preserving the database and unrelated mail and login bindings.

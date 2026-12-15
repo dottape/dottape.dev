@@ -67,7 +67,7 @@ export function openAnalytics(reports, eligible, now = Date.now()) {
     .map(row => ({ ...row, listens: row.listens - row.listens % 10 }));
 }
 
-export function openMetrics(rows) {
+export function openMetrics(rows, downloads) {
   requireValid(Array.isArray(rows));
   const lines = [
     '# TYPE dottape_weekly_listens gauge',
@@ -86,10 +86,25 @@ export function openMetrics(rows) {
     seen.add(labels);
     lines.push(`dottape_weekly_listens{${labels}} ${listens}`);
   }
+  if (downloads !== undefined) {
+    requireValid(Array.isArray(downloads));
+    lines.push('# TYPE dottape_weekly_downloads gauge',
+      '# HELP dottape_weekly_downloads Rounded full public file deliveries in a closed UTC week.');
+    for (const row of downloads) {
+      exact(row, ['kind', 'id', 'week', 'downloads']);
+      requireValid(row.kind === 'edition' && matches(row.id, editionId) &&
+        Number.isSafeInteger(row.downloads) && row.downloads >= 20 && row.downloads % 10 === 0);
+      monday(row.week);
+      const labels = `id="${row.id}",week="${row.week}"`;
+      requireValid(!seen.has(labels));
+      seen.add(labels);
+      lines.push(`dottape_weekly_downloads{${labels}} ${row.downloads}`);
+    }
+  }
   return [...lines, '# EOF', ''].join('\n');
 }
 
-// Optional, operator-reviewed *public* snapshot only. No raw reports or write endpoint.
+// Only validated, closed-week public aggregates can reach either export.
 export function analyticsResponse(request, snapshot, now = Date.now()) {
   const headers = new Headers({ 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex' });
   if (!['GET', 'HEAD'].includes(request.method)) {
@@ -98,23 +113,25 @@ export function analyticsResponse(request, snapshot, now = Date.now()) {
   }
   try {
     let rows = [];
+    let downloads;
     let status = 'disabled';
     if (snapshot !== undefined) {
-      exact(snapshot, ['expiresAt', 'rows']);
+      exact(snapshot, Object.hasOwn(snapshot, 'downloads') ? ['expiresAt', 'rows', 'downloads'] : ['expiresAt', 'rows']);
       requireValid(Number.isSafeInteger(snapshot.expiresAt));
       if (snapshot.expiresAt > now) {
         rows = snapshot.rows;
+        downloads = snapshot.downloads;
         status = 'published';
       } else status = 'expired';
     }
-    const metrics = openMetrics(rows); // Validate every field before either representation.
-    requireValid(rows.every(row => monday(row.week) + weekMs <= now));
+    const metrics = openMetrics(rows, downloads); // Validate every field before either representation.
+    requireValid([...rows, ...(downloads ?? [])].every(row => monday(row.week) + weekMs <= now));
     const scrape = new URL(request.url).pathname.endsWith('/metrics');
     headers.set('Content-Type', scrape
       ? 'application/openmetrics-text; version=1.0.0; charset=utf-8'
       : 'application/json; charset=utf-8');
     headers.set('X-DotTape-Analytics', status);
-    const body = scrape ? metrics : JSON.stringify({ status, rows });
+    const body = scrape ? metrics : JSON.stringify({ status, rows, downloads });
     return new Response(request.method === 'HEAD' ? null : body, { headers });
   } catch {
     return new Response(null, { status: 503, headers });

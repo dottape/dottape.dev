@@ -1,5 +1,7 @@
 import { diagnostic } from '../i18n/diagnostics';
 import { connectPlayer } from '../unstream';
+import { publicMatch } from './public-match';
+import { localPath } from '../i18n/languages';
 import { locale, t } from '../i18n/current';
 import type { Inspection } from './inspect.worker';
 import type { Manifest } from './manifest';
@@ -154,7 +156,7 @@ async function inspect(file?: File, illustrated = false) {
     let source: Blob;
     if (file) source = file;
     else {
-      const response = await fetch(example.href, { signal: controller.signal });
+      const response = await fetch(example.dataset.preview ?? example.href, { signal: controller.signal });
       if (!response.ok) throw new Error(t('Example file unavailable. Open a local .tape instead.'));
       source = await response.blob();
     }
@@ -166,6 +168,15 @@ async function inspect(file?: File, illustrated = false) {
       if ('error' in data) fail(diagnostic(data.error, locale));
       else {
         show(data, !file);
+        if (file) void publicMatch(file, data.editionDigest, controller.signal).then(edition => {
+          if (!edition || controller.signal.aborted) return;
+          const link = document.createElement('a');
+          link.href = 'https://registry.dottape.dev' + localPath('/', locale) + '?edition=' + edition;
+          link.rel = 'noopener noreferrer';
+          link.target = '_blank';
+          link.textContent = t('Public demo recognized. View the edition and available replicas ↗');
+          get('trust').append(' ', link);
+        });
         if (!data.portable || data.portable.localPlay) unstream.select(source);
       }
     };

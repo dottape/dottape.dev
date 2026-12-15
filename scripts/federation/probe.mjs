@@ -32,7 +32,7 @@ export async function checkReplica(transport, { origin, archive, bytes }) {
   // Hash the full object in a single pass. Retain only the final range for comparison.
   const hash = createHash('sha256');
   let tail = Buffer.alloc(0);
-  const full = await get(transport, url, 200, bytes, {}, chunk => {
+  const full = await get(transport, url, 200, bytes, { 'X-DotTape-Probe': '1' }, chunk => {
     hash.update(chunk);
     tail = chunk.length >= 32 ? Buffer.from(chunk.subarray(-32)) : Buffer.concat([tail, chunk]).subarray(-32);
   });

@@ -16,7 +16,9 @@ function nodeView(pin, services, now) {
     ? service.sampled_at : null;
   let status = 'unverified';
   if (verified) status = fresh(sampledAt, now, 15 * minute) && service.health ? service.health : 'stale';
-  return { id: pin.id, origin: pin.origin, status, sampledAt };
+  return { id: pin.id, origin: pin.origin, status, sampledAt,
+    authorizedUntil: verified ? new Date(service.verified_until).toISOString() : null,
+    renewedAt: verified && service.renewed_at ? new Date(service.renewed_at).toISOString() : null };
 }
 
 async function snapshot(db, filter, now) {
@@ -26,7 +28,8 @@ async function snapshot(db, filter, now) {
   // One read snapshot prevents mixing a revoked grant with a newer health check.
   // Read only pinned records. Keep track lists out of the default summary.
   const statements = [
-    db.prepare(`SELECT id,origin,verified_until,sampled_at,health FROM services
+    db.prepare(`SELECT id,origin,verified_until,sampled_at,health,
+      (SELECT max(renewed_at) FROM managed WHERE node=services.id AND expected_proof=services.verified_until) AS renewed_at FROM services
       WHERE purpose='node' AND id IN (${placeholders(nodeIds)})`).bind(...nodeIds),
     db.prepare(`SELECT r.node,r.archive,r.checked_at,a.edition,a.bytes,e.title,
         (SELECT COUNT(*) FROM tracks WHERE edition=e.digest) AS trackCount
