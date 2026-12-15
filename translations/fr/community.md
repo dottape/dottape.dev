@@ -10,6 +10,7 @@ Une cassette contient dix morceaux. La licence du beat de la septième piste aut
 
 - **[Discuter de la RFC 0006 sur Openheard](https://community.dottape.dev/p/6)**. Pour publier, saisissez le code que DotTape vous envoie par e-mail.
 - [Parcourir les discussions](https://community.dottape.dev/). Vous pouvez voter pour ou contre une proposition, modifier votre vote ou le retirer. Seule une décision documentée peut modifier la spécification.
+- Pour donner votre avis sur le lecteur, utilisez le [forum Unstream](https://community.dottape.dev/?board=unstream).
 - **Sans compte**, vous pouvez lire toutes les propositions et préparer une réponse sur votre appareil.
 
 ![Une cassette entre deux bulles. L’une contient une forme d’onde, l’autre une coche.](figures/community.svg "Fig. 21 · Une cassette, deux voix")

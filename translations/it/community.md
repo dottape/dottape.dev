@@ -10,6 +10,7 @@ Una cassetta contiene dieci brani. La licenza del beat della settima traccia con
 
 - **[Discuti la RFC 0006 su Openheard](https://community.dottape.dev/p/6)**. Per pubblicare, accedi con il codice che DotTape ti invia per email.
 - [Sfoglia le discussioni](https://community.dottape.dev/). Puoi votare a favore o contro una proposta, cambiare il voto o ritirarlo. Solo una decisione documentata può modificare la specifica.
+- Per suggerimenti sul lettore, usa la [bacheca di Unstream](https://community.dottape.dev/?board=unstream).
 - **Senza account** puoi leggere tutte le proposte e preparare una risposta sul tuo dispositivo.
 
 ![Una cassetta fra due fumetti. Uno contiene una forma d’onda, l’altro un segno di spunta.](figures/community.svg "Fig. 21 · Una cassetta, due voci")

@@ -1,5 +1,5 @@
 // Fixed keys only. Never copy a board title, author, message or provider error to an export.
-const boards = ['rfc','ideas','support','showcase','developers'];
+const boards = ['rfc','ideas','support','showcase','developers','unstream'];
 const statuses = ['open','review','planned','progress','done','closed'];
 const counts = ['posts','comments','votes','downvotes'];
 const property = 'community', source = 'openheard';
@@ -34,6 +34,8 @@ async function read(now, service) {
   for (const [group,keys] of [['boards',boards],['statuses',statuses]]) {
     let total = 0;
     for (const key of keys) {
+      // Earlier snapshots omit Unstream. Leave its gauge unavailable until the writer reports it.
+      if (group === 'boards' && key === 'unstream' && !Object.hasOwn(data.boards,key)) continue;
       add(group+'_'+key,data[group][key]);
       total += data[group][key];
     }

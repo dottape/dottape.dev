@@ -268,7 +268,7 @@ export function renderObservatory({lang, url, snapshot: data}) {
       ${heading(labels[0])}
       ${table(labels[0],[t.metric,labels[0],'RFC'],['posts','comments','votes','downvotes'].map((key,i)=>[labels[i+1],count(key),count('rfc_'+key)]))}
       <p>${labels[5]} · <strong>${count('changelog')}</strong></p>
-      ${breakdown(labels[6],'boards',['rfc','ideas','support','showcase','developers'],boards)}
+      ${breakdown(labels[6],'boards',['rfc','ideas','support','showcase','developers','unstream'],boards)}
       ${breakdown(labels[7],'statuses',['open','review','planned','progress','done','closed'],statuses)}` : `<p role="status">${t.failure}</p>`;
     return `<div class="obs">${intro}
       <p class="obs-stamp">${t.collected} · ${time(health[0]?.lastSuccess)} UTC · ${state(data.availability)}</p>

@@ -10,6 +10,7 @@ Una cinta contiene diez temas. La licencia de la base del séptimo tema solo per
 
 - **[Comenta la RFC 0006 en Openheard](https://community.dottape.dev/p/6)**. Para publicar, introduce el código que DotTape te envía por correo.
 - [Explora los debates](https://community.dottape.dev/). Puedes votar a favor o en contra de una propuesta, cambiar el voto o retirarlo. Solo una decisión documentada puede cambiar la especificación.
+- Para comentar el funcionamiento del reproductor, usa el [foro de Unstream](https://community.dottape.dev/?board=unstream).
 - **Sin cuenta** puedes leer todas las propuestas y preparar una respuesta en tu dispositivo.
 
 ![Una cinta entre dos bocadillos. Uno contiene una onda de sonido y el otro una marca de verificación.](figures/community.svg "Fig. 21 · Una cinta, dos voces")
