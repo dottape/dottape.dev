@@ -1,10 +1,11 @@
+import { editionCSS } from '../../edition-art.mjs';
 import { networkCSS } from '../../network.mjs';
 import { registryCSS } from '../../registry.mjs';
 import { statsCSS } from '../../stats.mjs';
 import { shellCSS } from '../shell.mjs';
 
 export function GET() {
-  return new Response([shellCSS, registryCSS, networkCSS, statsCSS].join('\n'), {
+  return new Response([shellCSS, editionCSS, registryCSS, networkCSS, statsCSS].join('\n'), {
     headers: { 'Content-Type': 'text/css; charset=utf-8' },
   });
 }

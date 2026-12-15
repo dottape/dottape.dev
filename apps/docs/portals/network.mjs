@@ -1,3 +1,4 @@
+import { cassette, preview } from './edition-art.mjs';
 import { demos, nodes } from '../registry/pins.mjs';
 
 const copy = {
@@ -69,48 +70,17 @@ function rack(x, ready) {
   </g>`;
 }
 
-function reel(x) {
-  return `<g transform="translate(${x} 91)">
-    <circle r="26" fill="var(--paper)"/><circle r="21" stroke-width="1"/>
-    ${repeat(6, i => `<path transform="rotate(${i * 60})" d="M-3 -21v7h6v-7" fill="currentColor"/>`)}
-    <circle r="10" stroke-dasharray="2 3" stroke-width="1"/>
-    <path d="M-5 0h10M0 -5v10" stroke-width="1"/>
-  </g>`;
-}
-
-function blueprint(t, services) {
+function blueprint(t, services, lang) {
   const [left, right] = services.map(node => node.status === 'ready');
   return `<figure class="network-schematic">
     <svg viewBox="0 0 1060 272" role="img" aria-label="${t.drawing}" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round">
-      <defs><pattern id="network-dots" width="13" height="13" patternUnits="userSpaceOnUse">
-        <circle cx="6" cy="6" r="1" stroke="none" fill="var(--divider)"/>
-      </pattern></defs>
-      <rect width="1060" height="272" fill="url(#network-dots)" stroke="none"/>
-      <g stroke-width="1.3">${[20,1040].map(x => [20,252].map(y =>
-        `<path d="M${x - 9} ${y}h18m-9 -9v18"/>`).join('')).join('')}</g>
-      <path d="M530 0v272M0 136h1060" stroke-dasharray="7 7" stroke-width="1" stroke="var(--soft)"/>
       ${[left, right].map((ok,i) => `<g transform="${i ? 'translate(1060 0) scale(-1 1)' : 'translate(0 0)'}">
-        <path d="M238 119h64l30 -30h80m-174 64h64l30 30h80" stroke-dasharray="${ok ? 'none' : '5 6'}"/>
+        <path d="M238 119h64l30 -30h22m-116 64h64l30 30h22" stroke-dasharray="${ok ? 'none' : '5 6'}"/>
         <circle cx="302" cy="119" r="5" fill="${indicator(ok)}"/>
         <circle cx="332" cy="183" r="5" fill="${indicator(ok)}"/>
       </g>`).join('')}
       ${rack(45, left)}${rack(800, right)}
-      <g transform="translate(386 46)" fill="var(--paper)">
-        <rect width="288" height="180" rx="10" stroke-width="3"/>
-        <rect x="13" y="12" width="262" height="121" rx="8" fill="var(--subtle)"/>
-        <rect x="24" y="22" width="240" height="26" rx="3"/>
-        <path d="M35 41l6 -13 6 13m-10 -4h8M56 39h195" fill="none"/>
-        <path d="M13 78h262v23H13z" fill="var(--accent)" stroke="none"/>
-        <rect x="41" y="57" width="206" height="68" rx="34" fill="var(--ink)"/>
-        <rect x="112" y="76" width="64" height="30" rx="4"/>
-        ${repeat(9, i => `<path d="M${120 + i * 6} 86v${i % 4 === 0 ? 11 : 6}" stroke-width="1.4"/>`)}
-        ${reel(76)}${reel(212)}
-        <path d="M38 180l12 -37h188l12 37z" fill="var(--subtle)"/>
-        <circle cx="70" cy="165" r="7"/><circle cx="218" cy="165" r="7"/>
-        <path d="M100 160h12v10h-12zM176 160h12v10h-12z"/>
-        ${[[8,8],[280,8],[8,172],[280,172],[144,152]].map(([x,y]) =>
-          `<circle cx="${x}" cy="${y}" r="3.5"/><path d="M${x-2} ${y+2}l4 -4" stroke-width="1"/>`).join('')}
-      </g>
+      <svg x="354" y="60" width="352" height="152">${cassette(demos[1], lang)}</svg>
     </svg>
     <figcaption><span>${led(services[0])} DotTape</span><span>${t.caption}</span><span>${led(services[1])} Unstream</span></figcaption>
   </figure>`;
@@ -169,7 +139,7 @@ export function renderNetwork({ lang, catalog, now = Date.now() }) {
     <h1>${title}</h1>
     <p class="network-intro">${t.intro}</p>
     ${!data ? `<p class="network-error">${t.failed} <a href="?">${t.retry}</a></p>` : ''}
-    ${blueprint(t, services)}
+    ${blueprint(t, services, lang)}
     <dl class="network-totals">${counts.map(([label, count]) =>
       `<div><dt>${label}</dt><dd>${data ? count : '—'}</dd></div>`).join('')}</dl>
     <section class="network-matrix">
@@ -177,7 +147,7 @@ export function renderNetwork({ lang, catalog, now = Date.now() }) {
       <table aria-label="${t.matrix}"><thead><tr><th scope="col">${t.tape}</th>
       ${services.map(service => `<th scope="col">${service.name}</th>`).join('')}</tr></thead>
       <tbody>${rows.map(({ pin, checks }) => `<tr>
-        <th scope="row">${pin.title}<small>${pin.profile === 'illustrated' ? t.illustrated : t.base} · v0.1</small></th>
+        <th scope="row"><div class="network-edition">${preview(pin.edition, lang)}<div>${pin.title}<small>${pin.profile === 'illustrated' ? t.illustrated : t.base} · v0.1</small></div></div></th>
         ${checks.map((at, i) => `<td>${at === null ? '—' :
           `<a href="${registry}?edition=${pin.edition}" aria-label="${pin.title} · ${pin.profile === 'illustrated' ? t.illustrated : t.base} · ${services[i].name} · ${dates.format(at)} UTC">
             ${led(services[i])}${time(at, true)}<span aria-hidden="true">↗</span></a>`}</td>`).join('')}
@@ -198,12 +168,14 @@ export function renderNetwork({ lang, catalog, now = Date.now() }) {
 }
 
 export const networkCSS = `
+.network-edition{display:flex;align-items:center;gap:1rem}
+@media(max-width:720px){.network-edition{flex-direction:column;align-items:flex-start;gap:.45rem}}
 .network-page h1{margin-bottom:1rem}
 .network-page p{line-height:1.55;max-width:70ch;color:var(--soft);margin:.65rem 0 1.6rem}
 .network-page .network-intro{font-size:clamp(1rem,1.8vw,1.32rem);letter-spacing:-.02em;max-width:64ch}
 .network-page .network-error{border-left:3px solid var(--accent);padding-left:1rem;color:var(--ink)}
 .network-schematic{margin:2rem 0 0;border-block:1px solid var(--ink)}
-.network-schematic svg{display:block;width:100%;height:auto;color:var(--ink)}
+.network-schematic>svg{display:block;width:100%;height:auto;color:var(--ink)}
 .network-schematic figcaption,.network-totals{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));text-align:center}
 .network-schematic figcaption{font:500 clamp(.68rem,1.15vw,.85rem) var(--mono);letter-spacing:.04em;align-items:center;padding:.7rem 0 1.15rem}
 .network-schematic figcaption span,.network-identity span,.network-matrix a{display:inline-flex;align-items:center;justify-content:center;gap:.55rem}
@@ -244,9 +216,9 @@ export const networkCSS = `
  .network-matrix :is(td,th){padding:.8rem .1rem}
  .network-matrix a,.network-schematic figcaption span{gap:.3rem}
  .network-schematic figcaption{letter-spacing:0}
- .network-schematic svg{margin:.65rem 0}
- .network-schematic svg g{stroke-width:3}
- .network-schematic svg path,.network-schematic svg rect,.network-schematic svg circle{vector-effect:non-scaling-stroke;stroke-width:1}
+ .network-schematic>svg{margin:.65rem 0}
+ .network-schematic>svg>g{stroke-width:3}
+ .network-schematic>svg>path,.network-schematic>svg>rect,.network-schematic>svg>circle{vector-effect:non-scaling-stroke;stroke-width:1}
 }
 @media(max-width:30rem){
  .network-schematic figcaption{grid-template-columns:1fr 1fr}

@@ -31,6 +31,9 @@ export default {
     const base = local ? 'http://127.0.0.1:8816' : origin;
     const portal = local ? url.pathname.split('/')[1] : url.hostname.split('.')[0];
     const asset = path => env.ASSETS.fetch(new Request(url.origin + path, { method: 'GET' }));
+    if (/^\/(?:cassette-(?:en|it|fr|es)\.svg|art\/[a-f0-9]{64}\.png)$/.test(url.pathname)) {
+      return env.ASSETS.fetch(request);
+    }
     if (['/portal.css','/favicon.svg','/refresh.js','/live.js'].includes(url.pathname)) return env.ASSETS.fetch(request);
     if (!Object.hasOwn(portals, portal) || (!local && url.hostname !== portal + '.dottape.dev')) return new Response(null, { status: 404 });
     const path = local ? url.pathname.slice(portal.length + 1) : url.pathname;

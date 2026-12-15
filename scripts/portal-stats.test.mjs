@@ -49,6 +49,7 @@ test('only positive growth is ranked, downloads stay separate and names and cred
   assert.match(ranking, /&lt;script&gt; &amp; &quot;Water&quot;/);
   assert.match(ranking, /<strong>\+10<\/strong>/);
   assert.doesNotMatch(ranking, /<img|<script|<strong>-1/);
+  assert.match(ranking, /href="\/cassette-en\.svg#shell"/);
   const transfers = render(snapshot, '?view=downloads');
   assert.match(transfers, /<strong>2<\/strong>/);
   assert.doesNotMatch(transfers, /Rising|On the rise|<strong>1<\/strong>/);

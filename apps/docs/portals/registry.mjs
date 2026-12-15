@@ -1,3 +1,4 @@
+import { cassette, gallery } from './edition-art.mjs';
 import { demos, nodes } from '../registry/pins.mjs';
 
 const copy = {
@@ -58,48 +59,6 @@ const size = (lang, bytes) => new Intl.NumberFormat(lang, {
   style: 'unit', unit: bytes >= 1e6 ? 'megabyte' : 'kilobyte', maximumFractionDigits: 2,
 }).format(bytes / (bytes >= 1e6 ? 1e6 : 1e3));
 
-// Three original paper labels. The center window and hubs share the same shell.
-function cassette(pin) {
-  const train = !!pin.segmentsPerTrack;
-  const night = !train && pin.profile === 'illustrated';
-  const ink = '#172831', ivory = '#fff6db', red = '#ed5428';
-  const sky = train ? '#f8aa72' : night ? '#24495d' : '#f9e9bf';
-  const sea = train ? '#338286' : night ? '#497e88' : '#38879a';
-  const scene = train
-    ? `<circle cx="238" cy="50" r="20" fill="${ivory}"/>
-      <path d="M22 72L70 46L125 69L178 52L220 71L276 43L298 59V90H22Z" fill="${sea}"/>
-      <path d="M22 76H298V84H22Z" fill="${ink}"/>
-      <path d="M44 76V52H182Q193 52 208 76Z" fill="${ivory}"/>
-      <path d="M44 71H203" stroke="${red}" stroke-width="4"/>
-      <path d="M49 61H188" stroke="${ink}" stroke-width="7" stroke-dasharray="11 4"/>`
-    : `<circle cx="94" cy="54" r="18" fill="${night ? ivory : red}"/>
-      <path d="M22 71H298V92H22Z" fill="${sea}"/>
-      <path d="M165 78L199 61L235 64L298 76V90H165Z" fill="${ink}"/>
-      <path d="M205 66L209 39H219L223 66Z" fill="${ivory}"/>
-      <path d="M206 56L221 51M205 40H223" stroke="${red}" stroke-width="5"/>
-      <path d="M206 38V31L214 25L222 31V38Z" fill="${ink}"/>
-      <path d="M210 34L124 48L139 34Z" fill="${ivory}" opacity=".72"/>
-      <path d="M135 57l6 3 6-4m6-11 5 3 6-3" stroke="${night ? ivory : ink}" fill="none" stroke-width="2"/>`;
-  const hubs = [92, 228].map(x => `<g transform="translate(${x} 104)">
-    <circle r="23" fill="${ink}" stroke="${ivory}"/><circle r="17" fill="${ivory}"/>
-    <circle r="11" fill="${ink}" stroke="${ink}" stroke-width="5" stroke-dasharray="6 5.52"/></g>`).join('');
-  return `<svg class="registry-cassette" viewBox="0 0 320 198" aria-hidden="true">
-    <rect x="2" y="2" width="316" height="194" rx="14" fill="${night ? ink : train ? '#fac5a2' : '#eadfc6'}" stroke="${ink}" stroke-width="3"/>
-    <rect x="18" y="17" width="284" height="134" rx="6" fill="${ivory}"/>
-    <path d="M22 21H298V143H22Z" fill="${sky}"/>${scene}
-    <path d="M22 79H298V147H22Z" fill="${sea}"/>
-    <path d="M22 86H298M22 94H298M22 102H298M22 110H298M22 118H298M22 126H298M22 134H298M22 142H298" stroke="${ivory}" opacity=".6" stroke-width="2" stroke-dasharray="30 7 11 4 54 3"/>
-    <rect x="59" y="76" width="202" height="56" rx="28" fill="${ink}" stroke="${ivory}" stroke-width="2"/>
-    <rect x="124" y="92" width="72" height="24" rx="3" fill="${sky}"/>
-    <path d="M124 92H144Q150 104 144 116H124ZM196 92H184Q179 104 184 116H196Z" fill="#573e34"/>
-    <path d="M150 104H179" stroke="${ink}" stroke-width="5" stroke-dasharray="1 4"/>${hubs}
-    <path d="M58 194L70 159H250L262 194Z" stroke="${ink}" stroke-width="2" fill="${night ? '#365562' : ivory}"/>
-    <path d="M106 179H121M199 179H214" stroke="${ink}" stroke-width="9"/>
-    <g fill="${ink}"><circle cx="83" cy="184" r="6"/><circle cx="237" cy="184" r="6"/></g>
-    <g fill="#9e9c92" stroke="${ink}">${[[12,12],[308,12],[12,186],[308,186],[160,166]].map(([x,y]) =>
-      `<circle cx="${x}" cy="${y}" r="4"/><path d="M${x-2} ${y-2}l4 4"/>`).join('')}</g></svg>`;
-}
-
 function creditLinks(t, credits) {
   return credits.map(({ party, role, name }) => {
     const label = ['composer', 'lyricist', 'designer'].includes(role) ? t[role] : role;
@@ -107,7 +66,7 @@ function creditLinks(t, credits) {
   }).join(' ');
 }
 
-function editionView(t, lang, pin, entry, replicas) {
+function editionView(t, lang, pin, entry, replicas, url) {
   const links = replicas.map(({ node, url, checkedAt }) => {
     const date = new Date(checkedAt);
     const time = new Intl.DateTimeFormat(lang, { dateStyle: 'medium', timeStyle: 'short', timeZone: 'UTC' }).format(date);
@@ -127,7 +86,7 @@ function editionView(t, lang, pin, entry, replicas) {
   }).join('');
   return `<a class="registry-back" href="?">← ${t.back}</a>
     <div class="registry-detail">
-      <div class="registry-visual">${cassette(pin)}</div>
+      ${gallery(pin, lang, url)}
       <div><p class="eyebrow">${profile(t, entry)} · WAV · ${size(lang, pin.bytes)}</p>
       <h1>${html(entry.title)}</h1>
       <h2>${t.credits}</h2>
@@ -166,7 +125,7 @@ export function renderRegistry({ lang, catalog, url, detail, now = Date.now() })
     const pin = demos.find(d => d.edition === params.get('edition'));
     if (pin && pin.edition === detail?.digest && Array.isArray(detail.tracks)) {
       const replicas = verified(pin, detail, now);
-      if (replicas.length) return editionView(t, lang, pin, detail, replicas);
+      if (replicas.length) return editionView(t, lang, pin, detail, replicas, url);
     }
     return intro + message(t.missing, t.back);
   }
@@ -194,7 +153,7 @@ export function renderRegistry({ lang, catalog, url, detail, now = Date.now() })
     if (author ? !credits.some(c => c.party === author || c.profile === author) :
       !words.every(word => search.includes(word))) continue;
     items.push(`<li><a class="registry-item" href="?edition=${pin.edition}">
-      <div class="registry-visual">${cassette(pin)}</div>
+      <div class="registry-visual">${cassette(pin, lang)}</div>
       <p class="eyebrow">${profile(t, entry)} · ${size(lang, pin.bytes)}</p>
       <h2>${html(entry.title)} <span aria-hidden="true">↗</span></h2>
       <p class="registry-byline">${credits.length ? credits.map(c => html(c.name || c.party)).join(' · ') : t.none}</p>
@@ -218,18 +177,12 @@ export const registryCSS = `
 .registry-grid,.registry-links,.registry-sides ol{list-style:none;padding:0;margin:0}
 .registry-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(1rem,3vw,2.4rem);margin-top:2rem}
 .registry-item{display:flex;flex-direction:column;height:100%;text-decoration:none;color:var(--ink);overflow-wrap:anywhere}
-.registry-visual{display:grid;place-items:center;aspect-ratio:1.31;background:var(--subtle);border:1px solid var(--divider);width:100%;position:relative}
-.registry-visual:before,.registry-visual:after{content:'';position:absolute;inset:10px auto auto 10px;width:9px;height:9px;border-left:1px solid var(--soft);border-top:1px solid var(--soft)}
-.registry-visual:after{inset:auto 10px 10px auto;transform:rotate(180deg)}
-.registry-cassette{display:block;width:82%;height:auto;transform:rotate(-5deg)}
-.registry-grid li:nth-child(2) .registry-cassette{transform:rotate(4deg)}
-.registry-grid li:nth-child(3) .registry-cassette{transform:rotate(-2deg)}
+.registry-visual{display:grid;place-items:center;aspect-ratio:2.28;width:100%}
 .registry-item .eyebrow{margin:1.5rem 0 .45rem}
 .registry-item h2,.registry-sections h2,.registry-detail h2{margin:0;font-size:clamp(1.5rem,2.5vw,2.1rem);letter-spacing:-.05em;line-height:1.12}
 .registry-item h2{display:flex;justify-content:space-between;gap:.5rem}
 .registry-item h2 span{font-weight:400;color:var(--accent)}
 .registry-item:is(:hover,:focus-visible) h2{text-decoration:underline;text-underline-offset:.15em}
-.registry-item:is(:hover,:focus-visible) .registry-visual{border-color:var(--ink)}
 .registry-byline,.registry-note,.registry-links small,.registry-sides small{color:var(--soft);line-height:1.5}
 .registry-byline{margin:.65rem 0 1.75rem}
 .registry-meta,.registry-links li{border-top:1px solid var(--divider);justify-content:space-between;padding:1rem 0}

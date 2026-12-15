@@ -1,3 +1,5 @@
+import { cassette, preview } from './edition-art.mjs';
+import { demos } from '../registry/pins.mjs';
 const periods = ['live', 'today', '7d', '30d', '12m', 'all'];
 const views = ['edition', 'track', 'author', 'downloads'];
 const labels = {
@@ -59,27 +61,6 @@ function valid(data) {
       typeof row.name === 'string' && typeof row.id === 'string' && Number.isSafeInteger(row.growth));
 }
 
-function deck() {
-  const reel = x => `<g transform="translate(${x} 59)">
-    <circle r="23" fill="var(--ink)"/><circle r="16" fill="var(--paper)"/><circle r="10" stroke-width="3"/>
-    <path d="M0 -10v5M0 5v5M-9 -5l5 3M4 2l5 3M-9 5l5 -3M4 -2l5 -3" stroke-width="3"/>
-  </g>`;
-  return `<svg class="live-deck" viewBox="0 0 310 134" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2">
-    <path d="M0 46H310M0 87H310" stroke="var(--rule)" stroke-dasharray="3 5"/>
-    <path d="M0 61H310M0 72H310" stroke="var(--accent)"/>
-    <rect x="48" y="3" width="214" height="128" rx="8" fill="var(--subtle)"/>
-    <rect x="57" y="12" width="196" height="84" rx="6" fill="var(--paper)"/>
-    <path d="M58 59H252" stroke="var(--accent)" stroke-width="14"/>
-    <rect x="80" y="35" width="150" height="48" rx="24" fill="var(--ink)"/>
-    <rect x="131" y="50" width="48" height="18" rx="3" fill="var(--paper)"/>
-    <path d="M137 55v8m6 -8v5m6 -5v5m6 -5v8m6 -8v5m6 -5v5m6 -5v8" stroke-width="1"/>
-    ${reel(105)}${reel(205)}
-    <path d="M70 25H240M78 131l7 -28H225l7 28M126 117h9m40 0h9" />
-    <circle cx="101" cy="117" r="5"/><circle cx="209" cy="117" r="5"/>
-    <path d="M58 119h6m182 0h6M10 15h14M17 8v14m269 97h14m-7 -7v14" stroke-width="1.5"/>
-  </svg>`;
-}
-
 function histogram(data, t, lang, number) {
   const { series, period } = data;
   if (!series.length) return `<p class="live-empty">${t.empty}</p>`;
@@ -117,13 +98,13 @@ function histogram(data, t, lang, number) {
     </table></details></figure>`;
 }
 
-function ranks(rows, key, number, empty) {
+function ranks(rows, key, number, empty, lang) {
   const values = rows.filter(row => row[key] > 0).sort((a,b) => b[key] - a[key] || a.id.localeCompare(b.id));
   if (!values.length) return `<p class="live-empty">${empty}</p>`;
   return `<ol class="live-ranks">${values.map((row, i) => {
     const size = row[key] / values[0][key] * 500;
     return `<li><span aria-hidden="true">${String(i + 1).padStart(2, '0')}</span>
-      <div>${html(row.name)}${row.detail ? `<small>${html(row.detail)}</small>` : ''}
+      <div>${row.kind === 'author' ? '' : preview(row.id, lang)}${html(row.name)}${row.detail ? `<small>${html(row.detail)}</small>` : ''}
       <svg viewBox="0 0 500 10" preserveAspectRatio="none" aria-hidden="true">
         <path d="M0 5H500" stroke="var(--divider)" stroke-width="10" stroke-dasharray="6 2"/>
         <path d="M0 5H${size}" stroke="currentColor" stroke-width="10" stroke-dasharray="6 2"/>
@@ -135,7 +116,7 @@ function ranks(rows, key, number, empty) {
 export function renderStats({ lang, url, snapshot: data }) {
   const t = labels[lang];
   const title = `<div class="live-title"><div><p class="eyebrow">${t.strap}</p>
-    <h1 lang="en">Open Analytics <span>Live</span></h1></div>${deck()}</div>`;
+    <h1 lang="en">Open Analytics <span>Live</span></h1></div><div class="live-deck">${cassette(demos[1], lang)}</div></div>`;
   if (!valid(data)) return `<div class="live-page" data-live-dashboard>${title}<p role="status">${t.unavailable}</p></div>`;
   const requested = url.searchParams.get('view');
   const view = views.includes(requested) ? requested : data.totals.downloads && !data.totals.listens ? 'downloads' : 'edition';
@@ -171,10 +152,10 @@ export function renderStats({ lang, url, snapshot: data }) {
     <div class="live-split">
       <section><h3>${t[key]} · ${t.periods[periods.indexOf(period)]}</h3>
         ${view === 'author' ? `<p class="live-note">${t.credits}</p>` : ''}
-        ${ranks(rows, key, number, noRows)}
+        ${ranks(rows, key, number, noRows, lang)}
       </section>
       ${view !== 'downloads' ? `<section><h3><span aria-hidden="true">↗</span> ${t.rise}</h3>
-        <p class="live-note">${t.comparison}</p>${ranks(rows, 'growth', number, t.none)}</section>` : ''}
+        <p class="live-note">${t.comparison}</p>${ranks(rows, 'growth', number, t.none, lang)}</section>` : ''}
     </div>
     <div class="live-foot"><p>${t.note}</p>
       <a href="https://dottape.dev/${lang === 'en' ? '' : lang + '/'}open-analytics/">${t.method} ↗</a>
@@ -189,7 +170,7 @@ export const statsCSS = `
 .live-title h1{font-size:clamp(2rem,6.1vw,5.1rem);margin:.7rem 0 0;letter-spacing:-.065em}
 .live-title h1 span{white-space:nowrap;color:var(--accent)}
 .live-title h1 span:before,.live-counts dt:before{content:'';display:inline-block;width:.27em;aspect-ratio:1;border-radius:50%;background:currentColor;vertical-align:.22em;margin-right:.09em}
-.live-deck{width:26%;flex:none}
+.live-deck{display:block;width:31%;max-width:22rem;flex:none}
 .live-nav{display:flex;flex-wrap:wrap;border-block:1px solid var(--ink);gap:0 1.8rem}
 .live-nav a{font-weight:bold;font-size:1.04rem;letter-spacing:-.02em;text-decoration:none;padding:1rem .15rem .83rem;border-bottom:4px solid transparent;color:var(--soft)}
 .live-nav a[aria-current],.live-nav a:hover{color:var(--ink);border-color:var(--accent)}
@@ -217,14 +198,15 @@ export const statsCSS = `
 .live-split section:only-child{grid-column:1/-1}
 .live-split section+section{padding-left:2rem;border-left:1px solid var(--divider)}
 .live-split h3{font-size:1.5rem}
-.live-split h3 span,.live-ranks li:first-child svg{color:var(--accent)}
+.live-split h3 span,.live-ranks li:first-child div>svg{color:var(--accent)}
 .live-note,.live-empty,.live-foot p,.live-ranks small{color:var(--soft);margin-top:.7rem}
 .live-ranks{list-style:none;padding:0;margin:1.3rem 0 0}
 .live-ranks li{display:grid;grid-template-columns:auto minmax(0,1fr) minmax(0,max-content);gap:1rem;align-items:baseline;border-top:1px solid var(--divider);padding:1rem 0}
 .live-ranks li>div{font-size:1.2rem;font-weight:bold;letter-spacing:-.025em}
 .live-ranks strong{font:700 1.25rem var(--mono);max-width:9ch}
 .live-ranks small{display:block;font-weight:400;font-size:.95rem;margin-top:.2rem}
-.live-ranks svg{display:block;width:100%;height:.65rem;margin-top:.65rem}
+.live-ranks .edition-preview{float:left;margin-right:1rem}
+.live-ranks li>div>svg{display:block;width:100%;height:.65rem;margin-top:.65rem}
 .live-foot{border-top:1px solid var(--ink);display:flex;align-items:baseline;gap:1rem;flex-wrap:wrap;margin-top:3rem;padding-top:1.2rem}
 .live-foot p{width:100%;margin:0;max-width:74ch}
 .live-foot nav{display:flex;gap:1rem;flex-wrap:wrap}

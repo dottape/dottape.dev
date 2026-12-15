@@ -13,12 +13,16 @@ for (const engine of [chromium, webkit]) {
     const page = await browser.newPage({ viewport: { width: mobile ? 360 : 1160, height: 860 },
       colorScheme: mobile ? 'dark' : 'light' });
     const errors = [];
+    let checks = 0;
+    page.on('request', request => {
+      if (new URL(request.url()).pathname.endsWith('.tape')) errors.push('Unexpected archive request');
+    });
     page.on('pageerror', e => errors.push(e.message));
     page.on('console', e => { if (e.type() === 'error') errors.push([page.url(), e.text(), e.location()]); });
     for (const portal of ['network','registry','stats']) {
       const base = live ? 'https://' + portal + '.dottape.dev/' : 'http://127.0.0.1:8818/' + portal + '/';
       const cases = ['', 'it/', 'fr/', 'es/'];
-      if (portal === 'registry') cases.push('it/?edition=' + demos[2].edition);
+      if (portal === 'registry') cases.push(...demos.map(pin => 'it/?edition=' + pin.edition));
       if (portal === 'stats') cases.push('it/?view=downloads', 'it/?period=7d&view=track', 'fr/?period=30d&view=author', 'es/?period=12m', '?period=all', 'it/?period=today');
       for (const path of cases) {
         const response = await page.goto(base + path);
@@ -27,6 +31,12 @@ for (const engine of [chromium, webkit]) {
         assert.equal(await page.locator('html').getAttribute('lang'), path.split(/[/?]/)[0] || 'en');
         assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true, base + path);
         assert.equal(await page.evaluate(() => !!document.styleSheets.length), true);
+        if (portal === 'network') {
+          const diagram = await page.locator('.network-schematic > svg').boundingBox();
+          const cover = await page.locator('.network-schematic .edition-cover').boundingBox();
+          assert.ok(cover.width > 0 && cover.x > diagram.x + diagram.width / 2);
+          assert.ok(cover.x + cover.width <= diagram.x + diagram.width * .68);
+        }
         if (portal === 'stats') {
           const totals = page.locator('[data-live-totals] dd');
           assert.equal(await totals.count(), 2);
@@ -37,14 +47,40 @@ for (const engine of [chromium, webkit]) {
           if (period === 'today' || period === 'all') assert.ok(rows > 0);
           else assert.equal(rows, { live: 24, '7d': 7, '30d': 30, '12m': 12 }[period]);
         }
+        assert.equal(await page.locator('image[href$=".svg"], img[src*="cassette-"]').count(), 0);
         if (path === 'it/') {
           if (!mobile) await page.screenshot({ caret: 'initial', path: folder + portal + '-' + engine.name() + '.png' });
           if (portal !== 'stats') assert.match(await page.locator('main').innerText(), /Harbour Lights/i);
         }
-        if (path.includes('edition=')) assert.equal(await page.locator('a[download]').count(), 2);
+        if (path.includes('edition=')) {
+          assert.equal(await page.locator('a[download]').count(), 2);
+          const gallery = page.locator('.edition-gallery');
+          if (path.endsWith(demos[0].edition)) {
+            assert.equal(await gallery.count(), 0);
+          } else {
+            const visible = gallery.locator('[data-face]:visible');
+            const print = visible.locator('image:not(.edition-cover)');
+            const faceA = await print.getAttribute('href');
+            assert.match(faceA, /^\/art\/[a-f0-9]{64}\.png$/);
+            const cover = visible.locator('.edition-cover');
+            assert.equal(await cover.getAttribute('href'), await gallery.locator('.edition-switch a').getAttribute('href'));
+            assert.equal(await visible.getAttribute('data-face'), 'A');
+            await gallery.getByRole('radio', { name: 'Lato B', exact: true }).check();
+            assert.equal(await visible.getAttribute('data-face'), 'B');
+            assert.equal(page.url(), base + path);
+            assert.notEqual(await print.getAttribute('href'), faceA);
+            await gallery.locator('image').evaluateAll(images => Promise.all(images.map(image => {
+              const resource = new Image();
+              resource.src = image.getAttribute('href');
+              return resource.decode();
+            })));
+            assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+          }
+        }
+        checks++;
       }
     }
     assert.deepEqual(errors, []);
-    console.log(engine.name(), '19 portal checks passed');
+    console.log(engine.name(), checks, 'portal checks passed');
   } finally { await browser.close(); }
 }

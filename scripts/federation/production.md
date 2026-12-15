@@ -44,3 +44,9 @@ Browser plays are best-effort, self-reported and limited by a shared per-track r
 Run `mise exec -- pnpm build:portals` before previewing the separate read-only Worker in `apps/docs/portals/wrangler.jsonc`. With a local routes-free config on port 8818 and the registry Worker on 8816, run `scripts/portal-browser.mjs` via Node with PLAYWRIGHT_MODULE set. For approved releases use the portals configuration, then check with `--live`. The three custom domains read only public endpoints and require no account or database bindings.
 
 To withdraw a demo, remove its release markers from both buckets and delete only the matching registry grants. Confirm both endpoints return 404 and the catalog no longer advertises it. Removing a registry listing alone does not disable direct downloads. For a service incident, revoke its grants, expire the service and check the other location. Roll back a faulty Worker version separately, preserving the database and unrelated mail and login bindings.
+
+## Public demo artwork
+
+The portals use the same front shell, label positions and spindle geometry as the Playground. Measurements and profile views stay in the specification. Only the two approved illustrated demos supply original PNGs. The audio-only edition uses the unprinted front shell. Browsing a gallery never downloads the archive or records a play.
+
+To reproduce the artwork from the two local illustrated originals, run `mise exec -- node scripts/federation/portal-art.mjs examples/harbour-lights-illustrated/harbour-lights-illustrated.tape /path/to/on-the-way-home.tape`. The importer checks pinned archive and edition digests, validates the manifest and verifies each front cover and side label before copying it. Review `apps/docs/portals/artwork.json` and the content-addressed PNGs in `apps/docs/portals/public/art/` together. Run `mise run verify` and the browser checks above. Recheck publication rights before including any other edition.
