@@ -17,6 +17,7 @@ const url = (path: string) => localPath(path, lang);
     <a href={url('/spec/v0.1/')}>{t('Specification')}</a>
     <a href={url('/playground/')} aria-current={Astro.url.pathname === url('/playground/') ? "page" : undefined}>Playground</a>
     <a href={url('/roadmap/')}>{t('Roadmap')}</a>
+    <a class="community" href={url('/community/')}>{t('Community')} <span aria-hidden="true">→</span></a>
   </nav>
   <div class="preferences">
     <ThemeSelect />
@@ -35,6 +36,8 @@ const url = (path: string) => localPath(path, lang);
   nav, .revision { font: 500 .81rem/1.4 var(--mono); text-transform: uppercase; letter-spacing: .045em; }
   nav { gap: clamp(1.25rem, 2.5vw, 2.75rem); }
   nav a:hover, [aria-current] { text-decoration: underline; text-underline-offset: .23em; }
+  .community { font-weight: 700; }
+  .community span { display: none; }
   .revision { border: 1px solid; font-size: .75rem; }
   .revision span { padding: .35rem .62rem; }
   .revision span + span { border-left: 1px solid; }
@@ -43,16 +46,15 @@ const url = (path: string) => localPath(path, lang);
     header { gap: 1.15rem; }
     nav { font-size: .74rem; gap: 1rem; }
   }
-  @media (max-width: 1080px) {
+  @media (max-width: 1160px) {
     header { flex-wrap: wrap; padding: 1rem 0; gap: .8rem; }
     nav { order: 1; width: 100%; justify-content: space-between; font-size: clamp(.55rem, 2.5vw, .72rem); gap: .3rem; flex-wrap: wrap; }
   }
   @media (max-width: 580px) {
     .preferences { order: 2; width: 100%; justify-content: space-between; gap: .75rem; border-top: 1px solid var(--rule); padding-top: .25rem; }
-    nav { order: 3; }
-  }
-  @media (max-width: 490px) {
-    nav { display: grid; grid-template-columns: repeat(2, auto); row-gap: .7rem; font-size: .73rem; }
+    nav { order: 3; display: grid; grid-template-columns: repeat(2, auto); row-gap: .7rem; font-size: .73rem; }
+    .community { grid-column: 1 / -1; display: flex; justify-content: space-between; border-top: 1px solid var(--rule); padding-top: .65rem; }
+    .community span { display: inline; }
     nav a:nth-child(even) { text-align: right; }
   }
 </style>

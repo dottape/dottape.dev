@@ -49,6 +49,7 @@ export default defineConfig({
       },
       customCss: ['./src/styles/docs.css'],
       sidebar: [
+        { slug: 'community', ...label('Community', 'Community', 'Communauté', 'Comunidad') },
         { ...label('Music and listening', 'Musica e ascolto', 'Musique et écoute', 'Música y escucha'), items: ['manifesto', 'artists', 'curators', 'listeners', 'listen'] },
         { ...label('The format', 'Il formato', 'Le format', 'El formato'), items: [
           { slug: 'spec/v0.1', ...label('Specification v0.1', 'Specifica v0.1', 'Spécification v0.1', 'Especificación v0.1'), badge: { text: { en: 'Draft', it: 'Bozza', fr: 'Projet', es: 'Borrador' } } },
@@ -59,7 +60,7 @@ export default defineConfig({
         ] },
         { ...label('The project', 'Il progetto', 'Le projet', 'El proyecto'), items: ['principles', 'governance', { slug: 'open-finance', label: 'Open Finance' }, 'contributors', 'roadmap', 'privacy'] },
         { ...label('Design review', 'Revisione del progetto', 'Revue de conception', 'Revisión del diseño'), items: [
-          'community', 'decisions', 'open-questions',
+          'decisions', 'open-questions',
           { slug: 'adr/0001', ...label('ADR 0001 · Documentation', 'ADR 0001 · Documentazione', 'ADR 0001 · Documentation', 'ADR 0001 · Documentación') },
           { slug: 'adr/0002', ...label('ADR 0002 · Packaging', 'ADR 0002 · Archivio', 'ADR 0002 · Archivage', 'ADR 0002 · Empaquetado') },
           { slug: 'adr/0003', label: 'ADR 0003 · Blockchain' },

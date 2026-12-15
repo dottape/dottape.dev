@@ -90,7 +90,7 @@ try {
     if (url.origin !== site.origin) return route.abort();
     if (url.pathname !== '/api/community/thread') return route.continue();
     return route.fulfill({ json: {
-      rfc: '0006', enabled: true, commenting: false, mirror: false, walletLogin: true,
+      rfc: '0006', enabled: true, commenting: false, mirror: true, githubLogin: true, walletLogin: true,
       user: signedIn ? { alias: 'Listener' } : null, comments: [], queue: [],
       votes: { support: 0, revise: 0, oppose: 0 }, vote: null,
     } });
@@ -98,7 +98,11 @@ try {
   for (signedIn of [false, true]) {
     if (signedIn) await pilot.reload();
     else await pilot.goto(site.origin + '/it/rfc/0006/#discussion');
-    await pilot.waitForSelector('#pilot-description');
+    await pilot.waitForSelector('#poll');
+    assert.equal(await pilot.isVisible('#pilot-description'), !signedIn);
+    assert.equal(await pilot.isVisible('#github'), !signedIn);
+    assert.equal(await pilot.locator('[data-mirror]:visible').count(), 0);
+    assert.ok((await pilot.locator('#poll').boundingBox()).y < (await pilot.locator('#local-reply').boundingBox()).y);
     assert.equal(await pilot.isVisible('#request-code'), !signedIn);
     assert.equal(await pilot.isVisible('#vote-options'), signedIn);
     assert.equal(await pilot.isVisible('#local-reply'), true);

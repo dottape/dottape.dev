@@ -4,7 +4,7 @@ import { examplesMarkdown } from './agent-examples';
 import { home } from './i18n/home';
 import { codes, localPath, type Language } from './i18n/languages';
 import { playgroundText } from './i18n/playground';
-import { siteText } from './i18n/site';
+import { rightsDiscussion, siteText } from './i18n/site';
 import { unstreamText } from './i18n/unstream';
 
 // Only entries in the site's public page registry receive routes. The raw
@@ -29,8 +29,10 @@ export async function markdown(site: URL, slug: typeof routes[number], lang: Lan
     return [
       '# DotTape', format[lang].definition, format[lang].status,
       copy.summary, copy.motivation,
-      '## ' + link(t('Help shape DotTape'), '/community/'),
+      '## ' + t('Community'),
+      link(t('How to participate'), '/community/'),
       'RFC 0006 · ' + t('One beat is cleared for streaming only. What should the buyer see before paying for the tape?'),
+      link(t('Vote on DotTape'), '/rfc/0006/#discussion') + ' · [' + t('Comment on GitHub') + '](' + rightsDiscussion + ')',
       player.official, player.invitation, `[${player.open}](https://unstream.app/?tape=demo)`,
       '## ' + copy.audience, copy.purpose,
       ...Object.entries(copy.roles).map(([role, [title, body]]) => '### ' + link(title, '/' + role + '/') + '\n\n' + body),

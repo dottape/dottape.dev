@@ -2,6 +2,12 @@ import type { Language } from '../i18n/languages';
 
 const copy = {
   title: ['Discuss RFC', 'Discuti la RFC', 'Discuter de la RFC', 'Debate sobre la RFC'],
+  trackRights: [
+    'RFC 0006 proposes checking permissions for each track. If one beat is licensed for streaming only, the full tape cannot be offered for download.',
+    'La RFC 0006 propone di verificare i permessi per ogni traccia. Se un beat è autorizzato solo in streaming, il download della cassetta completa resta bloccato.',
+    'La RFC 0006 propose de vérifier les droits de chaque piste. Si un beat est réservé à la diffusion en ligne, le téléchargement de la cassette entière reste bloqué.',
+    'La RFC 0006 propone verificar los permisos de cada pista. Si una base solo permite la escucha en línea, se bloquea la descarga de la cinta completa.',
+  ],
   decisions: ['Decision register', 'Registro delle decisioni', 'Registre des décisions', 'Registro de decisiones'],
   certificate: ['Proposed certificate', 'Certificato proposto', 'Certificat proposé', 'Certificado propuesto'],
   experimental: ['Experimental v0.1', 'v0.1 sperimentale', 'v0.1 expérimentale', 'v0.1 experimental'],
@@ -56,10 +62,10 @@ const copy = {
   noScript: ['Copy the fields by hand and include the RFC number.', 'Copia i campi a mano e indica il numero della RFC.', 'Copiez les champs à la main avec le numéro de la RFC.', 'Copia los campos a mano e incluye el número de la RFC.'],
   empty: ['No comments yet.', 'Ancora nessun commento.', 'Aucun commentaire pour le moment.', 'Todavía no hay comentarios.'],
   pilot: [
-    'Sign in to vote. Your first sign-in creates an account. Your email stays private. For now, you can post a public reply on GitHub using the link above.',
-    'Accedi per votare. Il primo accesso crea un account. La tua email resta privata. Per ora puoi pubblicare una risposta su GitHub con il link qui sopra.',
-    'Connectez-vous pour voter. La première connexion crée un compte. Votre adresse reste privée. Pour le moment, utilisez le lien ci-dessus pour répondre publiquement sur GitHub.',
-    'Inicia sesión para votar. El primer acceso crea una cuenta. Tu correo se mantiene privado. Por ahora puedes responder públicamente en GitHub con el enlace de arriba.'
+    'Sign in to vote. Your first sign-in creates an account. Your email stays private.',
+    'Accedi per votare. Il primo accesso crea un account. La tua email resta privata.',
+    'Connectez-vous pour voter. La première connexion crée un compte. Votre adresse reste privée.',
+    'Inicia sesión para votar. El primer acceso crea una cuenta. Tu correo se mantiene privado.'
   ],
   login: [
     'Sign in to vote, comment or report a post. Your first email code sign-in creates a DotTape account. Your alias is public. Your email stays private.',

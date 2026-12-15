@@ -1,14 +1,18 @@
-# Help shape DotTape
+# Community · How to participate
 
-An RFC is a proposal for a rule. One example from your own experience can show where a rule breaks. Pick a question and spend three minutes on it. Reading and drafting a reply require no account.
+Which rules should a digital cassette follow? Bring a listening experience, a licensing question or a player test. Each RFC is a proposal you can help improve.
 
-## First review · The seventh track
+## Open vote · RFC 0006
 
-A curator has a ten-track mixtape ready. The beat on track seven is licensed for streaming only. A listener wants to buy the full download.
+A mixtape has ten tracks. The beat on track seven is licensed for streaming only. **What should a listener see before paying for the full download?**
 
-**Our proposal** is to withhold both downloads, check streaming rights separately and let the curator issue a new edition without the track. What should the listener see before paying?
+[Read the proposal](/rfc/0006/) to block both downloads, check streaming rights separately and let the curator issue a new edition without that track.
 
-[Read RFC 0006](/rfc/0006/) · [Draft a reply](/rfc/0006/#discussion)
+- **[Vote on DotTape](/rfc/0006/#discussion)** with an email address, GitHub or a compatible wallet. The vote is advisory. Only the totals are public.
+- **[Comment on GitHub](https://github.com/dottape/dottape.dev/discussions/2)** to share an example or suggest another rule. Public replies require a GitHub account.
+- **Without an account** you can read every proposal and prepare a reply on your device.
+
+See the [Founding Contributors proposal](/contributors/#founding-contributors) for how we plan to recognise early contributions.
 
 ## Choose another case
 

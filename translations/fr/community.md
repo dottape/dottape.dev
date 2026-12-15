@@ -1,14 +1,18 @@
-# Participez à DotTape
+# Communauté · Comment participer
 
-Une RFC propose une règle. Un exemple tiré de votre expérience peut en révéler les limites. Choisissez une question et consacrez-lui trois minutes. Vous pouvez lire et préparer une réponse sans compte.
+Quelles règles pour une cassette numérique ? Racontez une expérience d’écoute, une question de licence ou un essai sur un lecteur. Chaque RFC est une proposition que vous pouvez aider à améliorer.
 
-## Première discussion · La septième piste
+## Vote ouvert · RFC 0006
 
-Une curatrice prépare une mixtape de dix titres. La licence du beat de la septième piste autorise uniquement la diffusion en ligne. Une personne souhaite acheter le téléchargement complet.
+Une cassette contient dix morceaux. La licence du beat de la septième piste autorise uniquement la diffusion en ligne. **Que devrait voir la personne qui souhaite télécharger la cassette entière avant de payer ?**
 
-**Nous proposons** de bloquer les deux téléchargements, de vérifier séparément les droits de diffusion et de permettre une nouvelle édition sans ce morceau. Que devrait voir la personne avant de payer ?
+[La proposition](/rfc/0006/) consiste à bloquer les deux téléchargements, à vérifier séparément les droits de diffusion et à permettre la publication d’une nouvelle édition sans ce morceau.
 
-[Lire la RFC 0006](/rfc/0006/) · [Préparer une réponse](/rfc/0006/#discussion)
+- **[Voter sur DotTape](/rfc/0006/#discussion)** avec une adresse e-mail, GitHub ou un portefeuille compatible. Le vote est consultatif. Seuls les totaux sont publics.
+- **[Commenter sur GitHub](https://github.com/dottape/dottape.dev/discussions/2)** pour donner un exemple ou suggérer une autre règle. Un compte GitHub est nécessaire pour publier.
+- **Sans compte**, vous pouvez lire toutes les propositions et préparer une réponse sur votre appareil.
+
+Découvrez comment nous envisageons de reconnaître les premières contributions dans la [proposition Founding Contributors](/contributors/#founding-contributors).
 
 ## Choisissez un autre cas
 

@@ -9,10 +9,10 @@ const descriptions = {
     'Descubre qué queda en tu dispositivo, qué datos trata DotTape cuando visitas el sitio o participas y cómo ejercer tus derechos.',
   ],
   community: [
-    'Help shape DotTape with a three-minute review. Try a question about track rights, private tapes or player compatibility and prepare a reply without signing in.',
-    'Partecipa a DotTape con una prova di tre minuti su diritti musicali, cassette private o compatibilità dei lettori. Prepara la tua risposta senza account.',
-    'Participez à DotTape en trois minutes. Choisissez un cas sur les droits, les cadeaux privés ou les lecteurs et préparez une réponse sans compte.',
-    'Participa en DotTape en tres minutos. Elige un caso de derechos, regalos privados o compatibilidad y prepara una respuesta sin cuenta.',
+    'Vote on track rights with the DotTape community, comment on GitHub or try a proposal about private tapes, credits or playback without an account.',
+    'Vota con la community di DotTape sui diritti delle tracce, commenta su GitHub o prova senza account una proposta su cassette private, crediti e ascolto.',
+    'Votez sur les droits des pistes avec la communauté DotTape, commentez sur GitHub ou testez sans compte une proposition sur les cassettes privées ou l’écoute.',
+    'Vota sobre los derechos de las pistas con la comunidad de DotTape, comenta en GitHub o prueba sin cuenta una propuesta sobre cintas privadas o reproducción.',
   ],
   'spec/v0.2': [
     'Test the DotTape v0.2 portable audio profile with FLAC and Ogg Opus, exact frame counts, signed editions and the Tidal Hours C90.',

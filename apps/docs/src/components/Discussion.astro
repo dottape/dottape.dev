@@ -1,6 +1,6 @@
 ---
 import { language, localPath } from '../i18n/languages';
-import { siteText } from '../i18n/site';
+import { rightsDiscussion, siteText } from '../i18n/site';
 import { unstreamText } from '../i18n/unstream';
 import { discussionText } from './discussion-text';
 
@@ -15,7 +15,7 @@ const privacyLink = {
 };
 const sharedReview = Number(rfc) >= 7 && Number(rfc) <= 12;
 const issues = 'https://github.com/dottape/dottape.dev/issues';
-const reviewUrl = rfc === '0006' ? 'https://github.com/dottape/dottape.dev/discussions/2'
+const reviewUrl = rfc === '0006' ? rightsDiscussion
   : sharedReview ? issues + '/1' : issues + '/new?title=RFC%20' + rfc;
 const status = rfc === '0001' ? t.experimental
   : rfc === '0004' ? t.experimental + ' · ' + t.certificate
@@ -35,25 +35,8 @@ const messages = {
 <section id="discussion" aria-labelledby="discussion-title" data-labels={JSON.stringify(messages)} data-lang={lang} data-rfc={rfc}>
   <h2 id="discussion-title">{t.title} {rfc}</h2>
   <p>{status} · <a href={localPath('/decisions/', lang)}>{t.decisions}</a> · <a href={localPath('/community/', lang)}>{t.community}</a></p>
-  <section id="local-reply" aria-labelledby="draft-title">
-    <h3 id="draft-title">{t.draft}</h3>
-    <p>{t.draftHint}</p>
-    <small>{t.draftPrivacy} <a {...privacyLink}>{privacy} <span aria-hidden="true">↗</span></a></small>
-    {[t.tried, t.expected, t.observed].map((prompt, index) => (
-      <label>
-        <span aria-hidden="true">0{index + 1}</span> {prompt}
-        <textarea rows="2" autocomplete="off" spellcheck="false" maxlength="1200" data-prompt={prompt}></textarea>
-      </label>
-    ))}
-    <noscript>{t.noScript}</noscript>
-    <div class="actions">
-      <button id="copy-reply" type="button" hidden disabled data-done={t.copied} data-manual={t.manual}>{t.copyDraft}</button>
-      <a id="public-issue" href={reviewUrl}
-        target="_blank" rel="noopener noreferrer">{sharedReview || rfc === '0006' ? t.issue : t.newIssue} ↗</a>
-    </div>
-    <p id="copy-result" role="status"></p>
-    <textarea id="manual-copy" readonly hidden rows="7" aria-label={t.copyDraft}></textarea>
-  </section>
+  {rfc === '0006' && <p>{t.trackRights}</p>}
+  <p><a id="public-issue" href={reviewUrl} target="_blank" rel="noopener noreferrer">{sharedReview || rfc === '0006' ? t.issue : t.newIssue} ↗</a></p>
   <p id="discussion-result" role="status" tabindex="-1"></p>
   <div id="thread" hidden>
     <section id="poll" aria-labelledby="poll-title" hidden>
@@ -131,6 +114,23 @@ const messages = {
       </section>
     </div>
   </div>
+  <section id="local-reply" aria-labelledby="draft-title">
+    <h3 id="draft-title">{t.draft}</h3>
+    <p>{t.draftHint}</p>
+    <small>{t.draftPrivacy} <a {...privacyLink}>{privacy} <span aria-hidden="true">↗</span></a></small>
+    {[t.tried, t.expected, t.observed].map((prompt, index) => (
+      <label>
+        <span aria-hidden="true">0{index + 1}</span> {prompt}
+        <textarea rows="2" autocomplete="off" spellcheck="false" maxlength="1200" data-prompt={prompt}></textarea>
+      </label>
+    ))}
+    <noscript>{t.noScript}</noscript>
+    <div class="actions">
+      <button id="copy-reply" type="button" hidden disabled data-done={t.copied} data-manual={t.manual}>{t.copyDraft}</button>
+    </div>
+    <p id="copy-result" role="status"></p>
+    <textarea id="manual-copy" readonly hidden rows="7" aria-label={t.copyDraft}></textarea>
+  </section>
 </section>
 <script>
   type Comment = {
@@ -259,7 +259,6 @@ const messages = {
       const user = state.enabled ? state.user : null;
       if (mirror !== state.mirror) write.querySelector<HTMLInputElement>('input[type=checkbox]')!.checked = false;
       mirror = state.mirror;
-      root.querySelectorAll<HTMLElement>('[data-mirror]').forEach(node => node.hidden = !mirror);
       get('poll').hidden = !state.votes;
       get('vote-options').hidden = !user;
       get('vote-totals').hidden = !!user;
@@ -275,9 +274,10 @@ const messages = {
       }
       get('thread').hidden = !state.enabled && !state.comments.length && !Object.values(state.votes).some(Boolean);
       const votingOnly = state.enabled && state.commenting === false;
+      root.querySelectorAll<HTMLElement>('[data-mirror]').forEach(node => node.hidden = !mirror || votingOnly);
       draft.hidden = state.enabled && !votingOnly;
       write.hidden = votingOnly;
-      get('pilot-description').hidden = !votingOnly;
+      get('pilot-description').hidden = !votingOnly || !!user;
       get('login-description').hidden = votingOnly;
       get('sign-in').hidden = !state.enabled || !!user;
       get('github-login').hidden = !state.githubLogin;

@@ -1,14 +1,18 @@
-# Participa en DotTape
+# Comunidad · Cómo participar
 
-Una RFC propone una regla. Un ejemplo de tu experiencia puede mostrar dónde falla. Elige una pregunta y dedícale tres minutos. Puedes leer y preparar una respuesta sin cuenta.
+¿Qué reglas debería seguir una cinta digital? Cuéntanos una experiencia de escucha, una duda sobre una licencia o una prueba con un reproductor. Cada RFC es una propuesta que puedes ayudar a mejorar.
 
-## Primer debate · La séptima pista
+## Votación abierta · RFC 0006
 
-Una curadora ha preparado una mixtape de diez temas. La licencia de la base del séptimo tema solo permite la escucha en línea. Alguien quiere comprar la descarga completa.
+Una cinta contiene diez temas. La licencia de la base del séptimo tema solo permite la escucha en línea. **¿Qué debería ver quien quiere comprar la descarga completa antes de pagar?**
 
-**Proponemos** bloquear ambas descargas, comprobar por separado los permisos de streaming y permitir una nueva edición sin ese tema. ¿Qué debería ver quien compra antes de pagar?
+[La propuesta](/rfc/0006/) es bloquear ambas descargas, comprobar por separado los permisos de escucha en línea y permitir que quien preparó la cinta publique una nueva edición sin ese tema.
 
-[Leer la RFC 0006](/rfc/0006/) · [Preparar una respuesta](/rfc/0006/#discussion)
+- **[Vota en DotTape](/rfc/0006/#discussion)** con correo electrónico, GitHub o una cartera compatible. El voto es consultivo y solo se publican los totales.
+- **[Comenta en GitHub](https://github.com/dottape/dottape.dev/discussions/2)** para contar un caso o sugerir otra regla. Para publicar necesitas una cuenta de GitHub.
+- **Sin cuenta** puedes leer todas las propuestas y preparar una respuesta en tu dispositivo.
+
+Descubre cómo queremos reconocer las primeras contribuciones en la [propuesta Founding Contributors](/contributors/#founding-contributors).
 
 ## Elige otro caso
 

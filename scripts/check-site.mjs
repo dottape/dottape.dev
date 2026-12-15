@@ -86,6 +86,17 @@ for (const token of ['minimal.json', 'at-capacity.json', 'side-overflow.json', '
 for (const lang of ['en', 'it', 'fr', 'es']) {
   const prefix = lang === 'en' ? '' : lang + '/';
   const home = html.get(prefix + 'index.html');
+  const guide = `href="/${prefix}community/"`;
+  const vote = `href="/${prefix}rfc/0006/#discussion"`;
+  const comment = 'href="https://github.com/dottape/dottape.dev/discussions/2"';
+  for (const route of ['', 'playground/']) {
+    const header = html.get(prefix + route + 'index.html').match(/<header\b[^>]*>[\s\S]*?<\/header>/)?.[0];
+    assert.ok(header?.includes(guide), `Missing Community navigation on ${prefix}${route}`);
+  }
+  const community = home.match(/<section id="community"[^>]*>[\s\S]*?<\/section>/)?.[0];
+  for (const link of [guide, vote, comment]) {
+    assert.ok(community?.includes(link), `Missing home community link on ${lang}: ${link}`);
+  }
   assert.ok(home.includes('/unstream-wordmark.png'), prefix);
   assert.ok(home.includes('href="https://unstream.app/?tape=demo"'), prefix);
   for (const slug of ['', 'examples/', 'playground/']) {
@@ -120,7 +131,7 @@ for (const lang of ['en', 'it', 'fr', 'es']) {
     const page = html.get(file);
     assert.ok(page, file);
     const route = '/' + file.slice(0, -10);
-    if (slug === 'community') assert.ok(page.includes(`href="/${prefix}rfc/0006/#discussion"`), file);
+    if (slug === 'community') assert.ok(page.includes(vote) && page.includes(comment), file);
     if (/^rfc\/\d{4}$/.test(slug)) {
       for (const token of ['id="discussion"', 'id="local-reply"', `data-rfc="${slug.slice(4)}"`]) {
         assert.ok(page.includes(token), file + ' ' + token);

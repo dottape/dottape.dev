@@ -1,14 +1,18 @@
-# Partecipa a DotTape
+# Community · Come partecipare
 
-Una RFC è una proposta di regola. Un esempio tratto dalla tua esperienza può mostrarci dove la regola si inceppa. Scegli una domanda e dedicaci tre minuti. Puoi leggere e preparare una risposta senza account.
+Quali regole dovrebbe seguire una cassetta digitale? Racconta un’esperienza di ascolto, un dubbio su una licenza o una prova con un lettore. Ogni RFC è una proposta che puoi aiutare a migliorare.
 
-## Prima discussione · La settima traccia
+## Voto aperto · RFC 0006
 
-Una curatrice ha preparato un mixtape di dieci brani. La licenza del beat della settima traccia consente solo lo streaming. Una persona vuole acquistare il download integrale.
+Una cassetta contiene dieci brani. La licenza del beat della settima traccia consente solo lo streaming. **Cosa dovrebbe vedere chi vuole acquistare il download integrale prima di pagare?**
 
-**Proponiamo** di bloccare entrambi i download, verificare separatamente i permessi di streaming e permettere alla curatrice di creare una nuova edizione senza quel brano. Che cosa dovrebbe vedere chi acquista prima di pagare?
+[La proposta](/rfc/0006/) è di bloccare entrambi i download, verificare a parte i permessi di streaming e consentire a chi ha curato la cassetta di pubblicare una nuova edizione senza quel brano.
 
-[Leggi la RFC 0006](/rfc/0006/) · [Prepara una risposta](/rfc/0006/#discussion)
+- **[Vota su DotTape](/rfc/0006/#discussion)** con email, GitHub o un wallet compatibile. Il voto è consultivo e sono pubblici solo i totali.
+- **[Commenta su GitHub](https://github.com/dottape/dottape.dev/discussions/2)** per raccontare un caso o suggerire una regola diversa. Per pubblicare serve un account GitHub.
+- **Senza account** puoi leggere tutte le proposte e preparare una risposta sul tuo dispositivo.
+
+Scopri come vorremmo riconoscere i primi contributi nella [proposta Founding Contributors](/contributors/#founding-contributors).
 
 ## Scegli un altro caso
 
