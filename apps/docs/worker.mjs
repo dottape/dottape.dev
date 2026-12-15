@@ -1,3 +1,4 @@
+import { applications, expireApplications } from './registry/applications.mjs';
 import { increment, referringDomain } from './observatory/referrals.mjs';
 import { observatory } from './observatory/api.mjs';
 import { dispatch } from './observatory/scheduler.mjs';
@@ -81,7 +82,7 @@ async function downloadLinks(response, db) {
 
 export default {
   async scheduled(_event, env) {
-    const jobs = await Promise.allSettled([pullDiscussion(env), syncFinance(env), refreshRegistry(env.REGISTRY, fetch, Date.now(), env)
+    const jobs = await Promise.allSettled([pullDiscussion(env), syncFinance(env), expireApplications(env), refreshRegistry(env.REGISTRY, fetch, Date.now(), env)
       .then(checks => dispatch(env, checks, Date.now())), prune(env.REGISTRY)]);
     const failed = jobs.find(job => job.status === 'rejected');
     if (failed) throw failed.reason;
@@ -89,6 +90,7 @@ export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
     if (url.pathname.startsWith('/api/analytics/v1/')) return observatory(request, env, ctx);
+    if (url.pathname === '/api/registry/v1/applications') return applications(request, env);
     if (url.pathname === '/api/registry/v1/catalog') return catalog(request, env.REGISTRY);
     if (url.pathname.startsWith('/api/community/')) return community(request, env);
     if (url.pathname === '/api/analytics/play' || url.pathname === '/api/analytics/delivery') {
@@ -150,6 +152,12 @@ export default {
     }
     if (url.origin !== 'https://dottape.dev' || response.status >= 400) {
       response.headers.set('X-Robots-Tag', 'noindex, nofollow');
+    }
+    if (/^\/(?:it\/|fr\/|es\/)?nodes\/$/.test(url.pathname)) {
+      response.headers.set('X-Robots-Tag','noindex, nofollow');
+      response.headers.set('Referrer-Policy','no-referrer');
+      response.headers.set('Cache-Control','private, no-store');
+      return response;
     }
     if (env.REGISTRY && !markdown && ctx?.waitUntil) {
       const domain = referringDomain(request,response);

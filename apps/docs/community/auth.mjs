@@ -116,7 +116,8 @@ export async function auth(action, request, env, data, rfc) {
     if (!githubLogin(env)) return error(503, 'unavailable');
     const prefix = ['it', 'fr', 'es'].includes(data.lang) ? '/' + data.lang : '';
     path = action === 'github' ? '/sign-in/social' : '/link-social';
-    body = { provider: 'github', callbackURL: config.baseURL + prefix + '/rfc/' + rfc + '/#discussion', disableRedirect: true };
+    const destination = action === 'github' && data.returnTo === 'nodes' ? '/nodes/' : '/rfc/' + rfc + '/#discussion';
+    body = { provider: 'github', callbackURL: config.baseURL + prefix + destination, disableRedirect: true };
   } else if (action === 'logout') {
     path = '/sign-out';
     body = {};

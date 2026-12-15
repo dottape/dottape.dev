@@ -23,11 +23,15 @@ const config = {
     { binding: 'DB', database_name: 'dottape-community', database_id: database },
     { binding: 'REGISTRY', database_name: 'dottape-registry', database_id: registry },
   ],
-  ...(service
-    ? { services: [{ binding: 'LOGIN_MAIL', service, entrypoint: 'DotTapeLogin' }] }
-    : { send_email: [{ name: 'MAILER', allowed_sender_addresses: [sender] }] }),
+  services: [
+    ...(service ? [{ binding: 'LOGIN_MAIL', service, entrypoint: 'DotTapeLogin' }] : []),
+    { binding:'NODE_VERIFIER', service:'dottape-admission-verifier' },
+  ],
+  ratelimits: [...source.ratelimits, {name:'NODE_LIMIT',namespace_id:'19765',simple:{limit:20,period:60}}],
+  ...(!service && { send_email: [{ name: 'MAILER', allowed_sender_addresses: [sender] }] }),
   vars: {
     ...(!service && { MAIL_FROM: sender }),
+    NODE_INTAKE: 'on',
     COMMUNITY_PILOT_RFC: '0006',
     COMMUNITY_WALLET_LOGIN: 'false',
     GITHUB_DISCUSSION_ID_0006: 'D_kwDOWS7s984AsGkb',

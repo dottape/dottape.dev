@@ -5,7 +5,7 @@ import { screen, syncMirror } from './providers.mjs';
 const error = (status, code) => Response.json({ error: code }, { status });
 const ok = status => Response.json({ ok: true, status });
 
-async function readBody(request) {
+export async function readBody(request) {
   if (!request.body || Number(request.headers.get('Content-Length')) > 16384) return null;
   const reader = request.body.getReader();
   const buffer = new Uint8Array(16384);
