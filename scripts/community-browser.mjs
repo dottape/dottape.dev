@@ -35,6 +35,28 @@ try {
     return route.fulfill({ json: { ok: true, status: 'published' } });
   });
 
+  async function checkProviders(signedIn) {
+    const ids = signedIn ? ['link-github', 'link-wallet'] : ['github', 'wallet-login'];
+    for (const id of ids) {
+      const button = page.locator('#' + id);
+      const mark = button.locator('img');
+      const github = id.includes('github');
+      assert.ok(await button.isVisible());
+      assert.ok((await button.innerText()).trim());
+      assert.equal(await mark.getAttribute('alt'), '');
+      assert.equal(await mark.getAttribute('src'), '/brands/' + (github ? 'github-invertocat-white' : 'eth-diamond-black') + '.svg');
+      await mark.evaluate(image => image.decode());
+      assert.ok(await button.evaluate(el => el.offsetHeight >= 48 && el.scrollWidth <= el.clientWidth + 1));
+      if (!github) {
+        const checkbox = page.locator((signedIn ? '#wallet-link-form' : '#wallet-form') + ' input[required]');
+        assert.equal(await checkbox.isChecked(), false);
+        await button.click();
+        assert.ok(await checkbox.evaluate(el => el.validity.valueMissing));
+        assert.equal(posts.length, 0);
+      }
+    }
+  }
+
   const topics = [
     ['', '0001'], ['it/', '0007'], ['fr/', '0006'], ['es/', '0012'],
     ['', '0013'], ['it/', '0014'], ['fr/', '0015'], ['es/', '0016'], ['', '0017'], ['it/', '0018'],
@@ -55,12 +77,16 @@ try {
     assert.equal(await page.textContent('#total-support'), '5');
     assert.equal(await page.isVisible('#vote-options'), false);
     assert.equal(await page.isVisible('#github-login small'), mirror);
+    await checkProviders(false);
     assert.equal(await page.getAttribute('#discussion a', 'href'), '/' + prefix + 'decisions/');
     user = { alias: 'Guest', github: mirror };
     await page.reload();
     await page.waitForSelector('#vote-options');
     assert.equal(await page.isVisible('#local-reply'), false);
     assert.ok(await page.isVisible('#signed-in > div:first-child svg'));
+    await page.click('#link-methods summary');
+    await checkProviders(true);
+    await page.click('#link-methods summary');
     assert.equal(await page.isVisible('#local-consent'), !mirror);
     assert.equal(await page.isVisible('#github-consent'), mirror);
     assert.ok(await page.locator('#discussion').evaluate(el => el.scrollWidth <= el.clientWidth + 1));

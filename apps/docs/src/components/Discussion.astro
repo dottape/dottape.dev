@@ -73,13 +73,19 @@ const messages = {
         </div>
       </form>
       <div id="github-login" hidden>
-        <button type="button" class="secondary" id="github">{t.github}</button>
+        <button type="button" id="github" class="provider github">
+          <img src="/brands/github-invertocat-white.svg" alt="" width="24" height="24" />
+          {t.github}
+        </button>
         <small data-mirror hidden>{t.direct}</small>
       </div>
       <form id="wallet-form" method="post" hidden>
-        <small>{t.walletNotice}</small>
         <label class="consent"><input type="checkbox" required />{t.walletConsent}</label>
-        <button id="wallet-login" class="secondary">{t.wallet}</button>
+        <button type="submit" id="wallet-login" class="provider wallet">
+          <img src="/brands/eth-diamond-black.svg" alt="" width="24" height="24" />
+          {t.wallet}
+        </button>
+        <small>{t.walletNotice}</small>
       </form>
     </div>
     <div id="signed-in" hidden>
@@ -92,12 +98,18 @@ const messages = {
         <summary>{t.linkMethods}</summary>
         <p>{t.reauthenticate}</p>
         <div id="github-link" hidden>
-          <button type="button" class="secondary" id="link-github">{t.linkGithub}</button>
+          <button type="button" id="link-github" class="provider github">
+            <img src="/brands/github-invertocat-white.svg" alt="" width="24" height="24" />
+            {t.linkGithub}
+          </button>
           <small data-mirror hidden>{t.linkNotice}</small>
         </div>
         <form id="wallet-link-form" method="post" hidden>
           <label class="consent"><input type="checkbox" required />{t.walletConsent}</label>
-          <button id="link-wallet" class="secondary">{t.linkWallet}</button>
+          <button type="submit" id="link-wallet" class="provider wallet">
+            <img src="/brands/eth-diamond-black.svg" alt="" width="24" height="24" />
+            {t.linkWallet}
+          </button>
         </form>
       </details>
       <form id="write-comment" method="post">
@@ -482,9 +494,21 @@ const messages = {
   #link-methods { margin-block: 1rem; }
   #moderation { padding-top: 1rem; }
   #vote-options, #vote-totals { margin-block: .75rem; }
-  #github-login, #wallet-form { border-top: 1px solid var(--sl-color-gray-5); margin-top: 1.25rem; padding-top: 1rem; }
-  #github-login small { display: block; }
-  #discussion #github, #discussion #wallet-login { padding-left: 0; }
+  #github-login, #github-link, #wallet-form, #wallet-link-form {
+    display: grid; gap: .75rem; border-top: 1px solid var(--sl-color-gray-5);
+    margin-top: 1.25rem; padding-top: 1.25rem;
+  }
+  #discussion button.provider {
+    display: flex; align-items: center; justify-content: center; gap: .85rem;
+    width: 100%; min-height: 3.25rem; padding: .8rem 1rem;
+    font: 600 1rem/1.35 var(--sl-font); text-align: center;
+    border-color: var(--sl-color-white); text-underline-offset: .2em;
+  }
+  #discussion button.github { background: #000; color: #fff; }
+  #discussion button.wallet { background: #fff; color: #000; }
+  .provider img { flex: none; width: 1.5rem; height: 1.5rem; object-fit: contain; }
+  .provider.wallet img { width: 1.75rem; height: 1.75rem; }
+  .provider + small { color: var(--sl-color-gray-2); line-height: 1.5; }
   #discussion button[aria-pressed="false"] { background: transparent; color: var(--sl-color-white); }
   #discussion button[aria-pressed="true"]::before { content: '✓ '; }
   form { display: grid; gap: .85rem; }

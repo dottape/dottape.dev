@@ -4,6 +4,13 @@ The public [review path](rfc-review.md) works without a database. Readers can co
 
 Each [proposal](open-questions.md) is static, public and translatable. Accounts are for posting and voting through the optional service. The cassette, its signatures, offline listening and the Markdown exports have no dependency on this service. The four languages share one thread per RFC. Comments are never inserted into generated documentation.
 
+## Sign-in marks
+
+The sign-in and manual linking buttons serve unmodified marks from `apps/docs/public/brands/`. Both use visible, translated text. The decorative marks identify the sign-in methods and imply no endorsement.
+
+- GitHub’s white Invertocat comes from the [GitHub brand toolkit](https://brand.github.com/foundations/logo), file `GitHub Logos/SVG/GitHub_Invertocat_White.svg` in the [official archive](https://brand.github.com/GitHub_Logos.zip).
+- The black Ethereum diamond comes from [ethereum.org assets](https://ethereum.org/en/assets/) ([original SVG](https://ethereum.org/images/assets/svgs/eth-diamond-black.svg)). It identifies compatible Ethereum wallets. The pilot requests a signature on Base Sepolia and does not require a particular wallet brand.
+
 ## RFC 0006 pilot
 
 [Privacy notice](privacy.md) · [Public discussion](https://github.com/dottape/dottape.dev/discussions/2)
