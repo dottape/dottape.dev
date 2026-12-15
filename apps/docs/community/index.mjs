@@ -1,5 +1,6 @@
 import { requestedRFC, mirrors } from './topics.mjs';
 import { auth, currentUser, githubLogin, walletLogin } from './auth.mjs';
+import { username } from './usernames.mjs';
 import { screen, syncMirror } from './providers.mjs';
 
 const error = (status, code) => Response.json({ error: code }, { status });
@@ -87,14 +88,31 @@ async function report(db, user, id, now, rfc) {
     RETURNING comment_id`).bind(user.id, now, id, rfc, user.id, now - 3600).first();
 }
 
+function checkPost(request, env, url) {
+  if (url.origin !== (env.COMMUNITY_ORIGIN || 'https://dottape.dev') ||
+      request.headers.get('Origin') !== url.origin) return error(403, 'origin');
+  if (request.headers.get('Content-Type')?.split(';')[0].trim().toLowerCase() !== 'application/json') {
+    return error(415, 'content_type');
+  }
+}
+
 async function handle(request, env) {
   const url = new URL(request.url);
+  const action = url.pathname.slice('/api/community/'.length);
+  if (action === 'username' || action === 'username/profile') {
+    if (action === 'username' && request.method === 'GET') {
+      if (url.origin !== (env.COMMUNITY_ORIGIN || 'https://dottape.dev') ||
+          (request.headers.has('Origin') && request.headers.get('Origin') !== url.origin)) return error(403, 'origin');
+      return username(request, env);
+    }
+    if (request.method !== 'POST') return error(405, 'method');
+    return checkPost(request, env, url) ?? username(request, env, await readBody(request), action === 'username/profile');
+  }
   const rfc = requestedRFC(url);
   if (!rfc) return error(400, 'invalid_request');
   const pilot = env.COMMUNITY_PILOT_RFC;
   const inScope = pilot === undefined || pilot === rfc;
   const discussionId = mirrors(env).get(rfc) ?? '';
-  const action = url.pathname.slice('/api/community/'.length);
   const external = env.COMMUNITY_BOARD === 'openheard';
   const mirror = !external && Boolean(discussionId);
   if (external && ['comment', 'vote', 'report', 'review'].includes(action)) return error(410, 'moved_to_openheard');
@@ -116,11 +134,8 @@ async function handle(request, env) {
   if (action === 'auth/callback/github' && request.method === 'GET' && enabled && githubLogin(env) &&
       url.origin === (env.COMMUNITY_ORIGIN || 'https://dottape.dev')) return auth(action, request, env);
   if (request.method !== 'POST') return error(405, 'method');
-  if (url.origin !== (env.COMMUNITY_ORIGIN || 'https://dottape.dev') ||
-      request.headers.get('Origin') !== url.origin) return error(403, 'origin');
-  if (request.headers.get('Content-Type')?.split(';')[0].trim().toLowerCase() !== 'application/json') {
-    return error(415, 'content_type');
-  }
+  const rejected = checkPost(request, env, url);
+  if (rejected) return rejected;
   if (!enabled || (!commenting && ['comment', 'review'].includes(action))) return error(503, 'unavailable');
   const data = await readBody(request);
   if (!data) return error(400, 'invalid_request');

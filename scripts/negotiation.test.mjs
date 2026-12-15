@@ -79,6 +79,7 @@ test('explicit Markdown negotiates localized static files and preserves headers'
   for (const [page, asset] of [
     ['/', '/markdown/index.md'], ['/fr/', '/markdown/fr/index.md'],
     ['/it/spec/v0.1/', '/markdown/it/spec/v0.1.md'], ['/es/examples/', '/markdown/es/examples.md'],
+    ['/ph/', '/markdown/ph.md'], ['/fr/ph/', '/markdown/fr/ph.md'],
     ['/playground/?example=illustrated', '/markdown/playground.md?example=illustrated'],
   ]) {
     for (const method of ['GET', 'HEAD']) {

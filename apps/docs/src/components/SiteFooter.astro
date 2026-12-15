@@ -1,5 +1,6 @@
 ---
 import { language, localPath } from '../i18n/languages';
+import { launchText } from '../i18n/launch';
 import { siteText } from '../i18n/site';
 import { unstreamText } from '../i18n/unstream';
 
@@ -10,6 +11,7 @@ const t = siteText(lang);
   <span lang="en">Made with love for music</span>
   <nav aria-label={t('Project')}>
     <a href={localPath('/community/', lang)}>{t('Community')}</a>
+    <a href={localPath('/ph/#claim', lang)}>{launchText(lang).claim}</a>
     <a href={localPath('/listen/', lang)}>{unstreamText(lang).listen} · Unstream</a>
     <a href={localPath('/contributors/', lang)}>{t('Contributors')}</a>
     <a href={localPath('/governance/', lang)}>{t('Governance')}</a>

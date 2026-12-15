@@ -7,7 +7,8 @@ export const simulations = ['Googlebot', 'bingbot', 'OAI-SearchBot', 'GPTBot', '
 // Policy names also include product tokens that never issue HTTP requests.
 export const policyTokens = ['*', ...simulations, 'Claude-SearchBot', 'Claude-User', 'Perplexity-User',
   'Applebot', 'Applebot-Extended', 'Google-Extended', 'DuckAssistBot', 'CCBot', 'Meta-ExternalAgent', 'Meta-ExternalFetcher'];
-export const sample = ['/', draft, '/glossary/', '/examples/', '/it/spec/v0.1/', '/fr/spec/v0.1/', '/es/spec/v0.1/'];
+export const sample = ['/', draft, '/glossary/', '/examples/', '/it/spec/v0.1/', '/fr/spec/v0.1/', '/es/spec/v0.1/',
+  '/ph/', '/it/ph/', '/fr/ph/', '/es/ph/'];
 export type Config = ReturnType<typeof configure>;
 
 export function configure(args: string[]) {

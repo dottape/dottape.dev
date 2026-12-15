@@ -12,6 +12,7 @@ A mixtape has ten tracks. The beat on track seven is licensed for streaming only
 - [Browse discussions](https://community.dottape.dev/). You can vote for or against a proposal, change your vote or withdraw it. Only a documented decision can change the specification.
 - Follow the [DotTape roadmap](https://community.dottape.dev/roadmap?board=dottape) to see what has shipped, what is being tested and what is planned for the format, Studio and Playground.
 - For feedback on the player, use the [Unstream board](https://community.dottape.dev/?board=unstream).
+- [Reserve a unique DotTape username](/ph/#claim). You can also tell us how you use DotTape.
 - **Without an account** you can read every proposal and its discussion.
 
 ![A cassette between two speech bubbles. One contains a waveform and the other a check mark.](figures/community.svg "Fig. 21 · One tape, two voices")

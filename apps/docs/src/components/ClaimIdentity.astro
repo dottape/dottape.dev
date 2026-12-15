@@ -1,0 +1,116 @@
+---
+import { localPath, type Language } from '../i18n/languages';
+import { siteText } from '../i18n/site';
+import { discussionText } from './discussion-text';
+import { claimText } from './claim-text';
+
+interface Props { lang: Language }
+const { lang } = Astro.props;
+const t = claimText(lang);
+const auth = discussionText(lang);
+const roles = ['listener','creator','artist','curator','label','designer','developer','node_operator','other'] as const;
+const messages = {
+  saved:t.saved, invalid_profile:t.invalidProfile,
+  busy:t.busy, unavailable:t.unavailable, invalid_username:t.rules,
+  username_taken:t.taken, reserved_username:t.reserved, invalid_code:auth.invalid_code,
+  invalid_email:auth.invalid_email, rate_limited:auth.rate_limited, unauthorized:auth.unauthorized,
+};
+---
+<section id="claim" aria-labelledby="claim-title" class="dt-spread" data-lang={lang} data-messages={JSON.stringify(messages)}>
+  <div class="explanation">
+    <h2 id="claim-title">{t.title}</h2>
+    <p>{t.intro}</p>
+    <p>{t.optional} <a href={localPath('/privacy/',lang)}>{siteText(lang)('Privacy notice')}</a></p>
+  </div>
+  <div class="work">
+    <fieldset disabled aria-labelledby="claim-title">
+      <form id="claim-choose" method="post">
+        <label for="claim-username">{t.username}</label>
+        <div class="entry">
+          <input id="claim-username" type="text" autocomplete="off" autocapitalize="none" spellcheck="false"
+            required aria-describedby="claim-rules claim-limit claim-error" placeholder="@mixtape" />
+          <button id="claim-next" class="dt-action">{t.next} →</button>
+        </div>
+        <p id="claim-rules">{t.rules}</p>
+      </form>
+      <p id="claim-claimed" hidden>{t.claimed}</p>
+      <strong id="claim-handle" hidden tabindex="-1"></strong>
+      <form id="claim-signin" method="post" hidden>
+        <p>{t.emailHint}</p>
+        <label for="claim-email">{auth.email}</label>
+        <div class="entry">
+          <input id="claim-email" type="email" autocomplete="email" required maxlength="254" aria-describedby="claim-error" />
+          <button id="claim-send" class="dt-action">{auth.send}</button>
+        </div>
+      </form>
+      <form id="claim-otp" method="post" hidden>
+        <label for="claim-code">{auth.code}</label>
+        <div class="entry">
+          <input id="claim-code" type="text" autocomplete="one-time-code" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" required aria-describedby="claim-error" />
+          <button id="claim-verify" class="dt-action">{auth.verify}</button>
+        </div>
+        <button id="claim-change-email" type="button">{auth.change}</button>
+      </form>
+      <p id="claim-limit">{t.limit}</p>
+      <form id="claim-profile" hidden method="post" autocomplete="off">
+        <details id="claim-details">
+          <summary>{t.profile}</summary>
+          <p id="claim-private">{t.private}</p>
+          <fieldset aria-describedby="claim-private" class="roles">
+            <legend>{t.roles}</legend>
+            <div>
+              {roles.map(role => <label><input type="checkbox" name="roles" value={role} />{t[role]}</label>)}
+            </div>
+          </fieldset>
+          <label for="claim-contact-email">{t.contactEmail}</label>
+          <input id="claim-contact-email" type="email" maxlength="254" aria-describedby="claim-error" />
+          <label for="claim-contact-url">{t.contactUrl}</label>
+          <input id="claim-contact-url" type="url" maxlength="400" placeholder="https://" autocapitalize="none" spellcheck="false" aria-describedby="claim-error" />
+          <div class="profile-actions">
+            <button id="claim-save" class="dt-action" type="submit" hidden>{t.save}</button>
+            <button id="claim-clear" type="button">{t.clear}</button>
+          </div>
+        </details>
+        <button id="claim-confirm" class="dt-action" type="submit" aria-describedby="claim-handle claim-limit" hidden>{t.confirm}</button>
+      </form>
+      <button id="claim-retry" class="dt-action" type="button" hidden>{t.retry}</button>
+      <div class="links">
+        <button id="claim-edit" type="button" hidden>{t.edit}</button>
+        <button id="claim-logout" type="button" hidden>{auth.logout}</button>
+      </div>
+    </fieldset>
+    <p id="claim-status" role="status"></p>
+    <p id="claim-error" role="alert"></p>
+    <noscript><p>{t.noScript}</p></noscript>
+  </div>
+</section>
+<script src="./claim-identity.ts"></script>
+<style>
+  #claim { scroll-margin-block-start: 5rem; overflow-wrap: anywhere; }
+  #claim [hidden] { display: none; }
+  #claim p { margin: .65rem 0 0; line-height: 1.5; }
+  .work { border-block: var(--plate-rule); padding: 1.2rem 0; }
+  .work p { color: var(--soft); font-size: .9rem; }
+  #claim .work p:empty { margin: 0; }
+  .work fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
+  .work label, #claim-claimed { font: 600 .85rem/1.5 var(--mono); display: block; }
+  #claim-handle { font: 600 clamp(1.25rem, 3vw, 2rem)/1.25 var(--mono); color: var(--accent); }
+  .entry { display: flex; flex-wrap: wrap; gap: .55rem; margin-top: .5rem; }
+  #claim-details { border-block: 1px solid var(--divider); margin-top: 1rem; padding-block: .7rem; }
+  #claim-details summary { font: 600 .9rem/1.5 var(--mono); cursor: pointer; }
+  #claim-details .roles, #claim-details > label { margin-top: .8rem; }
+  .roles legend { padding: 0; font-size: .9rem; }
+  .roles > div { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,9.5rem),1fr)); gap: .15rem .6rem; }
+  .roles label { display: flex; align-items: center; gap: .5rem; min-height: 2.4rem; font: 400 .9rem/1.3 var(--sans); cursor: pointer; }
+  .roles input { margin: 0; width: 1.15rem; height: 1.15rem; flex: none; accent-color: var(--ink); }
+  #claim-details > input { margin-top: .3rem; width: 100%; }
+  .profile-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0 1.2rem; margin-top: .65rem; }
+  .entry input { flex: 1 1 13rem; }
+  .entry input, #claim-details > input { box-sizing: border-box; min-width: 0; min-height: var(--field-height); padding: .5rem .75rem; background: var(--paper); color: var(--ink); border: var(--plate-rule); border-radius: 0; font: 1rem var(--mono); }
+  .entry button { flex: 1 0 auto; max-width: 100%; }
+  .links { display: flex; flex-wrap: wrap; column-gap: 1.5rem; }
+  .work button:not(.dt-action) { background: none; border: 0; color: var(--ink); padding: .7rem 0; min-height: 2.75rem; font: inherit; font-size: .9rem; text-decoration: underline; text-underline-offset: .2em; cursor: pointer; }
+  #claim-confirm, #claim-otp, #claim-signin label { margin-top: .8rem; }
+  #claim-error { color: var(--error); }
+  .work :focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+</style>

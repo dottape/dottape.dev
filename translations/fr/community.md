@@ -12,6 +12,7 @@ Une cassette contient dix morceaux. La licence du beat de la septième piste aut
 - [Parcourir les discussions](https://community.dottape.dev/). Vous pouvez voter pour ou contre une proposition, modifier votre vote ou le retirer. Seule une décision documentée peut modifier la spécification.
 - Consultez la [feuille de route de DotTape](https://community.dottape.dev/roadmap?board=dottape) pour suivre les nouveautés, les essais en cours et les projets pour le format, Studio et Playground.
 - Pour donner votre avis sur le lecteur, utilisez le [forum Unstream](https://community.dottape.dev/?board=unstream).
+- [Réservez un identifiant unique sur DotTape](/ph/#claim). Vous pouvez aussi nous dire comment vous utilisez DotTape.
 - **Sans compte**, vous pouvez lire toutes les propositions et les discussions associées.
 
 ![Une cassette entre deux bulles. L’une contient une forme d’onde, l’autre une coche.](figures/community.svg "Fig. 21 · Une cassette, deux voix")

@@ -52,6 +52,8 @@ You can read every RFC without signing in. We host the [Openheard board](https:/
 
 **Accounts.** To provide the service you request, we process your alias, identifier, login method, session and verification information. Email access requires an address to deliver a code via Cloudflare. GitHub may provide a username, image, email, identifier and authorization credentials. We encrypt stored OAuth tokens. Linking your GitHub account is optional. Your email address stays private.
 
+**Username reservation.** If you reserve a username, we store the name, your account ID and the time of your claim. You can optionally share several roles, a contact email and a website or profile link with the DotTape team to help us understand who is taking part and how to reach you about your contribution. These details stay private. You can edit or remove them on the reservation page. We keep your reservation while the account is active. This does not sign you up for a newsletter.
+
 **Community profile.** Sign in with a DotTape email code to post. Openheard uses your account identifier, name and email to maintain your profile. The board and node applications have separate sessions and permissions.
 
 **Public contributions.** Your display name, posts, comments, publication dates and any files you attach to public contributions are visible to everyone. Sign in to vote. We record the direction of your vote and display separate totals. Openheard can show your name and avatar among recent upvoters. The public board does not list downvoters. Openheard does not copy posts to GitHub. Keep contracts, personal details and unreleased music private.

@@ -3,6 +3,7 @@ import { pages, publicSource } from '../content.mjs';
 import { examplesMarkdown } from './agent-examples';
 import { home } from './i18n/home';
 import { codes, localPath, type Language } from './i18n/languages';
+import { launchText } from './i18n/launch';
 import { playgroundText } from './i18n/playground';
 import { rfcDiscussion, siteText } from './i18n/site';
 import { unstreamText } from './i18n/unstream';
@@ -10,7 +11,7 @@ import { unstreamText } from './i18n/unstream';
 // Only entries in the site's public page registry receive routes. The raw
 // sources retain Mermaid, headings and code blocks without Starlight markup.
 const slugs = Object.keys(pages) as (keyof typeof pages)[];
-const routes = [...slugs, 'examples', 'playground', 'index'] as const;
+const routes = [...slugs, 'examples', 'playground', 'ph', 'index'] as const;
 
 export function documents() {
   return codes.flatMap(lang => routes.map(slug => ({
@@ -32,6 +33,7 @@ export async function markdown(site: URL, slug: typeof routes[number], lang: Lan
       copy.summary, copy.motivation, studio,
       '## ' + t('Community'),
       link(t('How to participate'), '/community/'),
+      link(launchText(lang).claim, '/ph/#claim'),
       'RFC 0006 · ' + t('One beat is cleared for streaming only. What should the buyer see before paying for the tape?'),
       link(t('Read RFC 0006'), '/rfc/0006/') + ' · [' + t('Discuss on Openheard') + '](' + rfcDiscussion('0006') + ')',
       player.official, player.invitation, `[${player.open}](https://unstream.app/?tape=demo)`,
@@ -48,6 +50,22 @@ export async function markdown(site: URL, slug: typeof routes[number], lang: Lan
         link(t('Privacy notice'), '/privacy/'),
         `[llms.txt](${site}llms.txt)`,
       ].map(item => '- ' + item).join('\n'),
+    ].join('\n\n') + '\n';
+  }
+  if (slug === 'ph') {
+    const t = launchText(lang);
+    return [
+      '# ' + t.headline, t.intro,
+      `[${t.make}](https://studio.dottape.dev${localPath('/', lang)})`,
+      `[${t.listen}](https://unstream.app/?tape=demo&lang=${lang})`,
+      link(t.claim, '/ph/#claim'),
+      '## ' + t.join, t.invitation,
+      link(t.discussion, '/community/'),
+      `[${t.roadmap}](https://community.dottape.dev/roadmap?board=dottape)`,
+      `[${t.ideas}](https://community.dottape.dev/?board=ideas)`,
+      `[${t.showcase}](https://community.dottape.dev/?board=showcase)`,
+      `[${t.developers}](https://community.dottape.dev/?board=developers)`,
+      link(t.openFormat, '/spec/v0.2/'),
     ].join('\n\n') + '\n';
   }
   if (slug === 'playground') {

@@ -1,5 +1,15 @@
 # Community and DotTape accounts
 
+## Username reservations
+
+The [launch page](https://dottape.dev/ph/#claim) uses the DotTape email session. A reservation is one lowercase username per verified account in this issuer's namespace. The primary key prevents a second claim by the same account. The unique constraint resolves competing claims, including mixed case. A repeat request returns the saved profile without overwriting edits. Openheard display names stay independent. External federation, public profile pages, transfers and self-service name changes remain open decisions.
+
+Apply `apps/docs/community/usernames.sql` once to the existing DotTape account database (binding `DB`) after the auth schema. Before release, check both uniqueness constraints and the account foreign key. Keep the existing delivery limits, including the pilot ceiling of 75 email requests per UTC day. A claim requires an explicit confirmation after sign-in. No email is sent when saving a name or updating the private profile.
+
+`GET /api/community/username` returns the current account's reservation, if any. `POST /api/community/username` accepts a username and optional profile. Names begin with a letter, contain 3–24 ASCII letters, digits or underscores and may be entered with a leading @. Product and service names are reserved. `POST /api/community/username/profile` replaces the roles and optional contact details. All fields can be cleared. These routes never provide a public directory or disclose another account's email.
+
+For internal participation counts, use `SELECT j.value AS role, count(*) AS accounts FROM community_usernames u, json_each(u.roles) j GROUP BY j.value`. People may select several roles. Keep all contact details out of exports, logs and public analytics. A reservation does not subscribe anyone to email.
+
 The production configuration selects Openheard with `COMMUNITY_BOARD=openheard`. The [board](https://community.dottape.dev/) hosts feedback, with one shared thread per RFC across languages. RFC 0001 through 0018 use post IDs 1 through 18. Assign and verify a post ID before linking any subsequent RFC. Upvotes and downvotes are advisory. A signed-in member can change or withdraw a vote. The board keeps positive and negative totals separate. The original write routes return 410 and the scheduled task skips GitHub discussion imports. Keep the node, registry and finance jobs.
 
 The community Worker calls the DotTape Worker through the private `DOTTAPE_IDENTITY` binding to request and verify email codes. The stable identity is the pair of the DotTape origin and the immutable DotTape user ID. Openheard uses that same ID for its local profile. Sessions, service roles and account permissions remain separate. A verified email alone cannot merge two existing IDs. Other services must verify the issuer and subject before granting a local session, and grant their own permissions. The format and offline playback have no identity dependency. An external federation protocol and cross-service sign-out remain open.

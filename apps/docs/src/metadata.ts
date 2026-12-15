@@ -1,5 +1,6 @@
 import { format } from './i18n/format';
 import { language, localPath } from './i18n/languages';
+import { launchText } from './i18n/launch';
 import { playgroundText } from './i18n/playground';
 import { glossaryTerms } from '../content.mjs';
 
@@ -18,8 +19,9 @@ export function metadata(path: string, site: URL, overrides: Overrides = {}) {
   const slug = localPath(path, 'en').slice(1, -1);
   const home = !slug;
   const spec = slug === 'spec/v0.1';
-  const title = overrides.title ?? (home ? copy.title : 'Playground — ' + copy.title);
-  const description = overrides.description ?? (home ? copy.definition : playgroundText(lang)(
+  const launch = slug === 'ph' ? launchText(lang) : undefined;
+  const title = overrides.title ?? launch?.title ?? (home ? copy.title : 'Playground — ' + copy.title);
+  const description = overrides.description ?? launch?.description ?? (home ? copy.definition : playgroundText(lang)(
     'Open a local .tape file. Inspect v0.1 WAV and v0.2 Opus or FLAC audio, side durations, hashes and signatures.'));
   const url = new URL(path, site).href;
   const image = new URL(overrides.image ?? '/social.png', site).href;
@@ -43,7 +45,7 @@ export function metadata(path: string, site: URL, overrides: Overrides = {}) {
       codeRepository: 'https://github.com/dottape/dottape.dev' },
     { ...website, '@type': 'WebSite', name: 'DotTape', url: site.href, publisher: project, about: standard },
     { ...page, '@type': 'WebPage', url, name: title, description, inLanguage: lang, image,
-      isPartOf: website, about: standard, mainEntity: technical ? article : slug === 'glossary' ? glossary : home ? project : undefined,
+      isPartOf: website, about: standard, mainEntity: technical ? article : slug === 'glossary' ? glossary : home ? project : launch ? standard : undefined,
       mentions: slug === 'contributors' ? [person, repository] : slug === 'listen' ?
         { '@type': 'WebSite', '@id': 'https://unstream.app/#website', url: 'https://unstream.app/', name: 'Unstream' } : undefined },
   ];

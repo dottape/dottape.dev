@@ -4,6 +4,7 @@ import { join } from 'node:path';
 import { inspect, metadataIssues, privateMaterial } from './discoverability/inspect.ts';
 import { sitemap as parseSitemap } from './discoverability/policy.ts';
 import { codes, localPath } from '../apps/docs/src/i18n/languages.ts';
+import { launchText } from '../apps/docs/src/i18n/launch.ts';
 import { documentPage, pages, publicSource } from '../apps/docs/content.mjs';
 import { renderFigures } from '../apps/docs/figures.mjs';
 
@@ -132,7 +133,7 @@ for (const lang of ['en', 'it', 'fr', 'es']) {
   for (const slug of ['artists', 'curators', 'listeners']) {
     assert.ok(home.includes(`href="/${prefix}${slug}/"`), `Missing ${slug} link on ${lang} home`);
   }
-  for (const slug of ['', 'playground', 'examples', ...Object.keys(pages)]) {
+  for (const slug of ['', 'playground', 'ph', 'examples', ...Object.keys(pages)]) {
     const file = prefix + (slug ? slug + '/' : '') + 'index.html';
     const page = html.get(file);
     assert.ok(page, file);
@@ -228,6 +229,21 @@ for (const lang of ['en', 'it', 'fr', 'es']) {
     if (slug in pages) {
       const source = read(prefix ? `translations/${prefix}${slug}.md` : pages[slug]);
       assert.equal(markdown.split('\n')[0], source.split('\n')[0], path);
+    } else if (slug === 'ph') {
+      const t = launchText(lang);
+      assert.equal(info.title, t.title, file);
+      assert.equal(info.description, t.description, file);
+      assert.equal(node('WebPage').mainEntity['@id'], origin + '/#format');
+      assert.ok(markdown.startsWith('# ' + t.headline + '\n\n' + t.intro), path);
+      assert.ok(info.ids.has('claim') && markdown.includes('](' + origin + route + '#claim)'), path);
+      for (const href of [
+        `https://studio.dottape.dev/${prefix}`, `https://unstream.app/?tape=demo&lang=${lang}`,
+        `/${prefix}community/`, `/${prefix}spec/v0.2/`, 'https://community.dottape.dev/roadmap?board=dottape',
+        'https://community.dottape.dev/?board=ideas', 'https://community.dottape.dev/?board=showcase',
+      ]) {
+        assert.ok(info.hrefs.includes(href), file + ' missing ' + href);
+        assert.ok(markdown.includes('](' + new URL(href, origin) + ')'), path + ' missing ' + href);
+      }
     } else if (slug === 'examples') {
       assert.doesNotMatch(markdown, /^import |<Code |<Unstream |<a href=|\bundefined\b/m, path);
       const blocks = [...markdown.matchAll(/```json\n([\s\S]*?)\n```/g)];
@@ -237,7 +253,7 @@ for (const lang of ['en', 'it', 'fr', 'es']) {
     } else {
       assert.ok(markdown.includes(`](${origin}/${prefix}spec/v0.1/)`), path);
     }
-    if (slug && slug !== 'playground') {
+    if (slug && slug !== 'playground' && slug !== 'ph') {
       const entry = slug === 'examples' ? `apps/docs/src/content/docs/${prefix}examples.mdx`
         : `apps/docs/src/content/docs/generated/${prefix}${slug}.md`;
       assert.ok(existsSync(entry), 'Missing translation: ' + entry);

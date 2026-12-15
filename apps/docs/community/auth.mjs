@@ -70,9 +70,18 @@ export async function freshSession(instance, request) {
   return value;
 }
 
-export async function currentUser(request, env) {
+async function accountSession(request, env) {
   if (!env.BETTER_AUTH_SECRET || !request.headers.has('cookie')) return null;
-  const session = await betterAuth(options(env)).api.getSession({ headers: request.headers });
+  return betterAuth(options(env)).api.getSession({ headers: request.headers });
+}
+
+export async function verifiedAccountId(request, env) {
+  const session = await accountSession(request, env);
+  return session?.user.emailVerified === true ? session.user.id : null;
+}
+
+export async function currentUser(request, env) {
+  const session = await accountSession(request, env);
   if (!session) return null;
   const { id, name, email } = session.user;
   const walletLinked = walletLogin(env) && Boolean(await env.DB.prepare('SELECT id FROM walletAddress WHERE userId = ?').bind(id).first());
