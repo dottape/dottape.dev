@@ -15,6 +15,7 @@
   --sans: 'Helvetica Neue', Arial, sans-serif;
   --display-tracking: -.065em;
   --label-tracking: .045em;
+  --mobile-gutter: clamp(1.25rem, 6vw, 1.5rem);
   --block-space: clamp(2.4rem, 5.2vw, 5rem);
   --column-gap: clamp(1.5rem, 4vw, 4rem);
   --field-height: 2.85rem;

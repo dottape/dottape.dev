@@ -6,3 +6,7 @@
   --sl-color-white: var(--ink);
   --sl-color-bg-nav: var(--paper);
 }
+
+@media (max-width: 480px) {
+  body.dt-frame { padding-inline: var(--mobile-gutter); }
+}

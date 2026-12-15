@@ -87,7 +87,7 @@ for (const [engine, width, colorScheme] of [[chromium, 1240, 'light'], [chromium
       }
       if (name !== 'rfc') {
         const gutter = await page.locator('main').first().evaluate(el => el.getBoundingClientRect().left);
-        const expected = name === 'home' && width <= 480
+        const expected = !host && width <= 480
           ? Math.max(20, Math.min(24, width * .06)) : Math.max(20, width * .05);
         assert.ok(Math.abs(gutter - expected) <= 1, name + ' page edge at ' + width);
       }
@@ -97,6 +97,12 @@ for (const [engine, width, colorScheme] of [[chromium, 1240, 'light'], [chromium
           return Math.abs(el.getBoundingClientRect().top - index.getBoundingClientRect().top) < 6;
         });
         assert.ok(aligned, name + ' section reading at ' + width);
+      }
+      if (!host && width <= 480) {
+        const box = await page.locator('footer.site-footer').boundingBox();
+        const gutter = Math.max(20, Math.min(24, width * .06));
+        assert.ok(Math.abs(box.x - gutter) < 1 && Math.abs(width - box.x - box.width - gutter) < 1,
+          name + ' footer must match both mobile gutters');
       }
       if (!host) continue;
       const theme = page.locator('[data-dt-theme]');

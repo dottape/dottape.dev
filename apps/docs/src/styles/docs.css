@@ -128,3 +128,10 @@ starlight-toc a[aria-current='true'] { text-decoration: underline; text-underlin
 @media (max-width: 32rem) {
   .sl-markdown-content .dt-sheet figcaption span { padding: .5rem; }
 }
+
+@media (max-width: 480px) {
+  :root {
+    --sl-content-pad-x: var(--mobile-gutter);
+    --sl-nav-pad-x: var(--mobile-gutter);
+  }
+}
