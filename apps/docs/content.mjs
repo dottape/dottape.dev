@@ -28,6 +28,7 @@ export const pages = {
   'domain-model': 'docs/domain-model.md',
   governance: 'docs/governance.md',
   'open-finance': 'docs/open-finance.md',
+  'open-analytics': 'docs/open-analytics.md',
   contributors: 'docs/contributors.md',
   community: 'docs/rfc-review.md',
   privacy: 'docs/privacy.md',

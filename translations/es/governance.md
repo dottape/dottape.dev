@@ -10,13 +10,13 @@ La especificación versionada en Markdown es el texto canónico. El sitio web lo
 
 El protocolo pretende admitir nodos de gestión independiente. DotTape se encarga de mantener el registro compartido de la federación. Un operador de nodo gestiona un servicio. Un artista o responsable de la selección crea una edición. Ninguna de estas funciones confiere las demás.
 
-El registro sirve para coordinarse. Una inscripción no da permiso para distribuir una grabación ni certifica la procedencia artística de una edición. Las decisiones del proyecto se documentan aparte en el registro de decisiones. Este sitio de documentación no ejecuta ningún servicio de registro.
+El registro sirve para coordinarse. Una inscripción no da permiso para distribuir una grabación ni certifica la procedencia artística de una edición. Las decisiones del proyecto se documentan aparte en el registro de decisiones. La [prueba del registro público](/rfc/0002/) incluye solo tres archivos de demostración.
 
 ## ¿Quién decide y quién cobra?
 
 Quien publica elige un único nodo de venta por edición y acepta una versión concreta de sus condiciones. El artista fija el precio de la música. El nodo de venta registra una sola comisión y distribuye las partes acordadas con las réplicas. Quien compra puede elegir dónde descargar el archivo sin cambiar el reparto. Consulta [el ejemplo de venta](/rfc/0002/) y el [registro de decisiones](/decisions/).
 
-El nodo de DotTape es gratuito. Gestionar el registro no da derecho a una parte de las ventas de otros nodos. Unstream prevé gestionar un nodo además de su reproductor. Como cualquier operador, deberá demostrar que el acceso funciona de forma autónoma. Desplegar el software no basta para declarar federada una edición.
+El nodo de DotTape es gratuito. Gestionar el registro no da derecho a una parte de las ventas de otros nodos. Unstream gestiona un nodo público de demostración además de su reproductor. Como cualquier operador, deberá demostrar que el acceso funciona de forma autónoma. Desplegar el software no basta para declarar federada una edición.
 
 ## Comprobaciones propuestas para una edición
 

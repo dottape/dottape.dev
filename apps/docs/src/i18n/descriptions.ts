@@ -86,6 +86,12 @@ const descriptions = {
     'Consultez les dépenses de DotTape et le coût estimé de la création des jetons pour les 100 000 premières copies certifiées. Téléchargez le registre public.',
     'Consulta los gastos de DotTape y el coste estimado de cubrir la acuñación de las primeras 100.000 copias certificadas. Descarga el registro público.',
   ],
+  'open-analytics': [
+    'See how DotTape proposes to count weekly plays for public tapes, tracks and authors, when small totals stay hidden and how to correct a report.',
+    'Scopri come DotTape propone di contare gli ascolti settimanali di cassette, brani e autori pubblici, quando omettere i piccoli numeri e come correggere i report.',
+    'Découvrez comment DotTape propose de compter les écoutes par semaine pour les cassettes, titres et auteurs publics, de masquer les petits totaux et de corriger un rapport.',
+    'Conoce la propuesta de DotTape para contar las escuchas semanales de casetes, temas y autores públicos, ocultar cifras pequeñas y corregir informes.',
+  ],
   contributors: [
     'Meet the creator of DotTape and learn how a translation, a listening note or a test case can help improve the draft.',
     'Conosci il creatore di DotTape e scopri come una traduzione, una nota di ascolto o un caso di test possono migliorare la bozza.',

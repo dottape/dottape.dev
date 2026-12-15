@@ -229,7 +229,9 @@ for (const lang of ['en', 'it', 'fr', 'es']) {
     17: 'rfc/0014', 18: 'rfc/0015', 19: 'rfc/0016', 20: 'roadmap', 21: 'community',
   };
   for (let rfc = 1; rfc <= 18; rfc++) owners[21 + rfc] = 'rfc/' + String(rfc).padStart(4, '0');
-  for (let figure = 2; figure <= 39; figure++) {
+  owners[40] = 'rfc/0002';
+  owners[41] = 'open-analytics';
+  for (let figure = 2; figure <= 41; figure++) {
     const filename = 'fig-' + String(figure).padStart(2, '0') + (prefix ? '-' + lang : '') + '.svg';
     assert.ok(existsSync(join(dist, 'drawings', filename)), filename);
     if (figure >= 10 && figure <= 12) assert.ok(home.includes('/drawings/' + filename), filename);

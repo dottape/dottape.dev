@@ -8,7 +8,9 @@ A listener receives the identifier for *Harbour Lights*. Before they open it, th
 
 DotTape keeps the federation registry. Independent nodes participate in publication. Losing any one node must leave the complete published edition reachable to authorized readers. These are the design commitments. The record layout, distribution of registry data, replica count and recovery procedure below are candidates for review.
 
-This is a proposal for a future protocol. The documentation site operates no registry, storage or delivery service.
+**Public demo pilot.** The persistent registry covers three v0.1 files only. They are *Harbour Lights*, its illustrated version and *On the way home*. Check `GET /api/registry/v1/catalog` on `dottape.dev` for current replica status.
+
+The two nodes use separate Cloudflare R2 buckets on shared infrastructure. This pilot cannot demonstrate independent federation. It accepts no artist uploads or private tapes, collects no listening data, and provides no peer-to-peer delivery, payments or rights attestations. The wider protocol below remains a proposal.
 
 ## What the registry would hold
 
@@ -23,11 +25,33 @@ The manifest would bind every required asset to its expected bytes. Registry loc
 
 The registry need not hold audio. Keep private dedications, recipients, credentials, personal copy identifiers and listening history out of shared records. Restrict discovery of non-public records to authorized readers. The handling of restricted editions needs review before admission.
 
-## One possible DotTape node
+### Where can I find Mira’s recording?
 
-A dedicated Worker at `tapes.dottape.dev` could read from a [private R2 bucket](https://developers.cloudflare.com/r2/api/workers/workers-api-usage/). The proposed hostname belongs to the Worker. Keep direct public bucket access disabled. Serve cleared public artwork separately from restricted media. Before delivering protected bytes, check the grant for this edition, representation and use. Never put protected responses in a shared public cache.
+In a hypothetical v0.2 example, Mira is credited as the composer of the second track on Side A. A listener selects the edition and asks for Opus. Only nodes with a recently verified copy of that exact archive appear. A node holding only FLAC answers a different request. The public index excludes private copies.
 
-Unstream plans to run a node in addition to its player. The node is not live. Both roles are optional. Moving a private delivery to Unstream requires the sender’s prior approval.
+Names alone cannot link [artist profiles](/rfc/0009/). In v0.1, the scope of a credit is free text. Keep it with the edition and leave missing track credits blank, even when the publisher is known.
+
+```mermaid
+%% Fig. 40 · From a credit to a replica
+%% Mira’s credit leads to track A2 and its edition. Each encoding has its own archive hash and list of nodes.
+flowchart TD
+  party["Mira · composer"] --> track["A2 · recording"]
+  track --> focus["Edition"]
+  focus --> opus["Opus · SHA-256"]
+  focus --> flac["FLAC · SHA-256"]
+  opus --> a["Nodes A and B"]
+  flac --> b["Node B"]
+```
+
+For an origin such as `https://tapes.unstream.app`, the operator would publish a short-lived, single-use code at `/.well-known/dottape-verification.txt`. This proves control of that exact origin. DotTape would separately approve the operator, check the node’s capabilities and require the publisher’s permission for each archive. Before listing a replica, verify the full download against the expected SHA-256 and test a byte range. Remove the location when verification expires or permission ends.
+
+Registering a node grants no permission to embed or control a player, stream music or upload files.
+
+## Demo nodes and future delivery
+
+A dedicated Worker at `tapes.dottape.dev` reads from a [private R2 bucket](https://developers.cloudflare.com/r2/api/workers/workers-api-usage/). The Worker at `tapes.unstream.app` uses its own bucket. Keep direct public bucket access disabled. Serve cleared public artwork separately from restricted media. Before delivering protected bytes, check the grant for this edition, representation and use. Never put protected responses in a shared public cache.
+
+Both the Unstream demo node and its player are optional. Moving a private delivery to Unstream requires the sender’s prior approval.
 
 The [Cloudflare Workers and R2 template](https://github.com/dottape/node-cloudflare) offers a read-only service for downloading `.tape` files cleared for public distribution. Neither deployment nor registration is automatic. Private copies are unsupported. Two deployments still share a dependency on Cloudflare. Test each node with the other offline, using independent storage and grant verification. Passing that test demonstrates recovery from one node’s failure, without proving resilience to a Cloudflare outage.
 
@@ -35,7 +59,7 @@ For *Harbour Lights*, the label might serve the same edition from `tapes.label.e
 
 Readers discover both locations through a signed registry record. If all DotTape domains fail, the label must still be able to supply a current record, verify access and deliver the files. Send only evidence valid for that node. Never forward a session cookie or a private URL from another host. Neither R2 nor a DotTape subdomain is required of other operators. Hosting costs belong in operating expenses, separate from minting.
 
-## While DotTape is the only node
+## Proposed private delivery with a single operator
 
 The sender can keep a [private tape](/rfc/0003/) on their device or choose **DotTape only** for a particular invitation. Keep the original locally. Before any upload, show the limitation and require explicit agreement. If the sender declines, nothing leaves the device. Never switch to a single host silently.
 

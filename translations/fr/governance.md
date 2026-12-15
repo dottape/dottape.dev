@@ -10,13 +10,13 @@ La spécification Markdown versionnée fait foi. Le site en présente le contenu
 
 Le protocole doit permettre à des nœuds indépendants de coopérer. DotTape est responsable du registre commun de la fédération. L’opérateur d’un nœud exploite un service. Un artiste ou l’auteur d’une sélection crée une édition. Aucune de ces fonctions ne confère les autres.
 
-Le registre assure la coordination. Une inscription ne vaut ni autorisation de distribuer un enregistrement ni certification de la provenance artistique d’une édition. Les décisions du projet sont consignées séparément. Ce site documentaire ne fait fonctionner aucun service de registre.
+Le registre assure la coordination. Une inscription ne vaut ni autorisation de distribuer un enregistrement ni certification de la provenance artistique d’une édition. Les décisions du projet sont consignées séparément. L’[essai du registre public](/rfc/0002/) couvre uniquement trois fichiers de démonstration.
 
 ## Qui décide et qui est rémunéré ?
 
 Pour chaque édition, la personne qui publie choisit un seul nœud de vente et accepte une version précise de ses conditions. L’artiste fixe le prix de la musique. Le nœud de vente comptabilise une seule commission et en reverse les parts convenues aux répliques. L’acheteur choisit la source du téléchargement sans modifier la répartition. Consulter [l’exemple de vente](/rfc/0002/) et le [registre des décisions](/decisions/).
 
-Le nœud de DotTape est gratuit. La gestion du registre ne donne aucun droit sur les ventes des autres nœuds. Unstream prévoit d’exploiter un nœud en plus de son lecteur. Comme tout opérateur, il devra démontrer que l’accès fonctionne de façon autonome. Le déploiement seul ne suffit pas pour déclarer une édition fédérée.
+Le nœud de DotTape est gratuit. La gestion du registre ne donne aucun droit sur les ventes des autres nœuds. Unstream exploite un nœud de démonstration public en plus de son lecteur. Comme tout opérateur, il devra démontrer que l’accès fonctionne de façon autonome. Le déploiement seul ne suffit pas pour déclarer une édition fédérée.
 
 ## Contrôles proposés pour une édition
 

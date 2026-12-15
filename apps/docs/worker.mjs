@@ -3,6 +3,9 @@ import { summary, syncFinance } from './finance/sync.mjs';
 import { reportLines } from './finance/display.mjs';
 import { pullDiscussion } from './community/import.mjs';
 import { community } from './community/index.mjs';
+import { analyticsResponse } from './analytics.mjs';
+import { catalog } from './registry/catalog.mjs';
+import { refreshRegistry } from './registry/monitor.mjs';
 
 function preferenceWeights(accept) {
   const weights = new Map();
@@ -46,13 +49,17 @@ function homepageLanguage(request) {
 
 export default {
   async scheduled(_event, env) {
-    const jobs = await Promise.allSettled([pullDiscussion(env), syncFinance(env)]);
+    const jobs = await Promise.allSettled([pullDiscussion(env), syncFinance(env), refreshRegistry(env.REGISTRY)]);
     const failed = jobs.find(job => job.status === 'rejected');
     if (failed) throw failed.reason;
   },
   async fetch(request, env) {
     const url = new URL(request.url);
+    if (url.pathname === '/api/registry/v1/catalog') return catalog(request, env.REGISTRY);
     if (url.pathname.startsWith('/api/community/')) return community(request, env);
+    if (url.pathname === '/api/analytics/weekly' || url.pathname === '/api/analytics/metrics') {
+      return analyticsResponse(request, env.ANALYTICS_SNAPSHOT);
+    }
     if (url.pathname === '/api/finance/summary') {
       if (!['GET', 'HEAD'].includes(request.method)) return new Response(null, { status: 405, headers: { Allow: 'GET, HEAD' } });
       return new Response(request.method === 'HEAD' ? null : JSON.stringify(await summary(env)),

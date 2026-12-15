@@ -15,7 +15,7 @@ Snapshot for M1 and M2, 14 December 2026. **Approved** means the project owner s
 | Compression direction | Keep ZIP STORE and pursue lossless FLAC and compact Opus representations | RFC 0005 proposes the encoding and verification details. Experimental v0.1 remains PCM WAV only |
 | Certified ownership | Use an NFT to establish ownership of an individual certified copy and bind evidence of authorship and playback permissions | Verify who authored the material, who holds the copy and who may play it under which conditions separately |
 | Federation | Support independent nodes with DotTape as registry custodian. Losing any one node must leave the complete published edition reachable | DT-07 covers federated publication. Standalone tapes can still circulate directly |
-| Unstream | Plan an optional federation node alongside Unstream’s existing player | The node is not live. The format requires neither the node nor the player |
+| Unstream | Include an optional public demo node alongside the existing player | The two demo nodes share Cloudflare. The format requires neither the node nor the player |
 | Node pricing | The publisher chooses one sales node and one fee for each edition. DotTape is free | The sales node pays the replicas from its fee under prior agreements. The download source never changes the split |
 | Authorship | Support original releases and curated mixes, retain credits, distinguish editions from copies and protect private dedications | A dedication stays with its original recipient after transfer. Listening history and grants never pass to the buyer |
 | Private copies | Local until an explicit invitation. No public listing or automatic NFT. Federated delivery needs two independent authorized nodes with encrypted content | At launch, DotTape only requires explicit consent after an availability warning and a local original. Authorize a second operator before copying |
@@ -39,7 +39,7 @@ The approved scope covers a local proof of concept. These choices remain subject
 ## Proposed or open
 
 - **ADR 0003, proposed** compares NEAR and Base for initial project-funded minting. The prototype uses Base Sepolia for certificate examples. Wallet sign-in and linking are paused on DotTape. Base Mainnet remains a candidate. Production adoption, issuance and deployment require separate decisions.
-- **RFC 0002, proposed** maps edition identifiers to independent authorized replicas and makes registry records readable through multiple nodes. The record structure, replication strategy and operational policy remain open. One possible DotTape node uses a private R2 bucket behind the proposed Worker at `tapes.dottape.dev`. Other nodes choose their own hosts and storage.
+- **RFC 0002, proposed** maps edition identifiers to independent authorized replicas and makes registry records readable through multiple nodes. The record structure, replication strategy and operational policy remain open. The DotTape pilot uses a private R2 bucket behind the Worker at `tapes.dottape.dev`. Other nodes choose their own hosts and storage.
 - **RFC 0003, proposed** separates signed contributions, NFT holder evidence and playback grants. The proposed modes, transfer rules, expiry windows and technical mechanisms are open for review. No blockchain has been selected.
 - **RFC 0004, proposed** extends the local file with external issuer bindings, copy serials and NFT metadata. The sample certificate is simulated.
 - **Open** questions include schema technology, required features, compatibility guarantees, key trust, serials, governance and licenses. No SDK language or format extension registry has been selected.
@@ -61,3 +61,7 @@ The working proposal separates edition, encoding, ZIP and copy. Time follows the
 ## DotTape Network
 
 **15 December 2026 · Proposed.** RFCs 0013–0018 describe a voluntary [desktop pilot](/roadmap/). The trial would measure recovery with three storage slots per device. A separate [DotTracks simulation](/rfc/0015/) would apply one daily ceiling per account. The transport, evidence window, rarity threshold and rates remain open. No peer service or token has been activated.
+
+## Operator registry trial
+
+**15 December 2026 · Public demo pilot.** [The persistent registry](/rfc/0002/) covers three public v0.1 demo files at `tapes.dottape.dev` and `tapes.unstream.app`. Check `GET /api/registry/v1/catalog` on `dottape.dev` for current status. Separate buckets on Cloudflare leave a shared dependency. The operator proves control of an exact origin. The registry checks the node’s health, then verifies each archive separately. Embedding the player requires separate approval. This trial includes no client relays. [Open Analytics](/open-analytics/) proposes weekly aggregates for authorized public editions, tracks and authors. Reporting is off. Review identity evidence, publication thresholds and corrections before launch.

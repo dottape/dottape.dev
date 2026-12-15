@@ -4,12 +4,8 @@ import test from 'node:test';
 import { canonical } from '../apps/docs/src/tape/manifest.ts';
 import { validatePortable } from '../apps/docs/src/tape/portable.ts';
 import { demoKey, digest, sha, statement } from './v02/model.mjs';
+import { silence } from './helpers/silence.mjs';
 
-// 20 ms stereo silence at 48 kHz, encoded with ffmpeg -bitexact -metadata_header_padding 0.
-const silence = {
-  opus: 'T2dnUwACAAAAAAAAAAAcyxGEAAAAAFi8ZNgBE09wdXNIZWFkAQI4AYC7AAAAAABPZ2dTAAAAAAAAAAAAABzLEYQBAAAA0OUFdQEuT3B1c1RhZ3MGAAAAZmZtcGVnAQAAABQAAABlbmNvZGVyPUxhdmMgbGlib3B1c09nZ1MABPgEAAAAAAAAHMsRhAIAAAAEtUhzAgMD/P/+/P/+',
-  flac: 'ZkxhQwAAACIDwAPAAAAAAA+QC7gC8AAAAAAAAAAAAAAAAAAAAAAAAAAAhAAADgYAAABmZm1wZWcAAAAA//h6GAADv6sAAAAAAAAZQw==',
-};
 const publisher = demoKey(), artist = demoKey();
 const image = readFileSync('examples/tidal-hours/art/cover.png');
 const json = value => Buffer.from(canonical(value));

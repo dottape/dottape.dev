@@ -10,13 +10,13 @@ The versioned Markdown specification is the canonical text. The website renders 
 
 The protocol is intended to support independently operated nodes. DotTape is responsible for maintaining the shared federation registry. A node operator runs a service. An artist or curator authors an edition. Holding one of these roles does not confer the others.
 
-The registry is a coordination mechanism. A listing cannot grant permission to distribute a recording or certify the artistic provenance of an edition. The decision register records project decisions separately. No registry service is running as part of this documentation site.
+The registry is a coordination mechanism. A listing cannot grant permission to distribute a recording or certify the artistic provenance of an edition. The decision register records project decisions separately. The [public registry pilot](/rfc/0002/) covers three demo files only.
 
 ## Who decides and who gets paid?
 
 The publisher chooses one sales node per edition and accepts a specific version of its terms. The artist sets the price of the music. The sales node accounts for a single fee and pays any replica shares from it. The buyer can choose where to download. That choice never changes who earns what. See the [worked sale and fee split](/rfc/0002/) and the [decision register](/decisions/).
 
-DotTape’s own node is free. Maintaining the registry gives it no share of other nodes’ sales. Unstream plans to run a node alongside its player. Like any operator, it would have to demonstrate independent access. A deployment alone cannot establish that an edition is federated.
+DotTape’s own node is free. Maintaining the registry gives it no share of other nodes’ sales. Unstream runs a public demo node alongside its player. Like any operator, it would have to demonstrate independent access. A deployment alone cannot establish that an edition is federated.
 
 ## Proposed checks for an edition
 

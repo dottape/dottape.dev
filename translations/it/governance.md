@@ -10,13 +10,13 @@ La specifica Markdown con numero di versione è il testo canonico. Il sito ne pr
 
 Il protocollo è pensato per supportare nodi gestiti in modo indipendente. DotTape mantiene il registro condiviso della federazione. Il gestore di un nodo eroga un servizio. Un artista o un curatore crea un’edizione. Ricoprire uno di questi ruoli non conferisce gli altri.
 
-Il registro serve a coordinarsi. Un’iscrizione non può autorizzare la distribuzione di una registrazione o certificare la provenienza artistica di un’edizione. Il registro delle decisioni raccoglie separatamente le scelte del progetto. Questo sito di documentazione non gestisce alcun servizio di registro.
+Il registro serve a coordinarsi. Un’iscrizione non può autorizzare la distribuzione di una registrazione o certificare la provenienza artistica di un’edizione. Il registro delle decisioni raccoglie separatamente le scelte del progetto. La [prova del registro pubblico](/rfc/0002/) riguarda solo tre file dimostrativi.
 
 ## Chi decide e chi viene pagato?
 
 Chi pubblica sceglie un solo nodo di vendita per edizione e accetta una versione precisa delle condizioni. L’artista fissa il prezzo della musica. Il nodo di vendita registra una sola commissione e ne distribuisce le quote concordate alle repliche. Chi compra può scegliere da dove scaricare senza cambiare la ripartizione. Consulta [l’esempio di vendita](/rfc/0002/) e il [registro delle decisioni](/decisions/).
 
-Il nodo DotTape è gratuito. Gestire il registro non dà diritto a una quota delle vendite degli altri nodi. Unstream prevede di gestire un nodo oltre al lettore. Come ogni gestore dovrà dimostrare che l’accesso funziona in autonomia. Installare il software non basta per dichiarare federata un’edizione.
+Il nodo DotTape è gratuito. Gestire il registro non dà diritto a una quota delle vendite degli altri nodi. Unstream gestisce un nodo per le demo pubbliche oltre al lettore. Come ogni gestore dovrà dimostrare che l’accesso funziona in autonomia. Installare il software non basta per dichiarare federata un’edizione.
 
 ## Verifiche proposte per un’edizione
 
