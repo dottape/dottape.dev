@@ -37,7 +37,7 @@ El alcance aprobado cubre una prueba de concepto local. Estas decisiones quedan 
 
 ## Propuestas y cuestiones abiertas
 
-- **ADR 0003, propuesto**, compara NEAR y Base para la acuñación inicial financiada por el proyecto. El prototipo utiliza Base Sepolia para el acceso con cartera y los ejemplos de certificados. Base Mainnet sigue siendo candidata. La adopción en producción, emisión y despliegue requieren decisiones separadas.
+- **ADR 0003, propuesto**, compara NEAR y Base para la acuñación inicial financiada por el proyecto. El prototipo utiliza Base Sepolia para los ejemplos de certificados. DotTape ha suspendido el acceso y la vinculación mediante cartera. Base Mainnet sigue siendo candidata. La adopción en producción, emisión y despliegue requieren decisiones separadas.
 - **RFC 0002, propuesta**, asocia los identificadores de edición con réplicas independientes autorizadas y permite leer el registro mediante varios nodos. Siguen abiertas la estructura del registro, la estrategia de replicación y las políticas operativas. Para el nodo DotTape se propone un bucket privado de R2 detrás de un Worker en `tapes.dottape.dev`. Los demás nodos eligen su dominio y almacenamiento.
 - **RFC 0003, propuesta**, separa contribuciones firmadas, pruebas de titularidad del NFT y autorizaciones de reproducción. Los modos, reglas de transferencia, plazos de caducidad y mecanismos técnicos propuestos están sujetos a revisión. No se ha elegido ninguna cadena de bloques.
 - **RFC 0004, propuesta**, amplía el archivo local con vínculos externos del emisor, números de serie de las copias y metadatos NFT. El certificado de ejemplo es simulado.

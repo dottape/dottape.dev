@@ -4,12 +4,16 @@ The public [review path](rfc-review.md) works without a database. Readers can co
 
 Each [proposal](open-questions.md) is static, public and translatable. Accounts are for posting and voting through the optional service. The cassette, its signatures, offline listening and the Markdown exports have no dependency on this service. The four languages share one thread per RFC. Comments are never inserted into generated documentation.
 
+## Sign-in methods
+
+The public pilot offers email and GitHub. Wallet sign-in and linking are paused. The release configuration sets `COMMUNITY_WALLET_LOGIN` to `false`. Only the exact string `true` enables the optional wallet prototype. While disabled, Better Auth omits the SIWE plugin and both wallet endpoints reject requests, including previously issued challenges. Existing links remain stored. Review the public documentation and privacy notice before reactivation.
+
 ## Sign-in marks
 
 The sign-in and manual linking buttons serve unmodified marks from `apps/docs/public/brands/`. Both use visible, translated text. The decorative marks identify the sign-in methods and imply no endorsement.
 
 - GitHub’s white Invertocat comes from the [GitHub brand toolkit](https://brand.github.com/foundations/logo), file `GitHub Logos/SVG/GitHub_Invertocat_White.svg` in the [official archive](https://brand.github.com/GitHub_Logos.zip).
-- The black Ethereum diamond comes from [ethereum.org assets](https://ethereum.org/en/assets/) ([original SVG](https://ethereum.org/images/assets/svgs/eth-diamond-black.svg)). It identifies compatible Ethereum wallets. The pilot requests a signature on Base Sepolia and does not require a particular wallet brand.
+- The black Ethereum diamond comes from [ethereum.org assets](https://ethereum.org/en/assets/) ([original SVG](https://ethereum.org/images/assets/svgs/eth-diamond-black.svg)). It identifies compatible Ethereum wallets. The optional prototype requests a signature on Base Sepolia and does not require a particular wallet brand.
 
 ## RFC 0006 pilot
 
@@ -53,7 +57,7 @@ The checked-in [Worker configuration](../apps/docs/wrangler.jsonc) deliberately 
 
 Without a configured mirror, moderated submissions stay on the site. Site-only posts remain local even after a mirror is enabled and a moderator approves the post. Each comment request carries the `mirror` boolean shown during consent. A mismatch returns HTTP 409. Refresh before resubmitting. A pre-migration RFC 0006 client without a query string assumes the existing GitHub mirror.
 
-On mirrored topics, approved submissions post to the RFC’s own [GitHub Discussion](https://docs.github.com/en/graphql/guides/using-the-graphql-api-for-discussions). Email and wallet sessions use the project bot. A report hides the local post pending review. Restoring it keeps its existing remote identity. A final rejection may withdraw a bot-authored copy. A user-authored post requires separate moderation on GitHub. An existing native GitHub post may be visible on GitHub before DotTape screens it.
+On mirrored topics, approved submissions post to the RFC’s own [GitHub Discussion](https://docs.github.com/en/graphql/guides/using-the-graphql-api-for-discussions). Email sessions use the project bot. A report hides the local post pending review. Restoring it keeps its existing remote identity. A final rejection may withdraw a bot-authored copy. A user-authored post requires separate moderation on GitHub. An existing native GitHub post may be visible on GitHub before DotTape screens it.
 
 The Worker’s scheduled handler reads each configured public discussion and its replies from `dottape/dottape.dev`. It checks the repository and topic, maps node IDs, compares content hashes and screens new or changed text. Missing or minimized posts disappear locally after a complete snapshot. A partial or shifting read cannot authorize removal. For each topic the prototype stops after 20 GitHub requests and screens up to 15 changes per run. Check the aggregate budget before connecting multiple topics. A failed topic does not authorize removal from another thread. Larger threads need incremental synchronization. This is eventual synchronization, with no automatic live feed in an open tab.
 

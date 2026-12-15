@@ -1,5 +1,5 @@
 import { requestedRFC, mirrors } from './topics.mjs';
-import { auth, currentUser, githubLogin } from './auth.mjs';
+import { auth, currentUser, githubLogin, walletLogin } from './auth.mjs';
 import { screen, syncMirror } from './providers.mjs';
 
 const error = (status, code) => Response.json({ error: code }, { status });
@@ -45,7 +45,7 @@ async function thread(env, user, enabled, rfc, mirror, commenting) {
     votes[row.vote] = row.total;
     if (row.mine) vote = row.vote;
   }
-  return Response.json({ rfc, mirror, votes, vote, enabled, commenting, walletLogin: enabled, githubLogin: githubLogin(env), user, comments, queue });
+  return Response.json({ rfc, mirror, votes, vote, enabled, commenting, walletLogin: enabled && walletLogin(env), githubLogin: githubLogin(env), user, comments, queue });
 }
 
 async function vote(db, rfc, user, choice) {

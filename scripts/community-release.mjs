@@ -22,6 +22,7 @@ const config = {
   vars: {
     ...(!service && { MAIL_FROM: sender }),
     COMMUNITY_PILOT_RFC: '0006',
+    COMMUNITY_WALLET_LOGIN: 'false',
     GITHUB_DISCUSSION_ID_0006: 'D_kwDOWS7s984AsGkb',
   },
   triggers: { crons: ['*/5 * * * *'] },

@@ -37,7 +37,7 @@ Le périmètre approuvé couvre une preuve de concept locale. Ces choix restent 
 
 ## Propositions et questions ouvertes
 
-- **ADR 0003, proposée** compare NEAR et Base pour la création initiale de jetons financée par le projet. Le prototype utilise Base Sepolia pour la connexion par portefeuille et les exemples de certificats. Base Mainnet reste candidate. L’adoption en production, l’émission et le déploiement exigent des décisions distinctes.
+- **ADR 0003, proposée** compare NEAR et Base pour la création initiale de jetons financée par le projet. Le prototype utilise Base Sepolia pour les exemples de certificats. DotTape a suspendu la connexion et l’association par portefeuille. Base Mainnet reste candidate. L’adoption en production, l’émission et le déploiement exigent des décisions distinctes.
 - **RFC 0002, proposée** associe les identifiants d’édition à des répliques indépendantes autorisées et rend les fiches du registre consultables via plusieurs nœuds. Leur structure, la stratégie de réplication et les règles d’exploitation restent ouvertes. Pour le nœud DotTape, un Worker sur `tapes.dottape.dev` pourrait accéder à un stockage R2 privé. Les autres nœuds choisissent leur domaine et leur stockage.
 - **RFC 0003, proposée** sépare contributions signées, preuves de détention du NFT et autorisations de lecture. Les modes proposés, règles de transfert, délais d’expiration et mécanismes techniques restent à examiner. Aucune blockchain n’est retenue.
 - **RFC 0004, proposée** complète le fichier local par des liens externes avec l’émetteur, des numéros de série et des métadonnées NFT. Le certificat d’exemple est simulé.

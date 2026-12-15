@@ -15,6 +15,7 @@ function fixture(t) {
   let code;
   const env = {
     DB, BETTER_AUTH_SECRET: crypto.randomUUID(), MODERATOR_EMAIL: 'mod@example.test',
+    COMMUNITY_WALLET_LOGIN: 'true',
     MAIL_FROM: 'login@example.test', MAILER: { send(message) { code = message.text.match(/\d{6}/)[0]; } },
     GITHUB_TOKEN: 'test', GITHUB_DISCUSSION_ID: 'test-id', OPENAI_API_KEY: 'test',
   };
@@ -59,8 +60,29 @@ function fixture(t) {
     }
     return { send, challenge, verify, user, emailLogin };
   }
-  return { db, browser };
+  return { db, browser, env };
 }
+
+test('wallet · disabled by default, including linking and previously issued challenges', async t => {
+  const { db, browser, env } = fixture(t);
+  const guest = browser();
+  const signedIn = browser();
+  const emailUser = await signedIn.emailLogin('reader@example.test', 'Echo');
+  const account = wallet();
+  const login = await guest.challenge(account);
+  const link = await signedIn.challenge(account, 'link');
+  delete env.COMMUNITY_WALLET_LOGIN;
+  for (const [client, intent, message] of [[guest, 'login', login], [signedIn, 'link', link]]) {
+    const state = await (await client.send('thread')).json();
+    assert.equal(state.enabled, true);
+    assert.equal(state.walletLogin, false);
+    assert.equal((await client.send('wallet-challenge', { address: account.address, chainId, intent })).status, 404);
+    assert.equal((await client.verify(account, message, intent)).status, 404);
+  }
+  assert.equal(await guest.user(), null);
+  assert.equal((await signedIn.user()).id, emailUser.id);
+  assert.equal(db.prepare('SELECT COUNT(*) AS n FROM walletAddress').get().n, 0);
+});
 
 function denied(response) {
   assert.ok([400, 401, 403, 409].includes(response.status), 'unexpected rejection status ' + response.status);

@@ -3,6 +3,7 @@ import { betterAuth } from 'better-auth';
 import { emailOTP } from 'better-auth/plugins/email-otp';
 
 export const githubLogin = env => Boolean(env.GITHUB_CLIENT_ID && env.GITHUB_CLIENT_SECRET);
+export const walletLogin = env => env.COMMUNITY_WALLET_LOGIN === 'true';
 export function options(env) {
   const baseURL = env.COMMUNITY_ORIGIN || 'https://dottape.dev';
   return {
@@ -40,7 +41,7 @@ export function options(env) {
         '/sign-in/email-otp': { window: 60, max: 15 },
       },
     },
-    plugins: [walletPlugin(baseURL), emailOTP({
+    plugins: [...(walletLogin(env) ? [walletPlugin(baseURL)] : []), emailOTP({
       otpLength: 6, expiresIn: 600, allowedAttempts: 5, storeOTP: 'hashed',
       async sendVerificationOTP({ email, otp, type }, ctx) {
         try {
@@ -74,7 +75,7 @@ export async function currentUser(request, env) {
   const session = await betterAuth(options(env)).api.getSession({ headers: request.headers });
   if (!session) return null;
   const { id, name, email } = session.user;
-  const walletLinked = Boolean(await env.DB.prepare('SELECT id FROM walletAddress WHERE userId = ?').bind(id).first());
+  const walletLinked = walletLogin(env) && Boolean(await env.DB.prepare('SELECT id FROM walletAddress WHERE userId = ?').bind(id).first());
   if (!session.user.emailVerified && !walletLinked) return null;
   const githubLinked = Boolean(await env.DB.prepare("SELECT id FROM account WHERE userId = ? AND providerId = 'github'").bind(id).first());
   return { id, alias: name, walletLinked, githubLinked, github: session.session.github === true,
@@ -95,6 +96,7 @@ function error(status, code) {
 
 // Only expose fixed operations. Never forward a client-selected OAuth callback, scope or user ID.
 export async function auth(action, request, env, data, rfc) {
+  if (action.startsWith('wallet-') && !walletLogin(env)) return error(404, 'not_found');
   const config = options(env);
   const instance = betterAuth(config);
   if (action === 'auth/callback/github') return instance.handler(request);

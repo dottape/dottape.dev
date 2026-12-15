@@ -45,6 +45,7 @@ try {
       assert.ok((await button.innerText()).trim());
       assert.equal(await mark.getAttribute('alt'), '');
       assert.equal(await mark.getAttribute('src'), '/brands/' + (github ? 'github-invertocat-white' : 'eth-diamond-black') + '.svg');
+      await mark.scrollIntoViewIfNeeded();
       await mark.evaluate(image => image.decode());
       assert.ok(await button.evaluate(el => el.offsetHeight >= 48 && el.scrollWidth <= el.clientWidth + 1));
       if (!github) {
@@ -119,7 +120,7 @@ try {
     if (url.origin !== site.origin) return route.abort();
     if (url.pathname !== '/api/community/thread') return route.continue();
     return route.fulfill({ json: {
-      rfc: '0006', enabled: true, commenting: false, mirror: true, githubLogin: true, walletLogin: true,
+      rfc: '0006', enabled: true, commenting: false, mirror: true, githubLogin: true, walletLogin: false,
       user: signedIn ? { alias: 'Listener' } : null, comments: [], queue: [],
       votes: { support: 0, revise: 0, oppose: 0 }, vote: null,
     } });
@@ -130,6 +131,12 @@ try {
     await pilot.waitForSelector('#poll');
     assert.equal(await pilot.isVisible('#pilot-description'), !signedIn);
     assert.equal(await pilot.isVisible('#github'), !signedIn);
+    if (signedIn) {
+      await pilot.click('#link-methods summary');
+      assert.equal(await pilot.isVisible('#link-github'), true);
+    }
+    assert.equal(await pilot.isVisible('#wallet-form'), false);
+    assert.equal(await pilot.isVisible('#wallet-link-form'), false);
     assert.equal(await pilot.locator('[data-mirror]:visible').count(), 0);
     assert.ok((await pilot.locator('#poll').boundingBox()).y < (await pilot.locator('#local-reply').boundingBox()).y);
     assert.equal(await pilot.isVisible('#request-code'), !signedIn);

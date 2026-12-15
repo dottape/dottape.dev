@@ -82,7 +82,7 @@ const messages = {
       <form id="wallet-form" method="post" hidden>
         <label class="consent"><input type="checkbox" required />{t.walletConsent}</label>
         <button type="submit" id="wallet-login" class="provider wallet">
-          <img src="/brands/eth-diamond-black.svg" alt="" width="24" height="24" />
+          <img src="/brands/eth-diamond-black.svg" loading="lazy" alt="" width="24" height="24" />
           {t.wallet}
         </button>
         <small>{t.walletNotice}</small>
@@ -107,7 +107,7 @@ const messages = {
         <form id="wallet-link-form" method="post" hidden>
           <label class="consent"><input type="checkbox" required />{t.walletConsent}</label>
           <button type="submit" id="link-wallet" class="provider wallet">
-            <img src="/brands/eth-diamond-black.svg" alt="" width="24" height="24" />
+            <img src="/brands/eth-diamond-black.svg" loading="lazy" alt="" width="24" height="24" />
             {t.linkWallet}
           </button>
         </form>
@@ -296,9 +296,9 @@ const messages = {
       get('login-description').hidden = votingOnly;
       get('sign-in').hidden = !state.enabled || !!user;
       get('github-login').hidden = !state.githubLogin;
-      get('wallet-form').hidden = !state.walletLogin;
+      get('wallet-form').hidden = state.walletLogin !== true;
       get('github-link').hidden = !state.githubLogin || !user || user.githubLinked;
-      get('wallet-link-form').hidden = !state.walletLogin || !user || user.walletLinked;
+      get('wallet-link-form').hidden = state.walletLogin !== true || !user || user.walletLinked;
       get('link-methods').hidden = get('github-link').hidden && get('wallet-link-form').hidden;
       get('signed-in').hidden = !user;
       get('alias').textContent = user?.alias ?? '';

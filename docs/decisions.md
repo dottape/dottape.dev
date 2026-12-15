@@ -37,7 +37,7 @@ The approved scope covers a local proof of concept. These choices remain subject
 
 ## Proposed or open
 
-- **ADR 0003, proposed** compares NEAR and Base for initial project-funded minting. The prototype uses Base Sepolia for wallet sign-in and certificate examples. Base Mainnet remains a candidate. Production adoption, issuance and deployment require separate decisions.
+- **ADR 0003, proposed** compares NEAR and Base for initial project-funded minting. The prototype uses Base Sepolia for certificate examples. Wallet sign-in and linking are paused on DotTape. Base Mainnet remains a candidate. Production adoption, issuance and deployment require separate decisions.
 - **RFC 0002, proposed** maps edition identifiers to independent authorized replicas and makes registry records readable through multiple nodes. The record structure, replication strategy and operational policy remain open. One possible DotTape node uses a private R2 bucket behind the proposed Worker at `tapes.dottape.dev`. Other nodes choose their own hosts and storage.
 - **RFC 0003, proposed** separates signed contributions, NFT holder evidence and playback grants. The proposed modes, transfer rules, expiry windows and technical mechanisms are open for review. No blockchain has been selected.
 - **RFC 0004, proposed** extends the local file with external issuer bindings, copy serials and NFT metadata. The sample certificate is simulated.

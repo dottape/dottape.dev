@@ -8,7 +8,7 @@ Una cinta contiene diez temas. La licencia de la base del séptimo tema solo per
 
 [La propuesta](/rfc/0006/) es bloquear ambas descargas, comprobar por separado los permisos de escucha en línea y permitir que quien preparó la cinta publique una nueva edición sin ese tema.
 
-- **[Vota o comenta en DotTape](/rfc/0006/#discussion)** con correo electrónico, GitHub o una cartera compatible. Solo se publican los totales de los votos. Los comentarios aprobados aparecen aquí y en GitHub.
+- **[Vota o comenta en DotTape](/rfc/0006/#discussion)** con correo electrónico o GitHub. Solo se publican los totales de los votos. Los comentarios aprobados aparecen aquí y en GitHub.
 - **[Comenta en GitHub](https://github.com/dottape/dottape.dev/discussions/2)** si prefieres responder allí con tu cuenta de GitHub.
 - **Sin cuenta** puedes leer todas las propuestas y preparar una respuesta en tu dispositivo.
 

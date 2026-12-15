@@ -8,7 +8,7 @@ Una cassetta contiene dieci brani. La licenza del beat della settima traccia con
 
 [La proposta](/rfc/0006/) è di bloccare entrambi i download, verificare a parte i permessi di streaming e consentire a chi ha curato la cassetta di pubblicare una nuova edizione senza quel brano.
 
-- **[Vota o commenta su DotTape](/rfc/0006/#discussion)** con email, GitHub o un wallet compatibile. Del voto si vedono solo i totali. I commenti approvati sono pubblici qui e su GitHub.
+- **[Vota o commenta su DotTape](/rfc/0006/#discussion)** con email o GitHub. Del voto si vedono solo i totali. I commenti approvati sono pubblici qui e su GitHub.
 - **[Commenta su GitHub](https://github.com/dottape/dottape.dev/discussions/2)** se preferisci rispondere direttamente dalla discussione con il tuo account GitHub.
 - **Senza account** puoi leggere tutte le proposte e preparare una risposta sul tuo dispositivo.
 
