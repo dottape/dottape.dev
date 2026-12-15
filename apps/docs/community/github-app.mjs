@@ -1,3 +1,5 @@
+import { appJwt } from '../github-jwt.mjs';
+
 // Installation credentials belong to the bot. User OAuth tokens never pass through here.
 function appConfigured(env) {
   const { GITHUB_APP_ID: app, GITHUB_INSTALLATION_ID: installation, GITHUB_PRIVATE_KEY: key } = env;
@@ -13,20 +15,6 @@ export function botConfigured(env) {
   return appConfigured(env) || Boolean(env.GITHUB_TOKEN);
 }
 
-const base64url = value => btoa(value).replaceAll('+', '-').replaceAll('/', '_').replace(/=+$/, '');
-
-async function appJwt(env) {
-  const now = Math.floor(Date.now() / 1000);
-  const claims = { iat: now - 60, exp: now + 540, iss: env.GITHUB_APP_ID };
-  const payload = base64url('{"alg":"RS256","typ":"JWT"}') + '.' + base64url(JSON.stringify(claims));
-  const der = atob(env.GITHUB_PRIVATE_KEY.replace(/-----[^-]+-----|\s/g, ''));
-  const algorithm = 'RSASSA-PKCS1-v1_5';
-  const key = await crypto.subtle.importKey('pkcs8', Uint8Array.from(der, c => c.charCodeAt(0)),
-    { name: algorithm, hash: 'SHA-256' }, false, ['sign']);
-  const signature = await crypto.subtle.sign(algorithm, key, new TextEncoder().encode(payload));
-  return payload + '.' + base64url(String.fromCharCode(...new Uint8Array(signature)));
-}
-
 export async function botToken(env) {
   if (!appConfigured(env)) {
     if (env.GITHUB_TOKEN) return env.GITHUB_TOKEN;
@@ -36,7 +24,7 @@ export async function botToken(env) {
   const response = await fetch(url, {
     method: 'POST', redirect: 'manual', signal: AbortSignal.timeout(8000),
     headers: {
-      Authorization: 'Bearer ' + await appJwt(env), 'User-Agent': 'DotTape-RFC',
+      Authorization: 'Bearer ' + await appJwt(env.GITHUB_APP_ID, env.GITHUB_PRIVATE_KEY), 'User-Agent': 'DotTape-RFC',
       Accept: 'application/vnd.github+json', 'Content-Type': 'application/json',
     },
     body: JSON.stringify({ repositories: ['dottape.dev'], permissions: { discussions: 'write' } }),

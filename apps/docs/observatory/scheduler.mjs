@@ -1,3 +1,4 @@
+import { hasApp } from './github.mjs';
 import { collectors, definitions } from './model.mjs';
 import { properties, minute, intervals, hour } from './properties.mjs';
 import { networkResults } from './network.mjs';
@@ -27,7 +28,7 @@ export function boundedFetch(transport) {
 function enabled(source, p, env) {
   if (source === 'cloudflare-http') return env.OBS_CF_TOKEN && env[p.zoneKey];
   if (source === 'cloudflare-workers') return env.OBS_CF_TOKEN && env.OBS_CF_ACCOUNT_ID;
-  if (source === 'github-traffic') return env.OBS_GITHUB_TOKEN;
+  if (source === 'github-traffic') return hasApp(env) || env.OBS_GITHUB_TOKEN;
   return true;
 }
 
@@ -62,11 +63,14 @@ export async function dispatch(env, checks, now, transport = fetch) {
   const {results} = await db.prepare('SELECT source,property,due FROM obs_jobs').all();
   const due = new Map(results.map(r => [r.source+'/'+r.property,r.due]));
   const jobs = [];
+  // One anonymous repository per tick. The authenticated installation has
+  // a separate API budget. Bound its fan-out to three pairs of jobs.
+  const githubBudget = hasApp(env) || env.OBS_GITHUB_TOKEN ? 6 : 1;
   let github = 0, cf = 0;
   for (const property of properties) for (const source of property.sources) {
     const next = due.get(source+'/'+property.id);
     if (!enabled(source,property,env) || next > now) continue;
-    if (source.startsWith('github') && github++ >= 1) continue;
+    if (source.startsWith('github') && github++ >= githubBudget) continue;
     if (source.startsWith('cloudflare-') && cf++ >= 5) continue;
     // A monitor gap never becomes an outage observation.
     const run = source === 'network' && observations.has(property.id)

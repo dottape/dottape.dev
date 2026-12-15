@@ -28,7 +28,7 @@ export const properties = [
   ...[...sites.filter(item => item[2]), ['portals','DotTape Portals','dottape-portals']].map(([id,name,worker]) =>
     ({ id: 'service-' + id, name, worker, category: 'infrastructure', sources: ['cloudflare-workers'] })),
   ...['dottape/dottape.dev','dottape/node-cloudflare','dottape/.github'].map((repo,i) =>
-    ({ id: ['standard','node-template','organization'][i], name: repo, repo, category: 'github', sources: ['github','github-traffic'] })),
+    ({ id: ['standard','node-template','organization'][i], name: repo, repo, discussions:repo==='dottape/dottape.dev', category: 'github', sources: ['github','github-traffic'] })),
   ...['GitHub','Cloudflare'].map(name => ({ id: name.toLowerCase(), name, category: 'infrastructure', sources: ['provider-status'] })),
 ];
 export const byProperty = new Map(properties.map(p => [p.id, p]));

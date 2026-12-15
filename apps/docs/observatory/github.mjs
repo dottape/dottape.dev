@@ -1,3 +1,5 @@
+import { appJwt } from '../github-jwt.mjs';
+
 import { day } from './properties.mjs';
 const count = value => Number.isSafeInteger(value) && value >= 0;
 const community = (unit, description, kind = 'snapshot', quality = 'exact') =>
@@ -24,10 +26,39 @@ export const definitions = {
   github_path_views: traffic('views', 'Views grouped by section among GitHub’s top paths in the trailing 14 days.', 'last', 'distribution'),
 };
 
-function client({ property: { repo }, env, fetch }) {
+export function hasApp(env) {
+  return Boolean(env.OBS_GITHUB_APP_ID && env.OBS_GITHUB_INSTALLATION_ID && env.OBS_GITHUB_PRIVATE_KEY);
+}
+
+// Mint a short-lived, single-repository grant. Only the traffic task can
+// request administration:read. There is no user OAuth or discussion bot fallback.
+export async function grant({env,property,fetch}, traffic) {
+  if (!hasApp(env)) return env.OBS_GITHUB_TOKEN;
+  const {OBS_GITHUB_APP_ID:app,OBS_GITHUB_INSTALLATION_ID:installation,OBS_GITHUB_PRIVATE_KEY:key} = env;
+  if (![app,installation].every(id=>/^[1-9]\d*$/.test(id))) throw new Error('Invalid app');
+  const permissions = traffic ? {administration:'read'} : {
+    contents:'read',pull_requests:'read',...(property.discussions ? {discussions:'read'} : {}),
+  };
+  const path = 'https://api.github.com/app/installations/'+installation+'/access_tokens';
+  const response = await fetch(path,{
+    method:'POST',redirect:'manual',headers:{Authorization:'Bearer '+await appJwt(app,key),
+      'Content-Type':'application/json',Accept:'application/vnd.github+json','User-Agent':'DotTape-Observatory'},
+    body:JSON.stringify({repositories:[property.repo.split('/')[1]],permissions}),
+  });
+  const result = await response.json();
+  if (typeof result.token!=='string' || !result.token.trim() || !(Date.parse(result.expires_at)>Date.now()+60000) ||
+      result.repositories?.length!==1 || result.repositories[0].full_name!==property.repo || result.repositories[0].private!==false ||
+      Object.keys(permissions).some(k=>result.permissions?.[k]!=='read') ||
+      Object.entries(result.permissions ?? {}).some(([k,v])=>v!=='read' || (k!=='metadata' && !Object.hasOwn(permissions,k)))) {
+    throw new Error('Invalid reporting grant');
+  }
+  return result.token;
+}
+
+function client({ property: { repo }, fetch }, token) {
   if (!/^[\w-]+\/[\w.-]+$/.test(repo) || /\/\.{1,2}$/.test(repo)) throw new Error('Invalid repository');
   const headers = { Accept: 'application/vnd.github+json', 'User-Agent': 'DotTape-Observatory' };
-  if (env.OBS_GITHUB_TOKEN) headers.Authorization = 'Bearer ' + env.OBS_GITHUB_TOKEN;
+  if (token) headers.Authorization = 'Bearer ' + token;
   return (path, body) => fetch('https://api.github.com' + (body ? '/graphql' : '/repos/' + repo + path), {
     headers, redirect: 'error', ...(body && { method: 'POST', body: JSON.stringify(body) }),
   });
@@ -51,8 +82,9 @@ async function publicRepository(api, repo) {
 }
 
 export async function collectGithub(options) {
-  const { property: { repo }, env, now } = options;
-  const api = client(options);
+  const { property: { repo }, now } = options;
+  const token = await grant(options,false);
+  const api = client(options,token);
   const metadata = await publicRepository(api, repo);
   const result = { observations: [] };
   function add(metric, value, start = now) {
@@ -90,7 +122,7 @@ export async function collectGithub(options) {
         assets.reduce((sum, a) => sum + a.download_count, 0) : null);
     },
   ];
-  if (metadata.has_discussions && env.OBS_GITHUB_TOKEN) tasks.push(async () => {
+  if (metadata.has_discussions && token) tasks.push(async () => {
     const [owner, name] = repo.split('/');
     const response = await api('', {
       query: 'query($owner:String!,$name:String!){repository(owner:$owner,name:$name){discussions(first:1){totalCount}}}',
@@ -115,9 +147,10 @@ function section(repo, path) {
 }
 
 export async function collectTraffic(options) {
-  const { property: { repo }, env, now } = options;
-  if (!env.OBS_GITHUB_TOKEN) throw new Error('GitHub traffic credentials unavailable');
-  const api = client(options);
+  const { property: { repo }, now } = options;
+  const token = await grant(options,true);
+  if (!token) throw new Error('GitHub traffic credentials unavailable');
+  const api = client(options,token);
   const result = { observations: [] };
   await publicRepository(api, repo);
   const endpoints = ['views', 'clones', 'popular/referrers', 'popular/paths'];

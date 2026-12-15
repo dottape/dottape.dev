@@ -116,3 +116,40 @@ test('unknown provider states and unavailable history remain partial, never heal
   assert.deepEqual(values(result), { provider_active_incidents: 1 });
   assert.equal(result.incidents[0].end, null);
 });
+
+test('the reporting App requests short read grants for a single public repository, independently of the bot', async () => {
+  const { grant } = await import('../apps/docs/observatory/github.mjs');
+  const keys = await crypto.subtle.generateKey({
+    name:'RSASSA-PKCS1-v1_5',hash:'SHA-256',modulusLength:2048,publicExponent:new Uint8Array([1,0,1]),
+  },true,['sign','verify']);
+  const pem = Buffer.from(await crypto.subtle.exportKey('pkcs8',keys.privateKey)).toString('base64');
+  const env = {
+    OBS_GITHUB_APP_ID:'123',OBS_GITHUB_INSTALLATION_ID:'456',
+    OBS_GITHUB_PRIVATE_KEY:'-----BEGIN PRIVATE KEY-----\n'+pem+'\n-----END PRIVATE KEY-----',
+    GITHUB_TOKEN:'unrelated',GITHUB_APP_ID:'321',
+  };
+  const property = {repo:'dottape/dottape.dev',discussions:true};
+  let privateRepo = false, write = false;
+  for (const traffic of [true,false]) {
+    const fetch = async (url,options) => {
+      assert.equal(url,'https://api.github.com/app/installations/456/access_tokens');
+      const body = JSON.parse(options.body);
+      assert.deepEqual(body.repositories,['dottape.dev']);
+      assert.deepEqual(body.permissions,traffic ? {administration:'read'} :
+        {contents:'read',pull_requests:'read',discussions:'read'});
+      const jwt = options.headers.Authorization.slice(7).split('.');
+      assert.equal(JSON.parse(Buffer.from(jwt[1],'base64url')).iss,'123');
+      return Response.json({token:'lease',expires_at:new Date(Date.now()+3600000).toISOString(),
+        permissions:{...body.permissions,metadata:'read',...(write ? {issues:'write'} : {})},
+        repositories:[{full_name:property.repo,private:privateRepo}]});
+    };
+    assert.equal(await grant({env,property,fetch},traffic),'lease');
+    privateRepo=true;
+    await assert.rejects(grant({env,property,fetch},traffic),/Invalid reporting grant/);
+    privateRepo=false;
+    write=true;
+    await assert.rejects(grant({env,property,fetch},traffic),/Invalid reporting grant/);
+    write=false;
+  }
+  assert.equal(await grant({env:{GITHUB_TOKEN:'unrelated'},property},false),undefined);
+});
