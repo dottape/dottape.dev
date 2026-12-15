@@ -1,4 +1,4 @@
-# DotTape
+# <img src="apps/docs/public/brands/dottape.png" alt="" width="44" height="44" align="absmiddle"> DotTape
 
 **One story. Two sides.** DotTape is an independent project defining `.tape`, a portable music format inspired by the audio cassette. An artist can compose a concept album around the turn from Side A to Side B. A curator can tell a story through the choices and omissions of a mixtape. Both have two finite sides.
 

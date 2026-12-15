@@ -34,7 +34,8 @@ export function metadata(path: string, site: URL, overrides: Overrides = {}) {
   const person = id('/contributors/#creator');
   const technical = /^(spec|adr|rfc)\/|^(domain-model|examples)$/.test(slug);
   const graph: object[] = [
-    { ...project, '@type': 'Project', name: 'DotTape', url: site.href, founder: person },
+    { ...project, '@type': 'Project', name: 'DotTape', url: site.href, founder: person,
+      logo: new URL('/brands/dottape.png', site).href },
     { ...person, '@type': 'Person', name: 'Walter Franchetti', url: 'https://github.com/frnwtr' },
     { ...standard, '@type': 'CreativeWork', name: 'DotTape', alternateName: '.tape',
       description: copy.definition, creator: person, url: site.href },

@@ -9,6 +9,7 @@ const hidden = isError || import.meta.env.DEV || import.meta.env.DOTTAPE_PREVIEW
 const locales = { en: 'en_US', it: 'it_IT', fr: 'fr_FR', es: 'es_ES' };
 ---
 <meta name="robots" content={hidden ? 'noindex, nofollow' : 'index, follow, max-image-preview:large'} />
+<link rel="apple-touch-icon" href="/brands/dottape.png" />
 {!isError && <>
   <title>{data.title}</title>
   <meta name="description" content={data.description} />
