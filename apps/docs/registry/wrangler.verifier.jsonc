@@ -1,0 +1,11 @@
+{
+  "$schema": "../node_modules/wrangler/config-schema.json",
+  "name": "dottape-admission-verifier",
+  "main": "./verifier.mjs",
+  "workers_dev": false,
+  "preview_urls": false,
+  "compatibility_date": "2026-12-14",
+  "compatibility_flags": ["global_fetch_strictly_public"],
+  "observability": { "enabled": false },
+  "limits": { "subrequests": 8 }
+}
