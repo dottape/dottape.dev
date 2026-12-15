@@ -15,6 +15,8 @@ Use GET or HEAD. Exact filters `node`, `archive`, `edition`, `author` and `recor
 
 ## Initial admission
 
+For future operators, see the [self-service application proposal](admission-proposal.md). The live pilot accepts only the two pinned origins above.
+
 Use an isolated operator directory outside source control and the approved [node template](https://github.com/dottape/node-cloudflare) with its restricted demo modes. Check the three immutable archive pins in both projects. Confirm the new R2 buckets have no public R2 domain or custom bucket domain. The custom hostnames point to Workers, not to buckets.
 
 1. Apply `scripts/federation/catalog.sql` once to the dedicated database. Confirm all tables are empty.
