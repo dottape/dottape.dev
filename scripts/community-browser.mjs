@@ -16,6 +16,9 @@ try {
       const request = route.request();
       const url = new URL(request.url());
       if (request.method() !== 'GET') leaks.push(url.pathname);
+      if (url.origin === 'https://community.dottape.dev' && url.pathname === '/widget') {
+        return route.fulfill({ contentType:'text/html', body:'<!doctype html><body></body>' });
+      }
       if (url.origin !== site.origin) return route.abort();
       if (!url.pathname.startsWith('/api/')) return route.continue();
       leaks.push(url.pathname);
@@ -40,6 +43,19 @@ try {
         assert.equal(url.searchParams.get('lang'),prefix.slice(0,-1) || 'en');
         assert.equal(await frame.getAttribute('referrerpolicy'),'no-referrer');
         assert.ok(await frame.getAttribute('title'));
+        await frame.scrollIntoViewIfNeeded();
+        const theme = url.searchParams.get('theme') === 'light' ? 'dark' : 'light';
+        await reader.evaluate(value => { document.documentElement.dataset.theme = value; }, theme);
+        const body = frame.contentFrame().locator('body');
+        await body.evaluate(() => {
+          window.addEventListener('message', event => {
+            if (event.data?.type === 'openheard:config') document.body.dataset.theme = event.data.config.theme;
+          });
+          parent.postMessage({type:'openheard:ready'}, '*');
+          parent.postMessage({type:'openheard:height', height:512}, '*');
+        });
+        await frame.contentFrame().locator('body[data-theme="' + theme + '"]').waitFor({state:'attached'});
+        await reader.waitForSelector('#discussion iframe[style*="512px"]');
       }
       assert.equal(await reader.getAttribute('#public-discussion', 'href'), target);
       assert.ok(await reader.locator('#discussion').evaluate(el => el.scrollWidth <= el.clientWidth + 1));

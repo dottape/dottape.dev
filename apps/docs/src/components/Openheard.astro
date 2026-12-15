@@ -32,19 +32,22 @@ const title = rfc ? t('Vote and comment') + ' · RFC ' + rfc : t('Community disc
     function mount() {
       if (!panel.open || frame.isConnected) return;
       for (const [key, value] of Object.entries(look())) url.searchParams.set(key, value);
-      if (url.searchParams.has('post')) {
-        window.addEventListener('message', (event) => {
-          if (event.origin !== url.origin || event.source !== frame.contentWindow) return;
-          if (event.data?.type !== 'openheard:height' || !Number.isFinite(event.data.height)) return;
-          frame.style.height = Math.min(900, Math.max(320, Math.ceil(event.data.height))) + 'px';
-        });
-      }
+      const syncTheme = () => {
+        frame.contentWindow?.postMessage({ type: 'openheard:config', config: look() }, url.origin);
+      };
+      const themes = new MutationObserver(syncTheme);
+      window.addEventListener('message', (event) => {
+        if (event.origin !== url.origin || event.source !== frame.contentWindow) return;
+        // A lazy frame may have missed theme changes while loading.
+        if (event.data?.type === 'openheard:ready') {
+          themes.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+          return syncTheme();
+        }
+        if (!url.searchParams.has('post') || event.data?.type !== 'openheard:height' || !Number.isFinite(event.data.height)) return;
+        frame.style.height = Math.min(900, Math.max(320, Math.ceil(event.data.height))) + 'px';
+      });
       frame.src = url.href;
       panel.append(frame);
-      // Change the theme in place. Reloading would lose an unfinished comment.
-      new MutationObserver(() => {
-        frame.contentWindow?.postMessage({ type: 'openheard:config', config: look() }, url.origin);
-      }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
     }
     panel.hidden = false;
     panel.addEventListener('toggle', mount);
