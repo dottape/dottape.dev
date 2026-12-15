@@ -17,3 +17,9 @@ Vous pouvez contribuer à DotTape avec une impression d’écoute, une traductio
 [Ouvrez un ticket sur GitHub](https://github.com/dottape/dottape.dev/issues) ou proposez une modification dans le [dépôt](https://github.com/dottape/dottape.dev). Évitez les dédicaces privées dans les échanges publics et partagez uniquement les contenus que vous avez le droit de publier.
 
 Découvrez [comment nous examinons les propositions](/governance/) et comment une idée peut intégrer le standard.
+
+## Founding Contributors
+
+Nous proposons de remercier les 100 premières personnes qui améliorent DotTape par une contribution concrète. Un cas limite documenté, une correction d’accessibilité, une traduction ou un test peuvent compter. Par exemple, montrez comment un lecteur perd la position en passant de FLAC à Opus.
+
+Commencez par [une question de la communauté](/community/). Selon cette proposition, votre nom ou le pseudonyme de votre choix ne figurera au générique qu’avec votre accord. Vous pouvez contribuer en privé via la personne qui vous a invité. Cette reconnaissance ne donne ni voix supplémentaire ni droit financier. La liste n’est pas encore ouverte.

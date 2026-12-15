@@ -2,6 +2,12 @@ import type { pages } from '../../content.mjs';
 import type { Language } from './languages';
 
 const descriptions = {
+  privacy: [
+    'Find out what stays on your device, what DotTape processes when you visit or participate, and how to exercise your privacy rights.',
+    'Scopri cosa resta sul tuo dispositivo, quali dati tratta DotTape quando visiti il sito o partecipi e come esercitare i tuoi diritti.',
+    'Découvrez ce qui reste sur votre appareil, les données que DotTape traite lors de vos visites et contributions et comment exercer vos droits.',
+    'Descubre qué queda en tu dispositivo, qué datos trata DotTape cuando visitas el sitio o participas y cómo ejercer tus derechos.',
+  ],
   community: [
     'Help shape DotTape with a three-minute review. Try a question about track rights, private tapes or player compatibility and prepare a reply without signing in.',
     'Partecipa a DotTape con una prova di tre minuti su diritti musicali, cassette private o compatibilità dei lettori. Prepara la tua risposta senza account.',

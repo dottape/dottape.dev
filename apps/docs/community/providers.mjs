@@ -1,3 +1,4 @@
+import { botToken } from './github-app.mjs';
 import { githubToken } from './auth.mjs';
 
 // No account IDs, email addresses, cookies or request headers go to the classifiers.
@@ -21,7 +22,7 @@ export async function screen(env, alias, body) {
 
 async function github(env, row, discussionId) {
   // Literal code blocks prevent mentions, tracking images and Markdown links in user input.
-  const token = row.direct ? await githubToken(env, row.account_id) : env.GITHUB_TOKEN;
+  const token = row.direct ? await githubToken(env, row.account_id) : await botToken(env);
   const mutation = row.github_id ? 'deleteDiscussionComment' : 'addDiscussionComment';
   const input = row.github_id ? { id: row.github_id } : {
     discussionId,

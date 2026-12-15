@@ -42,6 +42,7 @@ export async function markdown(site: URL, slug: typeof routes[number], lang: Lan
         link(t('Specification'), '/spec/v0.1/'), link(format[lang].glossary, '/glossary/'), link(t('Manifesto'), '/manifesto/'),
         link(t('Domain model'), '/domain-model/'), link(t('Example & fixtures'), '/examples/'),
         link(t('Decision register'), '/decisions/'), link('Playground', '/playground/'),
+        link(t('Privacy notice'), '/privacy/'),
         `[llms.txt](${site}llms.txt)`,
       ].map(item => '- ' + item).join('\n'),
     ].join('\n\n') + '\n';

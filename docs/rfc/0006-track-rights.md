@@ -62,4 +62,4 @@ Review sources include [EU reproduction and communication rights](https://eur-le
 
 Try to break the proposal with a fictional example. Would 24 hours work on tour? Could a credit correction preserve the original edition through a signed erratum? How should a curator show a licensed beat without disclosing the contract?
 
-Give the proposed use, the affected track and the outcome you expect. Keep private evidence, personal information and unreleased recordings out of public comments. You can also [open a GitHub issue](https://github.com/dottape/dottape.dev/issues) with “RFC 0006” in the title.
+Give the proposed use, the affected track and the outcome you expect. Keep private evidence, personal information and unreleased recordings out of public comments. You can [join the public review on GitHub](https://github.com/dottape/dottape.dev/discussions/2).

@@ -91,7 +91,9 @@ Every public page also has a Markdown version in the same language. On Cloudflar
 
 For the source inventory, crawler registry, local Worker checks, preview isolation and post-release verification, see the [discoverability guide](docs/discoverability/README.md). The web endpoints for agents are experimental. A successful fetch does not establish search indexing or a citation.
 
-## Static hosting
+## Website hosting
+
+For the RFC 0006 account pilot, use the [community release configuration](docs/community.md#rfc-0006-pilot) to preserve its bindings. The [privacy notice](docs/privacy.md) covers local playback, accounts and public discussions.
 
 [Wrangler configuration](apps/docs/wrangler.jsonc) serves the built assets on `https://dottape.dev` with trailing slashes and a static 404 document. A small Worker selects the representation for page requests. Astro preview serves the static files directly. The custom domain is the only public route. Deployment is manual and separate from the build.
 

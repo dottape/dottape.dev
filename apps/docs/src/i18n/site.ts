@@ -3,6 +3,7 @@ import type { Language } from './languages';
 const labels = {
   'Main': ['Principale', 'Navigation principale', 'Principal'],
   'Community': ['Community', 'Communauté', 'Comunidad'],
+  'Privacy notice': ['Informativa privacy', 'Politique de confidentialité', 'Aviso de privacidad'],
   'Help shape DotTape': ['Partecipa a DotTape', 'Participez à DotTape', 'Participa en DotTape'],
   'One beat is cleared for streaming only. What should the buyer see before paying for the tape?': [
     'Un beat è autorizzato solo in streaming. Cosa dovrebbe vedere chi acquista la cassetta prima di pagare?',

@@ -1,3 +1,4 @@
+import { botToken } from './github-app.mjs';
 import { mirrors } from './topics.mjs';
 import { screen } from './providers.mjs';
 
@@ -26,7 +27,7 @@ function check(valid) {
 
 // Finish the entire paginated read before inferring any removals. A broken or
 // truncated connection, a moving discussion or an exhausted budget aborts the poll.
-async function snapshot(env, discussionId) {
+async function snapshot(token, discussionId) {
   const remote = new Map();
   let requests = 0, version, url;
   async function fetchPage(parent, after) {
@@ -34,7 +35,7 @@ async function snapshot(env, discussionId) {
     const id = parent ?? discussionId;
     const response = await fetch('https://api.github.com/graphql', {
       method: 'POST', redirect: 'manual', signal: AbortSignal.timeout(8000),
-      headers: { Authorization: 'Bearer ' + env.GITHUB_TOKEN, 'Content-Type': 'application/json', 'User-Agent': 'DotTape-RFC' },
+      headers: { Authorization: 'Bearer ' + token, 'Content-Type': 'application/json', 'User-Agent': 'DotTape-RFC' },
       body: JSON.stringify({ query: parent ? replies : comments, variables: { id, after } }),
     });
     check(response.ok);
@@ -95,19 +96,22 @@ const unchanged = `WHERE id = ? AND github_id = ? AND github_hash IS ? AND statu
 const previous = row => [row.id, row.github_id, row.github_hash, row.status, row.reviewed_at];
 
 export async function pullDiscussion(env) {
-  if (!env.DB || !env.OPENAI_API_KEY) return;
-  const jobs = [...mirrors(env)].map(([rfc, id]) => pullTopic(env, rfc, id));
+  if (!env.DB || !env.OPENAI_API_KEY || (env.COMMUNITY_PILOT_RFC && !env.MODERATOR_EMAIL)) return;
+  const topics = mirrors(env);
+  if (!topics.size) return;
+  const token = await botToken(env);
+  const jobs = [...topics].map(([rfc, id]) => pullTopic(env, rfc, id, token));
   const failed = (await Promise.allSettled(jobs)).find(job => job.status === 'rejected');
   if (failed) throw failed.reason;
 }
 
-async function pullTopic(env, rfc, discussionId) {
+async function pullTopic(env, rfc, discussionId, token) {
   const db = env.DB;
   const { results } = await db.prepare(`SELECT id, github_id, github_hash, github_author, source,
     status, reviewed_at, mirror FROM community_comments WHERE rfc = ? AND github_id IS NOT NULL
     AND (discussion_id = ? OR (rfc = '0006' AND discussion_id IS NULL))`).bind(rfc, discussionId).all();
   const local = new Map(results.map(row => [row.github_id, row]));
-  const remote = await snapshot(env, discussionId);
+  const remote = await snapshot(token, discussionId);
   const parents = new Map();
   let budget = 15;
 

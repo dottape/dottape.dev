@@ -123,6 +123,16 @@ export async function auth(action, request, env, data, rfc) {
       const reserved = await env.DB.prepare('INSERT OR IGNORE INTO community_cooldowns(hash,sent) VALUES (?,?) RETURNING sent')
         .bind(btoa(String.fromCharCode(...new Uint8Array(hash))), now).first();
       if (!reserved) return error(429, 'rate_limited');
+      if (env.COMMUNITY_PILOT_RFC) {
+        // Count reservations atomically before delivery. No recipient data in the daily budget.
+        const day = Math.floor(now / 86400);
+        const quota = await env.DB.prepare(`INSERT INTO rateLimit(id, key, count, lastRequest)
+          VALUES ('pilot-mail', 'pilot-mail', 1, ?)
+          ON CONFLICT(id) DO UPDATE SET count = CASE WHEN lastRequest < ? THEN 1 ELSE count + 1 END,
+            lastRequest = excluded.lastRequest WHERE lastRequest < ? OR count < 75 RETURNING count`)
+          .bind(now * 1000, day * 86400000, day * 86400000).first();
+        if (!quota) return error(429, 'rate_limited');
+      }
       path = '/email-otp/send-verification-otp';
       body = { email, type: 'sign-in' };
     } else {

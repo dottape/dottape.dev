@@ -30,6 +30,7 @@ export const pages = {
   'open-finance': 'docs/open-finance.md',
   contributors: 'docs/contributors.md',
   community: 'docs/rfc-review.md',
+  privacy: 'docs/privacy.md',
   roadmap: 'docs/roadmap.md',
   decisions: 'docs/decisions.md',
   'adr/0001': 'docs/adr/0001-documentation.md',

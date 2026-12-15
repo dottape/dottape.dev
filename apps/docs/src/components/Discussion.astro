@@ -1,13 +1,22 @@
 ---
 import { language, localPath } from '../i18n/languages';
+import { siteText } from '../i18n/site';
+import { unstreamText } from '../i18n/unstream';
 import { discussionText } from './discussion-text';
 
 interface Props { rfc: string }
 const { rfc } = Astro.props;
 const lang = language(Astro.url.pathname);
 const t = discussionText(lang);
+const privacy = siteText(lang)('Privacy notice');
+const privacyLink = {
+  href: localPath('/privacy/', lang), target: '_blank', rel: 'noopener noreferrer',
+  'aria-label': privacy + ' (' + unstreamText(lang).newTab + ')',
+};
 const sharedReview = Number(rfc) >= 7 && Number(rfc) <= 12;
 const issues = 'https://github.com/dottape/dottape.dev/issues';
+const reviewUrl = rfc === '0006' ? 'https://github.com/dottape/dottape.dev/discussions/2'
+  : sharedReview ? issues + '/1' : issues + '/new?title=RFC%20' + rfc;
 const status = rfc === '0001' ? t.experimental
   : rfc === '0004' ? t.experimental + ' · ' + t.certificate
   : Number(rfc) >= 13 ? t.network
@@ -29,7 +38,7 @@ const messages = {
   <section id="local-reply" aria-labelledby="draft-title">
     <h3 id="draft-title">{t.draft}</h3>
     <p>{t.draftHint}</p>
-    <small>{t.draftPrivacy}</small>
+    <small>{t.draftPrivacy} <a {...privacyLink}>{privacy} <span aria-hidden="true">↗</span></a></small>
     {[t.tried, t.expected, t.observed].map((prompt, index) => (
       <label>
         <span aria-hidden="true">0{index + 1}</span> {prompt}
@@ -39,8 +48,8 @@ const messages = {
     <noscript>{t.noScript}</noscript>
     <div class="actions">
       <button id="copy-reply" type="button" hidden disabled data-done={t.copied} data-manual={t.manual}>{t.copyDraft}</button>
-      <a id="public-issue" href={sharedReview ? issues + '/1' : issues + '/new?title=RFC%20' + rfc}
-        target="_blank" rel="noopener noreferrer">{sharedReview ? t.issue : t.newIssue} ↗</a>
+      <a id="public-issue" href={reviewUrl}
+        target="_blank" rel="noopener noreferrer">{sharedReview || rfc === '0006' ? t.issue : t.newIssue} ↗</a>
     </div>
     <p id="copy-result" role="status"></p>
     <textarea id="manual-copy" readonly hidden rows="7" aria-label={t.copyDraft}></textarea>
@@ -59,10 +68,12 @@ const messages = {
       </div>
     </section>
     <small data-mirror hidden>{t.imports}</small>
+    <p id="pilot-description" hidden>{t.pilot}</p>
     <p id="empty-thread">{t.empty}</p>
     <ol id="comments"></ol>
+    <a {...privacyLink}>{privacy} <span aria-hidden="true">↗</span></a>
     <div id="sign-in">
-      <p>{t.login}</p>
+      <p id="login-description">{t.login}</p>
       <div id="github-login" hidden>
         <button type="button" class="secondary" id="github">{t.github}</button>
         <small data-mirror hidden>{t.direct}</small>
@@ -133,6 +144,7 @@ const messages = {
     vote: Choice | null;
     votes: Record<Choice, number>;
     enabled: boolean;
+    commenting?: boolean;
     githubLogin: boolean;
     walletLogin: boolean;
     user: { alias: string; moderator: boolean; github: boolean; githubLinked: boolean; walletLinked: boolean } | null;
@@ -262,7 +274,11 @@ const messages = {
         }
       }
       get('thread').hidden = !state.enabled && !state.comments.length && !Object.values(state.votes).some(Boolean);
-      draft.hidden = state.enabled;
+      const votingOnly = state.enabled && state.commenting === false;
+      draft.hidden = state.enabled && !votingOnly;
+      write.hidden = votingOnly;
+      get('pilot-description').hidden = !votingOnly;
+      get('login-description').hidden = votingOnly;
       get('sign-in').hidden = !state.enabled || !!user;
       get('github-login').hidden = !state.githubLogin;
       get('wallet-form').hidden = !state.walletLogin;
@@ -274,7 +290,7 @@ const messages = {
       get('local-consent').hidden = mirror;
       get('email-consent').hidden = !mirror || !!user?.github;
       get('github-consent').hidden = !mirror || !user?.github;
-      get('empty-thread').hidden = state.comments.length > 0;
+      get('empty-thread').hidden = votingOnly || state.comments.length > 0;
       const parents = new Map(state.comments.map(item => [item.id, item]));
       get('comments').replaceChildren(...state.comments.map(item => entry(item, user ? ['report'] : [], parents)));
       const queue = user?.moderator ? state.queue ?? [] : [];
@@ -389,7 +405,10 @@ const messages = {
         root.removeAttribute('aria-busy');
         busy = false;
         if (action === 'code' && !verify.hidden) verify.querySelector('input')!.focus();
-        if ((action === 'verify' || action === 'wallet-login') && !get('signed-in').hidden) write.querySelector('textarea')!.focus();
+        if ((action === 'verify' || action === 'wallet-login') && !get('signed-in').hidden) {
+          if (write.hidden) get('vote-options').querySelector('button')?.focus();
+          else write.querySelector('textarea')!.focus();
+        }
         if (action === 'logout' && !get('sign-in').hidden) code.querySelector('input')!.focus();
       }
     }

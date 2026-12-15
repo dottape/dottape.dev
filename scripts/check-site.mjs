@@ -125,6 +125,10 @@ for (const lang of ['en', 'it', 'fr', 'es']) {
       for (const token of ['id="discussion"', 'id="local-reply"', `data-rfc="${slug.slice(4)}"`]) {
         assert.ok(page.includes(token), file + ' ' + token);
       }
+      for (const [start, end] of [['local-reply', 'copy-reply'], ['comments', 'sign-in']]) {
+        const area = page.slice(page.indexOf(`id="${start}"`), page.indexOf(`id="${end}"`));
+        assert.ok(area.includes(`href="/${prefix}privacy/"`), file + ' privacy before ' + end);
+      }
     }
     const info = inspect(page, route);
     assert.deepEqual(metadataIssues(info, route, preview ? 'preview' : 'production'), [], file);
@@ -172,12 +176,17 @@ for (const lang of ['en', 'it', 'fr', 'es']) {
     const footer = page.match(/<footer class="site-footer"[^>]*>([\s\S]*?)<\/footer>/)?.[1];
     assert.ok(footer, 'Missing footer in ' + file);
     for (const token of ['Made with love for music', `href="/${prefix}contributors/"`,
-      `href="/${prefix}governance/"`, 'href="https://github.com/dottape/dottape.dev"']) {
+      `href="/${prefix}governance/"`, `href="/${prefix}privacy/"`, 'href="https://github.com/dottape/dottape.dev"']) {
       assert.ok(footer.includes(token), `${file} footer missing ${token}`);
     }
     const path = `markdown/${prefix}${slug || 'index'}.md`;
     assert.ok(page.includes(`type="text/markdown" href="/${path}"`), file);
     const markdown = read(join(dist, path));
+    if (slug === 'privacy') {
+      for (const token of ['Walter Franchetti', 'https://wa.lter.it/', 'OpenAI', 'Cloudflare', 'GitHub']) {
+        assert.ok(markdown.includes(token) && page.includes(token), path + ' ' + token);
+      }
+    }
     documents.set(path, markdown);
     assert.match(markdown, /^# .+\n\n/, path);
     if (!prefix) {

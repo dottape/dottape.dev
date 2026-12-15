@@ -1,0 +1,44 @@
+# Aviso de privacidad
+
+15 de diciembre de 2026 · dottape.dev
+
+Puedes leer las propuestas, probar el formato y preparar una respuesta sin cuenta. **Copiar un borrador no lo publica.** Cualquier persona puede leer y copiar un comentario publicado.
+
+## Quién trata tus datos
+
+Walter Franchetti, en Italia, es el responsable del tratamiento de DotTape. Para una solicitud privada sobre tus datos o una decisión de moderación, usa el enlace de correo en la [página de contacto de Walter Franchetti](https://wa.lter.it/). Indica «Privacidad DotTape» en el asunto.
+
+Este aviso cubre el sitio y la [comunidad de DotTape](/community/). Los responsables de otros reproductores y nodos deciden cómo tratan los datos de sus servicios.
+
+## Cuando visitas el sitio
+
+- **Conexión y seguridad.** Cloudflare entrega las páginas y puede tratar tu dirección IP, la hora, la ruta solicitada, datos del navegador y señales de seguridad. Puede usar cookies técnicas para comprobar la conexión. Tenemos un interés legítimo en mantener el sitio disponible y prevenir abusos.
+- **Preferencias.** Tu navegador puede recordar el idioma. En modo personal, el [Playground](/playground/) guarda en el dispositivo la cara, la posición y el sentido de reproducción asociados a la huella de la edición. En modo invitado la posición permanece en memoria. Puedes eliminar las preferencias borrando los datos del sitio en el navegador.
+- **Archivos y reproductor.** La comprobación se realiza en tu dispositivo. Al cargar el reproductor integrado Unstream, el navegador contacta con unstream.app y comunica datos de conexión. Solo si eliges abrir tu archivo en ese reproductor, el navegador le pasa una copia completa, incluidos los metadatos internos, sin el nombre del archivo ni su fecha de modificación. El archivo queda fuera de las conversaciones.
+- **Borradores.** Puedes copiar el texto al portapapeles de tu dispositivo. Si lo pegas en otro servicio, también se aplican sus reglas.
+
+## Si decides participar
+
+Lo siguiente se aplica cuando la función está disponible en una RFC. El formulario indica si el comentario se publicará también en GitHub.
+
+**Cuenta.** Para prestar el servicio solicitado tratamos tu seudónimo, identificador, método de acceso, sesión y datos de verificación. El acceso por correo requiere una dirección para enviar el código mediante Cloudflare. GitHub puede facilitar nombre de usuario, imagen, correo, identificador y credenciales de autorización. Ciframos los tokens OAuth almacenados. Vincular una cartera requiere la dirección pública, la red y una prueba de firma. La firma de acceso no genera transacciones. Nunca compartas claves privadas ni frases de recuperación. Vincular identidades es opcional. El correo y la dirección de la cartera son campos privados de la cuenta.
+
+**Conversaciones.** Para publicar tu aportación mostramos el seudónimo, el texto, la fecha y cualquier referencia a GitHub. Registramos el voto individual para que puedas cambiarlo y publicamos solo los totales. Las denuncias y las decisiones de moderación son privadas. Evita contratos, datos de otras personas y material inédito.
+
+**Moderación.** Por nuestro interés legítimo en proteger la conversación enviamos a [OpenAI](https://developers.openai.com/api/docs/guides/your-data) el seudónimo y el texto, incluso de los comentarios importados. Los comentarios que superan el control pueden aparecer automáticamente. Una persona revisa los resultados dudosos, los errores y las denuncias. Puedes solicitar una revisión en el contacto indicado arriba.
+
+**GitHub.** En los debates sincronizados aceptas también la publicación en [GitHub](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement). Si accediste con GitHub, se utiliza tu perfil. Con correo o cartera, el bot del proyecto publica con tu seudónimo. Para mantener la continuidad del debate importamos autor, contenido, fecha, identificadores, enlaces y cambios de los debates públicos vinculados. Un comentario en GitHub puede aparecer allí antes de la revisión de DotTape. Eliminar copias externas puede requerir una solicitud aparte.
+
+La gestión de la cuenta y la publicación en DotTape se basan en la ejecución del servicio solicitado. Para replicar tu aportación en GitHub pedimos tu consentimiento. Importamos respuestas públicas por nuestro interés legítimo en mantener la coherencia del debate. Puedes leer las RFC sin proporcionar datos de acceso.
+
+## Conservación y destinatarios
+
+[Cloudflare](https://www.cloudflare.com/privacypolicy/) proporciona alojamiento, base de datos de la comunidad y envío de códigos. La cookie técnica de sesión dura como máximo siete días. El código de correo vale diez minutos y la solicitud de firma cinco minutos. Al caducar ya no se pueden reutilizar. Los datos técnicos de seguridad, incluidos la IP y el navegador, sirven para prevenir e investigar abusos.
+
+La base de datos de la comunidad opera y almacena los datos en la Unión Europea. Esta restricción se limita a esa base. Conservamos el perfil y las vinculaciones mientras la cuenta esté activa, los comentarios y votos mientras sean necesarios para documentar el debate y las pruebas de moderación para gestionar denuncias y disputas. Estudiamos las solicitudes de supresión respetando las obligaciones legales y la defensa de derechos. La caducidad de una credencial no borra de inmediato todos los registros.
+
+Los proveedores pueden tratar datos fuera del Espacio Económico Europeo. Cuando sea necesario, las transferencias se basan en decisiones de adecuación o garantías apropiadas como cláusulas contractuales tipo. Puedes solicitar detalles y una copia de las garantías aplicables.
+
+## Tus derechos
+
+Puedes solicitar acceso, rectificación, supresión, limitación y, cuando corresponda, portabilidad. Puedes oponerte al tratamiento basado en el interés legítimo y retirar el consentimiento para el futuro cuando sea la base jurídica. Envía por privado solo lo necesario para identificar la cuenta o la aportación. Evita las incidencias públicas. Puedes reclamar ante la [autoridad italiana de protección de datos](https://www.garanteprivacy.it/) o tu autoridad de control local.

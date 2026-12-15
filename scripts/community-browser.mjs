@@ -83,6 +83,29 @@ try {
   console.log(topics.length + ' localized RFCs, public totals, ' + (3 * topics.length) + ' vote changes and ' + topics.length + ' scoped comments verified with simulated API responses.');
   await page.close();
 
+  const pilot = await browser.newPage({ serviceWorkers: 'block', viewport: { width: 375, height: 900 } });
+  let signedIn = false;
+  await pilot.route('**/*', route => {
+    const url = new URL(route.request().url());
+    if (url.origin !== site.origin) return route.abort();
+    if (url.pathname !== '/api/community/thread') return route.continue();
+    return route.fulfill({ json: {
+      rfc: '0006', enabled: true, commenting: false, mirror: false, walletLogin: true,
+      user: signedIn ? { alias: 'Listener' } : null, comments: [], queue: [],
+      votes: { support: 0, revise: 0, oppose: 0 }, vote: null,
+    } });
+  });
+  for (signedIn of [false, true]) {
+    if (signedIn) await pilot.reload();
+    else await pilot.goto(site.origin + '/it/rfc/0006/#discussion');
+    await pilot.waitForSelector('#pilot-description');
+    assert.equal(await pilot.isVisible('#request-code'), !signedIn);
+    assert.equal(await pilot.isVisible('#vote-options'), signedIn);
+    assert.equal(await pilot.isVisible('#local-reply'), true);
+    assert.equal(await pilot.isVisible('#write-comment'), false);
+  }
+  await pilot.close();
+
   for (const javaScriptEnabled of [true, false]) {
     const reader = await browser.newPage({ javaScriptEnabled, serviceWorkers: 'block', viewport: { width: 375, height: 900 } });
     reader.setDefaultTimeout(7500);
@@ -113,7 +136,8 @@ try {
       assert.equal(await reader.locator('#local-reply textarea[data-prompt]').count(), 3);
       assert.equal(await reader.locator('#local-reply form').count(), 0);
       assert.equal(await reader.locator('#discussion a[href="/' + prefix + 'community/"]').count(), 1);
-      const target = 'https://github.com/dottape/dottape.dev/issues/' +
+      const target = id === '0006' ? 'https://github.com/dottape/dottape.dev/discussions/2'
+        : 'https://github.com/dottape/dottape.dev/issues/' +
         (id >= '0007' && id <= '0012' ? '1' : 'new?title=RFC%20' + id);
       await reader.locator('#local-reply textarea').first().fill(sample);
       if (javaScriptEnabled) {

@@ -17,3 +17,9 @@ You can help shape DotTape with a listening note, a translation or a test case. 
 [Open an issue on GitHub](https://github.com/dottape/dottape.dev/issues) or propose a change in the [repository](https://github.com/dottape/dottape.dev). Keep private dedications out of public reports and share only material you have permission to publish.
 
 Read [how DotTape reviews proposals](/governance/) to see how an idea can become part of the standard.
+
+## Founding Contributors
+
+We propose recognising the first 100 people whose contributions help improve DotTape. A documented edge case, an accessibility fix, a translation or a test can qualify. For example, show how a player loses the listening position when switching from FLAC to Opus.
+
+Start with [one review question](/community/). The proposal calls for a public credit only with permission, under a name or alias you choose. You can contribute privately through the person who invited you. Recognition gives no extra voting weight or financial entitlement. The list is not open yet.

@@ -28,7 +28,7 @@ async function readBody(request) {
 
 const emptyVotes = { support: 0, revise: 0, oppose: 0 };
 
-async function thread(env, user, enabled, rfc, mirror) {
+async function thread(env, user, enabled, rfc, mirror, commenting) {
   const columns = 'SELECT c.id, COALESCE(c.github_author, a.name) AS alias, body, created_at AS createdAt, github_url AS githubUrl, github_author AS githubAuthor, parent_id AS parentId';
   const tables = ' FROM community_comments c LEFT JOIN user a ON c.account_id = a.id ';
   const { results: comments } = await env.DB.prepare(columns + tables +
@@ -45,7 +45,7 @@ async function thread(env, user, enabled, rfc, mirror) {
     votes[row.vote] = row.total;
     if (row.mine) vote = row.vote;
   }
-  return Response.json({ rfc, mirror, votes, vote, enabled, walletLogin: enabled, githubLogin: githubLogin(env), user, comments, queue });
+  return Response.json({ rfc, mirror, votes, vote, enabled, commenting, walletLogin: enabled, githubLogin: githubLogin(env), user, comments, queue });
 }
 
 async function vote(db, rfc, user, choice) {
@@ -91,14 +91,19 @@ async function handle(request, env) {
   const url = new URL(request.url);
   const rfc = requestedRFC(url);
   if (!rfc) return error(400, 'invalid_request');
+  const pilot = env.COMMUNITY_PILOT_RFC;
+  const inScope = pilot === undefined || pilot === rfc;
   const discussionId = mirrors(env).get(rfc) ?? '';
   const mirror = Boolean(discussionId);
   const action = url.pathname.slice('/api/community/'.length);
-  const enabled = Boolean(env.DB && env.MAILER?.send && env.MAIL_FROM && env.BETTER_AUTH_SECRET?.length >= 32 &&
-    env.MODERATOR_EMAIL && env.OPENAI_API_KEY);
+  const moderationReady = Boolean(env.MODERATOR_EMAIL && env.OPENAI_API_KEY);
+  // A deliberately scoped pilot can offer accounts and advisory votes before posting opens.
+  const enabled = Boolean(inScope && env.DB && env.MAILER?.send && env.MAIL_FROM &&
+    env.BETTER_AUTH_SECRET?.length >= 32 && (moderationReady || pilot === rfc));
+  const commenting = enabled && moderationReady && (!pilot || mirror);
   if (action === 'thread' && request.method === 'GET') {
-    if (!env.DB) return Response.json({ enabled: false, rfc, mirror: false, votes: emptyVotes, vote: null, user: null, comments: [], queue: [] });
-    return thread(env, await currentUser(request, env), enabled, rfc, mirror);
+    if (!env.DB || !inScope) return Response.json({ enabled: false, commenting: false, rfc, mirror: false, votes: emptyVotes, vote: null, user: null, comments: [], queue: [] });
+    return thread(env, await currentUser(request, env), enabled, rfc, mirror, commenting);
   }
   if (action === 'auth/callback/github' && request.method === 'GET' && enabled && githubLogin(env) &&
       url.origin === (env.COMMUNITY_ORIGIN || 'https://dottape.dev')) return auth(action, request, env);
@@ -108,7 +113,7 @@ async function handle(request, env) {
   if (request.headers.get('Content-Type')?.split(';')[0].trim().toLowerCase() !== 'application/json') {
     return error(415, 'content_type');
   }
-  if (!enabled) return error(503, 'unavailable');
+  if (!enabled || (!commenting && ['comment', 'review'].includes(action))) return error(503, 'unavailable');
   const data = await readBody(request);
   if (!data) return error(400, 'invalid_request');
   if (['code', 'verify', 'logout', 'github', 'link-github', 'wallet-challenge', 'wallet-verify'].includes(action)) return auth(action, request, env, data, rfc);

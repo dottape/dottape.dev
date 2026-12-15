@@ -211,3 +211,39 @@ test('RFC discussion · independent network proposals support their own comments
     assert.throws(() => db.prepare("UPDATE " + table + " SET rfc = '0019'").run(), /CHECK constraint/);
   }
 });
+
+test('pilot · accounts and voting work on 0006 alone until both screening and the mirror are ready', async t => {
+  const { env, send, login, ai, gh } = setup(t);
+  env.COMMUNITY_PILOT_RFC = '0006';
+  delete env.MODERATOR_EMAIL;
+  delete env.OPENAI_API_KEY;
+  delete env.GITHUB_TOKEN;
+  const state = await send('thread?rfc=0006');
+  assert.equal(state.enabled, true);
+  assert.equal(state.commenting, false);
+  assert.equal((await send('thread?rfc=0007')).enabled, false);
+  assert.equal((await send('code?rfc=0007', { email: 'other@example.test' })).status, 503);
+  const cookie = await login('voter');
+  assert.equal((await send('vote?rfc=0006', { vote: 'support' }, cookie)).status, 200);
+  assert.equal((await send('vote?rfc=0007', { vote: 'support' }, cookie)).status, 503);
+  assert.equal((await send('comment?rfc=0006', { body: 'test', mirror: false }, cookie)).status, 503);
+  assert.equal((await send('review', {}, cookie)).status, 503);
+  env.MODERATOR_EMAIL = 'mod@example.test';
+  env.OPENAI_API_KEY = 'test';
+  assert.equal((await send('thread')).commenting, false);
+  env.GITHUB_TOKEN = 'test';
+  assert.equal((await send('thread')).commenting, true);
+  assert.deepEqual([ai, gh], [[], []]);
+});
+
+test('pilot · reserve at most 75 email deliveries per UTC day across all recipients', async t => {
+  const { env, db, send } = setup(t);
+  env.COMMUNITY_PILOT_RFC = '0006';
+  assert.equal((await send('code', { email: 'first@example.test' })).status, 200);
+  db.exec("UPDATE rateLimit SET count=74 WHERE id='pilot-mail'");
+  assert.equal((await send('code', { email: 'next@example.test' })).status, 200);
+  assert.equal((await send('code', { email: 'last@example.test' })).status, 429);
+  db.exec("UPDATE rateLimit SET lastRequest=0 WHERE id='pilot-mail'");
+  assert.equal((await send('code', { email: 'newday@example.test' })).status, 200);
+  assert.equal(db.prepare("SELECT count FROM rateLimit WHERE id='pilot-mail'").get().count, 1);
+});
