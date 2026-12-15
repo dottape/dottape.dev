@@ -103,6 +103,9 @@ for (const lang of ['en', 'it', 'fr', 'es']) {
   // The horizontal workbench would push the introduction underneath the drawing.
   const hero = home.match(/<section class="hero dt-spread"[^>]*>[\s\S]*?<\/section>/)?.[0];
   assert.ok(hero && !hero.includes('dt-workbench'), 'Unexpected home workbench layout: ' + lang);
+  assert.ok(home.indexOf('id="index"') > home.indexOf('id="headline"') && home.indexOf('id="index"') < home.indexOf('id="community"'), lang);
+  assert.ok(home.includes('href="#claim"') && home.includes('id="claim-username"'), lang);
+  assert.ok(home.includes(`href="/${prefix}spec/v0.2/"`), lang);
   const community = home.match(/<section id="community"[^>]*>[\s\S]*?<\/section>/)?.[0];
   for (const link of [guide, proposal, comment]) {
     assert.ok(community?.includes(link), `Missing home community link on ${lang}: ${link}`);

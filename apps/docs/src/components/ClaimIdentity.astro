@@ -86,7 +86,9 @@ const messages = {
 </section>
 <script src="./claim-identity.ts"></script>
 <style>
-  #claim { scroll-margin-block-start: 5rem; overflow-wrap: anywhere; }
+  #claim { border-top:var(--plate-rule); padding-block:clamp(2rem,4vw,4rem); scroll-margin-block-start: 5rem; overflow-wrap: anywhere; }
+  #claim h2 { font-size:clamp(2.1rem,3.8vw,4rem); line-height:1.02; letter-spacing:-.055em; margin:0 0 1rem; text-wrap:balance; }
+  #claim a { color:inherit; text-decoration:underline; text-underline-offset:.2em; }
   #claim [hidden] { display: none; }
   #claim p { margin: .65rem 0 0; line-height: 1.5; }
   .work { border-block: var(--plate-rule); padding: 1.2rem 0; }

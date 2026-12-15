@@ -16,6 +16,13 @@ const contactEmail = element('contact-email') as HTMLInputElement;
 const contactUrl = element('contact-url') as HTMLInputElement;
 const lang = root.dataset.lang;
 const valid = /^[a-z][a-z0-9_]{2,23}$/;
+// The fragment is a suggestion only. Never submit it or share it with the API on arrival.
+if (location.hash.startsWith('#claim?')) {
+  const suggested = new URLSearchParams(location.hash.slice('#claim?'.length)).get('username');
+  history.replaceState(history.state, '', '#claim');
+  if (suggested && valid.test(suggested)) username.value = suggested;
+  root.scrollIntoView();
+}
 let signedIn = false;
 let chosen = '';
 let nextFocus: HTMLElement | undefined;

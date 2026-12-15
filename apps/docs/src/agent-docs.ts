@@ -31,25 +31,25 @@ export async function markdown(site: URL, slug: typeof routes[number], lang: Lan
     return [
       '# DotTape', format[lang].definition, format[lang].status,
       copy.summary, copy.motivation, studio,
-      '## ' + t('Community'),
-      link(t('How to participate'), '/community/'),
-      link(launchText(lang).claim, '/ph/#claim'),
-      'RFC 0006 · ' + t('One beat is cleared for streaming only. What should the buyer see before paying for the tape?'),
-      link(t('Read RFC 0006'), '/rfc/0006/') + ' · [' + t('Discuss on Openheard') + '](' + rfcDiscussion('0006') + ')',
+      '## ' + t('Document index'),
+      [
+        link(t('Specification') + ' v0.1', '/spec/v0.1/'), link('v0.2 Opus / FLAC', '/spec/v0.2/'), link(format[lang].glossary, '/glossary/'), link(t('Manifesto'), '/manifesto/'),
+        link(t('Domain model'), '/domain-model/'), link(t('Example & fixtures'), '/examples/'),
+        link(t('Decision register'), '/decisions/'), link('Playground', '/playground/'),
+        link(t('Privacy notice'), '/privacy/'),
+        `[llms.txt](${site}llms.txt)`,
+      ].map(item => '- ' + item).join('\n'),
       player.official, player.invitation, `[${player.open}](https://unstream.app/?tape=demo)`,
       '## ' + copy.audience, copy.purpose,
       ...Object.entries(copy.roles).map(([role, [title, body]]) => '### ' + link(title, '/' + role + '/') + '\n\n' + body),
       '## ' + t('One story.') + ' ' + t('Two sides.'), copy.sides, copy.departure, copy.reply,
       '## ' + player.title, player.intro, link(player.guide, '/listen/'),
       '## ' + copy.independence, copy.portability,
-      '## ' + t('Document index'),
-      [
-        link(t('Specification'), '/spec/v0.1/'), link(format[lang].glossary, '/glossary/'), link(t('Manifesto'), '/manifesto/'),
-        link(t('Domain model'), '/domain-model/'), link(t('Example & fixtures'), '/examples/'),
-        link(t('Decision register'), '/decisions/'), link('Playground', '/playground/'),
-        link(t('Privacy notice'), '/privacy/'),
-        `[llms.txt](${site}llms.txt)`,
-      ].map(item => '- ' + item).join('\n'),
+      '## ' + t('Community'),
+      link(t('How to participate'), '/community/'),
+      link(launchText(lang).claim, '/#claim'),
+      'RFC 0006 · ' + t('One beat is cleared for streaming only. What should the buyer see before paying for the tape?'),
+      link(t('Read RFC 0006'), '/rfc/0006/') + ' · [' + t('Discuss on Openheard') + '](' + rfcDiscussion('0006') + ')',
     ].join('\n\n') + '\n';
   }
   if (slug === 'ph') {

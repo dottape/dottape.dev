@@ -91,6 +91,18 @@ for (const [engine,width,scheme] of [[chromium,1340,'light'],[webkit,375,'dark']
       await page.locator('.jump').click();
       assert(page.url().endsWith('#claim'));
     }
+    await page.goto(origin+'/it/ph/#claim?username=mixtape_42');
+    await step('choose');
+    assert.equal(await page.inputValue('#claim-username'),'mixtape_42');
+    assert(page.url().endsWith('/it/ph/#claim'));
+    await page.goto(origin+'/ph/#claim?username=bad%20name');
+    await step('choose');
+    assert.equal(await page.inputValue('#claim-username'),'');
+    await page.goto(origin+'/it/');
+    await step('choose');
+    await page.locator('.hero a[href="#claim"]').click();
+    assert(page.url().endsWith('/it/#claim'));
+    await fits();
     if (!live) {
       const {codes,db} = account;
       await page.fill('#claim-username','@MiXtape_42');

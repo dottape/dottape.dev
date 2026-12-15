@@ -1,4 +1,6 @@
 ---
+import ClaimIdentity from '../components/ClaimIdentity.astro';
+import { launchText } from '../i18n/launch';
 import Openheard from '../components/Openheard.astro';
 import SiteHeader from '../components/SiteHeader.astro';
 import SiteFooter from '../components/SiteFooter.astro';
@@ -52,7 +54,7 @@ const chapters = [
           <div class="actions">
             <a class="button dt-action" href={'https://studio.dottape.dev' + url('/')}>{t('Create a tape')} <span aria-hidden="true">↗</span></a>
             <a href={url('/manifesto/')}>{t('Read the manifesto')} <span aria-hidden="true">→</span></a>
-            <a href={url('/spec/v0.1/')}>{t('Explore the draft')}</a>
+            <a href="#claim">{launchText(lang).claim} <span aria-hidden="true">↓</span></a>
           </div>
         </div>
         <figure class="drawing dt-sheet">
@@ -62,23 +64,24 @@ const chapters = [
           </figcaption>
         </figure>
       </section>
-      <section id="community" class="spread dt-spread community" aria-labelledby="community-title">
-        <div>
-          <h2 id="community-title">{t('Community')}</h2>
-          <a class="guide" href={url('/community/')}>{t('How to participate')} <span aria-hidden="true">→</span></a>
-          <div class="dt-sheet community-plate">
-            <img src={`/drawings/fig-21${lang === 'en' ? '' : '-' + lang}.svg`} alt="" loading="lazy" decoding="async" width="800" height="300" />
+      <section aria-labelledby="index">
+        <h2 id="index" class="label">{t('Document index')}</h2>
+        <div id="format" class="definition dt-spread">
+          <p>{format[lang].definition}</p>
+          <div>
+            <p>{format[lang].status}</p>
+            <a href={url('/spec/v0.1/')}>{t('Specification')} v0.1</a> · <a href={url('/spec/v0.2/')}>v0.2 Opus / FLAC</a> · <a href={url('/glossary/')}>{format[lang].glossary}</a>
           </div>
         </div>
-        <div>
-          <p class="label dt-kicker dt-hatched">{t('Open discussion')} · RFC 0006</p>
-          <p class="question">{t('One beat is cleared for streaming only. What should the buyer see before paying for the tape?')}</p>
-          <div class="actions">
-            <a class="button dt-action" href={url('/rfc/0006/')}>{t('Read RFC 0006')} <span aria-hidden="true">→</span></a>
-            <a href={rfcDiscussion('0006')}>{t('Discuss on Openheard')} <span aria-hidden="true">↗</span></a>
-          </div>
+        <div class="chapters">
+          {chapters.map(([number, title, note, href]) => (
+            <a href={url(href)}>
+              <span class="label">{number} <span aria-hidden="true">↗</span></span>
+              <h3>{t(title)}</h3>
+              <p>{t(note)}</p>
+            </a>
+          ))}
         </div>
-        <Openheard rfc="0006" collapsed />
       </section>
       <aside class="official" aria-label="Unstream">
         <img src="/unstream-wordmark.png" width="546" height="87" alt="" />
@@ -126,25 +129,25 @@ const chapters = [
         <h2 id="independence-title">{copy.independence}</h2>
         <p>{copy.portability}</p>
       </section>
-      <section aria-labelledby="index">
-        <h2 id="index" class="label">{t('Document index')}</h2>
-        <div id="format" class="definition dt-spread">
-          <p>{format[lang].definition}</p>
-          <div>
-            <p>{format[lang].status}</p>
-            <a href={url('/spec/v0.1/')}>{t('Specification')} v0.1</a> · <a href={url('/glossary/')}>{format[lang].glossary}</a>
+      <section id="community" class="spread dt-spread community" aria-labelledby="community-title">
+        <div>
+          <h2 id="community-title">{t('Community')}</h2>
+          <a class="guide" href={url('/community/')}>{t('How to participate')} <span aria-hidden="true">→</span></a>
+          <div class="dt-sheet community-plate">
+            <img src={`/drawings/fig-21${lang === 'en' ? '' : '-' + lang}.svg`} alt="" loading="lazy" decoding="async" width="800" height="300" />
           </div>
         </div>
-        <div class="chapters">
-          {chapters.map(([number, title, note, href]) => (
-            <a href={url(href)}>
-              <span class="label">{number} <span aria-hidden="true">↗</span></span>
-              <h3>{t(title)}</h3>
-              <p>{t(note)}</p>
-            </a>
-          ))}
+        <div>
+          <p class="label dt-kicker dt-hatched">{t('Open discussion')} · RFC 0006</p>
+          <p class="question">{t('One beat is cleared for streaming only. What should the buyer see before paying for the tape?')}</p>
+          <div class="actions">
+            <a class="button dt-action" href={url('/rfc/0006/')}>{t('Read RFC 0006')} <span aria-hidden="true">→</span></a>
+            <a href={rfcDiscussion('0006')}>{t('Discuss on Openheard')} <span aria-hidden="true">↗</span></a>
+          </div>
         </div>
+        <Openheard rfc="0006" collapsed />
       </section>
+      <ClaimIdentity lang={lang} />
     </main>
     <SiteFooter />
   </body>
