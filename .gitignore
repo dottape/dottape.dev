@@ -9,6 +9,8 @@ dist/
 .dev.vars*
 mise.local.toml
 /PROJECT_CONTEXT.md
+# Local .omx/ directories and .omx* files at any depth
+.omx*
 .DS_Store
 apps/docs/src/content/docs/generated/
 
