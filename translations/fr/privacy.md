@@ -24,13 +24,13 @@ Cette notice concerne le site et la [communauté DotTape](/community/). Les resp
 
 Seules les démos publiques approuvées sont admissibles. Quand vous ouvrez un fichier local ou le transmettez à Unstream, le lecteur compare sur votre appareil le SHA-256 du fichier entier avec la liste approuvée et le catalogue public. Il ne transmet jamais le fichier, son nom ou une empreinte inconnue à des fins statistiques. Les copies privées et les aperçus de Studio et du Playground sont exclus.
 
-Avec votre accord et après une correspondance exacte avec la démo publique, Unstream transmet uniquement à dottape.dev l’empreinte de l’archive, la face et la position du titre, une fois par écoute admissible. Le comptage n’utilise aucun cookie ni identifiant d’auditeur. Cloudflare reçoit les données de connexion pour la diffusion et la sécurité. DotTape ajoute immédiatement les écoutes aux totaux hebdomadaires UTC sans conserver de signalement individuel ni d’historique d’écoute.
+Avec votre accord et après une correspondance exacte avec la démo publique, Unstream transmet uniquement à dottape.dev l’empreinte de l’archive, la face et la position du titre, une fois par écoute admissible. Le comptage n’utilise aucun cookie ni identifiant d’auditeur. Cloudflare reçoit les données de connexion pour la diffusion et la sécurité. DotTape ajoute immédiatement les écoutes aux totaux en UTC sans conserver de signalement individuel ni d’historique d’écoute.
 
 Les deux [nœuds publics](/rfc/0002/) comptent séparément les réponses fournissant une archive publique complète, par édition, quel que soit le réglage du lecteur. Les requêtes HEAD, plages d’octets et contrôles techniques sont exclus. La livraison ne prouve ni l’enregistrement du fichier ni son écoute. Un nouveau téléchargement peut compter à nouveau.
 
-La semaine commence le lundi à 00:00 UTC. Nous conservons les totaux de la semaine en cours et de 52 semaines complètes au maximum. Pour chaque semaine terminée, nous additionnons les données des deux nœuds, masquons chaque total inférieur à 20 et arrondissons les autres à la dizaine inférieure. Ces chiffres ne mesurent ni les auditeurs uniques ni les cassettes écoutées en entier. Les crédits non vérifiés ou attribués à la seule édition sont exclus des totaux par auteur. Ces précautions ne garantissent pas l’anonymat.
+[Open Analytics Live](https://stats.dottape.dev/fr/) publie des totaux agrégés exacts dès la première écoute admissible et le premier téléchargement public complet. Nous ne publions ni identifiant d’auditeur ni heure exacte des événements. En période de faible activité, une personne qui sait quand vous écoutiez de la musique pourrait déduire le titre choisi en observant l’évolution des chiffres. Les totaux ne mesurent pas le nombre d’auditeurs uniques.
 
-[Voir les graphiques hebdomadaires](https://stats.dottape.dev/fr/)
+Nous conservons les décomptes horaires pendant 32 jours, les décomptes quotidiens pendant 13 mois et les décomptes hebdomadaires pendant 52 semaines complètes au plus, en plus de la semaine en cours. Nous conservons les totaux mensuels tant que le comptage est autorisé pour l’édition afin d’afficher le cumul depuis le début.
 
 ## Si vous participez
 

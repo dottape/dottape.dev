@@ -19,14 +19,24 @@ for (const engine of [chromium, webkit]) {
       const base = live ? 'https://' + portal + '.dottape.dev/' : 'http://127.0.0.1:8818/' + portal + '/';
       const cases = ['', 'it/', 'fr/', 'es/'];
       if (portal === 'registry') cases.push('it/?edition=' + demos[2].edition);
-      if (portal === 'stats') cases.push('it/?view=downloads', 'it/?example=1&view=track');
+      if (portal === 'stats') cases.push('it/?view=downloads', 'it/?period=7d&view=track', 'fr/?period=30d&view=author', 'es/?period=12m', '?period=all', 'it/?period=today');
       for (const path of cases) {
         const response = await page.goto(base + path);
         assert.equal(response.status(), 200, base + path);
         assert.equal(await page.locator('h1').count(), 1);
-        assert.equal(await page.locator('html').getAttribute('lang'), path.split('/')[0] || 'en');
+        assert.equal(await page.locator('html').getAttribute('lang'), path.split(/[/?]/)[0] || 'en');
         assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true, base + path);
         assert.equal(await page.evaluate(() => !!document.styleSheets.length), true);
+        if (portal === 'stats') {
+          const totals = page.locator('[data-live-totals] dd');
+          assert.equal(await totals.count(), 2);
+          assert.equal(await page.locator('.live-plot summary').count(), 1);
+          await page.locator('.live-plot summary').click();
+          const period = new URL(page.url()).searchParams.get('period') ?? 'live';
+          const rows = await page.locator('.live-plot tbody tr').count();
+          if (period === 'today' || period === 'all') assert.ok(rows > 0);
+          else assert.equal(rows, { live: 24, '7d': 7, '30d': 30, '12m': 12 }[period]);
+        }
         if (path === 'it/') {
           if (!mobile) await page.screenshot({ caret: 'initial', path: folder + portal + '-' + engine.name() + '.png' });
           if (portal !== 'stats') assert.match(await page.locator('main').innerText(), /Harbour Lights/i);
@@ -35,6 +45,6 @@ for (const engine of [chromium, webkit]) {
       }
     }
     assert.deepEqual(errors, []);
-    console.log(engine.name(), '15 portal checks passed');
+    console.log(engine.name(), '19 portal checks passed');
   } finally { await browser.close(); }
 }

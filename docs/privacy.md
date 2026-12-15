@@ -24,13 +24,13 @@ This notice covers the website and [DotTape community](/community/). Operators o
 
 Only approved public demos qualify. When you open a local file or pass it to Unstream, the player compares its complete SHA-256 on your device with the approved list and public catalog. It never sends your file, its name or an unknown hash for analytics. Private copies and Studio or Playground previews are excluded.
 
-With your consent and an exact public match, Unstream sends only the archive digest, side and track position to dottape.dev once per qualifying play. The counter uses no cookies or listener IDs. Cloudflare sees connection details for delivery and security. DotTape immediately adds plays to weekly UTC totals without storing individual play reports or listening histories.
+With your consent and an exact public match, Unstream sends only the archive digest, side and track position to dottape.dev once per qualifying play. The counter uses no cookies or listener IDs. Cloudflare sees connection details for delivery and security. DotTape immediately adds plays to UTC totals without storing individual play reports or listening histories.
 
 The two [public nodes](/rfc/0002/) separately count complete public archive responses by edition, independently of the player setting. HEAD requests, byte ranges and technical checks are excluded. A delivery does not establish that someone saved the file or listened. Repeat downloads can count again.
 
-Weeks start on Monday at 00:00 UTC. We retain the current week and up to 52 complete weeks of counts. For each closed week we combine both nodes, omit each total below 20 and round the rest down to tens. Published totals cannot identify unique listeners or measure completed tapes. We exclude unverified and edition-only credits from author counts. Rounding and suppression cannot guarantee anonymity.
+[Open Analytics Live](https://stats.dottape.dev/) publishes exact aggregate counts from the first qualifying play and the first complete public download. We publish no listener IDs or exact event times. When traffic is low, someone who knows when you were listening may infer which track you played by watching the numbers change. Totals do not measure unique listeners.
 
-[View weekly charts](https://stats.dottape.dev/)
+We keep hourly counts for 32 days, daily counts for 13 months and up to 52 complete weeks plus the current week. We keep monthly totals for as long as the edition remains eligible so we can show all-time counts.
 
 ## If you participate
 

@@ -5,6 +5,7 @@ import { demos } from '../registry/pins.mjs';
 
 const portals = { network: renderNetwork, registry: renderRegistry, stats: renderStats };
 const catalog = '/api/registry/v1/catalog';
+const live = '/api/analytics/live';
 const weekly = '/api/analytics/weekly';
 const origin = 'https://dottape.dev';
 const paths = ['/', '/it/', '/fr/', '/es/'];
@@ -30,7 +31,7 @@ export default {
     const base = local ? 'http://127.0.0.1:8816' : origin;
     const portal = local ? url.pathname.split('/')[1] : url.hostname.split('.')[0];
     const asset = path => env.ASSETS.fetch(new Request(url.origin + path, { method: 'GET' }));
-    if (['/portal.css','/favicon.svg','/refresh.js'].includes(url.pathname)) return env.ASSETS.fetch(request);
+    if (['/portal.css','/favicon.svg','/refresh.js','/live.js'].includes(url.pathname)) return env.ASSETS.fetch(request);
     if (!Object.hasOwn(portals, portal) || (!local && url.hostname !== portal + '.dottape.dev')) return new Response(null, { status: 404 });
     const path = local ? url.pathname.slice(portal.length + 1) : url.pathname;
     const site = 'https://' + portal + '.dottape.dev';
@@ -41,28 +42,23 @@ export default {
     if (paths.includes(path + '/')) return Response.redirect(url.origin + url.pathname + '/' + url.search, 308);
     try {
       if ((portal === 'registry' && [catalog, '/v1/catalog'].includes(path)) ||
-          (portal === 'stats' && [weekly, '/api/analytics/metrics'].includes(path))) {
-        const upstream = await read(portal === 'registry' ? catalog + url.search : path, base);
+          (portal === 'stats' && [live, weekly, '/api/analytics/metrics'].includes(path))) {
+        const upstream = await read(portal === 'registry' ? catalog + url.search : path === live ? live + url.search : path, base);
         return new Response(method === 'HEAD' ? null : upstream.body, { status: upstream.status, headers: upstream.headers });
       }
       if (!paths.includes(path)) return new Response(null, { status: 404 });
       const lang = path.split('/')[1] || 'en';
       const edition = url.searchParams.get('edition');
       const detail = portal === 'registry' && demos.some(pin => pin.edition === edition);
+      const period = url.searchParams.get('period');
+      const report = ['today','7d','30d','12m','all'].includes(period) ? live + '?period=' + period : live;
       const [shell, directory, stats] = await Promise.all([
-        asset('/' + portal + '/' + lang + '/'), json(catalog + (detail ? '?edition=' + edition : ''), base),
-        portal === 'stats' ? json(weekly, base) : null,
+        asset('/' + portal + '/' + lang + '/'),
+        portal === 'stats' ? null : json(catalog + (detail ? '?edition=' + edition : ''), base),
+        portal === 'stats' ? json(report, base).catch(() => null) : null,
       ]);
       if (!shell.ok) throw new Error('Missing shell');
       const page = await shell.text();
-      if (stats?.rows?.length && ['author','track'].includes(url.searchParams.get('view') ?? 'author')) {
-        // Summaries omit track names. Fetch only the public details needed by published rows.
-        await Promise.all(directory.editions.map(async (entry, index) => {
-          if (!demos.some(d => d.edition === entry.digest)) return;
-          const result = await json(catalog + '?edition=' + entry.digest, base);
-          if (result.editions[0]) directory.editions[index] = result.editions[0];
-        }));
-      }
       const content = portals[portal]({ lang, catalog: directory, url, snapshot: stats, detail: detail && directory.editions[0] });
       const headers = new Headers(responseHeaders);
       // Cloudflare reuses the response nonce for its same-origin JS detection.
@@ -70,8 +66,12 @@ export default {
       headers.set('Content-Security-Policy', headers.get('Content-Security-Policy')
         .replace("script-src 'self'", "script-src 'self' 'nonce-" + nonce + "'"));
       if (url.search) headers.set('X-Robots-Tag', 'noindex, follow');
+      if (portal === 'stats' && !stats) {
+        headers.set('Retry-After', '30');
+        headers.set('X-Robots-Tag', 'noindex');
+      }
       const html = page.replace('__PORTAL_CONTENT__', () => content);
-      return new Response(method === 'HEAD' ? null : html, { headers });
+      return new Response(method === 'HEAD' ? null : html, { headers, status: portal === 'stats' && !stats ? 503 : 200 });
     } catch (error) {
       if (local) console.error(error.message);
       return new Response(method === 'HEAD' ? null : 'DotTape · Temporarily unavailable', {

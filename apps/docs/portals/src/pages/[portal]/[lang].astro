@@ -10,25 +10,25 @@ const labels = {
   en: {
     registry: ['Catalog', 'Browse public DotTape editions, explore both sides and download a verified .tape archive.'],
     network: ['Network', 'Check the availability of public DotTape nodes and their copies of each edition.'],
-    stats: ['Statistics', 'Explore weekly plays and downloads of public tapes and learn how DotTape counts them.'],
+    stats: ['Statistics', 'Explore live plays and downloads of public tapes and learn how DotTape counts them.'],
     skip: 'Skip to content', language: 'Language', docs: 'Documentation', privacy: 'Privacy', footer: 'Resources',
   },
   it: {
     registry: ['Catalogo', 'Esplora le edizioni pubbliche di DotTape, scopri entrambi i lati e scarica un archivio .tape verificato.'],
     network: ['Rete', 'Controlla la disponibilità dei nodi pubblici di DotTape e delle copie di ciascuna edizione.'],
-    stats: ['Statistiche', 'Esplora gli ascolti e i download settimanali delle cassette pubbliche e scopri come li conta DotTape.'],
+    stats: ['Statistiche', 'Esplora in tempo reale gli ascolti e i download delle cassette pubbliche e scopri come li conta DotTape.'],
     skip: 'Vai al contenuto', language: 'Lingua', docs: 'Documentazione', privacy: 'Privacy', footer: 'Risorse',
   },
   fr: {
     registry: ['Catalogue', 'Explorez les éditions publiques de DotTape, découvrez les deux faces et téléchargez une archive .tape vérifiée.'],
     network: ['Réseau', 'Vérifiez la disponibilité des nœuds publics de DotTape et de leurs copies de chaque édition.'],
-    stats: ['Statistiques', 'Consultez les écoutes et téléchargements hebdomadaires des cassettes publiques et découvrez la méthode de comptage de DotTape.'],
+    stats: ['Statistiques', 'Consultez en direct les écoutes et téléchargements des cassettes publiques et découvrez la méthode de comptage de DotTape.'],
     skip: 'Aller au contenu', language: 'Langue', docs: 'Documentation', privacy: 'Confidentialité', footer: 'Ressources',
   },
   es: {
     registry: ['Catálogo', 'Explora las ediciones públicas de DotTape, descubre ambas caras y descarga un archivo .tape verificado.'],
     network: ['Red', 'Consulta la disponibilidad de los nodos públicos de DotTape y de sus copias de cada edición.'],
-    stats: ['Estadísticas', 'Explora las escuchas y descargas semanales de los casetes públicos y descubre cómo las cuenta DotTape.'],
+    stats: ['Estadísticas', 'Explora en directo las escuchas y descargas de los casetes públicos y descubre cómo las cuenta DotTape.'],
     skip: 'Ir al contenido', language: 'Idioma', docs: 'Documentación', privacy: 'Privacidad', footer: 'Recursos',
   },
 };
@@ -38,7 +38,7 @@ const t = labels[lang];
 const localized = (code: string) => code === 'en' ? '/' : '/' + code + '/';
 const home = (site: string, code: string) => 'https://' + site + '.dottape.dev' + localized(code);
 const docs = 'https://dottape.dev' + localized(lang);
-const title = t[portal][0] + ' · DotTape';
+const title = t[portal][0] + (portal === 'stats' ? ' · Open Analytics Live' : '') + ' · DotTape';
 const canonical = home(portal, lang);
 ---
 <!doctype html>
@@ -59,6 +59,7 @@ const canonical = home(portal, lang);
     <meta property="og:description" content={t[portal][1]} />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="stylesheet" href="/portal.css" />
+    {portal === 'stats' && <script is:inline defer src="/live.js"></script>}
     {portal === 'network' && <script is:inline defer src="/refresh.js"></script>}
   </head>
   <body>

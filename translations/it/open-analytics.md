@@ -1,6 +1,8 @@
-# Open Analytics · Ascolti settimanali
+# Open Analytics Live · Ascolti e download
 
-[Vedi i grafici settimanali](https://stats.dottape.dev/it/)
+[Apri i grafici in diretta](https://stats.dottape.dev/it/)
+
+I totali pubblici sono esatti fin dal primo ascolto valido e dal primo download completo. Con la pagina in vista, i totali si aggiornano ogni 30 secondi e i dettagli ogni minuto. La [rete](https://network.dottape.dev/it/) verifica lo stato dei nodi ogni cinque minuti.
 
 **Il conteggio degli ascolti è disattivato per impostazione predefinita.** Puoi attivarlo nelle impostazioni del lettore Unstream, anche quando è incorporato. La scelta vale per la cassetta corrente in quella scheda e si azzera quando cambi file o ricarichi la pagina. Disattiva il conteggio in qualsiasi momento per interrompere gli invii futuri. Puoi ascoltare in entrambi i casi.
 
@@ -8,35 +10,43 @@ Sono ammesse solo le demo pubbliche approvate. Quando apri un file locale o lo p
 
 ## Quando si conta un ascolto?
 
-Per una cassetta pubblicata, accessibile al pubblico e autorizzata per il conteggio, ogni riproduzione di un brano vale un ascolto dopo **30 secondi effettivi**. Per brani più brevi di 30 secondi serve il **90%** della durata. Un brano di 20 secondi conta dopo 18. Download, richieste di intervalli di byte e tentativi ripetuti non contano.
+Per una cassetta pubblicata, accessibile al pubblico e autorizzata per il conteggio, ogni riproduzione di un brano vale un ascolto dopo **30 secondi effettivi**. Per brani più brevi di 30 secondi serve il **90%** della durata. Un brano di 20 secondi conta dopo 18. Download, richieste di intervalli di byte e tentativi ripetuti non valgono come ascolti.
 
-Con il tuo consenso e una corrispondenza esatta con la demo pubblica, Unstream invia a dottape.dev solo l’impronta dell’archivio, il lato e la posizione del brano, una volta per ascolto valido. Il conteggio non usa cookie o ID degli ascoltatori. Cloudflare riceve i dati di connessione per la consegna e la sicurezza. DotTape aggiorna subito i totali settimanali UTC senza conservare singole segnalazioni o cronologie di ascolto.
+Con il tuo consenso e una corrispondenza esatta con la demo pubblica, Unstream invia a dottape.dev solo l’impronta dell’archivio, il lato e la posizione del brano, una volta per ascolto valido. Il conteggio non usa cookie o ID degli ascoltatori. Cloudflare riceve i dati di connessione per la consegna e la sicurezza. DotTape aggiorna subito i totali in UTC senza conservare singole segnalazioni o cronologie di ascolto.
 
 I due [nodi pubblici](/rfc/0002/) contano separatamente le risposte che servono un archivio pubblico completo, per edizione, indipendentemente dalle impostazioni del lettore. Sono escluse le richieste HEAD, gli intervalli di byte e i controlli tecnici. La consegna non dimostra che qualcuno abbia salvato il file o ascoltato la cassetta. Un nuovo download può contare di nuovo.
 
-## Due brani in una settimana
+## Download e ascolti
 
-**Esempio ipotetico.** A1 totalizza 27 ascolti validi e B1 ne totalizza 12. Sommandoli prima dell’arrotondamento si ottengono 39 ascolti per l’edizione. Per ogni riga si omettono i totali inferiori a 20 e si arrotondano gli altri alla decina inferiore.
+**Esempio.** Una persona scarica una cassetta e, con il conteggio attivo, ascolta A1 due volte. Un’altra ascolta B1 una volta. L’edizione registra tre ascolti e un download.
 
 ```mermaid
-%% Fig. 41 · Quali numeri si vedono?
-%% Il report mostra 20 ascolti per A1 e 30 per l’edizione. B1 contribuisce al totale dell’edizione ma non ha una riga pubblica.
+%% Fig. 41 · Due brani, un download
+%% Due ascolti di A1 e uno di B1 danno tre ascolti per l’edizione. La consegna del file completo si conta a parte.
 flowchart TD
-  a["A1 · 27"] --> focus["Edizione · 39"]
-  b["B1 · 12"] --> focus
-  a --> c["A1 · 20"]
-  focus --> d["Edizione · 30"]
-  b --> e["B1 · omesso"]
+  a["A1 · 2"] --> focus["Edizione · 3 ascolti"]
+  b["B1 · 1"] --> focus
+  c["File completo"] --> d["1 download"]
 ```
 
-Un brano si identifica per edizione, lato e posizione. Immaginiamo che Mira abbia scritto testo e musica di A1 con Leo e che nessuno dei due abbia lavorato a B1. Dopo la verifica e l’approvazione dei due crediti pubblici, ciascun autore riceve 27 ascolti, mostrati come 20. Ogni autore conta una volta per ascolto anche se ricopre più ruoli. Sommare i totali dei coautori conterebbe due volte gli stessi ascolti. I crediti dell’edizione v0.1 non consentono di dedurre quelli dei singoli brani.
+Edizione, lato e posizione identificano il brano. Se Mira e Leo hanno scritto A1 insieme, ricevono due ascolti ciascuno, anche se Mira ha scritto sia il testo sia la musica. Sommare i loro totali conterebbe due volte gli stessi ascolti. Consideriamo solo i profili pubblici approvati degli autori accreditati sul brano. Un credito per l’intera edizione da solo non basta.
+
+## Scegli il periodo
+
+Tutti gli orari sono in UTC. **Ultime 24 h** mostra 24 intervalli orari, compresa l’ora in corso. **Oggi** parte da mezzanotte. **7 giorni** e **30 giorni** includono oggi. **12 mesi** include il mese in corso. **Sempre** parte dall’attivazione dei conteggi. I conteggi del 15 dicembre 2026 precedenti all’avvio dei grafici orari rientrano nei totali del giorno, del mese e dello storico. Non possiamo attribuirli a un’ora precisa.
+
+**In crescita** mostra gli aumenti degli ascolti negli ultimi sette giorni di calendario, compreso oggi, rispetto ai sette precedenti. Il passaggio da due a cinque ascolti appare come +3.
 
 ## Quali dati pubblichiamo?
 
-La settimana inizia il lunedì alle 00:00 UTC. Conserviamo i conteggi della settimana corrente e di un massimo di 52 settimane complete. A settimana chiusa sommiamo i dati dei due nodi, omettiamo ogni totale inferiore a 20 e arrotondiamo gli altri per difetto alle decine. I dati non misurano gli ascoltatori unici o le cassette ascoltate per intero. Escludiamo dai conteggi per autore i crediti non verificati o riferiti alla sola edizione. Queste precauzioni non garantiscono l’anonimato.
+[Open Analytics Live](https://stats.dottape.dev/it/) pubblica totali aggregati esatti dal primo ascolto valido e dal primo download pubblico completo. Non pubblichiamo identificativi degli ascoltatori né orari esatti dei singoli eventi. Quando il traffico è basso, chi sa quando hai ascoltato musica potrebbe dedurre quale brano hai scelto osservando come cambiano i numeri. I totali non misurano gli ascoltatori unici.
 
-Le esportazioni settimanali **JSON** e **OpenMetrics 1.0** contengono aggregati senza suddivisione per nodo o ascoltatore. Per i contatti consulta l’[informativa sulla privacy](/privacy/).
+Conserviamo i conteggi orari per 32 giorni, quelli giornalieri per 13 mesi e quelli settimanali per un massimo di 52 settimane complete oltre a quella in corso. Conserviamo i totali mensili finché l’edizione è autorizzata al conteggio per mostrarne il totale storico.
 
-`GET /api/analytics/weekly` · `GET /api/analytics/metrics`
+## Esportazioni pubbliche
 
-I gestori verificherebbero il funzionamento del servizio su `/healthz`, la disponibilità a ricevere richieste su `/readyz` e le metriche operative su `/metrics` (Prometheus 0.0.4, leggibile da un collettore OpenTelemetry con ricevitore Prometheus). Questi controlli non dimostrano che qualcuno abbia ascoltato un brano.
+Il [report JSON in diretta](https://stats.dottape.dev/api/analytics/live) accetta i seguenti periodi. Il valore predefinito è `live`.
+
+`GET /api/analytics/live?period=live` · `today` · `7d` · `30d` · `12m` · `all`
+
+Il [JSON settimanale](https://stats.dottape.dev/api/analytics/weekly) copre settimane concluse con inizio il lunedì alle 00:00 UTC. [OpenMetrics 1.0](https://stats.dottape.dev/api/analytics/metrics) riporta i totali storici. I dati sono aggregati senza suddivisione per nodo o ascoltatore. Consulta l’[informativa sulla privacy](/privacy/).

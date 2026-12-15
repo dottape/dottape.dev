@@ -1,6 +1,8 @@
-# Open Analytics · Écoutes hebdomadaires
+# Open Analytics Live · Écoutes et téléchargements
 
-[Voir les graphiques hebdomadaires](https://stats.dottape.dev/fr/)
+[Voir les graphiques en direct](https://stats.dottape.dev/fr/)
+
+Les totaux publics sont exacts dès la première écoute admissible et le premier téléchargement complet. Tant que la page reste visible, les totaux se mettent à jour toutes les 30 secondes et les détails toutes les minutes. Le [réseau](https://network.dottape.dev/fr/) vérifie l’état des nœuds toutes les cinq minutes.
 
 **Le comptage des écoutes est désactivé par défaut.** Vous pouvez l’activer dans les réglages du lecteur Unstream, autonome ou intégré. Votre choix vaut pour la cassette en cours dans cet onglet et se réinitialise si vous changez de fichier ou rechargez la page. Désactivez-le à tout moment pour arrêter les prochains envois. L’écoute reste possible dans les deux cas.
 
@@ -8,35 +10,43 @@ Seules les démos publiques approuvées sont admissibles. Quand vous ouvrez un f
 
 ## Quand compter une écoute ?
 
-Pour une cassette publiée, accessible au public et autorisée pour ce décompte, chaque lecture d’un titre compte une fois après **30 secondes de lecture effective**. Pour un titre de moins de 30 secondes, il faut atteindre **90 %** de sa durée. Un titre de 20 secondes compte après 18 secondes. Les téléchargements, les requêtes de plages d’octets et les nouvelles tentatives ne comptent jamais.
+Pour une cassette publiée, accessible au public et autorisée pour ce décompte, chaque lecture d’un titre compte une fois après **30 secondes de lecture effective**. Pour un titre de moins de 30 secondes, il faut atteindre **90 %** de sa durée. Un titre de 20 secondes compte après 18 secondes. Les téléchargements, les requêtes de plages d’octets et les nouvelles tentatives ne comptent jamais comme des écoutes.
 
-Avec votre accord et après une correspondance exacte avec la démo publique, Unstream transmet uniquement à dottape.dev l’empreinte de l’archive, la face et la position du titre, une fois par écoute admissible. Le comptage n’utilise aucun cookie ni identifiant d’auditeur. Cloudflare reçoit les données de connexion pour la diffusion et la sécurité. DotTape ajoute immédiatement les écoutes aux totaux hebdomadaires UTC sans conserver de signalement individuel ni d’historique d’écoute.
+Avec votre accord et après une correspondance exacte avec la démo publique, Unstream transmet uniquement à dottape.dev l’empreinte de l’archive, la face et la position du titre, une fois par écoute admissible. Le comptage n’utilise aucun cookie ni identifiant d’auditeur. Cloudflare reçoit les données de connexion pour la diffusion et la sécurité. DotTape ajoute immédiatement les écoutes aux totaux en UTC sans conserver de signalement individuel ni d’historique d’écoute.
 
 Les deux [nœuds publics](/rfc/0002/) comptent séparément les réponses fournissant une archive publique complète, par édition, quel que soit le réglage du lecteur. Les requêtes HEAD, plages d’octets et contrôles techniques sont exclus. La livraison ne prouve ni l’enregistrement du fichier ni son écoute. Un nouveau téléchargement peut compter à nouveau.
 
-## Deux titres en une semaine
+## Téléchargements et écoutes
 
-**Exemple fictif.** A1 cumule 27 écoutes valides et B1 en cumule 12. Leur somme avant arrondi donne 39 écoutes pour l’édition. Pour chaque ligne, on masque les totaux inférieurs à 20 et on arrondit les autres à la dizaine inférieure.
+**Exemple.** Une personne télécharge une cassette et écoute deux fois A1 avec le comptage activé. Une autre écoute B1 une fois. L’édition affiche trois écoutes et un téléchargement.
 
 ```mermaid
-%% Fig. 41 · Quels chiffres apparaissent ?
-%% Le rapport indique 20 écoutes pour A1 et 30 pour l’édition. B1 contribue au total de l’édition mais sa ligne reste masquée.
+%% Fig. 41 · Deux titres, un téléchargement
+%% Deux écoutes de A1 et une de B1 donnent trois écoutes pour l’édition. La livraison du fichier complet se compte séparément.
 flowchart TD
-  a["A1 · 27"] --> focus["Édition · 39"]
-  b["B1 · 12"] --> focus
-  a --> c["A1 · 20"]
-  focus --> d["Édition · 30"]
-  b --> e["B1 · masqué"]
+  a["A1 · 2"] --> focus["Édition · 3 écoutes"]
+  b["B1 · 1"] --> focus
+  c["Fichier complet"] --> d["1 téléchargement"]
 ```
 
-Un titre est identifié par son édition, sa face et sa position. Supposons que Mira ait écrit les paroles et la musique de A1 avec Leo et qu’aucun des deux n’ait participé à B1. Après vérification et approbation des deux crédits publics, chacun reçoit 27 écoutes, affichées comme 20. Chaque auteur compte une fois par écoute, quel que soit le nombre de rôles. Additionner les totaux des coauteurs compterait deux fois les mêmes écoutes. Les crédits d’une édition v0.1 ne permettent pas de déduire ceux de chaque titre.
+L’édition, la face et la position identifient le titre. Si Mira et Leo ont écrit A1 ensemble, chacun reçoit deux écoutes, même si Mira a écrit les paroles et la musique. Additionner leurs totaux compterait deux fois les mêmes écoutes. Nous ne retenons que les profils publics approuvés des auteurs explicitement crédités sur le titre. Un crédit sur la seule édition ne suffit pas.
+
+## Choisir une période
+
+Les périodes suivent l’heure UTC. **Dernières 24 h** couvre 24 intervalles horaires, heure en cours comprise. **Aujourd’hui** commence à minuit. **7 jours** et **30 jours** incluent la journée en cours. **12 mois** inclut le mois en cours. **Depuis le début** remonte à l’activation du comptage. Les décomptes du 15 décembre 2026 antérieurs au suivi horaire figurent dans les totaux du jour, du mois et dans le cumul. Nous ne pouvons pas les attribuer à une heure précise.
+
+**En progression** affiche les progressions des écoutes sur les sept derniers jours calendaires, aujourd’hui compris, par rapport aux sept jours précédents. Un passage de deux à cinq écoutes donne +3.
 
 ## Quelles données publions-nous ?
 
-La semaine commence le lundi à 00:00 UTC. Nous conservons les totaux de la semaine en cours et de 52 semaines complètes au maximum. Pour chaque semaine terminée, nous additionnons les données des deux nœuds, masquons chaque total inférieur à 20 et arrondissons les autres à la dizaine inférieure. Ces chiffres ne mesurent ni les auditeurs uniques ni les cassettes écoutées en entier. Les crédits non vérifiés ou attribués à la seule édition sont exclus des totaux par auteur. Ces précautions ne garantissent pas l’anonymat.
+[Open Analytics Live](https://stats.dottape.dev/fr/) publie des totaux agrégés exacts dès la première écoute admissible et le premier téléchargement public complet. Nous ne publions ni identifiant d’auditeur ni heure exacte des événements. En période de faible activité, une personne qui sait quand vous écoutiez de la musique pourrait déduire le titre choisi en observant l’évolution des chiffres. Les totaux ne mesurent pas le nombre d’auditeurs uniques.
 
-Les exports hebdomadaires **JSON** et **OpenMetrics 1.0** regroupent les données sans ventilation par nœud ou par auditeur. Retrouvez nos coordonnées dans la [politique de confidentialité](/privacy/).
+Nous conservons les décomptes horaires pendant 32 jours, les décomptes quotidiens pendant 13 mois et les décomptes hebdomadaires pendant 52 semaines complètes au plus, en plus de la semaine en cours. Nous conservons les totaux mensuels tant que le comptage est autorisé pour l’édition afin d’afficher le cumul depuis le début.
 
-`GET /api/analytics/weekly` · `GET /api/analytics/metrics`
+## Exports publics
 
-Les opérateurs vérifieraient le fonctionnement du service sur `/healthz`, sa capacité à recevoir des requêtes sur `/readyz` et les métriques opérationnelles sur `/metrics` (Prometheus 0.0.4, lisible par un collecteur OpenTelemetry doté du récepteur Prometheus). Ces contrôles ne prouvent pas que quelqu’un a écouté un titre.
+Le [rapport JSON en direct](https://stats.dottape.dev/api/analytics/live) accepte les périodes suivantes. La valeur par défaut est `live`.
+
+`GET /api/analytics/live?period=live` · `today` · `7d` · `30d` · `12m` · `all`
+
+Le [JSON hebdomadaire](https://stats.dottape.dev/api/analytics/weekly) couvre les semaines terminées commençant le lundi à 00:00 UTC. [OpenMetrics 1.0](https://stats.dottape.dev/api/analytics/metrics) fournit les totaux cumulés. Les chiffres sont agrégés sans ventilation par nœud ou par auditeur. Consultez la [politique de confidentialité](/privacy/).
