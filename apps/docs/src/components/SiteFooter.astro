@@ -35,7 +35,7 @@ const profiles: [keyof typeof icons, string][] = [
     </div>
     <div>
       <span>{t('Community')}</span>
-      <a href={url('/ph/#claim')}>{launchText(lang).claim}</a>
+      <a class="claim-link" href={Astro.url.pathname === url('/') ? '#claim' : url('/ph/#claim')}>{launchText(lang).claim}</a>
       <a href={url('/community/')}>{t('How to participate')}</a>
       <a href={url('/contributors/')}>{t('Contributors')}</a>
     </div>
@@ -123,9 +123,23 @@ const profiles: [keyof typeof icons, string][] = [
   ul { margin: 0; padding: 0; list-style: none; }
   li a { min-width: 44px; min-height: 44px; padding: 0; justify-content: center; }
   @container (max-width: 36rem) {
-    nav { grid-template-columns: 1fr; gap: 1rem; padding-block: 1.5rem; }
-    nav > div { flex-direction: row; align-items: center; flex-wrap: wrap; column-gap: 1.25rem; }
-    nav span { width: 100%; margin: 0; }
-    nav a { min-height: 44px; box-sizing: border-box; }
+    nav { grid-template-columns: 1fr; gap: 0; padding-block: .5rem; }
+    nav > div {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      column-gap: clamp(1rem, 5cqi, 1.5rem);
+      padding-block: 1.25rem 1rem;
+    }
+    nav > div + div { border-top: 1px solid var(--divider); }
+    nav span { grid-column: 1 / -1; margin-bottom: .35rem; }
+    nav a { min-height: 44px; box-sizing: border-box; padding-block: .5rem; text-wrap: balance; }
+    .claim-link { grid-column: 1 / -1; }
+    .signature {
+      gap: .75rem 1.25rem;
+      padding-block: 1.25rem calc(1.5rem + env(safe-area-inset-bottom, 0px));
+    }
+  }
+  @container (max-width: 20rem) {
+    .signature { flex-direction: column; align-items: flex-start; }
   }
 </style>

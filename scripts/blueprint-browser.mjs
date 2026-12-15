@@ -71,7 +71,13 @@ for (const [engine, width, colorScheme] of [[chromium, 1240, 'light'], [chromium
           }).map(item => item.className || item.textContent.trim() || item.tagName);
         });
         assert.deepEqual(narrow, [], 'Home images and actions should span the content at ' + width);
-        const heights = await page.locator('.actions a, .community .guide, .official a')
+        const footer = await page.locator('footer.site-footer').boundingBox();
+        const body = await page.locator('main').boundingBox();
+        assert.ok(Math.abs(footer.x - body.x) < 1 && Math.abs(footer.width - body.width) < 1, 'Match mobile content gutters');
+        const groups = await page.locator('footer.site-footer nav > div').evaluateAll(nodes =>
+          nodes.map(node => parseFloat(getComputedStyle(node).paddingBlockStart)));
+        assert.ok(groups.length === 3 && groups.every(value => value >= 16), 'Separate mobile footer groups');
+        const heights = await page.locator('.actions a, .community .guide, .official a, footer.site-footer a')
           .evaluateAll(links => links.map(link => link.getBoundingClientRect().height));
         assert.ok(heights.every(height => height >= 44), 'Home actions need a 44px touch target');
       }
