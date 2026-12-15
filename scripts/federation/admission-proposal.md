@@ -5,7 +5,7 @@ The [Registry](https://registry.dottape.dev/) and [Network](https://network.dott
 ## Operator checklist
 
 1. Deploy the default [node template](https://github.com/dottape/node-cloudflare) on a dedicated public HTTPS hostname with a private R2 bucket. Declare your operator name, pricing model and terms revision. Restricted catalog modes serve only approved archives and cannot serve this test.
-2. Download the [silent fixture](https://dottape.dev/node-check.tape). Verify its length of 427 bytes and SHA-256 digest `a85830d668be3f176107a77978b31df30c695c9df88f0cb465e5b6fb97c4e375`. Upload it as a single part to `public/<sha256>.tape`, then write the following marker to `published/<sha256>.json` using the same digest in both paths.
+2. Use the template’s [offline helper](https://github.com/dottape/node-cloudflare#apply-to-the-dottape-registry) after obtaining your proof in step 3, or prepare the files manually. Download the [silent fixture](https://dottape.dev/node-check.tape). Verify its length of 427 bytes and SHA-256 digest `a85830d668be3f176107a77978b31df30c695c9df88f0cb465e5b6fb97c4e375`. Upload it as a single part to `public/<sha256>.tape`, then write the following marker to `published/<sha256>.json` using the same digest in both paths.
 
 ```json
 {"sha256":"a85830d668be3f176107a77978b31df30c695c9df88f0cb465e5b6fb97c4e375","bytes":427,"etag":"4cf9c2891af3ca72191596daa0666efd"}

@@ -69,6 +69,7 @@ for (const engine of [chromium,webkit]) {
       assert.equal(response.status(),200);
       assert.match(response.headers()['x-robots-tag'],/noindex/);
       assert.equal(await page.locator('html').getAttribute('lang'),lang);
+      assert.equal(await page.locator('main a[href="https://github.com/dottape/node-cloudflare#apply-to-the-dottape-registry"]').count(),1);
       await page.locator('#request-code input').waitFor();
       assert.equal(await page.locator('#account').isVisible(),false);
       assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
