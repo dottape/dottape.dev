@@ -2,6 +2,8 @@
 
 The [DotTape](../../README.md) demo registry lists three public v0.1 archives. [Network](https://network.dottape.dev/) shows which replicas are ready. The [catalog](https://registry.dottape.dev/) lets you choose where to download. See the [operator guide](production.md) for the deployed D1 read path and [Cloudflare node template](https://github.com/dottape/node-cloudflare) for the replica software.
 
+Independent operators can [register a node](https://dottape.dev/nodes/) with their own public HTTPS origin. Follow the [application checklist](admission-proposal.md) to prove control and test delivery. The two managed demo nodes already have grants. New operators need a separate publisher grant for each replica.
+
 ```mermaid
 flowchart LR
   A["Approved archive"] --> B["DotTape replica"]
