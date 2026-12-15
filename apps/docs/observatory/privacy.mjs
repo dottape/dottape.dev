@@ -1,9 +1,16 @@
 import { properties } from './properties.mjs';
 
 const publicDomains = new Set([...properties.map(p => p.host).filter(Boolean),
-  'github.com','google.com','bing.com','duckduckgo.com','reddit.com','news.ycombinator.com','linkedin.com','x.com']);
+  'github.com','google.com','google.it','google.fr','google.es','bing.com','duckduckgo.com',
+  'reddit.com','news.ycombinator.com','linkedin.com','x.com','t.co','instagram.com','facebook.com','bsky.app','youtube.com']);
 const paths = new Set(['/', '/issues','/pull','/pulls','/releases','/blob','/tree','/discussions','/wiki','/actions',
   '/commits','/other','/spec','/open-analytics','/community','/network','/playground','/rfc','/rfcs','/privacy','/roadmap','/open-finance']);
+// Only public, canonical documents. Never treat arbitrary slugs as page labels.
+const pages = new Set(['/', '/artists/', '/brands/', '/community/', '/contributors/', '/curators/',
+  '/decisions/', '/domain-model/', '/examples/', '/glossary/', '/governance/', '/listen/', '/listeners/',
+  '/manifesto/', '/open-analytics/', '/open-finance/', '/open-questions/', '/playground/', '/principles/',
+  '/privacy/', '/rfc/', '/roadmap/', '/spec/', '/spec/v0.1/', '/spec/v0.2/', '/embed/v1/',
+  ...Array.from({length:17}, (_,i) => '/rfc/'+String(i+1).padStart(4,'0')+'/')]);
 const codes = {
   status: ['1xx','2xx','3xx','4xx','5xx'], bot: ['verified','unclassified'], cache: ['hit','other'],
   outcome: ['ok','exception','exceededCpu','exceededMemory','canceled','other'],
@@ -12,6 +19,7 @@ const codes = {
 
 export function label(key, input) {
   if (typeof input !== 'string' || input.length > 512) return null;
+  if (key === 'page') return pages.has(input.replace(/^\/(it|fr|es)(?=\/)/,'')) ? input : null;
   if (key === 'country') return /^[A-Z]{2}$/.test(input) ? input : null;
   if (key === 'referrer') {
     try {
@@ -43,6 +51,8 @@ export function sanitize(observations, source, definitions, threshold = 10) {
     const keys = Object.keys(dimensions);
     if (keys.length > 1) throw new Error('Joint dimension forbidden');
     const key = keys[0], safe = key ? label(key,dimensions[key]) : null;
+    // No total or residual is reported for the standalone page ranking.
+    if (key === 'page' && metric === 'http_top_pages' && (!safe || value < minimum)) continue;
     const family = [metric,start,key].join(':');
     if (keys.length && (!safe || (['country','referrer','route'].includes(key) && value < minimum))) {
       hidden.add(family);

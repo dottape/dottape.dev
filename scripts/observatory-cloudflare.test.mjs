@@ -11,6 +11,7 @@ const row = (dimensions, count, sum) => ({
   dimensions: { datetimeFifteenMinutes: new Date(start).toISOString(), ...dimensions }, count, sum,
 });
 const http = {
+  page: [],
   totals: [row({}, 100, { visits: 2, edgeResponseBytes: 1234 })],
   status: [row({ edgeResponseStatus: 200 }, 80), row({ edgeResponseStatus: 404 }, 15), row({ edgeResponseStatus: 500 }, 5)],
   cache: [row({ cacheStatus: 'hit' }, 75, { edgeResponseBytes: 876 }), row({ cacheStatus: 'none' }, 25)],
@@ -74,15 +75,15 @@ test('Workers separate successful outcomes, scheduled failures and resource limi
   assert.doesNotMatch(JSON.stringify(result), /private|secret/);
 });
 
-test('GraphQL errors fall back once to core metrics and never expose provider details', async () => {
+test('GraphQL errors fall back to regular groups then core metrics and never expose provider details', async () => {
   let calls = 0;
   const error = () => Response.json({ errors: [{ message: 'secret' }] });
   const result = await collectHttp({ property, env, now, fetch: async (_, init) => {
-    if (++calls === 1) return error();
+    if (++calls <= 2) return error();
     assert.doesNotMatch(JSON.parse(init.body).query, /verifiedBotCategory/);
     return response({ totals: [row({}, 0, { visits: null, edgeResponseBytes: 0 })] });
   } });
-  assert.equal(calls, 2);
+  assert.equal(calls, 3);
   assert.equal(result.partial, true);
   assert.equal(value(result, 'http_requests'), 0);
   assert.equal(value(result, 'http_visits'), undefined);
@@ -100,4 +101,90 @@ test('backfill is bounded, ignores truncated groups, does not fill empty windows
   assert.ok(result.observations.every(o => o.start === start));
   assert.deepEqual(await collectHttp({ property, env, now, since: end }), { observations: [] });
   await assert.rejects(collectHttp({ property, env: {}, now }), /configuration unavailable/);
+});
+
+test('only the configured host requests sampled 2xx HTML GET counts for the exact embed document', async () => {
+  const player = { ...property, embedPath: '/embed/v1/' };
+  const result = await collectHttp({ property: player, env, now, fetch: async (_, init) => {
+    const { query, variables } = JSON.parse(init.body);
+    assert.equal(variables.embedPath, player.embedPath);
+    const [regular, embed] = query.split('embed: httpRequestsAdaptiveGroups');
+    assert.doesNotMatch(regular, /clientRequestPath:/);
+    assert.match(embed, /clientRequestPath: \$embedPath,/);
+    assert.match(embed, /clientRequestHTTPMethodName: "GET"/);
+    assert.match(embed, /edgeResponseStatus_geq: 200, edgeResponseStatus_lt: 300/);
+    assert.match(embed, /edgeResponseContentTypeName: "html"/);
+    return response({ ...http, embed: [row({}, 12)] });
+  } });
+  assert.equal(result.partial, false);
+  assert.equal(value(result, 'http_embed_requests'), 12);
+  assert.equal(value(result, 'http_requests'), 100);
+  assert.equal(definitions.http_embed_requests.quality, 'sampled');
+  assert.equal(definitions.http_embed_requests.aggregation, 'sum');
+  const empty = await collectHttp({ property: player, env, now, fetch: async () => response({ ...http, embed: [] }) });
+  assert.equal(value(empty, 'http_embed_requests'), undefined);
+  const ordinary = await collectHttp({ property, env, now, fetch: async (_, init) => {
+    assert.doesNotMatch(init.body, /embed/);
+    return response(http);
+  } });
+  assert.equal(value(ordinary, 'http_embed_requests'), undefined);
+});
+
+test('a denied embed alias preserves regular HTTP distributions and marks the report partial', async () => {
+  let calls = 0;
+  const result = await collectHttp({ property: { ...property, embedPath: '/embed/v1/' }, env, now, fetch: async (_, init) => {
+    if (++calls === 1) return Response.json({ errors: [{ message: 'denied' }] });
+    assert.doesNotMatch(init.body, /embed/);
+    assert.match(init.body, /verifiedBotCategory/);
+    return response(http);
+  } });
+  assert.equal(calls, 2);
+  assert.equal(result.partial, true);
+  assert.equal(value(result, 'http_embed_requests'), undefined);
+  assert.equal(value(result, 'http_requests', { bot: 'verified' }), 10);
+  assert.equal(value(result, 'http_cache_hit_ratio'), 0.75);
+});
+
+test('page rankings accept only public document paths and omit all identifiers', async () => {
+  const page = [row({ clientRequestPath: '/' }, 11), row({ clientRequestPath: '/spec/' }, 20),
+    row({ clientRequestPath: '/admin/secret' }, 99), row({ clientRequestPath: '/spec/private-id/' }, 100),
+    row({ clientRequestPath: '/user/1234' }, 20), row({ clientRequestPath: '/spec/?token=secret' }, 42)];
+  const result = await collectHttp({ property, env, now, fetch: async (_, init) => {
+    const [regular, pages] = JSON.parse(init.body).query.split('page: httpRequestsAdaptiveGroups');
+    assert.doesNotMatch(regular, /edgeResponseContentTypeName:/);
+    assert.match(pages, /orderBy: \[count_DESC\]/);
+    assert.match(pages, /clientRequestHTTPHost: \$target, requestSource: "eyeball"/);
+    assert.match(pages, /clientRequestHTTPMethodName: "GET"/);
+    assert.match(pages, /edgeResponseStatus_geq: 200, edgeResponseStatus_lt: 300/);
+    assert.match(pages, /edgeResponseContentTypeName: "html"/);
+    assert.match(pages, /dimensions \{ datetimeFifteenMinutes clientRequestPath \} count/);
+    return response({ ...http, page });
+  } });
+  assert.equal(result.partial, false);
+  assert.deepEqual(result.observations.filter(o => o.metric === 'http_top_pages').map(o => [o.dimensions, o.value]),
+    [[{ page: '/spec/' }, 20], [{ page: '/' }, 11]]);
+  assert.doesNotMatch(JSON.stringify(result), /secret|admin|private-id|1234(?=\/)/);
+  assert.equal(definitions.http_top_pages.quality, 'sampled');
+  assert.equal(definitions.http_top_pages.aggregation, 'sum');
+});
+
+test('page filter denial preserves regular and embed observations', async () => {
+  const result = await collectHttp({ property: { ...property, embedPath: '/embed/v1/' }, env, now, fetch: async (_, init) => {
+    if (init.body.includes('page: httpRequestsAdaptiveGroups')) return Response.json({ errors: [{ message: 'denied' }] });
+    assert.match(init.body, /embed: httpRequestsAdaptiveGroups/);
+    const { page, ...regular } = http;
+    return response({ ...regular, embed: [row({}, 20)] });
+  } });
+  assert.equal(result.partial, true);
+  assert.equal(value(result, 'http_embed_requests'), 20);
+  assert.equal(value(result, 'http_requests', { bot: 'verified' }), 10);
+  assert.ok(result.observations.every(o => o.metric !== 'http_top_pages'));
+});
+
+test('a capped document list is withheld instead of publishing incomplete rankings', async () => {
+  const page = Array(1024).fill(row({ clientRequestPath: '/' }, 2));
+  const result = await collectHttp({ property, env, now, fetch: async () => response({ ...http, page }) });
+  assert.equal(result.partial, true);
+  assert.equal(value(result, 'http_requests'), 100);
+  assert.ok(result.observations.every(o => o.metric !== 'http_top_pages'));
 });

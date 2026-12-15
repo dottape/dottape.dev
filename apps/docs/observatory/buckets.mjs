@@ -39,11 +39,11 @@ export function statements(db, source, property, result, definitions, now, thres
     // Daily traffic is re-read and corrected in place. Rolling rankings are
     // published once per non-overlapping 14-day window.
     const traffic = source === 'github-traffic';
-    const daily = traffic && row.end-row.start === day;
+    const daily = source === 'cloudflare-zone' || source === 'referrals' || (traffic && row.end-row.start === day);
     const size = daily ? day : intervals[source] * 1000;
     if (source === 'github-traffic' && !daily && Math.floor(now / size) % 56 !== 0) continue;
     const start = Math.floor((daily || source.startsWith('cloudflare-') ? row.start : now) / size) * size;
-    const key = traffic ? 'day:' + floor(start,'day') : 'raw:' + start;
+    const key = traffic || daily ? 'day:' + floor(start,'day') : 'raw:' + start;
     if (!groups.has(key)) groups.set(key,[]);
     groups.get(key).push(row);
   }

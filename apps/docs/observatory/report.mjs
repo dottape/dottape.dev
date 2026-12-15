@@ -4,8 +4,9 @@ import { day,hour,intervals,properties,publicProperties,sources } from './proper
 import { floor,next,aggregate } from './buckets.mjs';
 
 export const ranges = { '24h':day, '7d':7*day, '30d':30*day, '90d':90*day, '1y':365*day, all:Infinity };
+const dailySources = ['github-traffic','referrals','cloudflare-zone'];
 const highlights = ['music_listens','music_downloads','network_nodes','network_ready','network_availability',
-  'http_requests','github_stars','provider_status','provider_active_incidents','worker_errors'];
+  'http_requests','http_visits','zone_unique_visitors','github_stars','github_views','provider_status','provider_active_incidents','worker_errors'];
 const notes = ['HTTP requests include automation. Adaptive datasets can be sampled.',
   'Missing probes are excluded. Both nodes use Cloudflare.', 'Unique visitors cannot be added across days.',
   'Incident overlap does not establish cause.'];
@@ -64,7 +65,7 @@ async function history(db,ids,selected,grain,start,now,health) {
     for (const row of aggregate(batch,definitions)) {
       const {metric,dimensions,quality,value,samples} = row;
       const duration = Math.max(0,Math.min(next(time,grain),now) - Math.max(start,time));
-      const spacing = source === 'github-traffic' ? day : intervals[source]*1000;
+      const spacing = dailySources.includes(source) ? day : intervals[source]*1000;
       const expected = Math.max(1,Math.ceil(duration/spacing));
       const completeness = Math.min(1,samples/expected)*row.completeness;
       let availability = state === 'stale' ? 'stale' : state === 'partial' || completeness<1 ? 'partial' : 'available';
@@ -87,7 +88,8 @@ export async function report(db, resource, filters, now) {
   const selected = new Set(metrics.filter(m=>!metric || m.id===metric).map(m=>m.id));
   const ids = members.filter(p=>!property || property===p.id).map(p=>p.id);
   if (!selected.size || !ids.length) return null;
-  const grain = granularity !== 'auto' ? granularity : period==='24h' ? 'hour' : ['all','1y'].includes(period) ? 'month' : 'day';
+  const dailyOnly = dailySources.includes(definitions[metric]?.source) || property?.startsWith('zone-');
+  const grain = granularity !== 'auto' ? granularity : period==='24h' && !dailyOnly ? 'hour' : ['all','1y'].includes(period) ? 'month' : 'day';
   const start = windowStart(period,now);
   const granularities = ['auto',...(ranges[period]<=7*day ? ['hour'] : []),...(ranges[period]<=90*day ? ['day'] : []),'month'];
   if (!granularities.includes(granularity)) return null;
@@ -151,7 +153,7 @@ export async function report(db, resource, filters, now) {
     }
   }
   const periods = Object.keys(ranges).filter(p => p==='all' || p===period ||
-    (earliest!==null && (p==='24h' || earliest<=windowStart(p,now))));
+    (earliest!==null && (p==='24h' || (p==='7d' && earliest<floor(now,'day')) || earliest<=windowStart(p,now))));
   return { generatedAt:now, period, start,end:now, granularity:grain, granularities, periods, availability,
     properties:members, metrics, sources:sources.filter(s=>metrics.some(m=>m.source===s.id)),health,rows,uptime,incidents,limitations,
     ...(resource==='methodology' && {retention:{rawDays:7,hourDays:90,dayDays:731,month:'indefinite',incidents:'indefinite',

@@ -72,6 +72,14 @@ La [vue d’ensemble](https://stats.dottape.dev/fr/?section=overview) compare de
 
 Les mises à jour automatiques des statistiques Cloudflare et du trafic GitHub nécessitent des autorisations distinctes. Un import ponctuel peut rester visible sans mise à jour automatique. Consultez l’[état des sources](https://stats.dottape.dev/fr/?section=transparency) pour vérifier la couverture.
 
+### Lire le tableau de bord web
+
+Commencez par les graphiques, comparez les sites ou les dépôts, puis ouvrez une mesure pour consulter les valeurs exactes et leur couverture.
+
+- **Audience.** Cloudflare estime les adresses IP distinctes du dernier jour UTC complet disponible pour un domaine et tous ses sous-domaines, robots compris. Plusieurs personnes peuvent partager une IP. Ne cumulez jamais les chiffres de plusieurs jours ou domaines. Les pages vues couvrent aussi des journées complètes et le domaine entier. Les visites comptent les entrées sur un site précis depuis un autre site ou un lien direct.
+- **Provenance.** La carte par pays montre les requêtes, parfois échantillonnées. Le classement des pages retient uniquement les chemins publics autorisés avec au moins 10 requêtes GET HTML réussies par quart d’heure. Celui des sites référents couvre les domaines externes autorisés avec au moins 10 arrivées admissibles sur dottape.dev par jour UTC complet. Les deux classements peuvent omettre du trafic.
+- **Lecteur intégré.** Les requêtes GET HTML réussies (2xx) vers `unstream.app/embed/v1/` figurent déjà dans le total. Elles incluent les accès directs et les robots. Elles ne révèlent ni le site qui intègre le lecteur ni une écoute admissible.
+
 ### Lire les séries
 
 Le [catalogue des métriques](https://stats.dottape.dev/api/analytics/v1/metrics) indique la source, l’unité, la qualité et le calcul de chaque série. Nous additionnons les décomptes des intervalles disjoints, retenons la dernière mesure instantanée ou glissante, prenons la valeur la plus élevée pour les maximums et pondérons les moyennes par le nombre d’échantillons. Additionner les visiteurs uniques quotidiens ne permet pas de dénombrer ceux d’une période plus longue.

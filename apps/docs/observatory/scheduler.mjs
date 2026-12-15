@@ -26,7 +26,7 @@ export function boundedFetch(transport) {
 }
 
 function enabled(source, p, env) {
-  if (source === 'cloudflare-http') return env.OBS_CF_TOKEN && env[p.zoneKey];
+  if (source === 'cloudflare-http' || source === 'cloudflare-zone') return env.OBS_CF_TOKEN && env[p.zoneKey];
   if (source === 'cloudflare-workers') return env.OBS_CF_TOKEN && env.OBS_CF_ACCOUNT_ID;
   if (source === 'github-traffic') return hasApp(env) || env.OBS_GITHUB_TOKEN;
   return true;

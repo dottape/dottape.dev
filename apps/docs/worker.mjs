@@ -1,3 +1,4 @@
+import { increment, referringDomain } from './observatory/referrals.mjs';
 import { observatory } from './observatory/api.mjs';
 import { dispatch } from './observatory/scheduler.mjs';
 import { live } from './registry/live.mjs';
@@ -149,6 +150,10 @@ export default {
     }
     if (url.origin !== 'https://dottape.dev' || response.status >= 400) {
       response.headers.set('X-Robots-Tag', 'noindex, nofollow');
+    }
+    if (env.REGISTRY && !markdown && ctx?.waitUntil) {
+      const domain = referringDomain(request,response);
+      if (domain) ctx.waitUntil(increment(env,domain,Date.now()).catch(()=>{}));
     }
     if (env.REGISTRY && !markdown && request.method === 'GET' && response.status === 200 &&
         /^\/(?:it\/|fr\/|es\/)?(?:examples|playground)\/$/.test(url.pathname)) {

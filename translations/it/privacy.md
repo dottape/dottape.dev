@@ -22,7 +22,9 @@ Questa informativa riguarda il sito e la [community di DotTape](/community/). Ch
 
 L’[osservatorio](/open-analytics/) legge i rapporti pubblici dei nodi e dei fornitori e, quando autorizzato, le statistiche aggregate di GitHub e Cloudflare. I fornitori trattano le richieste secondo le proprie informative sulla privacy. Per queste misurazioni DotTape non aggiunge cookie di tracciamento, identificatori dei visitatori o impronte del browser. Non ricostruisce le sessioni né collega le visite tra siti.
 
-Ogni suddivisione usa una sola dimensione. Per paese, dominio di provenienza e sezione del percorso adottiamo precauzioni aggiuntive. Escludiamo i parametri della query e gli identificatori dinamici. Se una categoria ha meno di 10 osservazioni, omettiamo l’intera suddivisione per quella metrica e quell’intervallo. Questo limita le deduzioni per sottrazione senza garantire l’anonimato. Per la musica restano valide le regole separate descritte di seguito.
+Teniamo separati paese, sezione del percorso e dominio di provenienza su GitHub. Escludiamo parametri di ricerca e identificatori dinamici. Se una categoria ha meno di 10 osservazioni, omettiamo l’intera suddivisione per quell’intervallo. Per la classifica delle pagine ogni percorso pubblico autorizzato deve raggiungere almeno 10 richieste GET HTML riuscite nel quarto d’ora. Cloudflare ci fornisce i conteggi giornalieri aggregati dei visitatori senza gli indirizzi IP sottostanti.
+
+Per le navigazioni riuscite su dottape.dev leggiamo l’intestazione `Referer` del browser, che può mancare o essere inesatta. Conteggiamo solo i domini esterni autorizzati, senza salvare l’URL né collegare il dominio a paese, pagina o ascoltatore. Di norma eliminiamo i contatori temporanei entro 48 ore. A giornata UTC conclusa pubblichiamo solo i domini con almeno 10 richieste valide, senza un totale delle provenienze. Queste precauzioni limitano le deduzioni senza garantire l’anonimato. Per la musica valgono le regole separate descritte di seguito.
 
 ## Ascolti facoltativi e download pubblici
 

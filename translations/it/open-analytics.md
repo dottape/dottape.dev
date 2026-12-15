@@ -72,6 +72,14 @@ La [panoramica](https://stats.dottape.dev/it/?section=overview) confronta fonti 
 
 Gli aggiornamenti automatici delle analisi Cloudflare e del traffico GitHub richiedono permessi separati. I dati importati una tantum possono restare visibili anche in assenza di aggiornamenti automatici. Consulta lo [stato delle fonti](https://stats.dottape.dev/it/?section=transparency) per verificare la copertura.
 
+### Come leggere il traffico web
+
+Parti dai grafici, confronta i siti o i repository e apri una metrica per consultarne i valori esatti e la copertura.
+
+- **Pubblico.** Cloudflare stima gli indirizzi IP distinti nell’ultimo giorno UTC completo disponibile per un dominio e tutti i suoi sottodomini, inclusi i bot. Più persone possono condividere un IP. Non sommare i conteggi tra giorni o domini. Anche le pagine viste coprono giorni interi e l’intero dominio. Le visite contano gli ingressi su un singolo sito da un altro sito o da un link diretto.
+- **Provenienza.** La mappa per paese mostra richieste anche campionate. La classifica delle pagine include solo percorsi pubblici autorizzati con almeno 10 richieste GET HTML riuscite nel quarto d’ora. Quella delle provenienze comprende solo domini esterni autorizzati con almeno 10 ingressi validi su dottape.dev in un giorno UTC concluso. Entrambe mostrano una parte del traffico.
+- **Player incorporato.** Le richieste GET HTML riuscite (2xx) a `unstream.app/embed/v1/` rientrano già nel totale. Includono aperture dirette e bot. Non identificano il sito che incorpora il player e non dimostrano un ascolto valido.
+
 ### Come leggere le serie
 
 Il [catalogo delle metriche](https://stats.dottape.dev/api/analytics/v1/metrics) indica fonte, unità, qualità e calcolo di ogni serie. Sommiamo i conteggi di intervalli disgiunti, conserviamo l’ultima rilevazione per i valori istantanei o su finestre mobili, scegliamo il valore più alto per i massimi e ponderiamo le medie per numero di campioni. Sommare gli utenti unici giornalieri non permette di stimare quelli di un periodo più lungo.

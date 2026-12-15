@@ -2,11 +2,11 @@ import { nodes } from '../registry/pins.mjs';
 
 export const minute = 60000, hour = 60 * minute, day = 24 * hour;
 export const intervals = {
-  network: 300, 'provider-status': 300, 'cloudflare-http': 900, 'cloudflare-workers': 900,
+  'cloudflare-zone': 21600, referrals: 3600, network: 300, 'provider-status': 300, 'cloudflare-http': 900, 'cloudflare-workers': 900,
   github: 21600, 'github-traffic': 21600, music: 60,
 };
 const labels = {
-  network: 'DotTape Registry', 'provider-status': 'Statuspage', 'cloudflare-http': 'Cloudflare HTTP',
+  'cloudflare-zone':'Cloudflare Zone', referrals:'DotTape HTML', network: 'DotTape Registry', 'provider-status': 'Statuspage', 'cloudflare-http': 'Cloudflare HTTP',
   'cloudflare-workers': 'Cloudflare Workers', github: 'GitHub', 'github-traffic': 'GitHub Traffic', music: 'Open Analytics Live',
 };
 export const sources = Object.entries(intervals).map(([id, interval]) => ({ id, interval, name: labels[id] }));
@@ -23,7 +23,13 @@ export const properties = [
   { id: 'music', name: 'DotTape', category: 'music', sources: ['music'] },
   { id: 'network', name: 'DotTape Network', category: 'network', sources: ['network'] },
   ...nodes.map(node => ({ id: node.id, name: new URL(node.origin).hostname, category: 'network', sources: ['network'] })),
-  ...sites.map(([id,host]) => ({ id, host, name: host, category: 'web', sources: ['cloudflare-http'],
+  ...['dottape.dev','unstream.app'].map((zone,i) => ({
+    id: i ? 'zone-unstream' : 'zone-dottape', name: zone + ' (+ *.' + zone + ')', category:'web',
+    sources:['cloudflare-zone'], zoneKey:i ? 'OBS_ZONE_UNSTREAM' : 'OBS_ZONE_DOTTAPE',
+  })),
+  ...sites.map(([id,host]) => ({ id, host, name: host, category: 'web',
+    sources:id==='docs' ? ['cloudflare-http','referrals'] : ['cloudflare-http'],
+    ...(id==='player' && {embedPath:'/embed/v1/'}),
     zoneKey: host.endsWith('unstream.app') ? 'OBS_ZONE_UNSTREAM' : 'OBS_ZONE_DOTTAPE' })),
   ...[...sites.filter(item => item[2]), ['portals','DotTape Portals','dottape-portals']].map(([id,name,worker]) =>
     ({ id: 'service-' + id, name, worker, category: 'infrastructure', sources: ['cloudflare-workers'] })),

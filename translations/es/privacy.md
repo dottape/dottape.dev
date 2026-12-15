@@ -22,7 +22,9 @@ Este aviso cubre el sitio y la [comunidad de DotTape](/community/). Los responsa
 
 El [observatorio](/open-analytics/) consulta informes públicos de nodos y proveedores y, cuando tiene autorización, estadísticas agregadas de GitHub y Cloudflare. Los proveedores procesan las solicitudes según sus propias políticas de privacidad. Para estas mediciones DotTape no añade cookies de seguimiento, identificadores de visitantes ni huellas digitales del navegador. Tampoco reconstruye sesiones ni vincula visitas entre sitios.
 
-Cada desglose utiliza una sola dimensión. Aplicamos precauciones adicionales para el país, el dominio de referencia y la sección de la ruta. Excluimos los parámetros de consulta y los identificadores dinámicos. Si alguna categoría tiene menos de 10 observaciones, omitimos todo el desglose de esa métrica e intervalo. Esto limita las deducciones por resta sin garantizar el anonimato. Para la música siguen vigentes las reglas que se detallan a continuación.
+Separamos el país, la sección de la ruta y el dominio de referencia en GitHub. Excluimos los parámetros de consulta y los identificadores dinámicos. Si alguna categoría tiene menos de 10 observaciones, omitimos todo el desglose de ese intervalo. En la clasificación de páginas, cada ruta pública autorizada debe alcanzar 10 solicitudes GET HTML correctas por cuarto de hora. Cloudflare nos proporciona recuentos diarios agregados de visitantes sin las direcciones IP correspondientes.
+
+Cuando se abre correctamente una página en dottape.dev, leemos la cabecera `Referer` del navegador, que puede faltar o ser inexacta. Solo contamos dominios externos autorizados, sin guardar la URL ni asociar el dominio a un país, una página o un oyente. Normalmente eliminamos los contadores temporales en 48 horas. Al finalizar cada día UTC solo publicamos los dominios con al menos 10 solicitudes válidas, sin total de procedencias. Estas medidas limitan las deducciones sin garantizar el anonimato. Para la música se aplican las reglas específicas que figuran a continuación.
 
 ## Recuento opcional de escuchas y descargas públicas
 

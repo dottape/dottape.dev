@@ -72,6 +72,14 @@ The [overview](https://stats.dottape.dev/?section=overview) compares independent
 
 Scheduled Cloudflare analytics and GitHub traffic updates require separate permissions. A one-time import can be visible even when automatic updates are unavailable. Check [source status](https://stats.dottape.dev/?section=transparency) for coverage.
 
+### Reading the web dashboard
+
+Start with the charts, compare sites or repositories, then open a metric for its exact values and coverage.
+
+- **Audience.** Cloudflare estimates distinct IP addresses for the latest complete UTC day available across a domain and all its subdomains, including bots. An IP can represent several people. Never add daily or domain counts. Page views also cover complete days across the domain. Visits count entries to a specific host from another site or a direct link.
+- **Discovery.** The country map shows requests and may use sampled data. Top pages include only approved public paths with at least 10 successful HTML GET requests per quarter hour. Referrers cover only approved external domains with at least 10 qualifying arrivals on dottape.dev per complete UTC day. Both rankings can omit traffic.
+- **Embedded player.** Successful HTML GET requests (2xx) to `unstream.app/embed/v1/` are already part of total requests. They include direct opens and bots. They identify neither the embedding site nor a qualifying play.
+
 ### Reading the series
 
 The [metric catalog](https://stats.dottape.dev/api/analytics/v1/metrics) gives the source, unit, quality and calculation for each series. We add counts over disjoint intervals, keep the latest snapshot or rolling count, take the largest value for maxima and weight means by sample count. Never add daily unique counts to estimate unique people over a longer period.

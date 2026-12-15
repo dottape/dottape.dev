@@ -15,6 +15,8 @@ const percentiles = [50, 95, 99];
 
 export const definitions = {
   http_requests: web('requests', 'Cloudflare eyeball requests to the configured host, including bots.'),
+  http_top_pages: web('requests', 'Successful (2xx) HTML GET requests by allowlisted public document path, including bots. At least 10 per page per quarter hour. Query strings are excluded.'),
+  http_embed_requests: web('requests', 'Successful (2xx) HTML GET requests to the exact embed document path, including bots. These requests do not establish playback or iframe use.'),
   http_visits: web('visits', 'Cloudflare page views from another site or a direct link. A visit can contain multiple views.'),
   http_bytes: web('bytes', 'Response bytes sent at the edge.'),
   http_cached_bytes: web('bytes', 'Response bytes for cache hits only.'),
@@ -41,6 +43,7 @@ const httpFields = {
   country: 'count',
   bot: 'count',
   route: 'count',
+  page: 'count',
 };
 const workerFields = {
   totals: 'sum { requests errors }',
@@ -49,9 +52,9 @@ const workerFields = {
 };
 const groups = {
   status: 'edgeResponseStatus', cache: 'cacheStatus', country: 'clientCountryName',
-  bot: 'verifiedBotCategory', route: 'clientRequestPath', outcome: 'status eventType',
+  bot: 'verifiedBotCategory', route: 'clientRequestPath', page: 'clientRequestPath', outcome: 'status eventType',
 };
-const limit = key => key === 'route' ? 1024 : 256;
+const limit = key => ['route', 'page'].includes(key) ? 1024 : 256;
 const valid = n => Number.isFinite(n) && n >= 0;
 
 async function collect({ property, env, now, fetch, since }, workers) {
@@ -63,31 +66,44 @@ async function collect({ property, env, now, fetch, since }, workers) {
   if (start >= end) return { observations: [] };
   const scope = workers ? 'accounts' : 'zones';
   const dataset = workers ? 'workersInvocationsAdaptive' : 'httpRequestsAdaptiveGroups';
-  const fields = workers ? workerFields : httpFields;
+  const withEmbed = !workers && Boolean(property.embedPath);
+  const fields = workers ? workerFields : withEmbed ? { ...httpFields, embed: 'count' } : httpFields;
   const filter = workers ? 'scriptName: $target' : `clientRequestHTTPHost: $target, requestSource: "eyeball",
     AND: [{clientRequestPath_notlike: "/health%"}, {clientRequestPath_notlike: "/api/analytics%"},
           {clientRequestPath_notlike: "/api/observatory%"}, {clientRequestPath_notlike: "/api/registry%"},
           {clientRequestPath_notlike: "/.well-known/%"}]`;
   async function query(keys) {
+    const embed = keys.includes('embed');
+    const documentFilter = `, clientRequestHTTPMethodName: "GET",
+      edgeResponseStatus_geq: 200, edgeResponseStatus_lt: 300, edgeResponseContentTypeName: "html"`;
+    const extra = { page: documentFilter, embed: ', clientRequestPath: $embedPath' + documentFilter };
     const selections = keys.map(key => `${key}: ${dataset}(limit: ${limit(key)},
-      filter: {datetime_geq: $start, datetime_lt: $end, ${filter}}) {
+      ${key === 'page' ? 'orderBy: [count_DESC],' : ''}
+      filter: {datetime_geq: $start, datetime_lt: $end, ${filter}${extra[key] ?? ''}}) {
       dimensions { datetimeFifteenMinutes ${groups[key] ?? ''} } ${fields[key]}
     }`).join('\n');
     const response = await fetch('https://api.cloudflare.com/client/v4/graphql', {
       method: 'POST',
       headers: { Authorization: `Bearer ${env.OBS_CF_TOKEN}`, 'Content-Type': 'application/json' },
       body: JSON.stringify({
-        query: `query($id: string!, $target: string!, $start: Time!, $end: Time!) {
+        query: `query($id: string!, $target: string!, $start: Time!, $end: Time!${embed ? ', $embedPath: string!' : ''}) {
           viewer { ${scope}(filter: { ${workers ? 'accountTag' : 'zoneTag'}: $id }) { ${selections} } }
         }`,
-        variables: { id, target, start: new Date(start).toISOString(), end: new Date(end).toISOString() },
+        variables: { id, target, start: new Date(start).toISOString(), end: new Date(end).toISOString(),
+          ...(embed && { embedPath: property.embedPath }) },
       }),
     });
     const { data, errors } = await response.json();
     return errors?.length ? null : data?.viewer?.[scope]?.[0];
   }
-  // An optional field can invalidate the whole GraphQL document. Bound recovery to one core query.
+  // A denied filter invalidates the whole document. Try each document alias independently.
   let rows = await query(Object.keys(fields));
+  if (rows === null && withEmbed) rows = await query(Object.keys(httpFields));
+  if (rows === null && !workers) {
+    const regular = Object.keys(httpFields).filter(key => key !== 'page');
+    if (withEmbed) rows = await query([...regular, 'embed']);
+    if (rows === null) rows = await query(regular);
+  }
   if (rows === null) rows = await query(['totals']);
   if (!Array.isArray(rows?.totals)) throw new Error('Cloudflare analytics unavailable');
   const observations = [];
@@ -121,12 +137,18 @@ function distribution(rows, key, label, count, add, metric) {
     const value = label(row.dimensions);
     if (value) counts.set(value, (counts.get(value) ?? 0) + count(row));
   }
-  for (const [value, n] of counts) add(metric, n, { [key]: value });
+  const entries = key === 'page' ? [...counts].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])) : counts;
+  for (const [value, n] of entries) add(metric, n, { [key]: value });
 }
 
 function httpBucket(bucket, add) {
   const [{ count, sum }] = bucket.totals;
   add('http_requests', count);
+  if (bucket.embed?.length) add('http_embed_requests', bucket.embed[0].count);
+  if (bucket.page?.length && bucket.page.every(row => valid(row.count))) {
+    const page = ({ clientRequestPath: path }) => publicLabel('page', path) === path ? path : null;
+    distribution(bucket.page, 'page', page, row => row.count, add, 'http_top_pages');
+  }
   add('http_bytes', sum?.edgeResponseBytes);
   add('http_visits', sum?.visits);
   const labels = {

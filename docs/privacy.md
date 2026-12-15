@@ -22,7 +22,9 @@ This notice covers the website and [DotTape community](/community/). Operators o
 
 The [observatory](/open-analytics/) reads public node and provider reports and, where authorized, aggregate statistics from GitHub and Cloudflare. Providers process requests under their own privacy policies. DotTape adds no tracking cookies, visitor identifiers or browser fingerprints for these measurements and does not reconstruct sessions or link visits across sites.
 
-Each breakdown uses one dimension. The following safeguards apply to country, referring domain and route section. We exclude query strings and dynamic identifiers. If any category has fewer than 10 observations, we withhold the entire breakdown for that metric and interval. This limits inference by subtraction but cannot guarantee anonymity. The separate rules for music counts below still apply.
+We keep country, route section and GitHub referring domain separate. We exclude query strings and dynamic identifiers. If any category has fewer than 10 observations, we withhold that whole breakdown for the interval. Top pages use a separate rule. Each approved public path needs at least 10 successful HTML GET requests per quarter hour. We receive aggregate daily visitor counts from Cloudflare without the underlying IP addresses.
+
+For successful page navigations on dottape.dev we read the browser’s `Referer` header, which may be missing or inaccurate. We count only approved external domains, without storing the URL or linking the domain to a country, page or listener. Temporary counters normally expire within 48 hours. We publish only domains with at least 10 qualifying requests per completed UTC day, without a referral total. These safeguards limit inference but cannot guarantee anonymity. Music follows the separate rules below.
 
 ## Optional play counts and public downloads
 

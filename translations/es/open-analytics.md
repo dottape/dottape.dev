@@ -72,6 +72,14 @@ La [vista general](https://stats.dottape.dev/es/?section=overview) compara fuent
 
 Las actualizaciones automáticas de las estadísticas de Cloudflare y del tráfico de GitHub requieren permisos independientes. Los datos importados una sola vez pueden seguir visibles sin actualizaciones automáticas. Consulta el [estado de las fuentes](https://stats.dottape.dev/es/?section=transparency) para comprobar la cobertura.
 
+### Cómo leer el panel web
+
+Empieza por los gráficos, compara sitios o repositorios y abre una métrica para consultar los valores exactos y su cobertura.
+
+- **Audiencia.** Cloudflare estima las direcciones IP distintas del último día UTC completo disponible para un dominio y todos sus subdominios, incluidos los bots. Varias personas pueden compartir una IP. Nunca sumes cifras entre días o dominios. Las páginas vistas también abarcan días completos y todo el dominio. Las visitas cuentan entradas a un sitio concreto desde otro sitio o un enlace directo.
+- **Procedencia.** El mapa por país muestra solicitudes y puede usar datos muestreados. La clasificación de páginas solo incluye rutas públicas autorizadas con al menos 10 solicitudes GET HTML correctas por cuarto de hora. La de procedencias incluye dominios externos autorizados con al menos 10 entradas válidas a dottape.dev por día UTC completo. Ambas pueden omitir tráfico.
+- **Reproductor integrado.** Las solicitudes GET HTML correctas (2xx) a `unstream.app/embed/v1/` ya forman parte del total. Incluyen aperturas directas y bots. No identifican el sitio que integra el reproductor ni acreditan una escucha válida.
+
 ### Cómo leer las series
 
 El [catálogo de métricas](https://stats.dottape.dev/api/analytics/v1/metrics) indica la fuente, la unidad, la calidad y el cálculo de cada serie. Sumamos los recuentos de intervalos separados, conservamos el último valor instantáneo o de ventana móvil, elegimos el valor más alto para los máximos y ponderamos las medias por el número de muestras. Sumar los visitantes únicos diarios no permite calcular los de un periodo más largo.

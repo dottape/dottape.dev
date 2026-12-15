@@ -110,3 +110,26 @@ test('complete daily traffic windows are replaced on replay and uniques never su
   assert.equal(data.rows.find(r=>r.metric==='github_views').value,35);
   assert.equal(data.rows.find(r=>r.metric==='github_unique_visitors').value,10);
 });
+
+test('zone history keeps daily unique visitors separate from additive page views and host visits', async t=>{
+  const {env,get} = setup(t);
+  env.OBS_ZONE_DOTTAPE='example-zone';
+  const property=byProperty.get('zone-dottape');
+  const { collectZone } = await import('../apps/docs/observatory/zone.mjs');
+  const transport=async (_,init)=>{
+    assert.equal(JSON.parse(init.body).variables.zone,'example-zone');
+    const days=[12,13,14].map(n=>({dimensions:{date:'2026-12-'+n},uniq:{uniques:n},sum:{pageViews:2*n}}));
+    return Response.json({data:{viewer:{zones:[{days}]}}});
+  };
+  await execute(env,'cloudflare-zone',property,now,collectZone,transport);
+  const daily=await (await get('web?period=7d')).json();
+  assert.equal(daily.rows.length,6);
+  assert.ok(daily.rows.every(r=>r.property===property.id && r.end-r.start===day));
+  const monthly=await (await get('web?period=all')).json();
+  assert.equal(monthly.rows.find(r=>r.metric==='zone_unique_visitors').value,14);
+  assert.equal(monthly.rows.find(r=>r.metric==='zone_page_views').value,78);
+  const host=await (await get('web?period=7d&property=docs')).json();
+  assert.equal(host.rows.length,0);
+  await assert.rejects(collectZone({env,property,now,fetch:async()=>Response.json({errors:[{}]})}));
+  await assert.rejects(collectZone({env,property,now,fetch:async()=>Response.json({data:{viewer:{zones:[{days:[{dimensions:{date:'2026-12-15'}}]}]}}})}));
+});
