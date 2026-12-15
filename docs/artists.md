@@ -24,4 +24,6 @@ Imagine selling *Harbour Lights* on your own site. You could offer it free with 
 
 Before paying, listeners should see what they’ll receive, what the service keeps in fees and how much reaches you. You and your collaborators could agree in advance how to share the proceeds.
 
+If you publish the album yourself, you choose [one sales node and one fee](/rfc/0002/). On a €10 net sale at 5%, €9.50 reaches you before royalties and any split with collaborators. The sales node pays the other hosts out of its €0.50, wherever the listener downloads the album.
+
 Someone who plays the album just once could help pay for your next afternoon in the studio.

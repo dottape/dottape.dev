@@ -65,6 +65,6 @@ Two storage nodes can serve the same edition without either becoming its author 
 
 ## Keep personal information separate
 
-One friend receives a private dedication. A proposed design would associate the message with that copy and exclude it from the shared edition. The privacy goal is settled. Where to store the message, how to restrict access and what to do when forwarding a copy remain open.
+If the listener sells copy 17, the [private dedication](/rfc/0003/) stays with its original recipient. The buyer receives the edition without the message, listening history, keys or prior grants. Keeping the message gives the original recipient no continuing right to the music.
 
 A copy can establish which program someone received. Possession alone says nothing about permission to distribute the recordings, artwork or message.

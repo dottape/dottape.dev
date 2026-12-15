@@ -26,6 +26,22 @@ test('DT-07 · surviving bytes cannot be found through an origin-only record', (
   assert.equal(canRetrieve({ archive }), false);
 });
 
+test('DT-07 · loss of all DotTape services leaves the label able to serve an authorized reader', () => {
+  const { label, archive } = structuredClone(fixture.nodes);
+  assert.equal(archive.host, 'tapes.dottape.dev');
+  const unavailable = new Set(archive.dependencies);
+  const survives = () => canRetrieve(Object.fromEntries(
+    Object.entries({ label, archive }).filter(([, node]) =>
+      !node.host.endsWith('.dottape.dev') && !node.dependencies.some(dep => unavailable.has(dep)))
+  ));
+  assert.ok(survives());
+  for (const service of unavailable) {
+    label.dependencies.push(service);
+    assert.equal(survives(), false, service);
+    label.dependencies.pop();
+  }
+});
+
 test('DT-07 · a manifest alone, missing Side B or altered audio cannot establish availability', () => {
   const { label, archive } = structuredClone(fixture.nodes);
   label.assets.sideB = 'different recording';

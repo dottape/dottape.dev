@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="it">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; media-src blob:; base-uri 'none'; form-action 'none'">
+<title>Tidal Hours · Lettore locale .tape</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;min-height:100svh;display:grid;place-items:center;background:#f6edce;color:#101f36;font:1rem/1.5 system-ui,sans-serif}
+main{width:min(94%,960px);padding:2rem 0}
+header,footer,.row{display:flex;align-items:center;justify-content:space-between;gap:12px}
+header,footer{padding:.75rem 0;flex-wrap:wrap}
+header strong{font:bold 1.8rem Arial;letter-spacing:-.08em}
+header span,.row,footer,button,label{font:bold .9rem/1.4 ui-monospace,monospace}
+article{display:grid;grid-template-columns:1fr 1.2fr;align-items:center;color:#f6edce;background:#101f36;padding:clamp(16px,4vw,36px);gap:clamp(20px,4vw,48px)}
+img{width:100%;border:1px solid #f6edce55}
+h1{font:700 clamp(2.2rem,5vw,4rem)/1 Arial;letter-spacing:-.065em;margin:.9rem 0}
+h2{font-size:1.12rem;font-weight:500;min-height:1.6em;margin:.5rem 0 1.6rem}
+b{color:#ff7147}
+meter,progress{width:100%;height:10px;display:block;margin:.7rem 0 1.4rem;accent-color:#ff7147}
+button,label{display:block;color:inherit;background:none;border:1px solid;padding:.75rem .9rem;cursor:pointer;text-align:center}
+button{flex:1}
+button:disabled{opacity:.52;cursor:default}
+button:not(:disabled):hover,label:hover{text-decoration:underline}
+button:focus-visible,label:focus-within{outline:3px solid #93c8c0;outline-offset:3px}
+#play{background:#ff7147;color:#101f36;border-color:#ff7147}
+label{position:relative;margin-top:.7rem}
+input{position:absolute;inset:0;opacity:0;width:100%;cursor:pointer}
+#status{font-size:.92rem;margin:1.15rem 0 0;min-height:3em}
+footer{font-weight:400;font-size:.81rem}
+@media(max-width:700px){main{width:92%;padding:.4rem 0}article{grid-template-columns:auto 1fr;gap:16px}img{width:clamp(85px,27vw,140px)}section{display:contents}section>*{grid-column:1/-1}section>div:first-child{grid-column:2}h1{font-size:clamp(1.7rem,7vw,2.4rem)}h2{font-size:1rem;margin:0}progress,label,#status{margin:0}.row{flex-wrap:wrap}footer{gap:4px}button{padding:.8rem .35rem}}
+</style>
+<main>
+<header><strong>.tape</strong><span>DT 01 &nbsp; / &nbsp; C90</span></header>
+<article>
+<img src="data:image/png;base64,COVER_DATA" alt="Una luna arancione sul porto di Tidal Hours">
+<section aria-label="Lettore">
+<div>
+<div class="row"><b id="side">LATO A</b><span id="format">—</span></div>
+<h1>Tidal Hours</h1>
+<h2 id="title" aria-live="polite">Night Crossing</h2>
+</div>
+<div class="row"><span id="clock">00:00</span><span>45:00</span></div>
+<progress id="progress" max="2700" value="0" aria-label="Posizione sul lato"></progress>
+<div class="row"><button id="play" disabled>Riproduci</button><button id="flip" disabled>Gira su B</button></div>
+<label><span id="action">Apri una cassetta .tape</span><input id="file" type="file" accept=".tape"></label>
+<p id="status" role="status">Scegli Tidal Hours in FLAC oppure Opus. Il file rimane sul dispositivo.</p>
+<noscript>Attiva JavaScript per ascoltare la cassetta.</noscript>
+</section>
+</article>
+<footer><span>Anteprima locale · v0.2</span><span>La posizione si azzera quando ricarichi la pagina.</span></footer>
+</main>
+<script>
+'use strict';
+const editions = DEMO_DATA;
+const el = id => document.getElementById(id);
+const play = el('play'), flip = el('flip'), input = el('file');
+const capacity = 2700, duration = 900;
+let side = 0, position = 0, generation = 0, audio, file, edition;
+const tell = message => el('status').textContent = message;
+function draw() {
+  const pos = Math.floor(position);
+  el('progress').value = position;
+  el('clock').textContent = [Math.floor(pos / 60), pos % 60].map(n => String(n).padStart(2, '0')).join(':');
+  el('side').textContent = side ? 'LATO B' : 'LATO A';
+  flip.textContent = side ? 'Gira su A' : 'Gira su B';
+  play.textContent = audio && !audio.paused ? 'Pausa' : 'Riproduci';
+}
+function stop() {
+  if (audio) {
+    const old = audio;
+    audio = null;
+    old.pause();
+    URL.revokeObjectURL(old.src);
+    old.removeAttribute('src');
+    old.load();
+  }
+  play.disabled = flip.disabled = true;
+  draw();
+}
+function fail(message) {
+  stop();
+  el('format').textContent = '—';
+  el('title').textContent = 'Ascolto sospeso';
+  tell(message);
+}
+async function check(blob, expected) {
+  const bytes = await blob.arrayBuffer();
+  const hash = new Uint8Array(await crypto.subtle.digest('SHA-256', bytes));
+  if (Array.from(hash, b => b.toString(16).padStart(2, '0')).join('') !== expected) throw Error();
+  return bytes;
+}
+function remember() {
+  if (audio && audio.readyState) {
+    position = Math.min(capacity, audio.startAt + audio.currentTime);
+    draw();
+  }
+}
+async function load(id, resume = false) {
+  stop();
+  if (position === capacity) {
+    flip.disabled = false;
+    el('title').textContent = 'Fine lato';
+    tell('Gira la cassetta per continuare.');
+    return;
+  }
+  const i = Math.floor(position / duration);
+  const track = edition.tracks[side * 3 + i];
+  el('title').textContent = track.title;
+  tell('Verifica della traccia…');
+  const bytes = await check(file.slice(track.start, track.start + track.size), track.sha);
+  if (id !== generation) return;
+  const player = audio = new Audio();
+  const type = edition.codec === 'flac' ? 'audio/flac' : 'audio/ogg';
+  player.startAt = i * duration;
+  player.onerror = () => {
+    if (player === audio) fail('Il browser non riesce a decodificare la traccia. Prova l’altra versione.');
+  };
+  player.ontimeupdate = () => { if (player === audio) remember(); };
+  player.onplaying = player.onpause = () => { if (player === audio) draw(); };
+  player.onended = () => {
+    if (player !== audio) return;
+    position = player.startAt + duration;
+    load(id, true).catch(() => invalid(id));
+  };
+  player.onloadedmetadata = () => {
+    if (player !== audio) return;
+    const offset = position - player.startAt;
+    if (offset > 0) player.currentTime = offset;
+    play.disabled = flip.disabled = false;
+    tell('Traccia verificata. Puoi cambiare formato mantenendo la posizione.');
+    if (resume) start(player);
+  };
+  player.src = URL.createObjectURL(new Blob([bytes], {type}));
+}
+async function start(player) {
+  try { await player.play(); }
+  catch {
+    if (player === audio && player.paused) tell('Premi Riproduci per avviare l’audio o prova l’altra codifica.');
+  }
+}
+function invalid(id) {
+  if (generation === id) fail('File non riconosciuto o alterato. Scegli una delle due cassette Tidal Hours di questa anteprima.');
+}
+input.onchange = async () => {
+  const selected = input.files[0];
+  if (!selected) return;
+  input.value = '';
+  remember();
+  const id = ++generation;
+  stop();
+  el('action').textContent = 'Apri un’altra versione';
+  el('format').textContent = '—';
+  el('title').textContent = 'Controllo della cassetta';
+  if (!window.crypto?.subtle) return fail('Verifica SHA-256 non disponibile in questo browser.');
+  const demo = editions.find(item => item.bytes === selected.size);
+  if (!demo) return invalid(id);
+  try {
+    // All byte ranges, including ZIP headers and the directory, are pinned at generation time.
+    let cursor = 0;
+    for (const [index, track] of demo.tracks.entries()) {
+      tell('Verifica del file · ' + (index + 1) + ' di 6');
+      await check(selected.slice(cursor, track.start), track.prefix);
+      cursor = track.start + track.size;
+      await check(selected.slice(track.start, cursor), track.sha);
+      if (id !== generation) return;
+    }
+    await check(selected.slice(cursor), demo.tail);
+    if (id !== generation) return;
+    file = selected;
+    edition = demo;
+    el('format').textContent = demo.codec.toUpperCase();
+    await load(id);
+  } catch { invalid(id); }
+};
+play.onclick = () => audio.paused ? start(audio) : audio.pause();
+flip.onclick = () => {
+  remember();
+  side = 1 - side;
+  position = capacity - position;
+  const id = ++generation;
+  load(id).catch(() => invalid(id));
+};
+</script>
+</html>

@@ -26,4 +26,6 @@ Si vous devez partir au milieu de la face A, arrêtez la cassette. Le lecteur ga
 
 [Écoutez les deux faces de *On the way home* avec Unstream](/listen/)
 
+[Comment reprendre un téléchargement fédéré sur un autre nœud sans frais supplémentaires](/rfc/0002/)
+
 [Lire le manifeste](/manifesto/)

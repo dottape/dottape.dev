@@ -36,6 +36,8 @@ Chi ascolta dovrebbe poter distinguere chi ha scritto un’opera, chi l’ha ese
 
 Un’etichetta indipendente e un archivio di comunità dovrebbero poter collaborare gestendo ciascuno i propri servizi. DotTape mantiene il registro condiviso. Se il nodo dell’etichetta va offline, chi ha diritto all’edizione completa dovrebbe poter recuperare entrambi i lati. Una copia autosufficiente con un’autorizzazione offline valida può essere riprodotta senza interrogare il registro.
 
+Spiega [chi gestisce ogni servizio](/governance/). Con [Solo DotTape](/rfc/0002/) la consegna si ferma durante un guasto. Dichiara la disponibilità federata solo dopo che due nodi autorizzati indipendenti hanno consegnato ciascuno l’intera edizione con l’altro offline. Chiedi il consenso del mittente prima di aggiungere un nuovo gestore a una consegna privata.
+
 ## Separare il formato dal lettore
 
 Una cassetta può presentarsi come elenco testuale, interfaccia tattile o cassetta illustrata. Rendi titoli, sequenza e crediti comprensibili anche senza la grafica. Lascia alle applicazioni navigazione, regole del catalogo e prezzi.

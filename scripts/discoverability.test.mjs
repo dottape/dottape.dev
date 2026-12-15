@@ -91,6 +91,10 @@ test('broken routes and unknown fragments count, external links are never probed
   const listed = new Set(['/', draft]);
   const pages = new Map([['/', inspect(page('/'), '/')], [draft, inspect(page(draft), draft)]]);
   assert.equal(brokenLinks(pages, listed), 0);
+  pages.get('/').hrefs.push('/open-finance.csv');
+  assert.equal(brokenLinks(pages, listed), 1);
+  listed.add('/open-finance.csv');
+  assert.equal(brokenLinks(pages, listed), 0);
   pages.get('/').hrefs.push('/missing', draft + '#absent', 'https://other.invalid/example/');
   assert.equal(brokenLinks(pages, listed), 2);
 });

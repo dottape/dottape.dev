@@ -30,13 +30,40 @@ Los objetivos obligatorios son Android, dispositivos Apple, ordenadores y un rep
 
 Pedir a artistas y responsables de selección que comparen la misma secuencia en reproductores independientes. Revisar la reproducción accesible, precisión temporal, exportación privada, otros códecs y recursos por referencia. Decidir si aporta valor un esquema legible por máquina.
 
-Revisar la RFC 0002 con operadores independientes. Desconectar cada nodo por turnos e iniciar un lector nuevo solo con el identificador de edición y acceso válido. Comprobar la localización, el manifiesto completo y cada recurso necesario. Incluir un nodo de lectura del registro. Demostrar la reparación y repetir la prueba tras cambiar de alojamiento. El caso de M0 lo simula localmente. Operar servicios requiere otra decisión.
+Probar la opción [Solo DotTape](/rfc/0002/) prevista para las entregas privadas en el lanzamiento. Conservar el original en el dispositivo, advertir del riesgo de interrupciones y exigir el consentimiento expreso antes de subir los datos. Obtener una nueva autorización antes de copiarlos a otro operador. Para probar la federación, desconectar cada nodo por turnos, incluido uno de lectura del registro. Con solo el identificador de la edición y un permiso válido, comprobar que se pueda localizar y recuperar la edición completa y acceder a las claves sin depender del nodo ausente. Repetir la prueba tras la reparación. Las simulaciones locales no demuestran la disponibilidad en producción.
 
-Revisar la RFC 0003 con una edición de varios autores, una copia certificada y un permiso de invitado. Comparar decisiones antes y después de la transferencia, en dos réplicas y con pruebas desactualizadas. Resolver la tensión entre revocación inmediata y escucha sin conexión antes de prometerlas.
+Comprobar la [tarifa del nodo](/glossary/#term-node-fee) cuando dos nodos comunican la misma venta. Descargar desde otra [réplica](/glossary/#term-replica) sin cambiar el reparto acordado. Tras un reembolso parcial, verificar solo la diferencia con el porcentaje original y conservar las pruebas en privado para posibles disputas.
 
-Usar el paquete de Harbour Lights de la RFC 0004 para comparar huellas y firmas calculadas por separado. Evaluar localmente la emisión duplicada, la sustitución de metadatos y los fallos de red. Una prueba de red conforme al ADR 0003 requiere aprobación aparte.
+Usar la [RFC 0003](/rfc/0003/) para probar una edición con varios autores, un permiso de invitado y una transferencia. Comprobar que la dedicatoria siga en manos del destinatario original y que el comprador no reciba el historial de escucha ni los permisos anteriores. Rechazar las pruebas caducadas y hacer que los permisos sin conexión vinculados al titular caduquen en las 24 horas siguientes a su emisión o antes si termina la autorización en la que se basan.
+
+Usar el paquete de Harbour Lights de la [RFC 0004](/rfc/0004/) para comparar huellas y firmas calculadas por separado. Evaluar localmente la emisión duplicada, la sustitución de metadatos y los fallos de red. Una prueba de red conforme al [ADR 0003](/adr/0003/) requiere aprobación aparte.
 
 **Criterio de cierre** — Documentar los perfiles admitidos, la respuesta a fallos y las pruebas independientes que los distinguen. Aislar las funciones experimentales.
+
+## DotTape Network · Prueba propuesta
+
+Quien escucha música puede ayudar a conservar una edición rara desde su ordenador. La prueba no tiene fecha de lanzamiento. Se mantienen la reproducción local, el formato de archivo y las obligaciones de los [nodos federados](/rfc/0002/).
+
+```mermaid
+%% Fig. 20 · De la prueba de escritorio a la revisión pública
+%% Empezar con archivos públicos en el ordenador. Tras comprobar las entregas, las pruebas móviles y la simulación de puntos pasan a una revisión independiente.
+flowchart TD
+  rights["Derechos de distribución"] --> focus["Prueba de escritorio"]
+  focus --> proof["Verificar entregas"]
+  proof --> mobile["Pruebas móviles"]
+  proof --> credits["Simular DTK"]
+  mobile --> review["Revisión pública"]
+  credits --> review
+```
+
+| Etapa | Resultados para el debate |
+| --- | --- |
+| 1 · Escritorio | En Windows, macOS y Linux ofrecer [tres plazas](/rfc/0014/) y empezar con [archivos públicos autorizados](/rfc/0017/). Probar la pausa, la salida, la retirada y el rechazo de un cuarto archivo. Comparar espacio ocupado y datos enviados con los límites elegidos. |
+| 2 · Recuperación | Desconectar un [par](/rfc/0013/) a mitad de una transferencia. Recuperar solo los bloques que faltan, comparar la huella final y medir los bytes aportados por el nodo. Repetir sin pares. Rechazar bloques alterados y [recibos](/rfc/0016/) ya usados. |
+| 3 · Dispositivos | Probar Android en carga con Wi-Fi sin límite de datos, iOS durante el uso y navegadores con la página abierta. Medir batería y tráfico. Suspender cada aplicación y comprobar que la red puede prescindir de ese par. Evaluar los NAS más adelante. |
+| 4 · Puntos | Simular los [DotTracks](/rfc/0015/) en varios dispositivos. Comparar cintas raras y comunes, verificar solicitudes duplicadas y publicar resultados agregados en [Open Finance](/open-finance/). Sin saldo canjeable. |
+
+**Antes de abrir una red de pruebas pública**, revisar derechos, privacidad, prevención de abusos, costes y financiación según la [RFC 0018](/rfc/0018/). Publicar las observaciones y las objeciones pendientes. Cualquier ensayo con tokens en Base Sepolia requerirá una decisión aparte. Se puede contribuir sin cartera.
 
 ## DotTape Studio · Crear un archivo .tape
 
@@ -56,3 +83,9 @@ El prototipo propuesto sigue las decisiones de duración y empaquetado de M1 y M
 Proponer una batería de pruebas de conformidad y probar con herramientas independientes. Revisar la política de compatibilidad, la gobernanza, las licencias y la autoridad para publicar. Los SDK y una CLI siguen siendo posibilidades para probar la especificación.
 
 **Criterio de cierre** — Registrar una decisión explícita de lanzamiento con pruebas reproducibles, limitaciones conocidas y política de migración. La publicación requiere autorización aparte.
+
+## Revisión de la v0.2
+
+Comparar primero [pruebas de identidad](/rfc/0007/) y [duraciones exactas](/rfc/0008/) en dos lectores. Probar después una C90 ilustrada en dispositivos reales, un permiso omitido y una recuperación privada con un nodo desconectado. Publicar los resultados y [límites de compatibilidad](/rfc/0012/) antes de elegir un perfil de lanzamiento.
+
+[Revisión de la v0.2](/open-questions/). [Debatir las seis propuestas en GitHub](https://github.com/dottape/dottape.dev/issues/1).

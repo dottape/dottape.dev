@@ -20,13 +20,20 @@ The website uses the hosted [Unstream Embed v1](https://unstream.app/developers/
 
 ## Read the draft
 
+- Start with the [portable v0.2 experiment](spec/v0.2/index.md), its [manifest schema](spec/v0.2/manifest.schema.json) and the [Tidal Hours lab](examples/tidal-hours/README.md) to compare a full C90 in FLAC and Ogg Opus. The current Playground still targets v0.1.
+- [Choose a review question](https://dottape.dev/community/) and prepare a reply locally, with or without GitHub.
+- [Review RFCs 0007–0012](https://github.com/dottape/dottape.dev/issues/1) or inspect the [per-RFC discussion and voting prototype](docs/community.md).
+- Follow the [DotTape Network roadmap](docs/roadmap.md) from [peer delivery](docs/rfc/0013-peer-network.md) and [three storage slots](docs/rfc/0014-three-tape-storage.md) through [DotTracks](docs/rfc/0015-dottracks.md), [verification](docs/rfc/0016-peer-verification.md), [privacy](docs/rfc/0017-peer-privacy.md) and [governance](docs/rfc/0018-network-governance.md). The [pilot cases](conformance/federation/peer-pilot.json) use simulated transfers. No points are issued.
+
 - Start with the [manifesto](docs/manifesto.md) and [design principles](docs/principles.md).
+- Review [Open Finance](docs/open-finance.md) for projected sponsorship and the [historical expense ledger](apps/docs/public/open-finance.csv). Each language renders the same CSV into HTML and Markdown. Keep private receipts outside the repository. Leave undocumented amounts pending. See the [optional reporting service](docs/finance-sync.md) for automated Base fees and Cloudflare charges. The historical ledger and live figures can overlap. Never add them together.
 - Read how [artists](https://dottape.dev/artists/) might fund a recording, how [curators](https://dottape.dev/curators/) can make a mixtape for one person and what [listeners](https://dottape.dev/listeners/) can discover by hearing a whole album.
 - Follow one recording through the [domain model](docs/domain-model.md) and [glossary](docs/glossary.md).
 - Compare [the timing example](examples/minimal.json) with [two timing cases](conformance/v0.1/README.md).
 - Check the [decision register](docs/decisions.md), [governance proposal](docs/governance.md), [open questions](docs/open-questions.md) and [roadmap](docs/roadmap.md).
 - Review the [documentation decision](docs/adr/0001-documentation.md), [packaging decision](docs/adr/0002-packaging.md) and [timing RFC](docs/rfc/0001-timing.md).
 - Review [RFC 0005](docs/rfc/0005-portable-audio.md) for lossless and portable audio across Android, Apple devices, desktop and the WebAssembly player.
+- Discuss [RFC 0006](docs/rfc/0006-track-rights.md) on track credits, publication permissions and the transfer of a certified copy. See the [review cases](conformance/rights/review.json) and [local discussion setup](docs/community.md).
 - Explore the [federation RFC](docs/rfc/0002-federation.md) and [node loss fixture](conformance/federation/single-node-loss.json). DotTape keeps the registry. Federated editions must remain retrievable after one node fails. The workspace models this requirement locally and runs no registry or federation service.
 - Review the [authorship, ownership and playback RFC](docs/rfc/0003-ownership.md) and [copy 17 fixture](conformance/ownership/copy-17.json). NFT-backed ownership applies to certified copies. The example separates artist attestations, current holder evidence and permission to play.
 - Inspect the [experimental package and proposed NFT profile](docs/rfc/0004-package-and-certificate.md), [network comparison](docs/adr/0003-certificate-network.md) and [Harbour Lights example](examples/harbour-lights/). The experimental ZIP contains two synthetic WAV tones and author test signatures. Its metadata and simulated contract state are separate. No token exists.

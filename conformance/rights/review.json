@@ -1,0 +1,62 @@
+{
+  "simulation": "RFC 0006. Fictional reviewed inventory, permission evidence and ledger checks. Nine tracks use simplified recording-only stand-ins. Not a v0.1 manifest.",
+  "edition": "ten-songs-1",
+  "requiredSubjects": [
+    ["master:rec-1"], ["master:rec-2"], ["master:rec-3"], ["master:rec-4"], ["master:rec-5"], ["master:rec-6"],
+    ["master:rec-7", "work:song-1", "work:song-2", "composer:c1:song-1", "lyricist:c2:song-2", "vocalist:c3:rec-7", "beat:c4:rec-7"],
+    ["master:rec-8"], ["master:rec-9"], ["master:rec-10"]
+  ],
+  "tracks": [
+    { "recording": "rec-1", "permissionRefs": ["lic-other"] },
+    { "recording": "rec-2", "permissionRefs": ["lic-other"] },
+    { "recording": "rec-3", "permissionRefs": ["lic-other"] },
+    { "recording": "rec-4", "permissionRefs": ["lic-other"] },
+    { "recording": "rec-5", "permissionRefs": ["lic-other"] },
+    { "recording": "rec-6", "permissionRefs": ["lic-other"] },
+    {
+      "recording": "rec-7",
+      "works": ["song-1", "song-2"],
+      "contributions": [
+        { "id": "c1", "role": "composer", "target": "song-1", "credit": "Mira" },
+        { "id": "c2", "role": "lyricist", "target": "song-2", "credit": "Sol" },
+        { "id": "c3", "role": "vocalist", "target": "rec-7", "credit": "Noa" },
+        { "id": "c4", "role": "beat", "target": "rec-7", "credit": "Beat by Ivo", "rangeMs": [8000, 42000] }
+      ],
+      "permissionRefs": ["lic-song-1", "lic-song-2", "lic-master", "lic-voice", "lic-beat"]
+    },
+    { "recording": "rec-8", "permissionRefs": ["lic-other"] },
+    { "recording": "rec-9", "permissionRefs": ["lic-other"] },
+    { "recording": "rec-10", "permissionRefs": ["lic-other"] }
+  ],
+  "scope": {
+    "territories": ["IT"],
+    "from": "2026-12-01T00:00:00Z",
+    "until": "2027-01-01T00:00:00Z"
+  },
+  "permissions": {
+    "lic-other": {
+      "subjects": ["master:rec-1", "master:rec-2", "master:rec-3", "master:rec-4", "master:rec-5", "master:rec-6", "master:rec-8", "master:rec-9", "master:rec-10"],
+      "uses": ["stream", "download"]
+    },
+    "lic-song-1": { "subjects": ["work:song-1", "composer:c1:song-1"], "uses": ["stream", "download"] },
+    "lic-song-2": { "subjects": ["work:song-2", "lyricist:c2:song-2"], "uses": ["stream", "download"] },
+    "lic-master": { "subjects": ["master:rec-7"], "uses": ["stream", "download"] },
+    "lic-voice": { "subjects": ["vocalist:c3:rec-7"], "uses": ["stream", "download"] },
+    "lic-beat": { "subjects": ["beat:c4:rec-7"], "uses": ["stream"] }
+  },
+  "authors": ["c1", "c2"],
+  "verifiedAuthors": ["c1"],
+  "recording": "rec-7",
+  "durationMs": 180000,
+  "editionVerified": true,
+  "mappings": [
+    { "edition": "ten-songs-1", "recording": "rec-7", "codec": "FLAC", "durationMs": 180000, "verified": true, "sha256": "6f34f58f91678ab78dedf0a97181a34bf04d42094835c847ffe9bbe106bef448" },
+    { "edition": "ten-songs-1", "recording": "rec-7", "codec": "Opus", "durationMs": 180000, "verified": true, "sha256": "48d00148ae987f7d8f3c99a891c3ba094a261b1f30bbdd168932d6a2d5e04ae9" }
+  ],
+  "copy": {
+    "serial": 17,
+    "holderPeriod": 2,
+    "transferredAt": "2026-12-14T14:00:00Z",
+    "priorPermit": { "holderPeriod": 1, "issued": "2026-12-14T12:00:00Z", "until": "2026-12-17T12:00:00Z" }
+  }
+}

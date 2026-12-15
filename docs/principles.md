@@ -36,6 +36,8 @@ A listener should be able to distinguish the writer of a work, the performers on
 
 An independent label and a community archive should be able to cooperate while running their own services. DotTape maintains the shared registry. If the label’s node goes offline, a listener entitled to the complete edition should still be able to retrieve both sides. A self-contained copy with valid offline permission can play without a registry request.
 
+Be clear about [who runs each service](/governance/). With [DotTape only](/rfc/0002/), delivery pauses during an outage. Claim federated availability only after two independent, authorized nodes have each delivered the complete edition with the other offline. Ask the sender before adding a new operator to a private delivery.
+
 ## Separate the format from the player
 
 A tape can be presented as a text list, a tactile interface or an illustrated cassette. Keep titles, sequence and credits understandable without relying on the artwork alone. Leave navigation, catalog rules and pricing to applications.

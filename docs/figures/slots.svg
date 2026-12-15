@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="406" viewBox="0 0 720 406" role="img" aria-labelledby="title description" fill="none" stroke="#181a1b" stroke-width="1.7" stroke-linejoin="round">
+  <title id="title">Two choices and one invitation</title>
+  <desc id="description">A three-bay cassette rack holds two tapes chosen by its owner. A third cassette hovers over the empty bay until the owner accepts the network suggestion.</desc>
+  <defs>
+    <style>
+      text { font: 20px 'Helvetica Neue', Arial, sans-serif; text-anchor:middle; stroke:none; fill:#181a1b }
+      .no { font: bold 20px 'SFMono-Regular', Menlo, monospace }
+      .guide { stroke-width:.9; stroke-dasharray:11 4 2 4 }
+      .case { fill:#fbfbf8; stroke-width:2.1 }
+    </style>
+    <pattern id="rib" width="4" height="4" patternUnits="userSpaceOnUse"><path d="M0 1h4" stroke-width=".8"/></pattern>
+    <pattern id="hatch" width="5" height="5" patternUnits="userSpaceOnUse"><path d="M-1 1 1-1M0 5 5 0M4 6 6 4" stroke-width=".8"/></pattern>
+    <g id="reel">
+      <circle r="14" class="case"/><circle r="10"/>
+      <path d="M0-10v4M0 6v4M-9-5l4 2M5 3l4 2M-9 5l4-2M5-3l4-2" stroke-width="3"/>
+    </g>
+    <g id="tape">
+      <path d="M0 6l12-6h180l-11 6M182 7l12-6v113l-10 7" fill="url(#hatch)"/>
+      <rect y="6" width="183" height="117" rx="6" class="case"/>
+      <rect x="4" y="10" width="175" height="109" rx="4" fill="url(#rib)" stroke-width=".8"/>
+      <rect x="10" y="16" width="163" height="77" rx="6" fill="#fbfbf8"/>
+      <path d="M10 44h163m-163 4h163"/>
+      <rect x="30" y="52" width="123" height="36" rx="18" fill="#181a1b"/>
+      <use href="#reel" x="48" y="70"/><use href="#reel" x="135" y="70"/>
+      <rect x="73" y="64" width="37" height="12" stroke="#fbfbf8"/>
+      <path d="M32 123l7-21h105l7 21" fill="#fbfbf8"/>
+      <circle cx="54" cy="114" r="4"/><circle cx="129" cy="114" r="4"/>
+      <path d="M69 114h6m33 0h6M90 95h3"/>
+    </g>
+    <g id="bay">
+      <path d="M0 0h213l21-21H21Z" fill="url(#hatch)"/>
+      <rect width="213" height="52" class="case"/>
+      <path d="M9 10h52v30H9Zm143 0h52v30h-52Z" fill="url(#rib)"/>
+      <circle cx="106" cy="26" r="19"/>
+    </g>
+  </defs>
+  <path class="guide" d="M139 87v247M356 87v247M573 17v317"/>
+  <path d="M29 166h654v118H29Z" class="case"/>
+  <path d="M29 166l20-13h654l-20 13M683 166l20-13v130l-20 48" fill="url(#hatch)"/>
+  <path d="M245 166v118M462 166v118"/>
+  <use href="#tape" x="46" y="137"/><use href="#tape" x="263" y="137"/>
+  <text class="no" x="138" y="174">C60</text><text class="no" x="355" y="174">C90</text>
+  <path d="M63 162h37m76 0h36m68 0h37m76 0h36" stroke-width="6"/>
+  <use href="#tape" x="480" y="18"/>
+  <rect x="497" y="39" width="149" height="20" fill="#181a1b"/>
+  <text x="571" y="55" style="fill:#fbfbf8;font-size:16px;letter-spacing:1.6px">RARE</text>
+  <rect x="482" y="177" width="183" height="92" rx="7" stroke-dasharray="6 5"/>
+  <path d="M573 151v73" stroke-width="2.5"/><path d="M565 216l8 13 8-13Z" fill="#181a1b"/>
+  <g transform="translate(30 278)">
+    <use href="#bay"/><use href="#bay" x="217"/><use href="#bay" x="434"/>
+    <text class="no" x="106" y="33">1</text><text class="no" x="323" y="33">2</text><text class="no" x="540" y="33">3</text>
+  </g>
+  <path d="M30 342v10h431v-10m4 0v10h213v-10M245 352v8M571 352v8"/>
+  <text x="245" y="386">Your choice</text><text x="571" y="386">By invitation</text>
+  <path d="M46 111v-9h398v9M245 102V89"/>
+  <text x="245" y="75" class="no">2 / 3</text>
+</svg>

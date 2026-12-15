@@ -1,8 +1,18 @@
 ---
 import Pagination from '@astrojs/starlight/components/Pagination.astro';
+import { rfcs } from '../../community/topics.mjs';
 import SiteFooter from './SiteFooter.astro';
+import Discussion from './Discussion.astro';
+import MintEstimate from './MintEstimate.astro';
+import { language, localPath } from '../i18n/languages';
+
+const path = Astro.url.pathname;
+const canonicalPath = localPath(path, 'en');
+const rfc = rfcs.find(id => canonicalPath === '/rfc/' + id + '/');
 ---
 <div class="docs-footer">
+  {rfc && <Discussion rfc={rfc} />}
+  {path === localPath('/open-finance/', language(path)) && <MintEstimate />}
   <Pagination />
   <SiteFooter />
 </div>

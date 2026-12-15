@@ -8,6 +8,8 @@ const messages = {
   "v0.1 specification": ["specifica v0.1", "spécification v0.1", "especificación v0.1"],
   "Base example": ["Esempio base", "Exemple de base", "Ejemplo básico"],
   "Illustrated example": ["Esempio illustrato", "Exemple illustré", "Ejemplo ilustrado"],
+  "Guest mode": ["Modalità ospite", "Mode invité", "Modo invitado"],
+  "On a shared device, keep playback positions only until reload. Switching modes closes the tape.": ["Su un dispositivo condiviso, conserva le posizioni solo fino alla ricarica della pagina. Cambiando modalità si chiude la cassetta.", "Sur un appareil partagé, gardez les positions de lecture jusqu’au rechargement de la page. Changer de mode ferme la cassette.", "En un dispositivo compartido, conserva las posiciones de reproducción solo hasta recargar la página. Al cambiar de modo se cierra la cinta."],
   "Open .tape": ["Apri .tape", "Ouvrir .tape", "Abrir .tape"],
   "Drop a .tape file to inspect it": ["Rilascia un file .tape per esaminarlo", "Déposez un fichier .tape pour l’examiner", "Suelta un archivo .tape para examinarlo"],
   "Drop a file anywhere · Local only · 256 MiB max": ["Rilascia un file ovunque · Solo in locale · Max 256 MiB", "Déposez un fichier où vous voulez · En local · 256 Mio max.", "Suelta un archivo donde quieras · Solo en local · Máx. 256 MiB"],
@@ -109,6 +111,7 @@ const messages = {
   "Each side starts with a one-second tone. After a flip, rewind to zero to hear it.": ["Ogni lato inizia con un tono di un secondo. Dopo il cambio di lato, riavvolgi fino a zero per ascoltarlo.", "Chaque face commence par un son d’une seconde. Après avoir retourné la cassette, rembobinez à zéro pour l’entendre.", "Cada cara empieza con un tono de un segundo. Al cambiar de cara, rebobina hasta cero para oírlo."],
   "Only preview material you have permission to play.": ["Ascolta solo materiale per cui hai l’autorizzazione.", "Écoutez uniquement les contenus que vous avez le droit de lire.", "Escucha solo material para el que tengas permiso."],
   "Position is saved locally. Turning the tape keeps the head in place.": ["La posizione viene salvata in locale. Girando la cassetta, la testina resta nello stesso punto.", "La position est mémorisée en local. Retourner la cassette maintient la tête au même endroit.", "La posición se guarda en local. Al girar el casete, el cabezal permanece en el mismo punto."],
+  "Turning the tape keeps the head in place.": ["Girando la cassetta, la testina resta nello stesso punto.", "Retourner la cassette maintient la tête au même endroit.", "Al girar el casete, el cabezal permanece en el mismo punto."],
   "Play backwards on the current side.": ["Riproduci il lato attuale a ritroso.", "Lire la face actuelle à l’envers.", "Reproducir la cara actual al revés."],
   "Turn once at the end of forward playback.": ["Gira una volta alla fine della riproduzione in avanti.", "Retourner une fois à la fin de la lecture normale.", "Girar una vez al final de la reproducción normal."],
 } as const;

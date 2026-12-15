@@ -1,10 +1,14 @@
 import { t } from '../i18n/current';
 import type { Inspection } from './inspect.worker';
 import { TapeTransport, type PlaybackState } from './transport';
-import { readPosition, savePosition } from './position';
+import type { PositionStore } from './position';
 import { showCassetteSide } from './design';
 
-export function attachPreview({ manifest, audio, editionDigest }: Inspection, time: (ms: number) => string) {
+export function attachPreview(
+  { manifest, audio, editionDigest }: Inspection,
+  time: (ms: number) => string,
+  { readPosition, savePosition }: PositionStore,
+) {
   const button = (id: string) => document.getElementById(id) as HTMLButtonElement;
   const play = button('play');
   const rewind = button('rewind');

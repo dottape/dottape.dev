@@ -1,8 +1,10 @@
 # ADR 0003 · Network for certified copies
 
-**Proposed · 14 December 2026 · no network adopted or contract deployed**
+**Proposed production network · 14 December 2026 · no contract deployed**
 
 ## Recommendation
+
+**Prototype decision.** Use Base Sepolia (84532) for the first wallet sign-in and certificate tests. Base Mainnet (8453) is the production candidate. Compare costs with NEAR before adoption. The [RFC 0006 discussion](/rfc/0006/) can use an [ERC-4361](https://eips.ethereum.org/EIPS/eip-4361) message signed by a personal EVM wallet. Login and manual linking require separate one-time messages. Neither requires a transaction, mints a copy nor proves copyright or listening permission. Contract wallets and real issuance remain outside this prototype. The core file stays independent of the network.
 
 The project owner will initially fund minting. Compare **NEAR** and **Base** first, using the same edition, copy count and recipient model. NEAR offers a direct way to measure storage per copy. Base is the reference for the existing [ERC-721](https://eips.ethereum.org/EIPS/eip-721) proposal. Neither has been selected for production.
 

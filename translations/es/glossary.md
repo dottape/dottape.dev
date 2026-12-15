@@ -11,6 +11,8 @@ Estos términos describen los conceptos del borrador. No imponen nombres de camp
 - **Obra** — Composición u otra creación que puede interpretarse más de una vez.
 - **Grabación** — Captura concreta de sonido. Dos interpretaciones de la misma obra pueden producir grabaciones distintas.
 - **Lanzamiento** — Presentación de grabaciones como conjunto por parte de un artista o editor, por ejemplo, un sencillo o un álbum. Una mixtape puede nutrirse de varios lanzamientos.
+- **Artista** — Persona o grupo que crea o interpreta la música. Un artista también puede publicar la edición.
+- **Responsable de la publicación** — Artista, sello o responsable de una recopilación que ofrece la edición, documenta los permisos y acepta las condiciones del nodo de venta. Tener una copia no basta para poder publicar.
 - **Crédito** — Atribución vinculada a una contribución, como escribir una obra, tocar en una grabación o diseñar una portada.
 - **Procedencia** — Historia del origen del material y de la relación de una edición con las anteriores.
 
@@ -39,8 +41,10 @@ Estos términos describen los conceptos del borrador. No imponen nombres de camp
 
 - **Federación** — Cooperación entre servicios de gestión independiente mediante un protocolo compartido. Una cinta también puede pasar directamente de una persona a otra.
 - **Nodo** — Servicio que participa en la federación. Un colectivo de artistas, un sello independiente o un archivo comunitario podrían gestionar uno cada uno.
+- **Nodo de venta** — El único nodo que elige quien publica para gestionar las ventas de una edición. El comprador puede descargarla desde cualquier nodo autorizado.
+- **Tarifa del nodo** — La única tarifa que acepta quien publica para esa edición. Puede ser cero, un importe fijo por publicación aceptada o un porcentaje de cada venta neta. El nodo de venta paga a las réplicas las partes acordadas con cargo a esa comisión.
 - **Registro de la federación** — Registro compartido que mantiene DotTape para coordinar los nodos. Es independiente del registro de decisiones del proyecto y de posibles listas futuras de extensiones del formato.
-- **Réplica** — Reproducción autorizada de los datos de una edición publicada en otro nodo. Conserva la identidad de la edición y excluye el material privado asociado a la copia de un oyente.
+- **Réplica** — Reproducción verificada de los datos de la edición en otro nodo autorizado. Conserva la identidad de la edición y excluye las dedicatorias privadas. Facilitar la descarga no da derecho a una comisión adicional.
 - **Dominio de fallo** — Recursos que pueden quedar indisponibles al mismo tiempo. Dos nodos que dependen del mismo origen para obtener el audio comparten un dominio de fallo para ese audio.
 
 ## Descripción y comprobación de una cinta

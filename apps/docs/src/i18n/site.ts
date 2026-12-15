@@ -2,6 +2,13 @@ import type { Language } from './languages';
 
 const labels = {
   'Main': ['Principale', 'Navigation principale', 'Principal'],
+  'Community': ['Community', 'Communauté', 'Comunidad'],
+  'Help shape DotTape': ['Partecipa a DotTape', 'Participez à DotTape', 'Participa en DotTape'],
+  'One beat is cleared for streaming only. What should the buyer see before paying for the tape?': [
+    'Un beat è autorizzato solo in streaming. Cosa dovrebbe vedere chi acquista la cassetta prima di pagare?',
+    'Un beat est réservé à la diffusion en ligne. Que doit voir la personne qui achète la cassette avant de payer ?',
+    'Una base solo permite la escucha en línea. ¿Qué debería ver quien compra la cinta antes de pagar?',
+  ],
   'Manifesto': ['Manifesto', 'Manifeste', 'Manifiesto'],
   'Specification': ['Specifica', 'Spécification', 'Especificación'],
   'Roadmap': ['Piano di lavoro', 'Feuille de route', 'Hoja de ruta'],

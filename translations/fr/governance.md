@@ -12,7 +12,30 @@ Le protocole doit permettre à des nœuds indépendants de coopérer. DotTape es
 
 Le registre assure la coordination. Une inscription ne vaut ni autorisation de distribuer un enregistrement ni certification de la provenance artistique d’une édition. Les décisions du projet sont consignées séparément. Ce site documentaire ne fait fonctionner aucun service de registre.
 
-DotTape doit veiller à ce que la perte d’un nœud n’empêche pas la découverte des éditions. La RFC 0002 propose de distribuer des fiches de registre vérifiables et d’exiger des opérateurs indépendants une démonstration de récupération intégrale. Il reste à établir qui peut modifier une fiche, qui remplace les répliques perdues, comment arbitrer des revendications concurrentes et comment contester une suspension.
+## Qui décide et qui est rémunéré ?
+
+Pour chaque édition, la personne qui publie choisit un seul nœud de vente et accepte une version précise de ses conditions. L’artiste fixe le prix de la musique. Le nœud de vente comptabilise une seule commission et en reverse les parts convenues aux répliques. L’acheteur choisit la source du téléchargement sans modifier la répartition. Consulter [l’exemple de vente](/rfc/0002/) et le [registre des décisions](/decisions/).
+
+Le nœud de DotTape est gratuit. La gestion du registre ne donne aucun droit sur les ventes des autres nœuds. Unstream prévoit d’exploiter un nœud en plus de son lecteur. Comme tout opérateur, il devra démontrer que l’accès fonctionne de façon autonome. Le déploiement seul ne suffit pas pour déclarer une édition fédérée.
+
+## Contrôles proposés pour une édition
+
+Avant de déclarer une édition fédérée, vérifier les droits pour chaque contenu et chaque hébergeur proposé. Pour un [envoi privé](/rfc/0003/), obtenir l’accord de l’expéditeur avant d’ajouter un opérateur. Garder les données personnelles hors de l’annuaire public.
+
+```mermaid
+%% Fig. 14 · Avant de déclarer une édition fédérée
+%% Vérifier les autorisations. L’édition ne peut être fédérée que si chaque nœud fonctionne seul.
+flowchart TD
+  focus["Hébergeurs autorisés ?"] -->|Non| stop["Aucune réplication"]
+  focus -->|Oui| test["Tester chaque nœud seul"]
+  test --> check["Deux accès autonomes ?"]
+  check -->|Non| pending["En attente"]
+  check -->|Oui| ready["Fédérée"]
+```
+
+En cas de panne d’un nœud vérifié, signaler une disponibilité réduite et tester son remplaçant avant de rétablir le statut précédent. Une sauvegarde chez le même opérateur ne prouve pas l’indépendance.
+
+En cas de contestation d’une commission, le nœud de vente devrait vérifier en privé la référence de la vente, les conditions acceptées, la répartition et les remboursements. Pour un [litige sur les droits](/rfc/0006/), suspendre les usages concernés durant l’examen des preuves. Motiver la décision, informer les parties et proposer un réexamen par une personne extérieure au litige. La procédure de recours et l’autorité finale restent à définir.
 
 ## Procédure d’examen proposée
 
@@ -32,3 +55,15 @@ Une correction orthographique peut passer directement en relecture éditoriale. 
 Le code et le texte de la spécification exigent deux décisions distinctes. Apache-2.0 pour le code et CC BY 4.0 pour le texte sont de simples pistes. Cette page n’accorde aucune licence. Les conditions de contribution restent ouvertes.
 
 La musique, les illustrations, les interprétations et les notes de pochette ont leurs propres autorisations. Une licence du projet ne peut octroyer de droits sur les contenus de tiers. Employer des exemples fictifs sans données personnelles réelles pendant la rédaction.
+
+## Examen de la v0.2
+
+La consultation proposée offre trois choix. Soutenir le projet, demander des modifications ou exprimer son opposition. Chaque compte peut modifier ou retirer son vote pour chaque RFC. Seuls les totaux sont publics. Le vote est consultatif. Une modification exige une décision documentée et un test reproductible. Si la synchronisation avec GitHub est active, le formulaire indique la destination avant l’envoi.
+
+Avant d’adopter une règle, consigner le cas, la recommandation, les objections et le résultat d’un test indépendant. Pour la [succession du registre](/rfc/0011/), désigner les dépositaires à l’avance et simuler une transmission contestée. Pour le [retrait privé](/rfc/0010/), signaler les répliques en attente sans publier les coordonnées des destinataires. Un commentaire ou un vote seul ne modifie pas une édition signée.
+
+[Examen de la v0.2](/open-questions/). [Discuter des six propositions sur GitHub](https://github.com/dottape/dottape.dev/issues/1).
+
+## DotTape Network
+
+Le [réseau de pairs](/rfc/0013/) proposé permettrait de suspendre le partage ou de se retirer à tout moment. Les opérateurs resteraient responsables de la livraison autorisée. [Une personne indépendante](/rfc/0018/) examinerait les contestations de DotTracks. Ce recours ne peut modifier les droits des artistes, un contrat de vente ou la propriété d’une copie certifiée.

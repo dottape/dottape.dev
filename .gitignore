@@ -16,3 +16,5 @@ output/playwright/
 .playwright-cli/
 apps/docs/public/drawings/
 /output/discoverability/
+/output/c90/
+/scripts/v02/__pycache__/

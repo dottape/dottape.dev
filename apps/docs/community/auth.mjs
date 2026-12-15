@@ -1,0 +1,144 @@
+import { walletPlugin, wallet } from './wallet.mjs';
+import { betterAuth } from 'better-auth';
+import { emailOTP } from 'better-auth/plugins/email-otp';
+
+export const githubLogin = env => Boolean(env.GITHUB_CLIENT_ID && env.GITHUB_CLIENT_SECRET);
+export function options(env) {
+  const baseURL = env.COMMUNITY_ORIGIN || 'https://dottape.dev';
+  return {
+    appName: 'DotTape', baseURL, basePath: '/api/community/auth',
+    secret: env.BETTER_AUTH_SECRET, database: env.DB,
+    trustedOrigins: [baseURL],
+    advanced: {
+      cookiePrefix: 'dottape', useSecureCookies: true,
+      ipAddress: { ipAddressHeaders: ['cf-connecting-ip'] },
+    },
+    logger: { disabled: true },
+    session: {
+      expiresIn: 604800, disableSessionRefresh: true,
+      additionalFields: { github: { type: 'boolean', defaultValue: false, input: false } },
+    },
+    databaseHooks: {
+      session: { create: { before: async (session, ctx) => ({
+        data: { ...session, github: ctx?.path === '/callback/:id' && ctx.params?.id === 'github' },
+      }) } },
+    },
+    account: {
+      encryptOAuthTokens: true,
+      accountLinking: { enabled: true, disableImplicitLinking: true, allowDifferentEmails: true },
+    },
+    socialProviders: githubLogin(env) ? {
+      github: {
+        clientId: env.GITHUB_CLIENT_ID, clientSecret: env.GITHUB_CLIENT_SECRET,
+        disableDefaultScope: true, mapProfileToUser: profile => ({ name: profile.login }),
+      },
+    } : {},
+    rateLimit: {
+      enabled: true, storage: 'database',
+      customRules: {
+        '/email-otp/send-verification-otp': { window: 60, max: 10 },
+        '/sign-in/email-otp': { window: 60, max: 15 },
+      },
+    },
+    plugins: [walletPlugin(baseURL), emailOTP({
+      otpLength: 6, expiresIn: 600, allowedAttempts: 5, storeOTP: 'hashed',
+      async sendVerificationOTP({ email, otp, type }, ctx) {
+        try {
+          await env.MAILER.send({
+            from: env.MAIL_FROM, to: email, subject: 'DotTape sign-in code',
+            text: 'Your DotTape sign-in code is ' + otp + '. It expires in 10 minutes. Do not share it.',
+          });
+        } catch {
+          // Better Auth catches callback errors. Signal failure and invalidate the undelivered OTP.
+          ctx.setHeader('X-DotTape-Mail-Failed', '1');
+          await ctx.context.internalAdapter.deleteVerificationByIdentifier(type + '-otp-' + email);
+        }
+      },
+    })],
+  };
+}
+
+export async function freshSession(instance, request) {
+  const value = await instance.api.getSession({ headers: request.headers });
+  if (!value || Date.now() - new Date(value.session.createdAt).getTime() >= 600_000) return null;
+  return value;
+}
+
+export async function currentUser(request, env) {
+  if (!env.BETTER_AUTH_SECRET || !request.headers.has('cookie')) return null;
+  const session = await betterAuth(options(env)).api.getSession({ headers: request.headers });
+  if (!session) return null;
+  const { id, name, email } = session.user;
+  const walletLinked = Boolean(await env.DB.prepare('SELECT id FROM walletAddress WHERE userId = ?').bind(id).first());
+  if (!session.user.emailVerified && !walletLinked) return null;
+  const githubLinked = Boolean(await env.DB.prepare("SELECT id FROM account WHERE userId = ? AND providerId = 'github'").bind(id).first());
+  return { id, alias: name, walletLinked, githubLinked, github: session.session.github === true,
+    moderator: session.user.emailVerified && email.toLowerCase() === env.MODERATOR_EMAIL?.trim().toLowerCase() };
+}
+
+export async function githubToken(env, userId) {
+  const account = await env.DB.prepare("SELECT id FROM account WHERE userId = ? AND providerId = 'github'").bind(userId).first();
+  if (!account) throw new Error('GitHub account unavailable');
+  const { accessToken } = await betterAuth(options(env)).api.getAccessToken({ body: { accountId: account.id, userId } });
+  if (!accessToken) throw new Error('GitHub authorization unavailable');
+  return accessToken;
+}
+
+function error(status, code) {
+  return Response.json({ error: code }, { status });
+}
+
+// Only expose fixed operations. Never forward a client-selected OAuth callback, scope or user ID.
+export async function auth(action, request, env, data, rfc) {
+  const config = options(env);
+  const instance = betterAuth(config);
+  if (action === 'auth/callback/github') return instance.handler(request);
+  function call(path, body) {
+    const headers = new Headers(request.headers);
+    headers.delete('Content-Length');
+    headers.set('Content-Type', 'application/json');
+    return instance.handler(new Request(config.baseURL + config.basePath + path, {
+      method: 'POST', headers, body: JSON.stringify(body),
+    }));
+  }
+  if (action.startsWith('wallet-')) return wallet(action, request, env, data, instance, call);
+  let path, body;
+  const social = action === 'github' || action === 'link-github';
+  if (social) {
+    if (action === 'link-github' && !await freshSession(instance, request)) return error(401, 'unauthorized');
+    if (!githubLogin(env)) return error(503, 'unavailable');
+    const prefix = ['it', 'fr', 'es'].includes(data.lang) ? '/' + data.lang : '';
+    path = action === 'github' ? '/sign-in/social' : '/link-social';
+    body = { provider: 'github', callbackURL: config.baseURL + prefix + '/rfc/' + rfc + '/#discussion', disableRedirect: true };
+  } else if (action === 'logout') {
+    path = '/sign-out';
+    body = {};
+  } else {
+    const email = typeof data.email === 'string' ? data.email.trim().toLowerCase() : '';
+    if (email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return error(400, 'invalid_email');
+    if (action === 'code') {
+      const now = Math.floor(Date.now() / 1000);
+      const hash = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(env.BETTER_AUTH_SECRET + '\n' + email));
+      await env.DB.prepare('DELETE FROM community_cooldowns WHERE sent <= ?').bind(now - 60).run();
+      const reserved = await env.DB.prepare('INSERT OR IGNORE INTO community_cooldowns(hash,sent) VALUES (?,?) RETURNING sent')
+        .bind(btoa(String.fromCharCode(...new Uint8Array(hash))), now).first();
+      if (!reserved) return error(429, 'rate_limited');
+      path = '/email-otp/send-verification-otp';
+      body = { email, type: 'sign-in' };
+    } else {
+      const name = typeof data.alias === 'string' ? data.alias.trim().normalize('NFC') : '';
+      if (!/^[\p{L}\p{N}][\p{L}\p{N} ._-]{1,31}$/u.test(name)) return error(400, 'invalid_alias');
+      if (typeof data.code !== 'string' || !/^\d{6}$/.test(data.code)) return error(400, 'invalid_code');
+      path = '/sign-in/email-otp';
+      body = { email, name, otp: data.code };
+    }
+  }
+  const response = await call(path, body);
+  if (response.status === 429) return error(429, 'rate_limited');
+  if (response.status >= 500 || response.headers.has('X-DotTape-Mail-Failed')) return error(503, 'unavailable');
+  if (!response.ok) return error(400, action === 'verify' ? 'invalid_code' : 'invalid_request');
+  const url = social ? (await response.json()).url : undefined;
+  const result = Response.json({ ok: true, url });
+  for (const cookie of response.headers.getSetCookie()) result.headers.append('Set-Cookie', cookie);
+  return result;
+}

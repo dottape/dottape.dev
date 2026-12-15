@@ -1,0 +1,486 @@
+---
+import { language, localPath } from '../i18n/languages';
+import { discussionText } from './discussion-text';
+
+interface Props { rfc: string }
+const { rfc } = Astro.props;
+const lang = language(Astro.url.pathname);
+const t = discussionText(lang);
+const sharedReview = Number(rfc) >= 7 && Number(rfc) <= 12;
+const issues = 'https://github.com/dottape/dottape.dev/issues';
+const status = rfc === '0001' ? t.experimental
+  : rfc === '0004' ? t.experimental + ' · ' + t.certificate
+  : Number(rfc) >= 13 ? t.network
+  : Number(rfc) >= 7 ? t.review : t.proposal;
+const choices = ['support', 'revise', 'oppose'] as const;
+const messages = {
+  voted: t.voted, withdrawn: t.withdrawn,
+  walletMissing: t.walletMissing, walletNetwork: t.walletNetwork, invalid_wallet: t.walletFailed,
+  walletLinked: t.walletLinked, already_linked: t.alreadyLinked, unauthorized: t.unauthorized,
+  onGithub: t.onGithub, replyTo: t.replyTo, reply: t.reply,
+  report: t.report, approve: t.approve, reject: t.reject, pending: t.pending, reported: t.reported,
+  reviewed: t.reviewed, published: t.published, invalid_code: t.invalid_code, invalid_alias: t.rules,
+  invalid_email: t.invalid_email, rate_limited: t.rate_limited, unavailable: t.unavailable, failed: t.failed,
+};
+---
+<section id="discussion" aria-labelledby="discussion-title" data-labels={JSON.stringify(messages)} data-lang={lang} data-rfc={rfc}>
+  <h2 id="discussion-title">{t.title} {rfc}</h2>
+  <p>{status} · <a href={localPath('/decisions/', lang)}>{t.decisions}</a> · <a href={localPath('/community/', lang)}>{t.community}</a></p>
+  <section id="local-reply" aria-labelledby="draft-title">
+    <h3 id="draft-title">{t.draft}</h3>
+    <p>{t.draftHint}</p>
+    <small>{t.draftPrivacy}</small>
+    {[t.tried, t.expected, t.observed].map((prompt, index) => (
+      <label>
+        <span aria-hidden="true">0{index + 1}</span> {prompt}
+        <textarea rows="2" autocomplete="off" spellcheck="false" maxlength="1200" data-prompt={prompt}></textarea>
+      </label>
+    ))}
+    <noscript>{t.noScript}</noscript>
+    <div class="actions">
+      <button id="copy-reply" type="button" hidden disabled data-done={t.copied} data-manual={t.manual}>{t.copyDraft}</button>
+      <a id="public-issue" href={sharedReview ? issues + '/1' : issues + '/new?title=RFC%20' + rfc}
+        target="_blank" rel="noopener noreferrer">{sharedReview ? t.issue : t.newIssue} ↗</a>
+    </div>
+    <p id="copy-result" role="status"></p>
+    <textarea id="manual-copy" readonly hidden rows="7" aria-label={t.copyDraft}></textarea>
+  </section>
+  <p id="discussion-result" role="status" tabindex="-1"></p>
+  <div id="thread" hidden>
+    <section id="poll" aria-labelledby="poll-title" hidden>
+      <h3 id="poll-title">{t.poll}</h3>
+      <small>{t.pollHint}</small>
+      <dl id="vote-totals" class="actions">
+        {choices.map(choice => <div><dt>{t[choice]}</dt><dd id={'total-' + choice}></dd></div>)}
+      </dl>
+      <div id="vote-options" class="actions" role="group" aria-labelledby="poll-title" hidden>
+        {choices.map(choice => <button type="button" value={choice} aria-pressed="false">{t[choice]} · <span></span></button>)}
+        <button type="button" id="withdraw" class="secondary" value="" hidden>{t.withdraw}</button>
+      </div>
+    </section>
+    <small data-mirror hidden>{t.imports}</small>
+    <p id="empty-thread">{t.empty}</p>
+    <ol id="comments"></ol>
+    <div id="sign-in">
+      <p>{t.login}</p>
+      <div id="github-login" hidden>
+        <button type="button" class="secondary" id="github">{t.github}</button>
+        <small data-mirror hidden>{t.direct}</small>
+      </div>
+      <form id="wallet-form" method="post" hidden>
+        <small>{t.walletNotice}</small>
+        <label class="consent"><input type="checkbox" required />{t.walletConsent}</label>
+        <button id="wallet-login" class="secondary">{t.wallet}</button>
+      </form>
+      <form id="request-code" method="post">
+        <label>{t.email}<input name="email" type="email" required autocomplete="email" maxlength="254" /></label>
+        <button>{t.send}</button>
+      </form>
+      <form id="verify" method="post" hidden>
+        <label>{t.code}<input name="code" required autocomplete="one-time-code" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" /></label>
+        <label>{t.alias}<input name="alias" required autocomplete="nickname" aria-describedby="alias-hint" /></label>
+        <small id="alias-hint">{t.rules}</small>
+        <div class="actions">
+          <button>{t.verify}</button>
+          <button type="button" class="secondary" id="change-email">{t.change}</button>
+        </div>
+      </form>
+    </div>
+    <div id="signed-in" hidden>
+      <div class="actions">
+        <strong id="alias" dir="auto"></strong>
+        <button class="secondary" id="logout">{t.logout}</button>
+      </div>
+      <details id="link-methods" hidden>
+        <summary>{t.linkMethods}</summary>
+        <p>{t.reauthenticate}</p>
+        <div id="github-link" hidden>
+          <button type="button" class="secondary" id="link-github">{t.linkGithub}</button>
+          <small data-mirror hidden>{t.linkNotice}</small>
+        </div>
+        <form id="wallet-link-form" method="post" hidden>
+          <label class="consent"><input type="checkbox" required />{t.walletConsent}</label>
+          <button id="link-wallet" class="secondary">{t.linkWallet}</button>
+        </form>
+      </details>
+      <form id="write-comment" method="post">
+        <label>{t.body}<textarea name="body" rows="4" dir="auto" maxlength="2000" required></textarea></label>
+        <small>{t.notice}</small>
+        <label class="consent">
+          <input type="checkbox" required />
+          <span id="local-consent">{t.localConsent}</span>
+          <span id="email-consent" hidden>{t.consent}</span>
+          <span id="github-consent" hidden>{t.githubConsent}</span>
+        </label>
+        <button>{t.post}</button>
+      </form>
+      <section id="moderation" hidden>
+        <h3>{t.queue}</h3>
+        <ol id="queue"></ol>
+      </section>
+    </div>
+  </div>
+</section>
+<script>
+  type Comment = {
+    id: string; alias: string; body: string; createdAt: number; status?: string;
+    githubUrl: string | null; githubAuthor?: string | null; parentId: string | null;
+  };
+  type Choice = 'support' | 'revise' | 'oppose';
+  type Thread = {
+    rfc: string;
+    mirror: boolean;
+    vote: Choice | null;
+    votes: Record<Choice, number>;
+    enabled: boolean;
+    githubLogin: boolean;
+    walletLogin: boolean;
+    user: { alias: string; moderator: boolean; github: boolean; githubLinked: boolean; walletLinked: boolean } | null;
+    comments: Comment[];
+    queue?: Comment[];
+  };
+
+  function init(root: HTMLElement) {
+    const labels: Record<string, string> = JSON.parse(root.dataset.labels!);
+    const get = (id: string) => root.querySelector<HTMLElement>('#' + id)!;
+    const form = (id: string) => root.querySelector<HTMLFormElement>('#' + id)!;
+    const code = form('request-code');
+    const verify = form('verify');
+    const write = form('write-comment');
+    const result = get('discussion-result');
+    const draft = get('local-reply');
+    const fields = [...draft.querySelectorAll<HTMLTextAreaElement>('textarea[data-prompt]')];
+    const copy = draft.querySelector<HTMLButtonElement>('#copy-reply')!;
+    const manual = draft.querySelector<HTMLTextAreaElement>('#manual-copy')!;
+    const copied = get('copy-result');
+    copy.hidden = false;
+    draft.addEventListener('input', () => {
+      copied.textContent = '';
+      manual.hidden = true;
+      manual.value = '';
+      copy.disabled = !fields.some(field => field.value.trim());
+    });
+    copy.addEventListener('click', async () => {
+      const lines = fields.filter(field => field.value.trim())
+        .map(field => field.dataset.prompt + '\n' + field.value.trim());
+      const text = ['DotTape · RFC ' + root.dataset.rfc, ...lines].join('\n\n');
+      try {
+        await navigator.clipboard.writeText(text);
+        copied.textContent = copy.dataset.done!;
+        manual.hidden = true;
+      } catch {
+        copied.textContent = copy.dataset.manual!;
+        manual.value = text;
+        manual.hidden = false;
+        manual.focus();
+        manual.select();
+      }
+    });
+    const endpoint = (action: string) => '/api/community/' + action + '?rfc=' + root.dataset.rfc;
+    let mirror = false;
+    const dates = new Intl.DateTimeFormat(document.documentElement.lang, { dateStyle: 'medium', timeStyle: 'short' });
+    let busy = false;
+
+    function announce(text: string) {
+      result.textContent = text;
+      result.focus();
+    }
+
+    function displayName(comment: Comment) {
+      return comment.githubAuthor ? '@' + comment.githubAuthor : comment.alias;
+    }
+
+    function entry(comment: Comment, actions: ('report' | 'approve' | 'reject')[], parents: Map<string, Comment>) {
+      const row = document.createElement('li');
+      row.id = 'post-' + encodeURIComponent(comment.id);
+      if (comment.parentId) {
+        const context = document.createElement('div');
+        const parent = parents.get(comment.parentId);
+        if (parent) {
+          const link = document.createElement('a');
+          link.href = '#post-' + encodeURIComponent(parent.id);
+          link.textContent = displayName(parent);
+          context.append(labels.replyTo, ' ', link);
+        } else context.textContent = labels.reply;
+        row.append(context);
+      }
+      const author = document.createElement('bdi');
+      author.textContent = displayName(comment);
+      const time = document.createElement('time');
+      const date = new Date(comment.createdAt * 1000);
+      time.dateTime = date.toISOString();
+      time.textContent = dates.format(date);
+      const body = document.createElement('p');
+      body.dir = 'auto';
+      body.textContent = comment.body;
+      row.append(author, ' · ', time);
+      if (comment.githubUrl && /^https:\/\/github\.com\/dottape\/dottape\.dev\/discussions\/\d+(?:#discussioncomment-\d+)?$/.test(comment.githubUrl)) {
+        const link = document.createElement('a');
+        link.href = comment.githubUrl;
+        link.textContent = labels.onGithub;
+        row.append(' · ', link);
+      }
+      row.append(body);
+      if (actions.includes('approve')) {
+        row.append(comment.status === 'reported' ? labels.reported : labels.pending, ' ');
+      }
+      for (const action of actions) {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'secondary';
+        button.textContent = labels[action];
+        button.setAttribute('aria-label', labels[action] + ' · ' + displayName(comment) + ' · ' + time.textContent);
+        button.addEventListener('click', () => {
+          if (action === 'report') void post('report', { id: comment.id });
+          else void post('review', { id: comment.id, decision: action });
+        });
+        row.append(button);
+      }
+      return row;
+    }
+
+    async function refresh() {
+      const response = await fetch(endpoint('thread'), { cache: 'no-store' });
+      if (!response.ok) throw new Error();
+      const state: Thread = await response.json();
+      if (state.rfc !== root.dataset.rfc) throw new Error();
+      const user = state.enabled ? state.user : null;
+      if (mirror !== state.mirror) write.querySelector<HTMLInputElement>('input[type=checkbox]')!.checked = false;
+      mirror = state.mirror;
+      root.querySelectorAll<HTMLElement>('[data-mirror]').forEach(node => node.hidden = !mirror);
+      get('poll').hidden = !state.votes;
+      get('vote-options').hidden = !user;
+      get('vote-totals').hidden = !!user;
+      get('withdraw').hidden = !user || !state.vote;
+      if (state.votes) {
+        for (const button of root.querySelectorAll<HTMLButtonElement>('#vote-options [aria-pressed]')) {
+          const choice = button.value as Choice;
+          const count = String(state.votes[choice]);
+          get('total-' + choice).textContent = count;
+          button.querySelector('span')!.textContent = count;
+          button.setAttribute('aria-pressed', String(state.vote === choice));
+        }
+      }
+      get('thread').hidden = !state.enabled && !state.comments.length && !Object.values(state.votes).some(Boolean);
+      draft.hidden = state.enabled;
+      get('sign-in').hidden = !state.enabled || !!user;
+      get('github-login').hidden = !state.githubLogin;
+      get('wallet-form').hidden = !state.walletLogin;
+      get('github-link').hidden = !state.githubLogin || !user || user.githubLinked;
+      get('wallet-link-form').hidden = !state.walletLogin || !user || user.walletLinked;
+      get('link-methods').hidden = get('github-link').hidden && get('wallet-link-form').hidden;
+      get('signed-in').hidden = !user;
+      get('alias').textContent = user?.alias ?? '';
+      get('local-consent').hidden = mirror;
+      get('email-consent').hidden = !mirror || !!user?.github;
+      get('github-consent').hidden = !mirror || !user?.github;
+      get('empty-thread').hidden = state.comments.length > 0;
+      const parents = new Map(state.comments.map(item => [item.id, item]));
+      get('comments').replaceChildren(...state.comments.map(item => entry(item, user ? ['report'] : [], parents)));
+      const queue = user?.moderator ? state.queue ?? [] : [];
+      get('moderation').hidden = !queue.length;
+      get('queue').replaceChildren(...queue.map(item => entry(item, ['approve', 'reject'], parents)));
+    }
+
+    function showCodeStep(active: boolean) {
+      code.hidden = active;
+      verify.hidden = !active;
+    }
+
+    async function request(action: string, data: object) {
+      const response = await fetch(endpoint(action), {
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data),
+      });
+      const reply = await response.json();
+      if (!response.ok || !reply.ok) {
+        announce(Object.hasOwn(labels, reply.error) ? labels[reply.error] : labels.failed);
+        return null;
+      }
+      return reply;
+    }
+
+    async function wallet(intent: 'login' | 'link') {
+      type Provider = { request(options: { method: string; params?: string[] }): Promise<unknown> };
+      const provider = (window as Window & { ethereum?: Provider }).ethereum;
+      if (typeof provider?.request !== 'function') return announce(labels.walletMissing);
+      const accounts = await provider.request({ method: 'eth_requestAccounts' });
+      const address = Array.isArray(accounts) ? accounts[0] : null;
+      if (typeof address !== 'string' || !/^0x[\da-f]{40}$/i.test(address)) return announce(labels.invalid_wallet);
+      const chain = await provider.request({ method: 'eth_chainId' });
+      if (typeof chain !== 'string' || chain.toLowerCase() !== '0x14a34') return announce(labels.walletNetwork);
+
+      const challenge = await request('wallet-challenge', { address, chainId: 84532, intent });
+      if (!challenge) return;
+      const { message } = challenge;
+      const lines = typeof message === 'string' ? message.split('\n') : [];
+      const statement = intent === 'login' ? 'Sign in to DotTape. No transaction or payment.'
+        : 'Link this wallet to your DotTape account. No transaction or payment.';
+      if (lines[0] !== location.host + ' wants you to sign in with your Ethereum account:' ||
+          lines[1]?.toLowerCase() !== address.toLowerCase() || lines[3] !== statement ||
+          !lines.includes('Chain ID: 84532') || new URL(lines[5].slice(5)).origin !== location.origin) {
+        return announce(labels.invalid_wallet);
+      }
+      const hex = Array.from(new TextEncoder().encode(message), byte => byte.toString(16).padStart(2, '0')).join('');
+      const signature = await provider.request({ method: 'personal_sign', params: ['0x' + hex, address] });
+      if (typeof signature !== 'string') return announce(labels.invalid_wallet);
+      if (!await request('wallet-verify', { message, signature, intent })) return;
+      form('wallet-form').reset();
+      form('wallet-link-form').reset();
+      if (intent === 'login') {
+        verify.reset();
+        code.reset();
+        showCodeStep(false);
+      }
+      await refresh();
+      if (intent === 'link') announce(labels.walletLinked);
+    }
+
+    async function post(action: 'vote' | 'github' | 'link-github' | 'wallet-login' | 'link-wallet' | 'code' | 'verify' | 'logout' | 'comment' | 'report' | 'review', data: object = {}) {
+      if (busy) return;
+      busy = true;
+      result.textContent = '';
+      root.setAttribute('aria-busy', 'true');
+      const controls = root.querySelectorAll<HTMLButtonElement | HTMLInputElement | HTMLTextAreaElement>('button,input,textarea');
+      controls.forEach(control => control.disabled = true);
+      try {
+        if (action === 'wallet-login' || action === 'link-wallet') {
+          await wallet(action === 'wallet-login' ? 'login' : 'link');
+          return;
+        }
+        const reply = await request(action, data);
+        if (!reply) return;
+        if (action === 'github' || action === 'link-github') {
+          const url = new URL(reply.url);
+          if (url.origin !== 'https://github.com' || url.pathname !== '/login/oauth/authorize' ||
+              url.username || url.password || url.hash) throw new Error();
+          location.assign(url.href);
+          return;
+        }
+        if (action === 'code') {
+          verify.reset();
+          showCodeStep(true);
+          return;
+        }
+        if (action === 'verify' || action === 'logout') {
+          form('wallet-form').reset();
+          form('wallet-link-form').reset();
+          get('link-methods').removeAttribute('open');
+          verify.reset();
+          code.reset();
+          write.reset();
+          showCodeStep(false);
+          get('queue').replaceChildren();
+          get('vote-options').hidden = true;
+          get('vote-totals').hidden = false;
+          get('alias').textContent = '';
+          get('signed-in').hidden = true;
+          get('sign-in').hidden = action === 'verify';
+        }
+        if (action === 'comment') write.reset();
+        await refresh();
+        if (action === 'comment') announce(reply.status === 'published' ? labels.published : labels.pending);
+        if (action === 'vote') announce(get('withdraw').hidden ? labels.withdrawn : labels.voted);
+        if (action === 'report') announce(labels.reported);
+        if (action === 'review') announce(labels.reviewed);
+      } catch {
+        announce(action === 'wallet-login' || action === 'link-wallet' ? labels.invalid_wallet : labels.failed);
+      } finally {
+        controls.forEach(control => control.disabled = false);
+        root.removeAttribute('aria-busy');
+        busy = false;
+        if (action === 'code' && !verify.hidden) verify.querySelector('input')!.focus();
+        if ((action === 'verify' || action === 'wallet-login') && !get('signed-in').hidden) write.querySelector('textarea')!.focus();
+        if (action === 'logout' && !get('sign-in').hidden) code.querySelector('input')!.focus();
+      }
+    }
+
+    root.querySelectorAll<HTMLButtonElement>('#vote-options button').forEach(button => {
+      button.addEventListener('click', () => void post('vote', { vote: button.value || null }));
+    });
+    get('github').addEventListener('click', () => void post('github', { lang: root.dataset.lang }));
+    get('link-github').addEventListener('click', () => void post('link-github', { lang: root.dataset.lang }));
+    form('wallet-form').addEventListener('submit', event => {
+      event.preventDefault();
+      void post('wallet-login');
+    });
+    form('wallet-link-form').addEventListener('submit', event => {
+      event.preventDefault();
+      void post('link-wallet');
+    });
+    code.addEventListener('submit', event => {
+      event.preventDefault();
+      void post('code', Object.fromEntries(new FormData(code)));
+    });
+    verify.addEventListener('submit', event => {
+      event.preventDefault();
+      void post('verify', { ...Object.fromEntries(new FormData(code)), ...Object.fromEntries(new FormData(verify)) });
+    });
+    get('change-email').addEventListener('click', () => {
+      result.textContent = '';
+      showCodeStep(false);
+      code.querySelector('input')!.focus();
+    });
+    get('logout').addEventListener('click', () => void post('logout', {}));
+    write.addEventListener('submit', event => {
+      event.preventDefault();
+      void post('comment', { ...Object.fromEntries(new FormData(write)), mirror });
+    });
+    void refresh().catch(() => {
+      get('thread').hidden = true;
+      draft.hidden = false;
+    });
+  }
+
+  const root = document.getElementById('discussion');
+  if (root) init(root);
+</script>
+<style>
+  #discussion {
+    border-block-start: 1px solid var(--sl-color-white);
+    padding-block-start: 1.5rem;
+    color: var(--sl-color-white);
+    overflow-wrap: anywhere;
+    scroll-margin-top: calc(var(--sl-nav-height) + 1rem);
+  }
+  #discussion [hidden], #discussion-result:empty, ol:empty { display: none; }
+  #local-reply { display: grid; gap: .9rem; margin-block-start: 1.25rem; padding: clamp(.85rem, 3vw, 1.5rem); border: 1px solid var(--sl-color-gray-3); }
+  #local-reply > * { margin: 0; min-width: 0; }
+  #local-reply label span { font: .85rem var(--sl-font-mono); color: var(--sl-color-gray-3); margin-inline-end: .4rem; }
+  #local-reply textarea { box-sizing: border-box; font-size: 1rem; }
+  #local-reply #copy-result:empty { display: none; }
+  h2 { font-size: 1.6rem; letter-spacing: -.025em; }
+  #discussion-result { padding: .8rem; background: var(--sl-color-gray-6); }
+  #discussion-result, #thread, form, #moderation { margin-block-start: 1rem; }
+  #poll { margin-block-end: 1.25rem; }
+  #vote-options, #vote-totals { margin-block: .75rem; }
+  #vote-totals div { display: flex; gap: .5rem; }
+  #vote-totals dd { margin: 0; font-weight: 700; }
+  #discussion button[aria-pressed="false"] { background: transparent; color: var(--sl-color-white); }
+  #discussion button[aria-pressed="true"]::before { content: '✓ '; }
+  form { display: grid; gap: .85rem; }
+  summary { cursor: pointer; text-decoration: underline; text-underline-offset: .22em; }
+  label { font-weight: 600; }
+  .consent { display: flex; gap: .6rem; align-items: baseline; font-weight: 400; }
+  input:not([type=checkbox]), textarea {
+    display: block; width: 100%; margin-top: .3rem; padding: .6rem; background: var(--sl-color-black);
+    border: 1px solid var(--sl-color-gray-3); color: var(--sl-color-white); font: inherit; font-weight: 400;
+  }
+  textarea { resize: vertical; }
+  .actions { display: flex; align-items: center; flex-wrap: wrap; gap: .75rem; }
+  #discussion :global(button) {
+    justify-self: start; color: var(--sl-color-black); background: var(--sl-color-white); cursor: pointer;
+    font: 500 .875rem/1.5 var(--sl-font-mono); padding: .6rem 1rem; border: 1px solid var(--sl-color-white);
+  }
+  #discussion :global(button.secondary) {
+    color: var(--sl-color-white); background: transparent; padding: .5rem; border: 0;
+    text-decoration: underline; text-underline-offset: .22em;
+  }
+  #discussion :global(button:disabled) { opacity: .65; cursor: wait; }
+  #discussion :global(button:hover) { text-decoration: underline; }
+  #discussion :global(:focus-visible) { outline: 2px solid var(--sl-color-white); outline-offset: 3px; }
+  ol { padding: 0; list-style: none; }
+  ol :global(li) { padding-block: 1rem; border-bottom: 1px solid var(--sl-color-gray-5); scroll-margin-top: calc(var(--sl-nav-height) + 1rem); }
+  ol :global(p) { white-space: pre-wrap; margin-block: .4rem; }
+  ol :global(bdi) { font-weight: 700; }
+  ol :global(time), small { color: var(--sl-color-gray-3); font-size: .9rem; }
+</style>

@@ -24,4 +24,6 @@ Immagina di distribuire *Harbour Lights* dal tuo sito. Potresti offrirlo gratis 
 
 Prima di pagare, chi acquista dovrebbe sapere cosa riceverà, quanto tratterrà il servizio e quanto arriverà a te. Potresti concordare in anticipo con chi ha lavorato al disco come dividere i ricavi.
 
+Se pubblichi il disco in prima persona, scegli [un solo nodo di vendita e una sola tariffa](/rfc/0002/). Su una vendita netta di 10 € con una commissione del 5%, ti restano 9,50 € prima delle royalty e della ripartizione tra collaboratori. Il nodo di vendita remunera gli altri gestori con i suoi 0,50 €, da qualunque nodo si scarichi il disco.
+
 Anche chi ascolta il disco una sola volta potrebbe contribuire a pagare il tuo prossimo pomeriggio in studio.

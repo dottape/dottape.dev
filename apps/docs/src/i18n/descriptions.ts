@@ -2,6 +2,18 @@ import type { pages } from '../../content.mjs';
 import type { Language } from './languages';
 
 const descriptions = {
+  community: [
+    'Help shape DotTape with a three-minute review. Try a question about track rights, private tapes or player compatibility and prepare a reply without signing in.',
+    'Partecipa a DotTape con una prova di tre minuti su diritti musicali, cassette private o compatibilità dei lettori. Prepara la tua risposta senza account.',
+    'Participez à DotTape en trois minutes. Choisissez un cas sur les droits, les cadeaux privés ou les lecteurs et préparez une réponse sans compte.',
+    'Participa en DotTape en tres minutos. Elige un caso de derechos, regalos privados o compatibilidad y prepara una respuesta sin cuenta.',
+  ],
+  'spec/v0.2': [
+    'Test the DotTape v0.2 portable audio profile with FLAC and Ogg Opus, exact frame counts, signed editions and the Tidal Hours C90.',
+    'Prova il profilo audio portatile DotTape v0.2 con FLAC e Ogg Opus, conteggio esatto dei frame, edizioni firmate e la C90 Tidal Hours.',
+    'Testez le profil audio portable DotTape v0.2 avec FLAC et Ogg Opus, le décompte exact des trames, les éditions signées et la C90 Tidal Hours.',
+    'Prueba el perfil de audio portátil DotTape v0.2 con FLAC y Ogg Opus, el recuento exacto de tramas, las ediciones firmadas y la C90 Tidal Hours.',
+  ],
   'spec/v0.1': [
     'Read the experimental DotTape v0.1 draft for the .tape archive, manifest.json, PCM WAV audio, side timing and validation rules.',
     'Consulta la bozza sperimentale DotTape v0.1 per le regole su archivio .tape, manifest.json, audio PCM WAV, durata dei lati e validazione.',
@@ -61,6 +73,12 @@ const descriptions = {
     'Scopri come si prendono le decisioni in DotTape, quale processo di revisione è proposto e quali questioni restano aperte su federazione e licenze.',
     'Découvrez comment se prennent les décisions de DotTape, le processus de révision proposé et les questions ouvertes sur la fédération et les licences.',
     'Conoce cómo se toman las decisiones en DotTape, el proceso de revisión propuesto y las cuestiones pendientes sobre la federación y las licencias.',
+  ],
+  'open-finance': [
+    'Review DotTape’s expenses and the proposed cost of covering minting fees for the first 100,000 certified cassette copies. Download the public expense ledger.',
+    'Consulta le spese di DotTape e la stima per coprire il mint delle prime 100.000 copie certificate delle cassette. Scarica il rendiconto pubblico.',
+    'Consultez les dépenses de DotTape et le coût estimé de la création des jetons pour les 100 000 premières copies certifiées. Téléchargez le registre public.',
+    'Consulta los gastos de DotTape y el coste estimado de cubrir la acuñación de las primeras 100.000 copias certificadas. Descarga el registro público.',
   ],
   contributors: [
     'Meet the creator of DotTape and learn how a translation, a listening note or a test case can help improve the draft.',
@@ -127,6 +145,84 @@ const descriptions = {
     'La RFC 0005 esamina la riproduzione di FLAC e Opus con WebAssembly e decoder nativi. La bozza sperimentale DotTape v0.1 richiede ancora PCM WAV.',
     'La RFC 0005 étudie la lecture de FLAC et d’Opus avec WebAssembly et des décodeurs natifs. Le projet expérimental DotTape v0.1 exige toujours du PCM WAV.',
     'La RFC 0005 estudia la reproducción de FLAC y Opus con WebAssembly y decodificadores nativos. El borrador experimental de DotTape v0.1 aún exige PCM WAV.',
+  ],
+  'rfc/0006': [
+    'Discuss how track credits, beat licences and samples affect a DotTape release, its FLAC and Opus downloads and the transfer of a certified copy.',
+    'Discuti come crediti, licenze dei beat e campioni incidono sulla pubblicazione di una cassetta, sui download FLAC e Opus e sul trasferimento della copia certificata.',
+    'Discutez des crédits, des licences de beats et des échantillons, de leur effet sur les téléchargements FLAC et Opus et du transfert d’une copie certifiée.',
+    'Debate cómo afectan los créditos, las licencias de bases y las muestras a la publicación, las descargas FLAC y Opus y la transferencia de una copia certificada.',
+  ],
+  'rfc/0007': [
+    'Edition identity. Compare the DotTape v0.2 proposal with v0.1 and bring a test case to the community review.',
+    'Identità dell’edizione. Confronta la proposta DotTape v0.2 con la v0.1 e sottoponi un caso di prova alla comunità.',
+    'Identité de l’édition. Comparez la proposition DotTape v0.2 avec la v0.1 et soumettez un cas de test à la communauté.',
+    'Identidad de la edición. Compara la propuesta DotTape v0.2 con la v0.1 y aporta un caso de prueba a la comunidad.',
+  ],
+  'rfc/0008': [
+    'Exact duration. Compare the DotTape v0.2 proposal with v0.1 and bring a test case to the community review.',
+    'Durata esatta. Confronta la proposta DotTape v0.2 con la v0.1 e sottoponi un caso di prova alla comunità.',
+    'Durée exacte. Comparez la proposition DotTape v0.2 avec la v0.1 et soumettez un cas de test à la communauté.',
+    'Duración exacta. Compara la propuesta DotTape v0.2 con la v0.1 y aporta un caso de prueba a la comunidad.',
+  ],
+  'rfc/0009': [
+    'Authorship. Compare the DotTape v0.2 proposal with v0.1 and bring a test case to the community review.',
+    'Paternità delle opere. Confronta la proposta DotTape v0.2 con la v0.1 e sottoponi un caso di prova alla comunità.',
+    'Attribution des œuvres. Comparez la proposition DotTape v0.2 avec la v0.1 et soumettez un cas de test à la communauté.',
+    'Autoría. Compara la propuesta DotTape v0.2 con la v0.1 y aporta un caso de prueba a la comunidad.',
+  ],
+  'rfc/0010': [
+    'Private delivery. Compare the DotTape v0.2 proposal with v0.1 and bring a test case to the community review.',
+    'Consegna privata. Confronta la proposta DotTape v0.2 con la v0.1 e sottoponi un caso di prova alla comunità.',
+    'Livraison privée. Comparez la proposition DotTape v0.2 avec la v0.1 et soumettez un cas de test à la communauté.',
+    'Entrega privada. Compara la propuesta DotTape v0.2 con la v0.1 y aporta un caso de prueba a la comunidad.',
+  ],
+  'rfc/0011': [
+    'Continuity. Compare the DotTape v0.2 proposal with v0.1 and bring a test case to the community review.',
+    'Continuità. Confronta la proposta DotTape v0.2 con la v0.1 e sottoponi un caso di prova alla comunità.',
+    'Continuité. Comparez la proposition DotTape v0.2 avec la v0.1 et soumettez un cas de test à la communauté.',
+    'Continuidad. Compara la propuesta DotTape v0.2 con la v0.1 y aporta un caso de prueba a la comunidad.',
+  ],
+  'rfc/0012': [
+    'Compatibility. Compare the DotTape v0.2 proposal with v0.1 and bring a test case to the community review.',
+    'Compatibilità. Confronta la proposta DotTape v0.2 con la v0.1 e sottoponi un caso di prova alla comunità.',
+    'Compatibilité. Comparez la proposition DotTape v0.2 avec la v0.1 et soumettez un cas de test à la communauté.',
+    'Compatibilidad. Compara la propuesta DotTape v0.2 con la v0.1 y aporta un caso de prueba a la comunidad.',
+  ],
+  'rfc/0013': [
+    'Follow one .tape download across two volunteer peers and a fallback node. See how a reader can recover missing blocks and verify the edition.',
+    'Segui il download di un file .tape da due peer e da un nodo di riserva. Scopri come il lettore recupera i blocchi mancanti e verifica l’edizione.',
+    'Suivez le téléchargement d’un fichier .tape depuis deux pairs et un nœud de secours. Découvrez comment récupérer les blocs manquants et vérifier l’édition.',
+    'Sigue la descarga de un archivo .tape desde dos pares y un nodo de respaldo. Descubre cómo recuperar los bloques que faltan y verificar la edición.',
+  ],
+  'rfc/0014': [
+    'Explore a voluntary limit of three shared tape archives per device, with two personal choices and a suggested rare edition.',
+    'Esamina il limite proposto di tre archivi condivisi per dispositivo, con due scelte personali e un’edizione rara suggerita dalla rete.',
+    'Découvrez la proposition de trois archives partagées par appareil, avec deux choix personnels et une suggestion pour préserver une édition rare.',
+    'Conoce la propuesta de tres archivos compartidos por dispositivo, con dos elecciones personales y una sugerencia para conservar una edición rara.',
+  ],
+  'rfc/0015': [
+    'Try the proposed DotTracks calculation for verified availability and useful uploads, with one account limit across devices and no cash value.',
+    'Prova il calcolo dei DotTracks per disponibilità verificata e dati utili inviati, con un limite per account su tutti i dispositivi e nessun valore monetario.',
+    'Simulez les DotTracks pour la disponibilité vérifiée et les envois utiles, avec une limite commune aux appareils du compte et sans valeur monétaire.',
+    'Simula los DotTracks por disponibilidad verificada y envíos útiles, con un límite compartido entre dispositivos de la cuenta y sin valor monetario.',
+  ],
+  'rfc/0016': [
+    'Check a signed block list, a one-time challenge and a delivery receipt. Review how DotTape Network would exclude duplicate credit.',
+    'Verifica un elenco di blocchi firmato, una richiesta di prova monouso e una ricevuta. Scopri come DotTape Network escluderebbe gli accrediti duplicati.',
+    'Vérifiez une liste de blocs signée, un défi à usage unique et un reçu de livraison. Examinez les règles contre les doubles crédits.',
+    'Verifica una lista de bloques firmada, un reto de un solo uso y un recibo de entrega. Revisa las reglas para evitar duplicar puntos.',
+  ],
+  'rfc/0017': [
+    'Decide which tapes a peer may share, what a direct connection reveals and how withdrawal affects active and offline replicas.',
+    'Scopri quali cassette può condividere un peer, cosa rivela una connessione diretta e come il ritiro incide sulle repliche attive e offline.',
+    'Découvrez quelles cassettes partager, ce que révèle une connexion directe et les effets du retrait sur les répliques actives ou hors ligne.',
+    'Descubre qué cintas puede compartir un par, qué revela una conexión directa y cómo afecta la retirada a las réplicas activas y desconectadas.',
+  ],
+  'rfc/0018': [
+    'Review a disputed DotTracks credit, an independent appeal and aggregate reporting of experimental service points in Open Finance.',
+    'Segui la contestazione di un accredito DotTracks, il ricorso indipendente e il rendiconto aggregato dei punti sperimentali in Open Finance.',
+    'Suivez la contestation de points DotTracks, le recours indépendant et la publication de données agrégées dans Open Finance.',
+    'Sigue una reclamación de puntos DotTracks, la revisión independiente y la publicación de datos agregados en Open Finance.',
   ],
   'open-questions': [
     'Explore unresolved DotTape questions about edition identity, compatibility, safe playback and the evidence needed to stabilize the draft.',

@@ -2,13 +2,37 @@
 
 Each question identifies evidence that could change the draft. The order reflects dependencies between decisions.
 
+## DotTape Network
+
+Should a third slot always be reserved for a rare tape? Start with a voluntary suggestion. Compare how often people accept it, how many editions gain a second source and how many downloads still need help from a node. Read the [pilot roadmap](/roadmap/) and discuss each proposal on its own page.
+
+- [RFC 0013 · Peer delivery](/rfc/0013/)
+- [RFC 0014 · Three slots](/rfc/0014/)
+- [RFC 0015 · DotTracks](/rfc/0015/)
+- [RFC 0016 · Service verification](/rfc/0016/)
+- [RFC 0017 · Peer privacy](/rfc/0017/)
+- [RFC 0018 · Network governance](/rfc/0018/)
+
+## Review of v0.2
+
+[Read the experimental v0.2 specification](/spec/v0.2/).
+
+Review the six v0.2 proposals. The v0.1 file format stays unchanged. [Discuss the six proposals on GitHub](https://github.com/dottape/dottape.dev/issues/1).
+
+- [RFC 0007 · Edition identity](/rfc/0007/)
+- [RFC 0008 · Exact duration](/rfc/0008/)
+- [RFC 0009 · Authorship](/rfc/0009/)
+- [RFC 0010 · Private delivery](/rfc/0010/)
+- [RFC 0011 · Continuity](/rfc/0011/)
+- [RFC 0012 · Compatibility](/rfc/0012/)
+
 ## What survives a change of player?
 
 Ask an artist to identify a theme that returns across the two sides of a concept album. Ask a curator to mark the moment a listener should recognise a returning voice on a mixtape. Play both tapes through two different interfaces, including one without artwork. Can listeners follow the connection? Which cues came from the sequence, the credits, a spoken introduction or the pause between sides?
 
 ## What makes a tape the same edition?
 
-Does correcting a credit create a revision? Can a different encoding of the same recording preserve identity? Compare a corrected J-card, a remaster and a repackaged copy. Record which identifiers and provenance links a reader should retain. Keep the identity of a work distinct from a particular recording.
+[RFC 0006](/rfc/0006/) proposes one edition for signed FLAC and Opus versions of the same recording and a new edition for a remaster. What evidence should link each encoding to the recording? Could a signed correction to a credit preserve the edition? Compare a corrected J-card and a repackaged copy.
 
 ## How should time and compatibility work?
 
@@ -18,7 +42,11 @@ The experimental reader rejects unknown fields and unsupported versions. Should 
 
 ## How will federated editions survive node loss?
 
-DT-07 sets the outcome. RFC 0002 proposes one design. Which edition and node records should DotTape retain? Who verifies that two replicas have independent storage, discovery and access paths? How long may a reader use a cached record, and how quickly must a failed replica be replaced? Set limits for retries and interrupted playback. Decide how to honor a withdrawal during a network partition without making one permissions service indispensable.
+DT-07 requires independent access after a node fails. The [DotTape-only launch option](/rfc/0002/) for private deliveries cannot provide it. Who verifies independent storage, discovery, permissions and key access before a delivery qualifies as federated? Which records should DotTape retain? How long may a reader trust cached evidence during an outage, and how should it handle withdrawals and repairs?
+
+## How can operators resolve a disputed fee?
+
+The [publisher](/glossary/#term-publisher) accepts one fee for the chosen [sales node](/glossary/#term-sales-node). What private evidence should each operator retain to show the agreed revision and split, detect duplicate sales and verify a partial refund? Who settles a dispute if the records disagree, and how long should that evidence be kept?
 
 ## Which bytes can travel?
 
@@ -36,7 +64,7 @@ Distinguish preview, streaming, download, use in a mix, redistribution, transfer
 
 RFC 0003 needs a trust model for authors, issuers and grant authorities. Who validates a contributor’s identity and authority over a particular recording? How are missing contributors, conflicting attestations, duplicate tokens, custody, lost keys and disputed transfers resolved? How should a certified copy bind the experimental edition digest to trusted ledger state, finality and revocation?
 
-Decide how long offline evidence remains usable after a transfer. Can a delegated grant survive one? How would different nodes enforce a shared playback limit during a partition? Determine which modes can safely be offered without making access depend on one service. Keep private messages, recipient identities and listening history off public ledgers.
+Under [RFC 0003](/rfc/0003/), offline permits tied to the holder last at most 24 hours from issue and end sooner if the underlying permission expires. Immediate revocation requires online checks. How should disconnected nodes enforce a shared playback limit? How can they prove that a private invitation was redeemed once and that deletion reached every backup without exposing the recipient or listening history?
 
 ## Who can stabilize the draft?
 

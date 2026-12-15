@@ -1,0 +1,158 @@
+{
+  "simulation": "RFC 0007 and 0009. UTF-8 strings stand in for exact master, encoded audio and external archive bytes. No playable media, ZIP files or real author identities.",
+  "masterBytes": [
+    "master A",
+    "master B"
+  ],
+  "editorial": {
+    "title": "Morning tide",
+    "sides": [
+      {
+        "side": "A",
+        "tracks": [
+          {
+            "recordingId": "rec-A",
+            "masterDigest": "597c86890839d99802073efa7f7fce22d9277e0ce0a1ba27559d6383fd9ec2c8",
+            "durationMs": 1000,
+            "gapMs": 0
+          }
+        ]
+      },
+      {
+        "side": "B",
+        "tracks": [
+          {
+            "recordingId": "rec-B",
+            "masterDigest": "651bf04e7398b209e1b198ffa6d07f4a51cee4852deb53c924203b2579259e7e",
+            "durationMs": 2000,
+            "gapMs": 0
+          }
+        ]
+      }
+    ],
+    "credits": [
+      {
+        "contributionId": "c2",
+        "partyId": "mira",
+        "role": "lyricist",
+        "recordingId": "rec-A"
+      },
+      {
+        "contributionId": "c1",
+        "partyId": "mira",
+        "role": "composer",
+        "recordingId": "rec-A"
+      },
+      {
+        "contributionId": "c3",
+        "partyId": "sol",
+        "role": "composer",
+        "recordingId": "rec-B"
+      }
+    ],
+    "design": {
+      "label": "blue"
+    },
+    "terms": {
+      "version": "demo-1"
+    }
+  },
+  "editionDigest": "197b95baf59966237a7a59ce60719a0851d255d52dc1edc3976cacb2e243f9dd",
+  "representations": [
+    {
+      "audioBytes": [
+        "flac A",
+        "flac B"
+      ],
+      "mapping": {
+        "editionDigest": "197b95baf59966237a7a59ce60719a0851d255d52dc1edc3976cacb2e243f9dd",
+        "codec": "flac",
+        "tracks": [
+          {
+            "recordingId": "rec-A",
+            "audioDigest": "c3df9aa54fda1b0d0e53c9c3276dcc8f48cccd0a7a0a1b75fae36c3853e859c0",
+            "frames": 44100,
+            "sampleRate": 44100
+          },
+          {
+            "recordingId": "rec-B",
+            "audioDigest": "da0baf8a454b72f4aa93366f65933d75c7ca5ecc3dcad78ca50ada3e12500a19",
+            "frames": 88200,
+            "sampleRate": 44100
+          }
+        ]
+      },
+      "representationDigest": "020dd406f6fd8427d14f000792d2ecbaea638ec75413f993d15cd202ffcf1a9f"
+    },
+    {
+      "audioBytes": [
+        "opus A",
+        "opus B"
+      ],
+      "mapping": {
+        "editionDigest": "197b95baf59966237a7a59ce60719a0851d255d52dc1edc3976cacb2e243f9dd",
+        "codec": "opus",
+        "tracks": [
+          {
+            "recordingId": "rec-A",
+            "audioDigest": "73003c85b3bfae0aad2b9949cdc7608d49aab211c3ece5ed16cec08d2c6a029b",
+            "frames": 48000,
+            "sampleRate": 48000
+          },
+          {
+            "recordingId": "rec-B",
+            "audioDigest": "00f39ae9ee8445da9fe2819873ed3ec34ce0269918a407119b48446089d3f9c1",
+            "frames": 96000,
+            "sampleRate": 48000
+          }
+        ]
+      },
+      "representationDigest": "0361b66754e0ed69828f3713e3735c94821eb876888719f186c350f80f2372a5"
+    }
+  ],
+  "archives": [
+    {
+      "representationDigest": "020dd406f6fd8427d14f000792d2ecbaea638ec75413f993d15cd202ffcf1a9f",
+      "archiveBytes": "pack 0 020dd406f6fd8427d14f000792d2ecbaea638ec75413f993d15cd202ffcf1a9f",
+      "archiveDigest": "bc1b96eceb753feab51e8227b315df520f62f6a225585863a7e9dd1a77d2859a"
+    },
+    {
+      "representationDigest": "0361b66754e0ed69828f3713e3735c94821eb876888719f186c350f80f2372a5",
+      "archiveBytes": "pack 1 0361b66754e0ed69828f3713e3735c94821eb876888719f186c350f80f2372a5",
+      "archiveDigest": "6f14004fe309d1eb1f722cdf3b16616e9527c35c5ef182e490dad4c64e7bb5e7"
+    },
+    {
+      "representationDigest": "020dd406f6fd8427d14f000792d2ecbaea638ec75413f993d15cd202ffcf1a9f",
+      "archiveBytes": "pack 2 020dd406f6fd8427d14f000792d2ecbaea638ec75413f993d15cd202ffcf1a9f",
+      "archiveDigest": "4affef7bd27e8d1d95cd766ae13afad3fb589269bd33ec16037406ec576b2a71"
+    }
+  ],
+  "remaster": {
+    "recordingId": "rec-A",
+    "masterBytes": "master A revised",
+    "editionDigest": "c0f18c78b73fe96e5edc71b92dd6eee62da68d541ad993ce6b4e8a052fb25782"
+  },
+  "authorship": [
+    {
+      "statement": {
+        "editionDigest": "197b95baf59966237a7a59ce60719a0851d255d52dc1edc3976cacb2e243f9dd",
+        "partyId": "mira",
+        "contributionIds": [
+          "c1",
+          "c2"
+        ]
+      },
+      "statementDigest": "1a573f76ede0d311e14577d57a53be7151abaec44c20bb7e6c4a1c3c2a209605"
+    },
+    {
+      "statement": {
+        "editionDigest": "197b95baf59966237a7a59ce60719a0851d255d52dc1edc3976cacb2e243f9dd",
+        "partyId": "sol",
+        "contributionIds": [
+          "c3"
+        ]
+      },
+      "statementDigest": "527c552888d560a2281753a383d90574927da214a545edfc3a8d88e917af531d"
+    }
+  ]
+}

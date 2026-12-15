@@ -21,6 +21,15 @@ function samples(ms, channels = 1) {
   return bytes;
 }
 
+function fractional(frames, rate = 48000) {
+  const bytes = new Uint8Array(44 + frames * 2);
+  const view = new DataView(bytes.buffer);
+  view.setUint16(22, 1, true);
+  view.setUint32(24, rate, true);
+  for (let frame = 0; frame < frames; frame++) view.setInt16(44 + frame * 2, frame % 32768, true);
+  return bytes;
+}
+
 function setup(t, { program = sides, audio = new Map([['voice', samples(200)], ['song', samples(1000, 2)]]),
   capacity = 1450, initial } = {}) {
   const sources = [];
@@ -34,7 +43,7 @@ function setup(t, { program = sides, audio = new Map([['voice', samples(200)], [
     createGain() { return this.gainNode; },
     createBuffer(channels, frames, rate) {
       const data = Array.from({ length: channels }, () => new Float32Array(frames));
-      return { data, rate, getChannelData: channel => data[channel] };
+      return { data, rate, duration: frames / rate, getChannelData: channel => data[channel] };
     },
     createBufferSource() {
       const source = {
@@ -59,6 +68,65 @@ function setup(t, { program = sides, audio = new Map([['voice', samples(200)], [
     tick(seconds) { context.currentTime = seconds; t.mock.timers.tick(50); },
   };
 }
+
+for (const reverse of [false, true]) {
+  test('fractional PCM durations preserve every frame and meet at the native boundary, reverse=' + reverse, async t => {
+    const items = [{ asset: 'short', durationMs: 1000 }, { asset: 'long', durationMs: 1000 }];
+    const f = setup(t, {
+      program: [{ items }, sides[1]], capacity: 2000,
+      audio: new Map([['short', fractional(47976)], ['long', fractional(48023)]]),
+      initial: { side: 0, positionMs: reverse ? 2000 : 0, reverse },
+    });
+    await f.transport.play();
+    const [first, second] = f.sources;
+    for (const [source, frames] of [[first, reverse ? 48023 : 47976], [second, reverse ? 47976 : 48023]]) {
+      const channel = source.buffer.data[0];
+      assert.equal(channel.length, frames);
+      assert.equal(channel[reverse ? 0 : frames - 1], ((frames - 1) % 32768) / 32768);
+      assert.equal(source.duration, frames / 48000);
+    }
+    assert.ok(Math.abs(first.at + first.duration - second.at) < 1e-10);
+    f.tick(second.at - 1 / 48000);
+    assert.equal(f.state.index, reverse ? 1 : 0);
+    f.tick(second.at);
+    assert.equal(f.state.index, reverse ? 0 : 1);
+    assert.equal(f.state.positionMs, 1000);
+    f.tick(second.at + second.duration - 1 / 48000);
+    assert.equal(f.state.ended, false);
+    f.tick(second.at + second.duration);
+    assert.equal(f.state.ended, true);
+    assert.equal(f.state.positionMs, reverse ? 0 : 2000);
+    f.transport.selectSide(1);
+    assert.equal(f.state.positionMs, reverse ? 2000 : 0);
+  });
+}
+
+test('a restored fractional recording crosses a decode window, a pause and the next clip without drift', async t => {
+  const frames = 132319; // 3000.431 ms at 44.1 kHz.
+  const program = [{ items: [
+    { durationMs: 3000, asset: 'first' }, { durationMs: 123 },
+    { durationMs: 1000, asset: 'second' },
+  ] }, sides[1]];
+  const f = setup(t, {
+    program, capacity: 5000,
+    audio: new Map([['first', fractional(frames, 44100)], ['second', fractional(48023)]]),
+    initial: { side: 0, positionMs: 151, reverse: false },
+  });
+  assert.equal(f.state.positionMs, 151);
+  await f.transport.play();
+  const [a, b, c] = f.sources;
+  const firstFrame = Math.round(151 * frames / 3000);
+  assert.equal(a.buffer.data[0][0], firstFrame / 32768);
+  assert.equal(a.buffer.data[0].length + b.buffer.data[0].length, frames - firstFrame);
+  assert.ok(Math.abs(a.at + a.duration - b.at) < 1e-10);
+  assert.ok(Math.abs(b.at + b.duration + 0.123 - c.at) < 1e-10);
+  f.tick(c.at);
+  assert.equal(f.state.positionMs, 3123);
+  f.transport.selectSide(1);
+  assert.equal(f.state.positionMs, 1877);
+  f.transport.selectSide(0);
+  assert.equal(f.state.positionMs, 3123);
+});
 
 test('side-local clock schedules intro, gap and stereo track, then stops until an explicit turn', async t => {
   const f = setup(t);

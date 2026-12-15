@@ -1,0 +1,4 @@
+id,as_of,paid_on,category,status,amount_eur,reference
+OF-001,2026-12-14,,domain,pending,,
+OF-002,2026-12-14,,infrastructure,pending,,
+OF-003,2026-12-14,,minting,no_activity,0.00,

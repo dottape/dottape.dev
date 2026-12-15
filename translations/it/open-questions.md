@@ -2,13 +2,37 @@
 
 Ogni domanda indica quali prove potrebbero cambiare la bozza. L’ordine riflette le dipendenze tra decisioni.
 
+## DotTape Network
+
+Conviene riservare sempre il terzo posto a una cassetta rara? Partiamo da un suggerimento facoltativo. Confrontiamo quante proposte vengono accettate, quante edizioni ottengono una seconda fonte e quanti download richiedono ancora l’intervento di un nodo. Leggi il [piano di prova](/roadmap/) e discuti ogni proposta nella sua pagina.
+
+- [RFC 0013 · Distribuzione P2P](/rfc/0013/)
+- [RFC 0014 · Tre cassette](/rfc/0014/)
+- [RFC 0015 · DotTracks](/rfc/0015/)
+- [RFC 0016 · Verifica del servizio](/rfc/0016/)
+- [RFC 0017 · Privacy dei peer](/rfc/0017/)
+- [RFC 0018 · Governo della rete](/rfc/0018/)
+
+## Revisione della v0.2
+
+[Leggi la specifica sperimentale v0.2](/spec/v0.2/).
+
+Esamina le sei proposte per la v0.2. Il formato del file v0.1 resta invariato. [Discuti le sei proposte su GitHub](https://github.com/dottape/dottape.dev/issues/1).
+
+- [RFC 0007 · Identità dell’edizione](/rfc/0007/)
+- [RFC 0008 · Durata esatta](/rfc/0008/)
+- [RFC 0009 · Paternità delle opere](/rfc/0009/)
+- [RFC 0010 · Consegna privata](/rfc/0010/)
+- [RFC 0011 · Continuità](/rfc/0011/)
+- [RFC 0012 · Compatibilità](/rfc/0012/)
+
 ## Cosa sopravvive al cambio di lettore?
 
 Chiedi a un artista di individuare un tema che ritorna sui due lati di un concept album. Chiedi a un curatore di indicare il momento in cui chi ascolta un mixtape dovrebbe riconoscere una voce che torna. Riproduci entrambe le cassette su due interfacce diverse, una delle quali priva di grafica. Chi ascolta riesce a cogliere il legame? Quali indizi provengono dalla sequenza, dai crediti, da un’introduzione parlata o dalla pausa tra i lati?
 
 ## Quando una cassetta resta la stessa edizione?
 
-Correggere un credito crea una revisione? Una codifica diversa della stessa registrazione può conservarne l’identità? Confronta una J-card corretta, una rimasterizzazione e una copia riconfezionata. Registra quali identificatori e legami di provenienza un lettore dovrebbe conservare. Distingui sempre l’identità dell’opera da quella della singola registrazione.
+La [RFC 0006](/rfc/0006/) propone una sola edizione per le versioni firmate FLAC e Opus della stessa registrazione e una nuova edizione per una rimasterizzazione. Quali prove devono collegare ogni codifica alla registrazione? Una rettifica firmata dei crediti potrebbe preservare l’edizione? Confronta una J-card corretta e una copia riconfezionata.
 
 ## Come gestire tempi e compatibilità?
 
@@ -18,7 +42,11 @@ Il lettore sperimentale rifiuta i campi sconosciuti e le versioni non supportate
 
 ## Come sopravvivranno le edizioni federate alla perdita di nodi?
 
-DT-07 stabilisce il risultato. La RFC 0002 propone una soluzione. Quali record di edizioni e nodi dovrebbe conservare DotTape? Chi verifica che due repliche abbiano percorsi indipendenti di archiviazione, ricerca e accesso? Per quanto tempo un lettore può usare un record in cache e in quanto tempo va sostituita una replica guasta? Fissa limiti per i tentativi e le interruzioni della riproduzione. Decidi come rispettare un ritiro durante una partizione della rete senza rendere indispensabile un solo servizio di autorizzazione.
+DT-07 richiede che l’accesso resti indipendente in caso di guasto di un nodo. L’opzione [Solo DotTape](/rfc/0002/) prevista al lancio per le consegne private non lo garantisce. Chi verifica l’indipendenza di archiviazione, ricerca, autorizzazioni e accesso alle chiavi prima di considerare federata una consegna? Quali dati dovrebbe conservare DotTape? Per quanto tempo un lettore può fidarsi delle prove in cache durante un’interruzione e come dovrebbe gestire ritiri e ripristini?
+
+## Come risolvere una contestazione sulla tariffa?
+
+[Chi pubblica](/glossary/#term-publisher) accetta una sola tariffa per il [nodo di vendita](/glossary/#term-sales-node) scelto. Quali prove riservate dovrebbe conservare ogni gestore per documentare la versione e la ripartizione concordate, individuare vendite duplicate e verificare un rimborso parziale? Chi risolve la controversia se i dati non coincidono e per quanto tempo vanno conservate le prove?
 
 ## Quali byte possono viaggiare?
 
@@ -36,7 +64,7 @@ Distingui anteprima, streaming, download, uso in un mix, ridistribuzione, trasfe
 
 La RFC 0003 richiede un modello di fiducia per autori, emittenti e autorità che rilasciano permessi. Chi convalida identità e facoltà di un collaboratore su una specifica registrazione? Come si risolvono contributi mancanti, attestazioni in conflitto, token duplicati, custodia, chiavi perdute e trasferimenti contestati? Come legare l’impronta sperimentale dell’edizione di una copia certificata a uno stato attendibile del registro distribuito, alla definitività e alla revoca?
 
-Decidi per quanto tempo le prove offline restano utilizzabili dopo un trasferimento. Un permesso delegato può sopravvivere al trasferimento? Come applicare tra nodi un limite condiviso di riproduzioni durante una partizione? Stabilisci quali modalità offrire in sicurezza senza far dipendere l’accesso da un solo servizio. Tieni messaggi privati, identità dei destinatari e cronologia di ascolto fuori dai registri pubblici.
+Secondo la [RFC 0003](/rfc/0003/), i permessi offline legati al titolare durano al massimo 24 ore dal rilascio e scadono prima se termina l’autorizzazione sottostante. La revoca immediata richiede controlli online. Come possono nodi disconnessi far rispettare un limite di ascolti condiviso? Come dimostrare che un invito privato è stato utilizzato una sola volta e che la cancellazione ha raggiunto ogni backup senza rivelare il destinatario o la cronologia di ascolto?
 
 ## Chi può stabilizzare la bozza?
 

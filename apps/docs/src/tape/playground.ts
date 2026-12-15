@@ -4,11 +4,23 @@ import { locale, t } from '../i18n/current';
 import type { Inspection } from './inspect.worker';
 import type { Manifest } from './manifest';
 import { cassetteFormat } from './capacity';
-import { readPosition } from './position';
+import { createPositionStore } from './position';
 import { displayDesign, clearDesign, showCassetteSide } from './design';
 
 const get = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
 const input = get<HTMLInputElement>('file');
+const guest = get<HTMLInputElement>('guest-mode');
+const isGuest = new URLSearchParams(location.search).get('guest') === '1';
+const positions = createPositionStore(isGuest ? 'guest' : 'personal');
+guest.checked = isGuest;
+if (isGuest) get('position-hint').textContent = t('Turning the tape keeps the head in place.');
+guest.onchange = () => {
+  // A fresh document discards the previous file, preview and in-memory positions together.
+  const url = new URL(location.href);
+  if (guest.checked) url.searchParams.set('guest', '1');
+  else url.searchParams.delete('guest');
+  location.replace(url);
+};
 const preview = get<HTMLDetailsElement>('preview');
 const report = get('report');
 const status = get('status');
@@ -78,7 +90,7 @@ function show(result: Inspection, sample: boolean) {
   get('format').textContent = cassetteFormat(manifest.sideCapacityMs) + ' · ' + time(manifest.sideCapacityMs) + t(' per side');
   if (manifest.design) {
     displayDesign(manifest, manifest.design, result.images);
-    if (readPosition(result.editionDigest, manifest.sideCapacityMs)?.side === 1) showCassetteSide('B');
+    if (positions.readPosition(result.editionDigest, manifest.sideCapacityMs)?.side === 1) showCassetteSide('B');
   }
   get('archive').textContent = 'ZIP32 · ' + result.fileCount + (result.fileCount === 1 ? t(' file') : t(' files'));
   get('audio').textContent = audio.size ? audio.size + (audio.size === 1 ? t(' WAV hash verified') : t(' WAV hashes verified')) : t('Silence only');
@@ -158,14 +170,17 @@ preview.ontoggle = async () => {
   get('play-error').textContent = '';
   try {
     const { attachPreview } = await import('./preview');
-    if (preview.open && result === current && !controls) controls = attachPreview(result, time);
+    if (preview.open && result === current && !controls) controls = attachPreview(result, time, positions);
   } catch {
     get('play-error').textContent = t('Preview unavailable. File inspection is still available.');
   }
 };
 
 function loadExample(illustrated: boolean) {
-  history.replaceState(null, '', illustrated ? '?example=illustrated' : location.pathname);
+  const url = new URL(location.href);
+  if (illustrated) url.searchParams.set('example', 'illustrated');
+  else url.searchParams.delete('example');
+  history.replaceState(null, '', url);
   void inspect(undefined, illustrated);
 }
 get('example').onclick = () => loadExample(false);

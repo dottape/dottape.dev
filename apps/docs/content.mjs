@@ -1,6 +1,8 @@
 import { mkdirSync, readFileSync, readdirSync, unlinkSync, writeFileSync } from 'node:fs';
 import { basename, dirname, join, relative, resolve } from 'node:path';
 import { docDescription } from './src/i18n/descriptions.ts';
+import { expenseReport } from './finance.mjs';
+import { reportLines } from './finance/display.mjs';
 import { codes } from './src/i18n/languages.ts';
 import { localDrawing } from './artwork.mjs';
 import { renderFigures } from './figures.mjs';
@@ -10,10 +12,12 @@ import { unstreamText } from './src/i18n/unstream.ts';
 const root = resolve(process.cwd(), basename(process.cwd()) === 'docs' && basename(dirname(process.cwd())) === 'apps' ? '../..' : '.');
 const drawings = join(root, 'apps/docs/public/drawings');
 const generated = join(root, 'apps/docs/src/content/docs/generated');
+const ledger = 'apps/docs/public/open-finance.csv';
 
 // Only explicitly selected public sources enter the build.
 export const pages = {
   'spec/v0.1': 'spec/v0.1/index.md',
+  'spec/v0.2': 'spec/v0.2/index.md',
   manifesto: 'docs/manifesto.md',
   artists: 'docs/artists.md',
   curators: 'docs/curators.md',
@@ -23,7 +27,9 @@ export const pages = {
   glossary: 'docs/glossary.md',
   'domain-model': 'docs/domain-model.md',
   governance: 'docs/governance.md',
+  'open-finance': 'docs/open-finance.md',
   contributors: 'docs/contributors.md',
+  community: 'docs/rfc-review.md',
   roadmap: 'docs/roadmap.md',
   decisions: 'docs/decisions.md',
   'adr/0001': 'docs/adr/0001-documentation.md',
@@ -34,13 +40,29 @@ export const pages = {
   'rfc/0003': 'docs/rfc/0003-ownership.md',
   'rfc/0004': 'docs/rfc/0004-package-and-certificate.md',
   'rfc/0005': 'docs/rfc/0005-portable-audio.md',
+  'rfc/0006': 'docs/rfc/0006-track-rights.md',
+  'rfc/0007': 'docs/rfc/0007-edition-identity.md',
+  'rfc/0008': 'docs/rfc/0008-exact-timing.md',
+  'rfc/0009': 'docs/rfc/0009-authorship.md',
+  'rfc/0010': 'docs/rfc/0010-private-delivery.md',
+  'rfc/0011': 'docs/rfc/0011-federation-continuity.md',
+  'rfc/0012': 'docs/rfc/0012-compatibility.md',
+  'rfc/0013': 'docs/rfc/0013-peer-network.md',
+  'rfc/0014': 'docs/rfc/0014-three-tape-storage.md',
+  'rfc/0015': 'docs/rfc/0015-dottracks.md',
+  'rfc/0016': 'docs/rfc/0016-peer-verification.md',
+  'rfc/0017': 'docs/rfc/0017-peer-privacy.md',
+  'rfc/0018': 'docs/rfc/0018-network-governance.md',
   'open-questions': 'docs/open-questions.md',
 };
 
 export function publicSource(slug, lang) {
   if (!Object.hasOwn(pages, slug) || !codes.includes(lang)) throw new Error('Unknown public document');
   const path = lang === 'en' ? pages[slug] : 'translations/' + lang + '/' + slug + '.md';
-  return readFileSync(join(root, path), 'utf8');
+  const source = readFileSync(join(root, path), 'utf8');
+  if (slug !== 'open-finance') return source;
+  return source.replace('<!-- expense-ledger -->', expenseReport(readFileSync(join(root, ledger), 'utf8'), lang))
+    .replace('<!-- finance-summary -->', reportLines(lang).join('\n\n'));
 }
 
 function termAnchor(name) {
@@ -73,6 +95,7 @@ export function documentPage(slug, lang) {
       return '- <a id="' + id + '" href="#' + id + '">**' + label + '**</a>';
     });
   }
+  if (slug === 'open-finance') markdown = markdown.replace('https://dottape.dev/open-finance.csv', '/open-finance.csv');
   return renderPage(externalLinks(markdown, lang), docDescription(slug, lang));
 }
 
@@ -135,7 +158,7 @@ export const contentWatcher = {
       response.setHeader('Content-Type', 'application/octet-stream');
       response.end(readFileSync(join(root, 'examples/harbour-lights-illustrated/harbour-lights-illustrated.tape')));
     });
-    const sources = [...Object.values(pages), 'docs/figures', 'translations', 'apps/docs/public/cassette.svg'];
+    const sources = [...Object.values(pages), ledger, 'docs/figures', 'translations', 'apps/docs/public/cassette.svg'];
     server.watcher.add(sources.map(source => join(root, source)));
     server.watcher.on('change', path => {
       if (relative(root, path).startsWith('translations/') || sources.includes(relative(root, path)) || sources.includes(relative(root, dirname(path)))) syncPages();

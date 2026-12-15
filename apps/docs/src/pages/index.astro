@@ -60,6 +60,11 @@ const chapters = [
           </figcaption>
         </figure>
       </section>
+      <aside class="review-call" aria-label={t('Community')}>
+        <span class="label">RFC 0006</span>
+        <p>{t('One beat is cleared for streaming only. What should the buyer see before paying for the tape?')}</p>
+        <a href={url('/community/')}>{t('Help shape DotTape')} <span aria-hidden="true">→</span></a>
+      </aside>
       <aside class="official" aria-label="Unstream">
         <img src="/unstream-wordmark.png" width="546" height="87" alt="" />
         <p><strong>{app.official}</strong> {app.invitation}</p>
@@ -213,6 +218,10 @@ const chapters = [
   .sides h3 { margin: 0; gap: .75rem; font-weight: 600; }
   .sides h3 span { border: 1px solid; font: bold 1.2rem/1.35 'Helvetica Neue', Arial, sans-serif; width: 1.45em; text-align: center; }
   .actions { margin-top: 2rem; flex-wrap: wrap; gap: 1.1rem 1.5rem; font: 500 .9rem var(--mono); }
+  .review-call { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem 1.5rem; padding: 1.2rem 0; border-top: 1px solid var(--ink); }
+  .review-call .label { background: var(--ink); color: var(--paper); padding: .3rem .6rem; }
+  .review-call p { font-size: 1rem; line-height: 1.45; flex: 1 1 22rem; margin: 0; }
+  .review-call a { font: 500 .9rem/1.5 var(--mono); text-underline-offset: .25em; }
   .actions a:last-child { text-decoration: underline; text-underline-offset: .35em; }
   .actions a:last-child:hover { text-decoration-thickness: 2px; }
   .button { background: var(--ink); color: var(--paper); padding: .85rem 1rem; gap: 1rem; }

@@ -15,7 +15,11 @@
 | Compression | Conserver ZIP STORE et étudier FLAC sans perte et Opus compact | La RFC 0005 propose les détails de l’encodage et de la vérification. La v0.1 expérimentale reste limitée à PCM WAV |
 | Propriété certifiée | Utiliser un NFT pour établir la propriété d’un exemplaire certifié et y associer les preuves de création et les autorisations de lecture | Vérifier séparément qui a créé le contenu, qui détient la copie et qui peut la lire à quelles conditions |
 | Fédération | Permettre des nœuds indépendants avec DotTape comme responsable du registre. La perte d’un nœud quelconque doit laisser accessible l’intégralité de l’édition publiée | DT-07 couvre la publication fédérée. Les cassettes autonomes peuvent toujours circuler directement |
-| Attribution | Accueillir les parutions originales et les sélections, conserver les crédits, distinguer éditions et copies et protéger les dédicaces privées | Le stockage des données privées d’une copie reste ouvert |
+| Unstream | Prévoir un nœud facultatif de la fédération en complément du lecteur d’Unstream | Le nœud n’est pas encore en service. Le format n’exige ni ce nœud ni ce lecteur |
+| Tarifs des nœuds | La personne qui publie choisit un seul nœud de vente et un seul tarif par édition. DotTape est gratuit | Le nœud de vente rémunère les répliques sur sa commission selon les accords préalables. La source du téléchargement ne change jamais la répartition |
+| Attribution | Accueillir les parutions originales et les sélections, conserver les crédits, distinguer éditions et copies et protéger les dédicaces privées | Après un transfert, la dédicace reste chez son destinataire initial. L’acheteur ne reçoit jamais l’historique d’écoute ni les autorisations du détenteur précédent |
+| Copies privées | La copie reste sur l’appareil jusqu’à l’envoi explicite d’une invitation. Aucune inscription au catalogue public ni création automatique de NFT. La livraison fédérée exige deux nœuds indépendants et autorisés qui hébergent le contenu chiffré | Au lancement, le mode « DotTape seul » exige un consentement explicite après un avertissement sur la disponibilité et la conservation de l’original en local. Obtenir l’autorisation d’ajouter un second opérateur avant toute copie |
+| Invitations personnelles | Un destinataire, un seul usage, sept jours. Écoute privée par défaut. Le téléchargement et tout nouveau partage exigent chacun une autorisation distincte | Récupération depuis un appareil autorisé ou à l’aide d’un code personnel de récupération. À défaut, l’expéditeur ne peut envoyer une nouvelle invitation que s’il dispose toujours des fichiers et des droits nécessaires |
 | Publication | Donner aux révisions publiées une nouvelle identité d’édition | La syntaxe des identifiants et le critère de modification éditoriale restent ouverts |
 | Documentation | Conserver la spécification versionnée en Markdown autonome et produire le site public à partir de cette source | L’ADR 0001 consigne l’outillage M0 et la cible d’hébergement statique |
 | Périmètre | Définir le fichier expérimental v0.1 et réaliser un analyseur et un validateur dans le navigateur avec aperçu audio facultatif | Diffusion publique, déploiement et changements DNS exigent une autorisation distincte |
@@ -33,8 +37,8 @@ Le périmètre approuvé couvre une preuve de concept locale. Ces choix restent 
 
 ## Propositions et questions ouvertes
 
-- **ADR 0003, proposée** compare NEAR et Base pour la création initiale de jetons financée par le projet. L’exemple Base Sepolia est illustratif. L’adoption en production, l’émission et le déploiement exigent des décisions distinctes.
-- **RFC 0002, proposée** associe les identifiants d’édition à des répliques indépendantes autorisées et rend les fiches du registre consultables via plusieurs nœuds. Leur structure, la stratégie de réplication et les règles d’exploitation restent ouvertes.
+- **ADR 0003, proposée** compare NEAR et Base pour la création initiale de jetons financée par le projet. Le prototype utilise Base Sepolia pour la connexion par portefeuille et les exemples de certificats. Base Mainnet reste candidate. L’adoption en production, l’émission et le déploiement exigent des décisions distinctes.
+- **RFC 0002, proposée** associe les identifiants d’édition à des répliques indépendantes autorisées et rend les fiches du registre consultables via plusieurs nœuds. Leur structure, la stratégie de réplication et les règles d’exploitation restent ouvertes. Pour le nœud DotTape, un Worker sur `tapes.dottape.dev` pourrait accéder à un stockage R2 privé. Les autres nœuds choisissent leur domaine et leur stockage.
 - **RFC 0003, proposée** sépare contributions signées, preuves de détention du NFT et autorisations de lecture. Les modes proposés, règles de transfert, délais d’expiration et mécanismes techniques restent à examiner. Aucune blockchain n’est retenue.
 - **RFC 0004, proposée** complète le fichier local par des liens externes avec l’émetteur, des numéros de série et des métadonnées NFT. Le certificat d’exemple est simulé.
 - **Questions ouvertes** concernant les technologies de schéma, fonctions obligatoires, garanties de compatibilité, confiance dans les clés, numéros de série, gouvernance et licences. Aucun langage de SDK ni registre d’extensions du format n’a été choisi.
@@ -42,3 +46,15 @@ Le périmètre approuvé couvre une preuve de concept locale. Ces choix restent 
 ## Lire les décisions
 
 Une RFC sollicite un examen d’une modification précise. Une ADR consigne un choix, son statut et ses conséquences. Une décision approuvée sur l’outillage n’a aucune autorité sur le format. Seule la spécification versionnée définit les exigences provisoires. Si un exemple contredit une règle, signaler l’écart et examiner l’exemple avant de modifier la règle.
+
+## Examen de la v0.2
+
+**15 décembre 2026 · Expérience.** Le [profil audio v0.2](/spec/v0.2/) introduit deux schémas et un essai local sur C90. Les deux encodages de *Tidal Hours* ont donné 45 minutes par face après décodage. Le [sondage](/governance/) est consultatif. Aucun vote sur la publication n’a eu lieu.
+
+La proposition distingue édition, encodage, ZIP et copie. Le temps suit les trames de la source. Une personne peut attester plusieurs rôles. Chaque usage exige ses autorisations. La limite expérimentale de 2 Gio, les rectifications et le quorum de reprise restent à débattre. Le Playground conserve la position dans le navigateur. En mode invité, il l’oublie au rechargement.
+
+[Examen de la v0.2](/open-questions/). [Discuter des six propositions sur GitHub](https://github.com/dottape/dottape.dev/issues/1).
+
+## DotTape Network
+
+**15 décembre 2026 · Proposition.** Les RFC 0013–0018 décrivent un [essai volontaire sur ordinateur](/roadmap/). Il mesurerait la reprise avec trois emplacements par appareil. Une [simulation des DotTracks](/rfc/0015/) appliquerait un plafond quotidien par compte. Le transport, la durée de vérification, le seuil de rareté et les barèmes restent à définir. Aucun service pair à pair ni jeton n’a été activé.

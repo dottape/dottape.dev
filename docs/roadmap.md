@@ -30,13 +30,40 @@ Android, Apple devices, desktop and a WebAssembly player on the web are required
 
 Ask artists and curators to compare the same sequence in independent players. Review accessible playback, timing precision, private export, other codecs and referenced media. Decide whether a machine-readable schema adds value.
 
-Review RFC 0002 with independent operators. For each node in turn, disconnect it and start a fresh reader with only an edition identifier and valid access. Verify discovery, the full manifest and every required asset. Include a registry read node in the exercise. Demonstrate repair and retest after a change of host. The M0 fixture models this locally. Operating services requires a separate decision.
+Test the [DotTape-only launch option](/rfc/0002/) for private deliveries. Keep the original locally, warn about outages and require explicit consent before upload. Obtain fresh approval before copying to another operator. To test federation, disconnect each node in turn, including a registry reader. With only an edition ID and valid permission, verify independent discovery, key access and recovery of the complete edition. Retest after repair. Local simulations do not establish live availability.
 
-Review RFC 0003 using a co-authored edition, a certified copy and a guest grant. Compare decisions before and after transfer, on two replicas and with stale evidence. Resolve the tradeoff between immediate revocation and offline playback before promising either.
+Test the [node fee](/glossary/#term-node-fee) with two reports of one sale. Download from another [replica](/glossary/#term-replica) without changing the agreed split. After a partial refund, check only the difference against the original percentage and retain private evidence for dispute review.
 
-Use the Harbour Lights package from RFC 0004 to compare independently calculated digests and author signatures. Evaluate duplicate issuance, metadata substitution and network failure locally. A network trial under ADR 0003 is a separate approval gate.
+Use [RFC 0003](/rfc/0003/) to test a co-authored edition, a guest grant and a transfer. Check that the dedication stays with the original recipient and the buyer receives no listening history or old grants. Reject stale evidence and expire holder-bound offline permits within 24 hours of issue or sooner if the underlying permission ends.
+
+Use the Harbour Lights package from [RFC 0004](/rfc/0004/) to compare independently calculated digests and author signatures. Evaluate duplicate issuance, metadata substitution and network failure locally. A network trial under [ADR 0003](/adr/0003/) is a separate approval gate.
 
 **Exit check** — Document the supported profiles, failure behavior and independent tests that distinguish them. Keep experimental features isolated.
+
+## DotTape Network · Proposed pilot
+
+A listener can help keep a rare edition available from a home computer. The pilot has no launch date. It leaves local playback, the file format and the responsibilities of [federated nodes](/rfc/0002/) unchanged.
+
+```mermaid
+%% Fig. 20 · From a desktop trial to a public review
+%% Test public files on desktop first. Verify delivery before comparing a mobile trial and a points simulation. Both feed an independent review.
+flowchart TD
+  rights["Sharing rights"] --> focus["Desktop trial"]
+  focus --> proof["Verify delivery"]
+  proof --> mobile["Mobile tests"]
+  proof --> credits["Simulate DTK"]
+  mobile --> review["Public review"]
+  credits --> review
+```
+
+| Stage | Evidence to bring to review |
+| --- | --- |
+| 1 · Desktop | On Windows, macOS and Linux, offer [three slots](/rfc/0014/) and start with [cleared public files](/rfc/0017/). Test pause, exit, withdrawal and refusal of a fourth archive. Measure disk use and upload against the chosen limits. |
+| 2 · Recovery | Disconnect a [peer](/rfc/0013/) halfway through a transfer. Recover only missing blocks, compare the complete digest and record fallback bytes. Repeat without any peers. Reject altered blocks and repeated [receipts](/rfc/0016/). |
+| 3 · Devices | Try Android on unmetered Wi-Fi while charging, iOS during active use and browsers with the page open. Measure battery and traffic. Suspend each app and confirm that the network can lose that peer. Evaluate a NAS later. |
+| 4 · Points | Simulate [DotTracks](/rfc/0015/) across several devices. Compare rare and ordinary tapes, check duplicate claims and publish aggregate results in [Open Finance](/open-finance/). No spendable balance. |
+
+**Before any public test network**, review rights, privacy, abuse controls, costs and funding under [RFC 0018](/rfc/0018/). Publish the observations and unresolved objections. Any future token trial on Base Sepolia needs a separate decision. A peer can help without a wallet.
 
 ## DotTape Studio · Create a .tape file
 
@@ -56,3 +83,9 @@ The proposed prototype follows the timing and packaging decisions in M1 and M2.
 Propose a conformance suite and test with independent tools. Review the compatibility policy, governance, license choices and release authority. SDKs and a CLI remain possible ways to exercise the specification.
 
 **Exit check** — Record an explicit release decision with reproducible evidence, known limitations and a migration policy. Publication requires separate authorization.
+
+## Review of v0.2
+
+First compare [edition proofs](/rfc/0007/) and [exact side lengths](/rfc/0008/) across two readers. Next test an illustrated C90 on real devices, an omitted permission and a private recovery with a node offline. Publish the outcomes and [compatibility limits](/rfc/0012/) before selecting a release profile.
+
+[Review of v0.2](/open-questions/). [Discuss the six proposals on GitHub](https://github.com/dottape/dottape.dev/issues/1).

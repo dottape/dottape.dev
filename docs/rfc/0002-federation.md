@@ -23,6 +23,50 @@ The manifest would bind every required asset to its expected bytes. Registry loc
 
 The registry need not hold audio. Keep private dedications, recipients, credentials, personal copy identifiers and listening history out of shared records. Restrict discovery of non-public records to authorized readers. The handling of restricted editions needs review before admission.
 
+## One possible DotTape node
+
+A dedicated Worker at `tapes.dottape.dev` could read from a [private R2 bucket](https://developers.cloudflare.com/r2/api/workers/workers-api-usage/). The proposed hostname belongs to the Worker. Keep direct public bucket access disabled. Serve cleared public artwork separately from restricted media. Before delivering protected bytes, check the grant for this edition, representation and use. Never put protected responses in a shared public cache.
+
+Unstream plans to run a node in addition to its player. The node is not live. Both roles are optional. Moving a private delivery to Unstream requires the sender’s prior approval.
+
+The [Cloudflare Workers and R2 template](https://github.com/dottape/node-cloudflare) offers a read-only service for downloading `.tape` files cleared for public distribution. Neither deployment nor registration is automatic. Private copies are unsupported. Two deployments still share a dependency on Cloudflare. Test each node with the other offline, using independent storage and grant verification. Passing that test demonstrates recovery from one node’s failure, without proving resilience to a Cloudflare outage.
+
+For *Harbour Lights*, the label might serve the same edition from `tapes.label.example` on separate infrastructure. Each node stores a complete, verified copy of each representation it advertises, including both sides and the booklet. A thousand certificates can reference the same bytes. With the proposed FLAC and Opus downloads, each representation needs its own signed hashes. A reader who requests FLAC must be able to recover FLAC after an outage.
+
+Readers discover both locations through a signed registry record. If all DotTape domains fail, the label must still be able to supply a current record, verify access and deliver the files. Send only evidence valid for that node. Never forward a session cookie or a private URL from another host. Neither R2 nor a DotTape subdomain is required of other operators. Hosting costs belong in operating expenses, separate from minting.
+
+## While DotTape is the only node
+
+The sender can keep a [private tape](/rfc/0003/) on their device or choose **DotTape only** for a particular invitation. Keep the original locally. Before any upload, show the limitation and require explicit agreement. If the sender declines, nothing leaves the device. Never switch to a single host silently.
+
+> Only DotTape hosts this encrypted delivery. If it goes offline, invitations, online listening and downloads pause until service returns. Keep your original. A second operator requires your permission.
+
+An existing offline permit remains valid only within its own terms. A backup under the same operator can help restore service. It cannot provide independent access. After an outage, check expiry and withdrawals before resuming.
+
+When another operator joins, leave existing deliveries unchanged. Name the proposed operator, obtain fresh authorization for that destination and check replication rights **before** copying any encrypted data. Mark the delivery **Federated** only after both paths pass the independent tests below. If a previously verified node fails, mark the delivery **Degraded**. Replacement by a different operator requires authorization again.
+
+## What does a node charge?
+
+Each node advertises its terms at `GET /.well-known/dottape-node.json`. For each edition the publisher chooses one sales node and accepts one fee before publication. Record that node, the exact terms and `pricing.revision`, a positive integer. Changes apply only to future agreements. A replica cannot charge its advertised sales rate on another node’s sale.
+
+| Model | What the publisher pays |
+| --- | --- |
+| `free` | Nothing. The DotTape node uses this model |
+| `fixed` | Once per accepted publication. Express `amountMinor` in the declared currency’s smallest units. For EUR, 200 means €2 |
+| `percentage` | A share of each copy’s actual sale price after deducting taxes and refunds. With `basisPoints` set to 500 (5%), an €8 net sale costs €0.40. Recalculate after a refund |
+
+Retries, resumed transfers, repeat downloads and failover incur no new fee. Node fees are separate from the artist’s price and network fees. The template does not automate billing.
+
+### One sale, one fee
+
+The buyer chooses any authorized download source. Before adding a replica, agree its share **of the fee**. The total shares cannot exceed that fee. The sales node must fund any shortfall separately or decline the arrangement. Free DotTape has no fee to split.
+
+On a **€10 net sale at 5%**, the publisher keeps **€9.50**. For example, the sales node keeps €0.30 and two replicas receive €0.10 each. This 60/20/20 split is illustrative. A replica advertising 8% for its own sales adds nothing to this sale.
+
+![A cassette and a receipt for a €10 net sale. The publisher keeps €9.50. The €0.50 fee is split into €0.30, €0.10 and €0.10.](../figures/sale.svg "Fig. 13 · A single fee shared by three nodes")
+
+Keep a private, unique sale ID and the agreed split. Count a sale once even if two nodes report it. After a refund, recalculate the percentage on the remaining net amount and post only the difference under the original terms. A fixed fee applies once per accepted publication, regardless of copies sold. Never start a second sale during failover.
+
 ## Publish and verify
 
 1. The publisher identifies the complete set of required assets, including recordings on both sides, spoken material and required artwork or notes. Confirm permission to store and serve each asset through every proposed replica.
@@ -59,7 +103,17 @@ sequenceDiagram
 
 A short interruption while switching hosts is possible. DT-07 concerns successful retrieval. A bound on recovery time and seamless streaming would need separate requirements.
 
+## Downloading the complete .tape
+
+For each authorized download, keep the exact finished `.tape` on at least two independent nodes before advertising availability. Bind the edition, representation, byte length, SHA-256 of the entire archive, block size and ordered block hashes to a signed record outside the file. The edition digest alone cannot identify a ZIP byte for byte. Test a full download with each node offline in turn, including discovery and access checks. A direct link to one host alone cannot provide this guarantee.
+
+If a node stops halfway, a federation-aware client keeps only verified blocks. It checks that the grant is still valid for the other node and requests the missing bytes using [HTTP Range](https://www.rfc-editor.org/rfc/rfc9110.html#section-14). Accept a partial response only if the range, total size and block hashes match. A full response replaces the partial download. Verify the complete file hash and validate the tape before releasing it. A withdrawal stops the download. Streaming permission alone never authorizes a file download.
+
+The local HTTP test in `scripts/federation-download.test.mjs` interrupts a transfer of the illustrated *Harbour Lights* archive and checks recovery on a second server. It assumes a trusted record and tests public downloads only.
+
 ## Repair and withdrawal
+
+Periodically test each path from outside its network. Before a planned shutdown, bring a replacement online and verify it while both original nodes are still available.
 
 If a replica fails, mark the edition as degraded and continue serving from the surviving copy. An authorized operator restores a new independent replica, verifies all bytes and updates the record. Repeat the one-node loss exercise before restoring healthy status. A second failure during repair can exceed the protection of two replicas.
 

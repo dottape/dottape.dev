@@ -29,6 +29,8 @@ export async function markdown(site: URL, slug: typeof routes[number], lang: Lan
     return [
       '# DotTape', format[lang].definition, format[lang].status,
       copy.summary, copy.motivation,
+      '## ' + link(t('Help shape DotTape'), '/community/'),
+      'RFC 0006 · ' + t('One beat is cleared for streaming only. What should the buyer see before paying for the tape?'),
       player.official, player.invitation, `[${player.open}](https://unstream.app/?tape=demo)`,
       '## ' + copy.audience, copy.purpose,
       ...Object.entries(copy.roles).map(([role, [title, body]]) => '### ' + link(title, '/' + role + '/') + '\n\n' + body),
@@ -55,6 +57,7 @@ export async function markdown(site: URL, slug: typeof routes[number], lang: Lan
       '## ' + t('Audio preview'), t('Only preview material you have permission to play.'),
       t('Each side starts with a one-second tone. After a flip, rewind to zero to hear it.'),
       t('Position is saved locally. Turning the tape keeps the head in place.'),
+      t('Guest mode') + ' · ' + t('On a shared device, keep playback positions only until reload. Switching modes closes the tape.'),
       '## ' + player.player, player.choice, link(player.guide, '/listen/'),
     ].join('\n\n') + '\n';
   }

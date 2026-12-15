@@ -26,4 +26,6 @@ Si te toca salir a mitad de la cara A, para la cinta. El reproductor recuerda d√
 
 [Escucha las dos caras de *On the way home* con Unstream](/listen/)
 
+[C√≥mo reanudar una descarga federada en otro nodo sin coste adicional](/rfc/0002/)
+
 [Leer el manifiesto](/manifesto/)

@@ -26,4 +26,6 @@ If it’s time to leave halfway through Side A, stop. The player remembers your 
 
 [Hear both sides of *On the way home* with Unstream](/listen/)
 
+[How a federated download can resume on another node at no extra charge](/rfc/0002/)
+
 [Read the manifesto](/manifesto/)

@@ -1,0 +1,63 @@
+---
+import { language } from '../i18n/languages';
+
+const lang = language(Astro.url.pathname);
+const [title, copies, fee, total, remaining, excess, invalid] = {
+  en: ['Estimate your scenario', 'Certified copies', 'Fee per copy', 'Estimated fees', 'Below the proposed €500 limit', 'Over the proposed €500 limit', 'Enter a whole number from 0 to 100,000.'],
+  it: ['Simula la spesa', 'Copie certificate', 'Commissione per copia', 'Commissioni stimate', 'Margine sul limite proposto di 500 €', 'Oltre il limite proposto di 500 €', 'Inserisci un numero intero da 0 a 100.000.'],
+  fr: ['Simuler la dépense', 'Copies certifiées', 'Frais par copie', 'Frais estimés', 'Marge sur le plafond proposé de 500 €', 'Dépassement du plafond proposé de 500 €', 'Saisissez un entier entre 0 et 100 000.'],
+  es: ['Simula el gasto', 'Copias certificadas', 'Comisión por copia', 'Comisiones estimadas', 'Margen hasta el límite propuesto de 500 €', 'Exceso sobre el límite propuesto de 500 €', 'Introduce un número entero entre 0 y 100.000.'],
+}[lang];
+---
+<section id="mint-estimate" hidden aria-labelledby="estimate-title" data-under={remaining} data-over={excess} data-invalid={invalid}>
+  <h2 id="estimate-title">{title}</h2>
+  <div class="fields">
+    <label>{copies}<input id="copies" type="number" min="0" max="100000" required value="100000" /></label>
+    <label>{fee}<select id="fee">
+      {[1, 2, 3, 5, 6, 10].map(mills => (
+        <option value={mills} selected={mills === 2}>
+          {(mills / 1000).toLocaleString(lang, { style: 'currency', currency: 'EUR', minimumFractionDigits: 3 })}
+        </option>
+      ))}
+    </select></label>
+  </div>
+  <output for="copies fee">
+    <span>{total}</span>
+    <strong></strong>
+    <span class="difference"></span>
+  </output>
+</section>
+<script>
+  const panel = document.querySelector<HTMLElement>('#mint-estimate');
+  if (panel) {
+    const copies = panel.querySelector('input')!;
+    const fee = panel.querySelector('select')!;
+    const money = new Intl.NumberFormat(document.documentElement.lang, {
+      style: 'currency', currency: 'EUR', maximumFractionDigits: 3,
+    });
+    function update() {
+      const valid = copies.validity.valid;
+      const mills = copies.valueAsNumber * Number(fee.value);
+      const delta = 500_000 - mills;
+      const label = delta < 0 ? panel!.dataset.over : panel!.dataset.under;
+      panel!.querySelector('strong')!.textContent = valid ? money.format(mills / 1000) : '—';
+      panel!.querySelector('.difference')!.textContent = valid
+        ? label + ' · ' + money.format(Math.abs(delta) / 1000) : panel!.dataset.invalid!;
+      copies.setAttribute('aria-invalid', String(!valid));
+    }
+    panel.addEventListener('input', update);
+    update();
+    panel.hidden = false;
+  }
+</script>
+<style>
+  section { border: 1px solid var(--sl-color-gray-4); padding: clamp(1rem, 3vw, 1.5rem); }
+  h2 { font-size: 1.375rem; }
+  .fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(12rem, 100%), 1fr)); gap: 1rem; margin-block: 1rem; }
+  input, select {
+    display: block; width: 100%; background: var(--sl-color-black); color: var(--sl-color-white);
+    border: 1px solid var(--sl-color-gray-3); padding: .65rem; font: inherit; margin-top: .375rem;
+  }
+  output { display: grid; background: var(--sl-color-gray-6); padding: 1rem; }
+  strong { font: 600 1.875rem/1.5 var(--sl-font-mono); color: var(--sl-color-white); }
+</style>

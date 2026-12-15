@@ -24,4 +24,6 @@ Imaginez que vous proposez *Harbour Lights* sur votre site. Vous pourriez offrir
 
 Avant de payer, le public devrait savoir ce qu’il recevra, quels frais le service retiendra et quelle somme vous reviendra. Vous pourriez convenir du partage des recettes à l’avance avec les personnes qui ont travaillé sur le disque.
 
+Si vous publiez vous-même le disque, vous choisissez [un seul nœud de vente et un seul tarif](/rfc/0002/). Sur une vente nette de 10 € avec une commission de 5 %, il vous reste 9,50 € avant les redevances et le partage avec les autres artistes. Le nœud de vente rémunère les autres hébergeurs sur ses 0,50 €, quelle que soit la source du téléchargement.
+
 Même une personne qui n’écoute l’album qu’une fois pourrait contribuer à financer votre prochain après-midi en studio.

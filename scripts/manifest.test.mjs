@@ -95,6 +95,23 @@ test('Malformed or ambiguous JSON fails before edition hashing', async () => {
   }
 });
 
+test('Select version and profile before checking fields specific to v0.1', async () => {
+  for (const [fields, error] of [
+    [{ version: undefined }, /version must be a non-empty string/],
+    [{ version: 2 }, /version must be a non-empty string/],
+    [{ version: '0.2', profile: undefined }, /Unsupported version/],
+    [{ version: '0.2', profile: 'portable' }, /Unsupported version/],
+    [{ profile: null }, /profile must be a non-empty string/],
+    [{ profile: ' ' }, /profile must be a non-empty string/],
+    [{ profile: 'portable' }, /Unsupported profile/],
+    [{ profile: 'illustrated' }, /Unknown field in manifest: representations/],
+    [{ profile: 'self-contained' }, /Unknown field in manifest: representations/],
+  ]) {
+    const files = edit(sample(), manifest, m => Object.assign(m, fields, { representations: [] }));
+    await assert.rejects(validateTape(files), error);
+  }
+});
+
 test('Reject incompatible layouts, invalid media references, inconsistent timings and malformed metadata', async () => {
   for (const [change, error] of [
     [m => m.version = '1.0', /v0.1/],

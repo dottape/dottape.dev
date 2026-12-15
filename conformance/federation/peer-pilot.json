@@ -1,0 +1,24 @@
+{
+  "status": "Synthetic review cases only. All windows are sampled and all claims are for one account on one UTC day.",
+  "blockBytes": 1048576,
+  "archiveBytes": 2097169,
+  "expectedBlockLengths": [1048576, 1048576, 17],
+  "shelf": [
+    { "archive": "public-flac", "slot": 1, "cleared": true, "accepted": true, "expected": "reserve" },
+    { "archive": "public-opus", "slot": 2, "cleared": true, "accepted": true, "expected": "reserve" },
+    { "archive": "dedication", "slot": 3, "cleared": false, "accepted": true, "expected": "reject" },
+    { "archive": "rare", "slot": 3, "cleared": true, "accepted": false, "expected": "reject" },
+    { "archive": "rare", "slot": 3, "cleared": true, "accepted": true, "expected": "reserve" },
+    { "archive": "fourth", "slot": 4, "cleared": true, "accepted": true, "expected": "reject" }
+  ],
+  "availability": [
+    { "device": "laptop", "archive": "rare", "window": "morning", "hours": 12, "rare": true },
+    { "device": "desktop", "archive": "rare", "window": "morning", "hours": 12, "rare": true },
+    { "device": "desktop", "archive": "rare", "window": "evening", "hours": 12, "rare": true }
+  ],
+  "verifiedUploadBatches": [
+    { "device": "laptop", "id": "delivery-1", "bytes": 750000000, "expectedTotalDTK": "0.95" },
+    { "device": "desktop", "id": "delivery-1", "bytes": 750000000, "expectedTotalDTK": "0.95" },
+    { "device": "third", "id": "delivery-2", "bytes": 2500000000, "expectedTotalDTK": "3.00" }
+  ]
+}

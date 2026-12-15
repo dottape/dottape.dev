@@ -65,6 +65,6 @@ Deux nœuds de stockage peuvent servir la même édition sans en devenir auteurs
 
 ## Séparer les informations personnelles
 
-Un ami reçoit une dédicace privée. Une proposition prévoit de l’associer à sa copie et de l’exclure de l’édition commune. L’objectif de confidentialité est acquis. Le stockage, les restrictions d’accès et le sort du message lorsqu’on transmet la copie restent à définir.
+Si la personne qui détient la copie 17 la vend, la [dédicace privée](/rfc/0003/) reste à son destinataire initial. L’acheteur reçoit l’édition sans le message, l’historique d’écoute, les clés ni les autorisations antérieures. Conserver le message ne donne aucun droit de continuer à écouter la musique.
 
 Une copie peut établir quel programme une personne a reçu. Sa seule possession ne dit rien du droit de distribuer les enregistrements, le graphisme ou le message.

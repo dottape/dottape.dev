@@ -11,6 +11,8 @@ Ces termes décrivent les concepts de la version de travail. Ils n’imposent ni
 - **Œuvre** — Composition ou autre création susceptible de plusieurs interprétations.
 - **Enregistrement** — Captation sonore précise. Deux interprétations de la même œuvre peuvent donner lieu à des enregistrements distincts.
 - **Parution** — Ensemble d’enregistrements présenté par un artiste ou un éditeur, par exemple un single ou un album. Une mixtape peut puiser dans plusieurs parutions.
+- **Artiste** — Personne ou groupe qui crée ou interprète la musique. Un artiste peut aussi publier l’édition.
+- **Responsable de publication** — Artiste, label ou responsable de compilation qui propose l’édition, justifie les autorisations et accepte les conditions du nœud de vente. La seule détention d’une copie ne donne aucun droit de publication.
 - **Crédit** — Attribution d’une contribution, telle que l’écriture d’une œuvre, l’interprétation sur un enregistrement ou la conception d’une couverture.
 - **Provenance** — Historique de l’origine des contenus et des liens d’une édition avec les précédentes.
 
@@ -39,8 +41,10 @@ Ces termes décrivent les concepts de la version de travail. Ils n’imposent ni
 
 - **Fédération** — Coopération entre services indépendants au moyen d’un protocole commun. Une cassette peut aussi circuler directement entre des personnes.
 - **Nœud** — Service participant à la fédération. Un collectif d’artistes, un label indépendant ou des archives associatives pourraient chacun en exploiter un.
+- **Nœud de vente** — L’unique nœud choisi par le responsable de publication pour gérer les ventes d’une édition. L’acheteur peut télécharger la cassette depuis tout nœud autorisé.
+- **Tarif du nœud** — Tarif unique accepté par le responsable de publication pour l’édition. Il peut être nul, forfaitaire par publication acceptée ou proportionnel au montant net de chaque vente. Le nœud de vente verse aux répliques les parts convenues sur sa commission.
 - **Registre de la fédération** — Registre commun tenu par DotTape pour coordonner les nœuds. Il est distinct du registre des décisions du projet et de toute future liste d’extensions du format.
-- **Réplique** — Reproduction autorisée des données d’une édition publiée sur un autre nœud. Elle conserve l’identité de l’édition et exclut les éléments privés joints à la copie d’un auditeur.
+- **Réplique** — Reproduction vérifiée des données de l’édition sur un autre nœud autorisé. Elle conserve l’identité de l’édition et exclut les dédicaces privées. Fournir le téléchargement ne donne droit à aucune commission supplémentaire.
 - **Domaine de défaillance** — Ensemble de ressources susceptibles de devenir indisponibles simultanément. Deux nœuds qui dépendent de la même origine audio partagent un domaine de défaillance pour ce contenu.
 
 ## Décrire et vérifier une cassette

@@ -8,6 +8,8 @@
   },
   "nodes": {
     "label": {
+      "host": "tapes.label.example",
+      "dependencies": ["label-storage", "label-grants", "label-registry"],
       "registry": { "example:harbour-lights-1": ["label", "archive"] },
       "assets": {
         "manifest": "Harbour Lights / A Leaving / B Staying",
@@ -17,6 +19,8 @@
       }
     },
     "archive": {
+      "host": "tapes.dottape.dev",
+      "dependencies": ["dottape-storage", "dottape-grants", "dottape-registry"],
       "registry": { "example:harbour-lights-1": ["label", "archive"] },
       "assets": {
         "manifest": "Harbour Lights / A Leaving / B Staying",

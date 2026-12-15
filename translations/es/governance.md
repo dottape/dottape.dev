@@ -12,7 +12,30 @@ El protocolo pretende admitir nodos de gestión independiente. DotTape se encarg
 
 El registro sirve para coordinarse. Una inscripción no da permiso para distribuir una grabación ni certifica la procedencia artística de una edición. Las decisiones del proyecto se documentan aparte en el registro de decisiones. Este sitio de documentación no ejecuta ningún servicio de registro.
 
-La custodia de DotTape incluye proteger la localización de las ediciones frente a la caída de un nodo. La RFC 0002 propone distribuir entradas verificables del registro y exigir que operadores independientes demuestren la recuperación completa. Queda por determinar quién puede cambiar una entrada, quién repone las réplicas perdidas, cómo resolver reclamaciones incompatibles y cómo recurrir una suspensión.
+## ¿Quién decide y quién cobra?
+
+Quien publica elige un único nodo de venta por edición y acepta una versión concreta de sus condiciones. El artista fija el precio de la música. El nodo de venta registra una sola comisión y distribuye las partes acordadas con las réplicas. Quien compra puede elegir dónde descargar el archivo sin cambiar el reparto. Consulta [el ejemplo de venta](/rfc/0002/) y el [registro de decisiones](/decisions/).
+
+El nodo de DotTape es gratuito. Gestionar el registro no da derecho a una parte de las ventas de otros nodos. Unstream prevé gestionar un nodo además de su reproductor. Como cualquier operador, deberá demostrar que el acceso funciona de forma autónoma. Desplegar el software no basta para declarar federada una edición.
+
+## Comprobaciones propuestas para una edición
+
+Antes de declarar federada una edición, comprobar los permisos de cada contenido y cada operador propuesto. Para una [entrega privada](/rfc/0003/), obtener autorización de quien envía la cinta antes de añadir otro operador. Mantener los datos personales fuera del directorio público.
+
+```mermaid
+%% Fig. 14 · Antes de declarar federada una edición
+%% Comprobar los permisos. La edición solo se considera federada si cada nodo funciona por separado.
+flowchart TD
+  focus["¿Operadores autorizados?"] -->|No| stop["No replicar"]
+  focus -->|Sí| test["Probar cada nodo por separado"]
+  test --> check["¿Ambos autónomos?"]
+  check -->|No| pending["Pendiente"]
+  check -->|Sí| ready["Federada"]
+```
+
+Si falla un nodo verificado, señalar la disponibilidad reducida y probar el sustituto antes de restablecer el estado anterior. Una copia de seguridad del mismo operador no demuestra la independencia.
+
+Si se impugna una comisión, el nodo de venta debería comprobar en privado el identificador de venta, las condiciones aceptadas, el reparto y los reembolsos. Ante una [reclamación de derechos](/rfc/0006/), suspender los usos afectados mientras se examinan las pruebas. Motivar la decisión, informar a las partes y ofrecer una revisión por alguien ajeno a la disputa. El procedimiento de recurso y la autoridad final siguen pendientes.
 
 ## Propuesta de proceso de revisión
 
@@ -32,3 +55,15 @@ Una corrección ortográfica puede pasar directamente a revisión editorial. Cam
 El código y el texto de la especificación requieren decisiones distintas. Apache-2.0 para el código y CC BY 4.0 para la especificación son solo candidatas. Esta página no concede ninguna licencia. Las condiciones de contribución también siguen abiertas.
 
 La música, las ilustraciones, las interpretaciones y las notas tienen permisos propios. Una licencia del proyecto no puede otorgar derechos sobre material de terceros. Durante la redacción deben usarse ejemplos inventados sin datos personales reales.
+
+## Revisión de la v0.2
+
+La consulta propuesta ofrece tres opciones. Apoyar el borrador, pedir cambios o expresar oposición. Cada cuenta puede modificar o retirar su voto por RFC. Solo se publican los totales. El voto es consultivo. Un cambio requiere una decisión documentada y una prueba reproducible. Si se activa la sincronización con GitHub, el formulario indica el destino antes del envío.
+
+Antes de adoptar una regla, registrar el caso, la recomendación, las objeciones y el resultado de una prueba independiente. Para la [sucesión del registro](/rfc/0011/), nombrar de antemano a los custodios y simular un relevo en disputa. En una [retirada privada](/rfc/0010/), indicar las réplicas pendientes sin publicar datos de los destinatarios. Un comentario o un voto por sí solo no cambia una edición firmada.
+
+[Revisión de la v0.2](/open-questions/). [Debatir las seis propuestas en GitHub](https://github.com/dottape/dottape.dev/issues/1).
+
+## DotTape Network
+
+La [red de pares](/rfc/0013/) propuesta permitiría pausar el intercambio o retirarse en cualquier momento. Los operadores seguirían siendo responsables de la entrega autorizada. [Un revisor independiente](/rfc/0018/) resolvería las reclamaciones de DotTracks. La revisión no puede modificar los derechos de los artistas, un contrato de venta o la titularidad de una copia certificada.

@@ -74,7 +74,7 @@ function positive(value: unknown, name: string): asserts value is number {
   check(typeof value === 'number' && Number.isSafeInteger(value) && value > 0, `${name} must be a positive safe integer.`);
 }
 
-function readJson(entries: Map<string, Uint8Array>, path: string): unknown {
+export function readJson(entries: Map<string, Uint8Array>, path: string): unknown {
   const bytes = entries.get(path);
   check(bytes, `Missing ${path}.`);
   check(bytes.length <= 1024 * 1024, `${path} exceeds 1 MiB.`);
@@ -114,7 +114,7 @@ function readJson(entries: Map<string, Uint8Array>, path: string): unknown {
 
 // The v0.1 JSON subset has safe integers only. Serialize keys explicitly because
 // JSON.stringify(object) would move integer-shaped property names to the front.
-function canonical(value: unknown): string {
+export function canonical(value: unknown): string {
   if (Array.isArray(value)) return '[' + value.map(canonical).join(',') + ']';
   if (!value || typeof value !== 'object') return JSON.stringify(value);
   const fields = value as Record<string, unknown>;
@@ -170,7 +170,7 @@ async function assetsFor(entries: Map<string, Uint8Array>, assets: unknown) {
 }
 
 // Inspect the framing and decoded size before the worker hands any bytes to a decoder.
-function checkPng(bytes: Uint8Array, path: string) {
+export function checkPng(bytes: Uint8Array, path: string) {
   const invalid = `Invalid or truncated PNG: ${path}.`;
   const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
   const u32 = (offset: number) => view.getUint32(offset);
@@ -413,13 +413,16 @@ async function verifyAuthors(entries: Map<string, Uint8Array>, credits: unknown 
 
 export async function validateTape(entries: Map<string, Uint8Array>): Promise<ValidatedTape> {
   const manifest = readJson(entries, 'manifest.json');
+  object(manifest, 'manifest');
+  text(manifest.version, 'version');
+  check(manifest.version === '0.1', 'Unsupported version. This reader accepts .tape v0.1.');
+  text(manifest.profile, 'profile');
+  check(manifest.profile === 'self-contained' || manifest.profile === 'illustrated',
+    'Unsupported profile. Expected self-contained or illustrated.');
   object(manifest, 'manifest', [
     'version', 'profile', 'editionId', 'title', 'publisher', 'sideCapacityMs',
     'sides', 'assets', 'credits', 'policy', 'certification', 'design',
   ]);
-  check(manifest.version === '0.1', 'Unsupported version. This reader accepts .tape v0.1.');
-  check(manifest.profile === 'self-contained' || manifest.profile === 'illustrated',
-    'Unsupported profile. Expected self-contained or illustrated.');
   check((manifest.profile === 'illustrated') === ('design' in manifest),
     'Only the illustrated profile requires and accepts a design.');
   text(manifest.editionId, 'editionId');

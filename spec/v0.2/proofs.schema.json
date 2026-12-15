@@ -1,0 +1,48 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://dottape.dev/schemas/v0.2/proofs.schema.json",
+  "title": "DotTape portable-alpha1 proof envelope",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "edition",
+    "representation",
+    "authorship"
+  ],
+  "properties": {
+    "edition": {
+      "$ref": "#/definitions/signature"
+    },
+    "representation": {
+      "$ref": "#/definitions/signature"
+    },
+    "authorship": {
+      "type": "array",
+      "minItems": 0,
+      "maxItems": 256,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "partyId",
+          "signature"
+        ],
+        "properties": {
+          "partyId": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]{0,47}$"
+          },
+          "signature": {
+            "$ref": "#/definitions/signature"
+          }
+        }
+      }
+    }
+  },
+  "definitions": {
+    "signature": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9+/]{86}==$"
+    }
+  }
+}

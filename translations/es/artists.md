@@ -24,4 +24,6 @@ Imagina que distribuyes *Harbour Lights* desde tu web. Podrías ofrecer el disco
 
 Antes de pagar, quien compra debería saber qué recibirá, cuánto retendrá el servicio en comisiones y cuánto te llegará a ti. Podrías acordar de antemano con quienes trabajaron en el disco cómo repartir los ingresos.
 
+Si publicas el disco por tu cuenta, eliges [un solo nodo de venta y una sola tarifa](/rfc/0002/). En una venta neta de 10 € con una comisión del 5 %, te quedan 9,50 € antes de las regalías y del reparto entre colaboradores. El nodo de venta paga a los demás operadores con sus 0,50 €, se descargue el disco desde donde se descargue.
+
 Incluso quien escuche el álbum una sola vez podría ayudar a pagar tu próxima tarde en el estudio.

@@ -1,0 +1,297 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://dottape.dev/schemas/v0.2/manifest.schema.json",
+  "title": "DotTape portable-alpha1 manifest",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "version",
+    "profile",
+    "editorial",
+    "representation"
+  ],
+  "properties": {
+    "version": {
+      "const": "0.2"
+    },
+    "profile": {
+      "const": "portable-alpha1"
+    },
+    "editorial": {
+      "$ref": "#/definitions/editorial"
+    },
+    "representation": {
+      "$ref": "#/definitions/representation"
+    }
+  },
+  "definitions": {
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]{0,47}$"
+    },
+    "hash": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "frames": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 129600000
+    },
+    "text": {
+      "type": "string",
+      "pattern": "\\S",
+      "maxLength": 512
+    },
+    "key": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9+/]{43}=$"
+    },
+    "editorial": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "title",
+        "sideCapacitySeconds",
+        "publisherKey",
+        "parties",
+        "sides",
+        "design",
+        "terms"
+      ],
+      "properties": {
+        "title": {
+          "$ref": "#/definitions/text"
+        },
+        "sideCapacitySeconds": {
+          "enum": [
+            900,
+            1800,
+            2700
+          ]
+        },
+        "publisherKey": {
+          "$ref": "#/definitions/key"
+        },
+        "parties": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 256,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "partyId",
+              "name",
+              "publicKey"
+            ],
+            "properties": {
+              "partyId": {
+                "$ref": "#/definitions/id"
+              },
+              "name": {
+                "$ref": "#/definitions/text"
+              },
+              "publicKey": {
+                "$ref": "#/definitions/key"
+              }
+            }
+          }
+        },
+        "sides": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 2,
+          "items": {
+            "$ref": "#/definitions/side"
+          }
+        },
+        "design": {
+          "type": "array",
+          "minItems": 0,
+          "maxItems": 5,
+          "items": {
+            "$ref": "#/definitions/image"
+          }
+        },
+        "terms": {
+          "$ref": "#/definitions/text"
+        }
+      }
+    },
+    "side": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "side",
+        "tracks"
+      ],
+      "properties": {
+        "side": {
+          "enum": [
+            "A",
+            "B"
+          ]
+        },
+        "tracks": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 4096,
+          "items": {
+            "$ref": "#/definitions/track"
+          }
+        }
+      }
+    },
+    "track": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "recordingId",
+        "frames",
+        "sampleRate",
+        "title",
+        "masterDigest",
+        "credits"
+      ],
+      "properties": {
+        "recordingId": {
+          "$ref": "#/definitions/id"
+        },
+        "frames": {
+          "$ref": "#/definitions/frames"
+        },
+        "sampleRate": {
+          "const": 48000
+        },
+        "title": {
+          "$ref": "#/definitions/text"
+        },
+        "masterDigest": {
+          "$ref": "#/definitions/hash"
+        },
+        "credits": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 256,
+          "items": {
+            "$ref": "#/definitions/credit"
+          }
+        }
+      }
+    },
+    "credit": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "contributionId",
+        "partyId",
+        "role",
+        "workId",
+        "uses"
+      ],
+      "properties": {
+        "contributionId": {
+          "$ref": "#/definitions/id"
+        },
+        "partyId": {
+          "$ref": "#/definitions/id"
+        },
+        "role": {
+          "$ref": "#/definitions/text"
+        },
+        "workId": {
+          "$ref": "#/definitions/id"
+        },
+        "uses": {
+          "type": "array",
+          "minItems": 0,
+          "maxItems": 3,
+          "items": {
+            "enum": [
+              "local-play",
+              "stream",
+              "download"
+            ]
+          },
+          "uniqueItems": true
+        }
+      }
+    },
+    "image": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "role",
+        "alt",
+        "digest"
+      ],
+      "properties": {
+        "role": {
+          "enum": [
+            "cover",
+            "spine",
+            "label-A",
+            "label-B",
+            "booklet"
+          ]
+        },
+        "alt": {
+          "$ref": "#/definitions/text"
+        },
+        "digest": {
+          "$ref": "#/definitions/hash"
+        }
+      }
+    },
+    "representation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "editionDigest",
+        "codec",
+        "tracks"
+      ],
+      "properties": {
+        "editionDigest": {
+          "$ref": "#/definitions/hash"
+        },
+        "codec": {
+          "enum": [
+            "flac",
+            "opus"
+          ]
+        },
+        "tracks": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 8192,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "recordingId",
+              "frames",
+              "sampleRate",
+              "audioDigest"
+            ],
+            "properties": {
+              "recordingId": {
+                "$ref": "#/definitions/id"
+              },
+              "frames": {
+                "$ref": "#/definitions/frames"
+              },
+              "sampleRate": {
+                "const": 48000
+              },
+              "audioDigest": {
+                "$ref": "#/definitions/hash"
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

@@ -15,7 +15,11 @@ Snapshot for M1 and M2, 14 December 2026. **Approved** means the project owner s
 | Compression direction | Keep ZIP STORE and pursue lossless FLAC and compact Opus representations | RFC 0005 proposes the encoding and verification details. Experimental v0.1 remains PCM WAV only |
 | Certified ownership | Use an NFT to establish ownership of an individual certified copy and bind evidence of authorship and playback permissions | Verify who authored the material, who holds the copy and who may play it under which conditions separately |
 | Federation | Support independent nodes with DotTape as registry custodian. Losing any one node must leave the complete published edition reachable | DT-07 covers federated publication. Standalone tapes can still circulate directly |
-| Authorship | Support original releases and curated mixes, retain credits, distinguish editions from copies and protect private dedications | Private copy storage remains open |
+| Unstream | Plan an optional federation node alongside Unstream’s existing player | The node is not live. The format requires neither the node nor the player |
+| Node pricing | The publisher chooses one sales node and one fee for each edition. DotTape is free | The sales node pays the replicas from its fee under prior agreements. The download source never changes the split |
+| Authorship | Support original releases and curated mixes, retain credits, distinguish editions from copies and protect private dedications | A dedication stays with its original recipient after transfer. Listening history and grants never pass to the buyer |
+| Private copies | Local until an explicit invitation. No public listing or automatic NFT. Federated delivery needs two independent authorized nodes with encrypted content | At launch, DotTape only requires explicit consent after an availability warning and a local original. Authorize a second operator before copying |
+| Personal invitations | One recipient, one use, seven days. Private listening by default. Separate permission for download or further sharing | Recover from an authorized device or personal recovery code. Otherwise a new invitation requires the sender to retain the files and authority |
 | Publication | Give revisions of published content a new edition identity | Identifier syntax and the test for an editorial change remain open |
 | Documentation | Keep the versioned specification in standalone Markdown and build the public site from that source | ADR 0001 records the M0 tooling and the static hosting target |
 | Scope | Define the experimental v0.1 file and implement a browser parser and validator with an optional audio preview | Public release, deployment and DNS changes require separate authorization |
@@ -33,8 +37,8 @@ The approved scope covers a local proof of concept. These choices remain subject
 
 ## Proposed or open
 
-- **ADR 0003, proposed** compares NEAR and Base for initial project-funded minting. The existing Base Sepolia example is illustrative. Production adoption, issuance and deployment require separate decisions.
-- **RFC 0002, proposed** maps edition identifiers to independent authorized replicas and makes registry records readable through multiple nodes. The record structure, replication strategy and operational policy remain open.
+- **ADR 0003, proposed** compares NEAR and Base for initial project-funded minting. The prototype uses Base Sepolia for wallet sign-in and certificate examples. Base Mainnet remains a candidate. Production adoption, issuance and deployment require separate decisions.
+- **RFC 0002, proposed** maps edition identifiers to independent authorized replicas and makes registry records readable through multiple nodes. The record structure, replication strategy and operational policy remain open. One possible DotTape node uses a private R2 bucket behind the proposed Worker at `tapes.dottape.dev`. Other nodes choose their own hosts and storage.
 - **RFC 0003, proposed** separates signed contributions, NFT holder evidence and playback grants. The proposed modes, transfer rules, expiry windows and technical mechanisms are open for review. No blockchain has been selected.
 - **RFC 0004, proposed** extends the local file with external issuer bindings, copy serials and NFT metadata. The sample certificate is simulated.
 - **Open** questions include schema technology, required features, compatibility guarantees, key trust, serials, governance and licenses. No SDK language or format extension registry has been selected.
@@ -42,3 +46,15 @@ The approved scope covers a local proof of concept. These choices remain subject
 ## How to read the records
 
 An RFC asks for review of a specific change. An ADR records a choice, its status and its consequences. An accepted tooling decision has no authority over the format. Only the versioned specification defines draft requirements. If an example conflicts with a rule, report the discrepancy and review the example before changing the rule.
+
+## Review of v0.2
+
+**15 December 2026 · Experiment.** [Portable audio v0.2](/spec/v0.2/) introduces two schemas and a local C90 trial. Both encodings of *Tidal Hours* decoded to 45 minutes per side. The [community poll](/governance/) is advisory. No release vote has occurred.
+
+The working proposal separates edition, encoding, ZIP and copy. Time follows the source frames. One author can attest to several roles. Permissions are checked per use. The 2 GiB trial limit, correction rules and recovery quorum remain open. The Playground keeps local progress in the browser by default. Guest mode forgets it on reload.
+
+[Review of v0.2](/open-questions/). [Discuss the six proposals on GitHub](https://github.com/dottape/dottape.dev/issues/1).
+
+## DotTape Network
+
+**15 December 2026 · Proposed.** RFCs 0013–0018 describe a voluntary [desktop pilot](/roadmap/). The trial would measure recovery with three storage slots per device. A separate [DotTracks simulation](/rfc/0015/) would apply one daily ceiling per account. The transport, evidence window, rarity threshold and rates remain open. No peer service or token has been activated.

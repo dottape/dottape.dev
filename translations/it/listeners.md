@@ -26,4 +26,6 @@ Se è ora di uscire a metà del lato A, fermati. Il lettore ricorda dove sei arr
 
 [Ascolta i due lati di *On the way home* con Unstream](/listen/)
 
+[Come riprendere un download federato su un altro nodo senza costi aggiuntivi](/rfc/0002/)
+
 [Leggi il manifesto](/manifesto/)

@@ -11,6 +11,8 @@ These terms describe the concepts used in the draft. They do not prescribe field
 - **Work** — A composition or other creative work that can be performed more than once.
 - **Recording** — A specific capture of sound. Two performances of the same work can produce different recordings.
 - **Release** — An artist's or publisher's presentation of recordings as a collection, such as a single or an album. A mixtape can draw from several releases.
+- **Artist** — A person or group that creates or performs the music. An artist can also publish the edition.
+- **Publisher** — The artist, label or curator responsible for offering the edition, documenting permissions and accepting the sales node’s terms. Holding a copy alone gives no authority to publish.
 - **Credit** — An attribution tied to a contribution, such as writing a work, performing on a recording or designing a cover.
 - **Provenance** — The history of where material came from and how an edition relates to its predecessors.
 
@@ -39,8 +41,10 @@ These terms describe the concepts used in the draft. They do not prescribe field
 
 - **Federation** — Cooperation between independently operated services using a shared protocol. An individual tape can also travel directly between people.
 - **Node** — A service that participates in the federation. An artist collective, an independent label or a community archive could each operate one.
+- **Sales node** — The one node the publisher selects to handle sales of an edition. The buyer can download from any authorized node.
+- **Node fee** — The single rate the publisher accepts for the edition. It can be zero, a fixed amount per accepted publication or a percentage of each net sale. The sales node pays the agreed replica shares from this fee.
 - **Federation registry** — The shared record maintained by DotTape for coordination between nodes. Separate from the project’s decision register and any future list of format extensions.
-- **Replica** — An authorized reproduction of the published edition’s data on another node. It preserves the edition identity and excludes private material attached to a listener’s copy.
+- **Replica** — A verified reproduction of the edition’s data on another authorized node. It keeps the same edition identity and excludes private dedications. Serving a download earns no additional fee.
 - **Failure domain** — Resources that can become unavailable together. Two nodes that rely on the same origin for audio share a failure domain for that audio.
 
 ## Describing and checking a tape

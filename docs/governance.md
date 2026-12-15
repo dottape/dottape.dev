@@ -12,7 +12,30 @@ The protocol is intended to support independently operated nodes. DotTape is res
 
 The registry is a coordination mechanism. A listing cannot grant permission to distribute a recording or certify the artistic provenance of an edition. The decision register records project decisions separately. No registry service is running as part of this documentation site.
 
-DotTape’s stewardship includes protecting discovery from the loss of a single node. RFC 0002 proposes distributing verifiable registry records and requiring independent operators to demonstrate complete retrieval. The review process still needs to establish who can change a record, who repairs lost replicas, how to resolve competing claims and how to appeal a suspension.
+## Who decides and who gets paid?
+
+The publisher chooses one sales node per edition and accepts a specific version of its terms. The artist sets the price of the music. The sales node accounts for a single fee and pays any replica shares from it. The buyer can choose where to download. That choice never changes who earns what. See the [worked sale and fee split](/rfc/0002/) and the [decision register](/decisions/).
+
+DotTape’s own node is free. Maintaining the registry gives it no share of other nodes’ sales. Unstream plans to run a node alongside its player. Like any operator, it would have to demonstrate independent access. A deployment alone cannot establish that an edition is federated.
+
+## Proposed checks for an edition
+
+Before listing an edition as federated, check the permissions for every asset and proposed host. For a [private delivery](/rfc/0003/), obtain the sender’s approval before adding a new operator. Keep personal records outside the public directory.
+
+```mermaid
+%% Fig. 14 · Before listing a federated edition
+%% Check permissions first. Only two independently tested delivery paths qualify an edition for federated status.
+flowchart TD
+  focus["All hosts authorized?"] -->|No| stop["Do not copy"]
+  focus -->|Yes| test["Test each node alone"]
+  test --> check["Both paths work?"]
+  check -->|No| pending["Pending"]
+  check -->|Yes| ready["Federated"]
+```
+
+If one verified node fails, mark availability as degraded and test the replacement before restoring full status. A backup with the same operator cannot prove independence.
+
+For a disputed charge, the sales node should reconcile the sale ID, accepted terms, split and refunds privately. For a [rights claim](/rfc/0006/), suspend affected uses while reviewing the evidence. Record the reasons, notify the parties and offer review by someone outside the dispute. The appeals process and final authority remain open.
 
 ## Proposed review process
 
@@ -32,3 +55,15 @@ A spelling correction can go straight to editorial review. A change to whether a
 Code and specification text need separate licensing decisions. Apache-2.0 for code and CC BY 4.0 for the specification are candidates only. This page grants no license. Contribution terms also remain open.
 
 Music, artwork, performances and liner notes have their own permissions. A project license cannot grant rights to third-party material. Use invented examples without real personal data while drafting.
+
+## Review of v0.2
+
+The proposed community poll has three choices. Support the draft, request changes or oppose it. Each account can change or withdraw one vote per RFC. Only totals are public. The result informs review. A change still needs a recorded decision and a reproducible test. When a GitHub mirror is configured, the form identifies that destination before submission.
+
+Before adopting a rule, record the example, the recommended answer, objections and the result of an independent test. For [registry succession](/rfc/0011/), name the trustees in advance and rehearse a contested handover. For [private withdrawal](/rfc/0010/), report outstanding replicas without publishing recipient details. A comment or vote alone cannot change a signed edition.
+
+[Review of v0.2](/open-questions/). [Discuss the six proposals on GitHub](https://github.com/dottape/dottape.dev/issues/1).
+
+## DotTape Network
+
+The proposed [peer network](/rfc/0013/) would let a volunteer pause sharing or leave at any time. Operators would still be responsible for authorized delivery. [An independent reviewer](/rfc/0018/) would decide contested DotTracks claims. This review cannot change artist rights, a sales agreement or ownership of a certified copy.

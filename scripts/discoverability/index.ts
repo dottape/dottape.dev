@@ -121,7 +121,16 @@ export async function audit(config: Config) {
   const coverage = (missing: string[], label: string) => (pages.size - missing.length) + '/' + pages.size + ' ' + label +
     (missing.length ? '. Check ' + missing.slice(0, 5).join(', ') : '');
   add('Schema.org graph', missingGraph.length ? 'WARNING' : 'PASS', coverage(missingGraph, 'pages with structured identifiers'));
-  const errors = brokenLinks(pages, listed);
+  const targets = new Set(listed);
+  if (listed.has('/open-finance/')) {
+    const ledger = await get('/open-finance.csv', { accept: 'text/csv' });
+    const valid = ok(ledger, 'text/csv') && ledger.log.final === ledger.log.requested &&
+      /^id,as_of,paid_on,category,status,amount_eur,reference\r?\nOF-\d+,/.test(ledger.text);
+    if (valid) targets.add('/open-finance.csv');
+    if (privateMaterial(ledger.text)) privateCount++;
+    add('Open Finance ledger', valid ? 'PASS' : 'FAIL', observed(ledger));
+  }
+  const errors = brokenLinks(pages, targets);
   add('Internal routes and fragments', errors ? 'FAIL' : 'PASS', errors + ' errors. Fragments checked on fetched pages.');
   let badImage = 0;
   const images = [...previews].slice(0, config.all ? 30 : 3);

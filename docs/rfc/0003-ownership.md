@@ -69,6 +69,43 @@ Any surviving replica should be able to verify the same evidence without calling
 
 A disconnected player cannot learn of an immediate revocation. A time-limited offline permit trades delayed enforcement for availability. An edition requiring immediate revocation cannot offer disconnected playback under this proposal. Once a player already has clear audio, the protocol cannot force an unrelated player to respect a later restriction or erase a previous holder’s copy.
 
+## 5. A private tape for one person
+
+Imagine sending a friend *Harbour Lights* with a spoken dedication. The friend can accept the invitation, listen and keep the message. If they later sell certified copy 17, the buyer receives the edition without the dedication, listening history, keys or previous grants. The original recipient keeps the message under a separate personal grant. It confers no continuing right to the music.
+
+```mermaid
+%% Fig. 15 · What travels with copy 17?
+%% After transfer the buyer gets the edition. The private dedication stays with the original recipient.
+flowchart TD
+  focus["Sale of copy 17"] --> copy["Certified copy"]
+  focus --> note["Private dedication"]
+  copy --> buyer["Buyer"]
+  note --> recipient["Original recipient"]
+```
+
+| Step | Required behaviour for this proposal |
+| --- | --- |
+| Create | Keep the tape and message on the device until the sender explicitly invites someone. No upload, public listing, automatic NFT or sponsored mint |
+| Invite | Check authority for every track, artwork, message, requested use and selected storage location. Bind a random, single-use invitation to one verified recipient for seven days from issuance, ending earlier if authority expires |
+| Accept | Require explicit acceptance by that recipient. Opening a link does not consume it. Redeem once across all nodes in one atomic operation. Reject forwarded, expired, cancelled or replayed invitations. If redemption cannot be coordinated, wait |
+| Listen | Start with private online listening only. The resulting grant has its own expiry. Check it on every request. Offline listening, downloading the full `.tape` and inviting someone else each require separate authority under [the track rules](/rfc/0006/) |
+| Share again | If allowed, issue a fresh invitation for the new person. Never reuse the first link or include the original dedication. A single streaming-only track blocks the whole download |
+| Transfer | End new sessions tied to the previous holding. Existing holder-bound offline permits expire within 24 hours of issue or sooner if the underlying permission ends. Independent personal grants keep their own terms |
+
+### Delivery with a node offline
+
+Encrypt on the sender’s device before upload. Protect the music, the exportable archive and the dedication separately. A listening grant must never release the archive key. Keep the personal message outside the signed edition. Use private records and opaque identifiers. Exclude titles of unpublished tapes, recipients, keys, invitation secrets and personal activity from public records, NFT metadata, shared caches, analytics and logs. Nodes may still observe sizes and request times.
+
+During launch, [DotTape only](/rfc/0002/) requires explicit agreement and a local original. It cannot survive a host outage. For federated delivery, two independent authorized nodes must each hold the complete encrypted material for the permitted use. Test each node alone with a valid grant. Keep verification and key access independent of the failed host. For an authorized download, verify encrypted blocks during recovery, then authenticate, decrypt and validate the exact archive locally. The encryption belongs to delivery. The v0.1 ZIP stays unchanged. Deny access if proof is stale, missing or revoked.
+
+### Lost device, cancellation and deletion
+
+Recover on a trusted device or with a personal recovery code that unlocks an encrypted key backup. Recheck permissions and remove the lost device from future access. Signing in again or linking a wallet cannot recover keys. With neither recovery method, the sender must still have the files and permission to issue a fresh invitation. Otherwise the material may be unrecoverable.
+
+Cancel pending invitations on every participating node. After acceptance, revoke the relevant grant separately. For deletion, remove the affected encrypted objects and key material on each node, track acknowledgements and prevent restoration from stale replicas. Report pending cleanup until offline nodes and retained backups are accounted for. A clear download already delivered cannot be recalled.
+
+The local model in `scripts/private-copy.test.mjs` uses invented accounts and temporary keys. Identity, rights and coordination are simulated. Protocol selection, device trust, backup retention and independent security review remain open.
+
 ## What remains open
 
 Review identity proof, issuer authorization, canonical bytes, key rotation, duplicate issuance, token destruction, disputes, custodial accounts, ledger finality, session renewal and offline expiry. RFC 0004 proposes a concrete file and certificate binding. ADR 0003 evaluates a candidate network. Neither is required by the core format.

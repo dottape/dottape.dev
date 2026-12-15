@@ -65,6 +65,6 @@ Due nodi di archiviazione possono fornire la stessa edizione senza diventarne au
 
 ## Separare le informazioni personali
 
-Un amico riceve una dedica privata. Una proposta prevede di associare il messaggio a quella copia escludendolo dall’edizione condivisa. La tutela della privacy è un obiettivo stabilito. Restano da decidere dove conservare il messaggio, come limitarne l’accesso e cosa fare quando una copia viene inoltrata.
+Se chi ascolta vende la copia n. 17, la [dedica privata](/rfc/0003/) resta al destinatario originale. Chi compra riceve l’edizione senza il messaggio, la cronologia di ascolto, le chiavi o i permessi precedenti. Conservare il messaggio non dà diritto a continuare ad ascoltare la musica.
 
 Una copia può stabilire quale programma una persona abbia ricevuto. Il solo possesso non dice nulla sul permesso di distribuire le registrazioni, la grafica o il messaggio.

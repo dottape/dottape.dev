@@ -11,6 +11,8 @@ Questi termini descrivono i concetti della bozza. Non prescrivono né nomi di ca
 - **Opera** — Composizione o altro lavoro creativo eseguibile più volte.
 - **Registrazione** — Una specifica acquisizione sonora. Due esecuzioni della stessa opera possono produrre registrazioni diverse.
 - **Pubblicazione** — Raccolta di registrazioni presentata da un artista o un editore, per esempio un singolo o un album. Un mixtape può attingere a più pubblicazioni.
+- **Artista** — Persona o gruppo che crea o esegue la musica. Un artista può anche pubblicare l’edizione.
+- **Chi pubblica** — Artista, etichetta o curatore che offre l’edizione, documenta le autorizzazioni e accetta le condizioni del nodo di vendita. Possedere una copia non basta per poter pubblicare.
 - **Credito** — Attribuzione legata a un contributo come scrivere un’opera, suonare in una registrazione o disegnare una copertina.
 - **Provenienza** — Storia dell’origine del materiale e dei rapporti tra un’edizione e quelle precedenti.
 
@@ -39,8 +41,10 @@ Questi termini descrivono i concetti della bozza. Non prescrivono né nomi di ca
 
 - **Federazione** — Cooperazione tra servizi indipendenti tramite un protocollo comune. Una cassetta può anche passare direttamente da una persona all’altra.
 - **Nodo** — Servizio che partecipa alla federazione. Possono gestirne uno un collettivo artistico, un’etichetta indipendente o un archivio di comunità.
+- **Nodo di vendita** — L’unico nodo scelto da chi pubblica per gestire le vendite di un’edizione. Chi acquista può scaricarla da qualsiasi nodo autorizzato.
+- **Tariffa del nodo** — L’unica tariffa accettata da chi pubblica per l’edizione. Può essere zero, un importo fisso per pubblicazione accettata o una percentuale su ogni vendita netta. Il nodo di vendita paga le quote concordate con le repliche attingendo a questa commissione.
 - **Registro della federazione** — Registro condiviso mantenuto da DotTape per coordinare i nodi. È distinto dal registro delle decisioni del progetto e da un eventuale elenco futuro delle estensioni del formato.
-- **Replica** — Riproduzione autorizzata dei dati dell’edizione pubblicata su un altro nodo. Conserva l’identità dell’edizione ed esclude il materiale privato associato alla copia di chi ascolta.
+- **Replica** — Riproduzione verificata dei dati dell’edizione su un altro nodo autorizzato. Mantiene l’identità dell’edizione ed esclude le dediche private. Fornire il download non dà diritto a una commissione aggiuntiva.
 - **Dominio di guasto** — Insieme di risorse che possono diventare indisponibili contemporaneamente. Due nodi che dipendono dalla stessa fonte audio condividono un dominio di guasto per quell’audio.
 
 ## Descrivere e verificare una cassetta

@@ -36,6 +36,8 @@ Quien escucha debería poder distinguir a quien escribió la obra, quienes inter
 
 Un sello independiente y un archivo comunitario deberían poder colaborar y gestionar sus propios servicios. DotTape mantiene el registro compartido. Si el nodo del sello se desconecta, quien tenga derecho a la edición completa debería poder recuperar ambas caras. Una copia autónoma con permiso válido de uso sin conexión puede reproducirse sin consultar el registro.
 
+Explica [quién gestiona cada servicio](/governance/). Con [Solo DotTape](/rfc/0002/) la entrega se interrumpe en caso de avería. Anuncia la disponibilidad federada solo cuando dos nodos autorizados e independientes hayan entregado cada uno la edición completa con el otro desconectado. Pide permiso a quien envía la cinta antes de añadir otro operador a una entrega privada.
+
 ## Separar el formato del reproductor
 
 Una cinta puede presentarse como lista de texto, interfaz táctil o casete ilustrado. Los títulos, la secuencia y los créditos deben entenderse sin depender exclusivamente del diseño gráfico. La navegación, las reglas del catálogo y los precios corresponden a las aplicaciones.

@@ -65,6 +65,6 @@ Dos nodos de almacenamiento pueden servir la misma edición sin convertirse en a
 
 ## Separar la información personal
 
-Uno de los amigos recibe una dedicatoria privada. Una propuesta asociaría el mensaje a esa copia y lo excluiría de la edición compartida. El objetivo de privacidad está decidido. Siguen abiertos el almacenamiento del mensaje, la restricción del acceso y el tratamiento del reenvío de una copia.
+Si quien posee la copia 17 la vende, la [dedicatoria privada](/rfc/0003/) sigue en manos de su destinatario original. Quien compra recibe la edición sin el mensaje, el historial de escucha, las claves ni los permisos anteriores. Conservar el mensaje no da derecho a seguir escuchando la música.
 
 Una copia puede indicar qué programa recibió alguien. La posesión por sí sola no indica si tiene permiso para distribuir las grabaciones, el diseño gráfico o el mensaje.

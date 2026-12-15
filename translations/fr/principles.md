@@ -36,6 +36,8 @@ Le public doit pouvoir distinguer l’auteur de l’œuvre, les interprètes d�
 
 Un label indépendant et des archives associatives doivent pouvoir coopérer tout en exploitant leurs propres services. DotTape tient le registre commun. Si le nœud du label devient indisponible, une personne autorisée à accéder à l’édition complète doit pouvoir récupérer les deux faces. Une copie autonome assortie d’une autorisation hors ligne valide peut être lue sans contacter le registre.
 
+Préciser [qui gère chaque service](/governance/). Avec [DotTape seul](/rfc/0002/), la livraison s’interrompt en cas de panne. Annoncer la disponibilité fédérée uniquement après que deux nœuds indépendants et autorisés ont chacun livré l’édition complète en l’absence de l’autre. Demander l’accord de l’expéditeur avant de confier un envoi privé à un opérateur supplémentaire.
+
 ## Séparer le format du lecteur
 
 Une cassette peut prendre la forme d’une liste textuelle, d’une interface tactile ou d’une cassette illustrée. Rendre les titres, l’ordre et les crédits compréhensibles indépendamment du graphisme. Laisser aux applications la navigation, les règles du catalogue et les tarifs.

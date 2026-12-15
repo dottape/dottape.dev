@@ -1,0 +1,13 @@
+{
+  "sides": [
+    { "capacitySeconds": 900, "items": [{ "frames": 48023, "rate": 48000, "repeat": 900 }], "fits": false, "excessMicroseconds": 431250 },
+    { "capacitySeconds": 900, "items": [{ "frames": 39689999, "rate": 44100 }, { "frames": 1, "rate": 44100 }], "fits": true, "excessMicroseconds": 0 },
+    { "capacitySeconds": 900, "items": [{ "frames": 39690000, "rate": 44100 }, { "frames": 1, "rate": 48000 }], "fits": false },
+    { "capacitySeconds": 2700, "items": [{ "frames": 59535000, "rate": 44100 }, { "frames": 64800000, "rate": 48000 }], "fits": true, "excessMicroseconds": 0 },
+    { "capacitySeconds": 900, "items": [{ "frames": 44105, "rate": 44100, "repeat": 3 }], "fits": true, "opusFrames": [48005, 48006, 48005] }
+  ],
+  "packageSizes": [
+    { "payload": 2147483400, "overhead": 248, "withinTrialLimit": true },
+    { "payload": 2147483400, "overhead": 249, "withinTrialLimit": false }
+  ]
+}

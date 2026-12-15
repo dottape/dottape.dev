@@ -1,5 +1,17 @@
 // Translate the annotations on the drawing. Record titles and artwork belong to the edition.
 const annotations = {
+  'Peer A': ['Peer A', 'Pair A', 'Par A'],
+  'Peer B': ['Peer B', 'Pair B', 'Par B'],
+  'Node': ['Nodo', 'Nœud', 'Nodo'],
+  'RARE': ['RARA', 'RARE', 'RARA'],
+  'Your choice': ['A tua scelta', 'À votre choix', 'A tu elección'],
+  'By invitation': ['Su proposta', 'Sur proposition', 'Por sugerencia'],
+  'Net sale': ['Vendita netta', 'Vente nette', 'Venta neta'],
+  'Publisher': ['Chi pubblica', 'Publication', 'Quien publica'],
+  'Fee · 5%': ['Commissione · 5%', 'Commission · 5 %', 'Comisión · 5 %'],
+  'Sales node': ['Nodo di vendita', 'Nœud de vente', 'Nodo de venta'],
+  'Replica A': ['Replica A', 'Réplique A', 'Réplica A'],
+  'Replica B': ['Replica B', 'Réplique B', 'Réplica B'],
   '01 / FRONT VIEW': ['01 / FRONTE', '01 / FACE', '01 / FRENTE'],
   '02 / PROFILE': ['02 / PROFILO', '02 / PROFIL', '02 / PERFIL'],
   'ON THE FERRY': ['SUL TRAGHETTO', 'SUR LE FERRY', 'EN EL FERRY'],
@@ -23,5 +35,8 @@ export function localDrawing(svg, lang, [title, alt] = cassette[lang] ?? []) {
   const index = ['it', 'fr', 'es'].indexOf(lang);
   return svg.replace(/(<title[^>]*>).*?(<\/title>)/, (_, open, close) => open + title + close)
     .replace(/(<desc[^>]*>).*?(<\/desc>)/, (_, open, close) => open + alt + close)
-    .replace(/>([^<>]+)<\/text>/g, (_, text) => '>' + (annotations[text]?.[index] ?? text) + '</text>');
+    .replace(/>([^<>]+)<\/text>/g, (_, text) => {
+      const label = annotations[text]?.[index] ?? text.replace(/^€(\d+)\.(\d{2})$/, '$1,$2 €');
+      return '>' + label + '</text>';
+    });
 }

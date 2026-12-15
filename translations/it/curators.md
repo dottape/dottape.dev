@@ -22,6 +22,6 @@ Con la stessa cura, un negozio di dischi o un gruppo d’ascolto può far conosc
 
 Tieni la dedica e il nome di tua sorella in un messaggio privato, fuori dall’edizione e dalle immagini. La [bozza v0.1](/spec/v0.1/) lascia aperta la questione di come conservare le dediche private.
 
-Prima di condividere la cassetta, verifica di avere i permessi per includere e condividere ogni registrazione e immagine. Il [Playground](/playground/) esamina il file in locale. Non può verificare quei permessi.
+Il [Playground](/playground/) controlla il file in locale. Prima di condividerlo, verifica [i permessi per ogni traccia e immagine](/rfc/0006/). Nella [proposta sugli inviti privati](/rfc/0003/), la cassetta resta sul tuo dispositivo finché non inviti tua sorella. L’invito è monouso e vale sette giorni. Di base consente l’ascolto privato. Per scaricare il file o invitare altre persone servono permessi distinti.
 
 [Leggi il manifesto](/manifesto/)

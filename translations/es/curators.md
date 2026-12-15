@@ -22,6 +22,6 @@ Una tienda de discos o un club de escucha puede dar a conocer la música de una 
 
 Guarda la dedicatoria y el nombre de tu hermana en un mensaje privado, fuera de la edición y de las imágenes. El [borrador v0.1](/spec/v0.1/) deja abierta la cuestión de cómo guardar las dedicatorias privadas.
 
-Antes de compartir la cinta, comprueba que tienes permiso para incluir y compartir cada grabación e imagen. El [Playground](/playground/) examina el archivo en tu dispositivo. No puede verificar esos permisos.
+El [Playground](/playground/) comprueba el archivo en tu dispositivo. Antes de compartirlo, verifica [los permisos de cada pista e imagen](/rfc/0006/). Según la [propuesta de invitaciones privadas](/rfc/0003/), la cinta se queda en tu dispositivo hasta que invites a tu hermana. La invitación es de un solo uso y dura siete días. Por defecto permite la escucha privada. Descargar el archivo o invitar a otra persona requiere permisos distintos.
 
 [Leer el manifiesto](/manifesto/)

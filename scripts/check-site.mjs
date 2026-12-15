@@ -30,6 +30,14 @@ assert.match(headers, /\/markdown\/\*\s+Content-Type: text\/markdown/);
 assert.match(headers, /\/_astro\/\*\.tape\s+Access-Control-Allow-Origin: https:\/\/unstream\.app\s+Content-Type: application\/octet-stream/);
 assert.match(agentIndex, /^# DotTape\n\n> /);
 assert.equal(read(join(dist, 'markdown/spec/v0.1.md')), read(pages['spec/v0.1']));
+for (const name of ['manifest', 'proofs']) {
+  const file = name + '.schema.json';
+  const source = read(join('spec/v0.2', file));
+  assert.equal(read(join(dist, 'schemas/v0.2', file)), source);
+  for (const lang of codes) {
+    assert.ok(publicSource('spec/v0.2', lang).includes(JSON.parse(source).$id), lang + ' ' + file);
+  }
+}
 assert.throws(() => publicSource('discoverability/assessment', 'en'));
 assert.throws(() => publicSource('glossary', '../docs'));
 assert.match(html.get('404.html'), /name="robots" content="noindex/);
@@ -112,6 +120,12 @@ for (const lang of ['en', 'it', 'fr', 'es']) {
     const page = html.get(file);
     assert.ok(page, file);
     const route = '/' + file.slice(0, -10);
+    if (slug === 'community') assert.ok(page.includes(`href="/${prefix}rfc/0006/#discussion"`), file);
+    if (/^rfc\/\d{4}$/.test(slug)) {
+      for (const token of ['id="discussion"', 'id="local-reply"', `data-rfc="${slug.slice(4)}"`]) {
+        assert.ok(page.includes(token), file + ' ' + token);
+      }
+    }
     const info = inspect(page, route);
     assert.deepEqual(metadataIssues(info, route, preview ? 'preview' : 'production'), [], file);
     assert.equal(page.match(/<h1\b/g)?.length, 1, file);
@@ -188,10 +202,22 @@ for (const lang of ['en', 'it', 'fr', 'es']) {
       assert.ok(existsSync(entry), 'Missing translation: ' + entry);
     }
   }
-  for (let figure = 2; figure <= 12; figure++) {
+  const owners = {
+    13: 'rfc/0002', 14: 'governance', 15: 'rfc/0003', 16: 'rfc/0013',
+    17: 'rfc/0014', 18: 'rfc/0015', 19: 'rfc/0016', 20: 'roadmap',
+  };
+  for (let figure = 2; figure <= 20; figure++) {
     const filename = 'fig-' + String(figure).padStart(2, '0') + (prefix ? '-' + lang : '') + '.svg';
     assert.ok(existsSync(join(dist, 'drawings', filename)), filename);
-    if (figure >= 10) assert.ok(home.includes('/drawings/' + filename), filename);
+    if (figure >= 10 && figure <= 12) assert.ok(home.includes('/drawings/' + filename), filename);
+    if (owners[figure]) {
+      const owner = owners[figure];
+      assert.ok(html.get(prefix + owner + '/index.html').includes('/drawings/' + filename), filename);
+      const drawing = read(join(dist, 'drawings', filename));
+      assert.match(drawing, /<title[^>]*>[^<]+<\/title>/);
+      assert.match(drawing, /<desc[^>]*>[^<]+<\/desc>/);
+      assert.doesNotMatch(drawing, /@import|<script|<foreignObject|href="https?:/i, filename);
+    }
   }
   const spec = html.get(prefix + 'spec/v0.1/index.html');
   if (prefix) assert.ok(spec.includes('/spec/v0.1/?lang=en'), 'Missing English source link in ' + lang);

@@ -44,6 +44,10 @@ const url = (path: string) => localPath(path, lang);
           </button>
         </div>
       </div>
+      <div class="modes">
+        <label><input type="checkbox" id="guest-mode" autocomplete="off" aria-describedby="guest-hint" />{t('Guest mode')}</label>
+        <span class="note" id="guest-hint">{t('On a shared device, keep playback positions only until reload. Switching modes closes the tape.')}</span>
+      </div>
       <div id="drop" role="status">{t('Drop a .tape file to inspect it')}</div>
       <div class="source">
         <div class="filename"><span class="hatch"></span><b id="name"></b><span id="size"></span></div>
@@ -107,7 +111,7 @@ const url = (path: string) => localPath(path, lang);
                   <label title={t('Play backwards on the current side.')}><input type="checkbox" id="reverse" />{t('Reverse audio')}</label>
                   <label title={t('Turn once at the end of forward playback.')}><input type="checkbox" id="auto-reverse" />{t('Auto-reverse')} · 1×</label>
                 </div>
-                <p class="note">{t('Position is saved locally. Turning the tape keeps the head in place.')}</p>
+                <p class="note" id="position-hint">{t('Position is saved locally. Turning the tape keeps the head in place.')}</p>
                 <p id="play-error" role="alert"></p>
               </div>
             </details>

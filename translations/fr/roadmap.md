@@ -30,13 +30,40 @@ Les cibles obligatoires sont Android, les appareils Apple, les ordinateurs et un
 
 Inviter les artistes et les auteurs de sélections à comparer une séquence dans plusieurs lecteurs indépendants. Examiner l’accessibilité, la précision temporelle, l’export privé, les autres codecs et les médias référencés. Évaluer l’intérêt d’un schéma exploitable par machine.
 
-Examiner la RFC 0002 avec des opérateurs indépendants. Déconnecter chaque nœud à tour de rôle et démarrer un lecteur vierge muni seulement d’un identifiant d’édition et d’un accès valide. Vérifier la découverte, le manifeste complet et toutes les ressources requises. Inclure un nœud de lecture du registre dans l’exercice. Démontrer la réparation et refaire le test après un changement d’hébergeur. Le cas M0 simule cela localement. L’exploitation des services nécessite une décision distincte.
+Tester l’option [DotTape seul](/rfc/0002/) prévue au lancement pour les livraisons privées. Conserver l’original sur l’appareil, avertir du risque de panne et exiger un consentement explicite avant tout envoi. Obtenir un nouvel accord avant de copier les données chez un autre opérateur. Pour tester la fédération, déconnecter chaque nœud à tour de rôle, y compris un nœud de lecture du registre. Avec seulement l’identifiant de l’édition et une autorisation valide, vérifier que la découverte, l’accès aux clés et la récupération de l’édition complète restent possibles sans le nœud absent. Répéter le test après réparation. Les simulations locales ne prouvent pas la disponibilité en production.
 
-Examiner la RFC 0003 avec une édition cosignée, une copie certifiée et une autorisation d’invité. Comparer les décisions avant et après transfert, sur deux répliques et avec des preuves périmées. Arbitrer entre révocation immédiate et écoute hors ligne avant de promettre l’une ou l’autre.
+Vérifier le [tarif du nœud](/glossary/#term-node-fee) lorsque deux nœuds signalent la même vente. Télécharger depuis une autre [réplique](/glossary/#term-replica) sans modifier la répartition convenue. Après un remboursement partiel, vérifier la seule différence au taux initial et conserver les justificatifs confidentiels en cas de litige.
 
-Utiliser le paquet Harbour Lights de la RFC 0004 pour comparer les empreintes et signatures calculées indépendamment. Évaluer localement la double émission, la substitution de métadonnées et la panne réseau. Tout essai réseau au titre de l’ADR 0003 exige une approbation distincte.
+Utiliser la [RFC 0003](/rfc/0003/) pour tester une édition à plusieurs auteurs, une autorisation d’invité et un transfert. Vérifier que la dédicace reste chez son destinataire initial et que l’acheteur ne reçoit ni l’historique d’écoute ni les anciennes autorisations. Refuser les preuves périmées et faire expirer les permis hors ligne liés au détenteur dans les 24 heures suivant leur délivrance, ou plus tôt si le droit sous-jacent prend fin.
+
+Utiliser le paquet Harbour Lights de la [RFC 0004](/rfc/0004/) pour comparer les empreintes et signatures calculées indépendamment. Évaluer localement la double émission, la substitution de métadonnées et la panne réseau. Tout essai réseau au titre de l’[ADR 0003](/adr/0003/) exige une approbation distincte.
 
 **Critère de validation** — Documenter les profils pris en charge, les comportements en cas d’échec et les tests indépendants qui les distinguent. Isoler les fonctionnalités expérimentales.
+
+## DotTape Network · Essai proposé
+
+Une personne peut contribuer à préserver une édition rare depuis son ordinateur. Aucune date de lancement n’est fixée. La lecture locale, le format du fichier et les obligations des [nœuds fédérés](/rfc/0002/) restent inchangés.
+
+```mermaid
+%% Fig. 20 · De l’essai sur ordinateur à l’examen public
+%% Commencer par des fichiers publics sur ordinateur. Après vérification des livraisons, soumettre les essais mobiles et la simulation de points à un examen indépendant.
+flowchart TD
+  rights["Droits de partage"] --> focus["Essai sur ordinateur"]
+  focus --> proof["Vérifier les livraisons"]
+  proof --> mobile["Essais mobiles"]
+  proof --> credits["Simulation DTK"]
+  mobile --> review["Examen public"]
+  credits --> review
+```
+
+| Étape | Résultats à présenter |
+| --- | --- |
+| 1 · Ordinateur | Sur Windows, macOS et Linux, proposer [trois places](/rfc/0014/) et commencer par des [fichiers publics autorisés](/rfc/0017/). Tester la pause, la fermeture, le retrait et le refus d’une quatrième archive. Comparer espace occupé et volume envoyé aux limites choisies. |
+| 2 · Reprise | Déconnecter un [pair](/rfc/0013/) à mi-parcours. Récupérer seulement les blocs manquants, comparer l’empreinte finale et mesurer les octets fournis par le nœud. Répéter sans aucun pair. Refuser les blocs altérés et les [reçus](/rfc/0016/) déjà utilisés. |
+| 3 · Appareils | Tester Android en charge sur Wi-Fi illimité, iOS en utilisation active et les navigateurs avec la page ouverte. Mesurer batterie et trafic. Suspendre chaque application et vérifier que le réseau peut perdre ce pair. Étudier les NAS ensuite. |
+| 4 · Points | Simuler les [DotTracks](/rfc/0015/) sur plusieurs appareils. Comparer les cassettes rares et courantes, vérifier les doublons et publier des résultats agrégés dans [Open Finance](/open-finance/). Aucun solde utilisable. |
+
+**Avant tout réseau d’essai public**, examiner les droits, la confidentialité, la prévention des abus, les coûts et le financement selon la [RFC 0018](/rfc/0018/). Publier les observations et les objections en suspens. Tester un jeton sur Base Sepolia exigerait une décision distincte. Un pair peut contribuer sans portefeuille.
 
 ## DotTape Studio · Créer un fichier .tape
 
@@ -56,3 +83,9 @@ Le prototype proposé reprend les choix de durée et de conditionnement des éta
 Proposer une suite de conformité et procéder à des tests avec des outils indépendants. Examiner la politique de compatibilité, la gouvernance, les licences et l’autorité de publication. Des SDK et une interface en ligne de commande restent des moyens possibles de mettre la spécification à l’épreuve.
 
 **Critère de validation** — Consigner une décision explicite de sortie avec preuves reproductibles, limites connues et politique de migration. La publication requiert une autorisation distincte.
+
+## Examen de la v0.2
+
+Comparer d’abord [preuves d’identité](/rfc/0007/) et [durées exactes](/rfc/0008/) sur deux lecteurs. Tester ensuite une C90 illustrée sur des appareils réels, une autorisation omise et une récupération privée avec un nœud hors ligne. Publier les résultats et les [limites de compatibilité](/rfc/0012/) avant de choisir un profil à diffuser.
+
+[Examen de la v0.2](/open-questions/). [Discuter des six propositions sur GitHub](https://github.com/dottape/dottape.dev/issues/1).

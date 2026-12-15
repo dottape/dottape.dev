@@ -2,13 +2,37 @@
 
 Chaque question indique quels éléments pourraient faire évoluer la version de travail. L’ordre reflète les dépendances entre décisions.
 
+## DotTape Network
+
+Faut-il toujours réserver la troisième place à une cassette rare ? Commençons par une suggestion facultative. Comparons le taux d’acceptation, le nombre d’éditions qui gagnent une deuxième source et les téléchargements qui nécessitent encore un nœud. Consultez le [plan d’essai](/roadmap/) et discutez de chaque proposition sur sa page.
+
+- [RFC 0013 · Diffusion entre pairs](/rfc/0013/)
+- [RFC 0014 · Trois emplacements](/rfc/0014/)
+- [RFC 0015 · DotTracks](/rfc/0015/)
+- [RFC 0016 · Vérification du service](/rfc/0016/)
+- [RFC 0017 · Vie privée des pairs](/rfc/0017/)
+- [RFC 0018 · Gouvernance du réseau](/rfc/0018/)
+
+## Examen de la v0.2
+
+[Lire la spécification expérimentale v0.2](/spec/v0.2/).
+
+Examinez les six propositions pour la v0.2. Le format de fichier v0.1 reste inchangé. [Discuter des six propositions sur GitHub](https://github.com/dottape/dottape.dev/issues/1).
+
+- [RFC 0007 · Identité de l’édition](/rfc/0007/)
+- [RFC 0008 · Durée exacte](/rfc/0008/)
+- [RFC 0009 · Attribution des œuvres](/rfc/0009/)
+- [RFC 0010 · Livraison privée](/rfc/0010/)
+- [RFC 0011 · Continuité](/rfc/0011/)
+- [RFC 0012 · Compatibilité](/rfc/0012/)
+
 ## Que reste-t-il quand on change de lecteur ?
 
 Demander à un artiste de repérer un thème qui revient sur les deux faces d’un album-concept. Demander à l’auteur d’une mixtape de désigner l’instant où l’on devrait reconnaître une voix déjà entendue. Écouter les deux cassettes avec deux interfaces différentes, dont une sans illustrations. Le public perçoit-il le lien ? Quels indices proviennent de l’ordre, des crédits, d’une introduction parlée ou de la pause entre les faces ?
 
 ## Qu’est-ce qui détermine l’identité d’une édition ?
 
-Corriger un crédit crée-t-il une révision ? Un autre encodage du même enregistrement peut-il préserver cette identité ? Comparer une jaquette corrigée, une remastérisation et une copie reconditionnée. Noter les identifiants et liens de provenance qu’un lecteur doit garder. Distinguer l’identité de l’œuvre de celle d’un enregistrement.
+La [RFC 0006](/rfc/0006/) propose une édition commune aux versions signées FLAC et Opus d’un même enregistrement et une nouvelle édition pour une remastérisation. Quelles preuves doivent relier chaque encodage à l’enregistrement ? Un rectificatif signé des crédits pourrait-il préserver l’édition ? Comparer une J-card corrigée et une copie reconditionnée.
 
 ## Comment traiter la durée et la compatibilité ?
 
@@ -18,7 +42,11 @@ Le lecteur expérimental rejette les champs inconnus et versions non prises en c
 
 ## Comment préserver les éditions fédérées après la perte d’un nœud ?
 
-DT-07 fixe le résultat attendu. La RFC 0002 propose une solution. Quelles fiches d’édition et de nœud DotTape doit-il conserver ? Qui vérifie l’indépendance des voies de stockage, de découverte et d’accès de deux répliques ? Combien de temps peut-on utiliser une fiche en cache ? Sous quel délai remplacer une réplique défaillante ? Fixer des limites aux nouvelles tentatives et aux interruptions de lecture. Déterminer comment respecter un retrait pendant une partition réseau sans dépendre d’un service d’autorisations unique.
+DT-07 exige un accès indépendant en cas de panne d’un nœud. L’option [DotTape seul](/rfc/0002/) prévue au lancement pour les livraisons privées ne le garantit pas. Qui vérifie l’indépendance du stockage, de la découverte, des autorisations et de l’accès aux clés avant de qualifier une livraison de fédérée ? Quelles données DotTape devrait-il conserver ? Combien de temps un lecteur peut-il se fier aux preuves en cache pendant une panne et comment doit-il gérer les retraits et les réparations ?
+
+## Comment régler un litige sur les frais ?
+
+Le [responsable de publication](/glossary/#term-publisher) accepte un tarif unique pour le [nœud de vente](/glossary/#term-sales-node) choisi. Quels justificatifs confidentiels chaque opérateur devrait-il conserver pour établir la version et la répartition convenues, repérer les ventes comptées deux fois et vérifier un remboursement partiel ? Qui tranche en cas de divergence et combien de temps faut-il conserver les preuves ?
 
 ## Quels octets peuvent circuler ?
 
@@ -36,7 +64,7 @@ Distinguer aperçu, streaming, téléchargement, utilisation dans une sélection
 
 La RFC 0003 a besoin d’un modèle de confiance pour les auteurs, les émetteurs et les autorités délivrant des permissions. Qui valide l’identité d’un contributeur et son habilitation pour un enregistrement précis ? Comment traiter les omissions de contributeurs, attestations contradictoires, jetons en double, délégations de garde, clés perdues et transferts contestés ? Comment relier l’empreinte expérimentale d’une édition à un état fiable du registre, à la finalité et à la révocation dans une copie certifiée ?
 
-Déterminer combien de temps une preuve hors ligne reste utilisable après transfert. Une autorisation déléguée peut-elle y survivre ? Comment plusieurs nœuds appliqueraient-ils une limite commune de lecture pendant une partition ? Déterminer quels modes proposer sans risque et sans dépendre d’un seul service. Garder hors des registres publics les messages privés, identités des destinataires et historiques d’écoute.
+Selon la [RFC 0003](/rfc/0003/), les permis hors ligne liés au détenteur expirent au plus tard 24 heures après leur délivrance, ou plus tôt si le droit sous-jacent expire. La révocation immédiate exige des contrôles en ligne. Comment des nœuds déconnectés peuvent-ils faire respecter une limite d’écoute commune ? Comment prouver qu’une invitation privée n’a servi qu’une fois et que la suppression a été appliquée à chaque sauvegarde sans révéler le destinataire ni son historique d’écoute ?
 
 ## Qui peut stabiliser le texte ?
 
