@@ -51,36 +51,62 @@ const copy = {
 const repeat = (count, draw) => Array.from({ length: count }, (_, i) => draw(i)).join('');
 const indicator = ready => ready ? 'var(--accent)' : 'var(--paper)';
 
-function rack(x, ready) {
-  return `<g transform="translate(${x} 94)" fill="var(--paper)">
-    <path d="M0 0L42 -34H215L173 0Z" fill="var(--subtle)"/>
-    ${repeat(10, i => `<path d="M${57 + 6 * i} -25l-19 15"/>`)}
-    <path d="M173 0L215 -34V86L173 120Z"/>
-    ${repeat(3, i => `<g transform="translate(0 ${i * 40})">
-      <path d="M173 40l42 -34"/>
-      <rect width="173" height="40" rx="3"/>
-      <rect x="7" y="7" width="159" height="26" rx="2"/>
-      <circle cx="21" cy="20" r="5" fill="${indicator(ready)}"/>
-      <circle cx="36" cy="20" r="2" fill="currentColor"/>
-      ${repeat(11, j => `<path d="M${56 + 5 * j} 13v14" stroke-width="2.5"/>`)}
-      <path d="M123 16h31v8h-31zM130 20h17"/>
-      ${repeat(5, j => `<path d="M${185 + j * 4} ${13 - j * 3.2}v12"/>`)}
-    </g>`)}
-    <path d="M11 120v6h23v-6m108 0v6h23v-6" fill="currentColor"/>
-  </g>`;
+// The two elevations share a drilled chassis. Only the signal path and indicator
+// describe live state; the number of drive trays is not a replica count.
+function chassis() {
+  return `<defs>
+    <g id="rack-bolt">
+      <circle r="3.3"/><circle r="2.1" stroke-width=".55"/>
+      <path d="M-1.6 1.6l3.2-3.2"/>
+    </g>
+    <g id="rack-vent" stroke-width=".8">
+      <path d="${repeat(15, i => `M${i * 3.2} 0v9`)}"/>
+    </g>
+    <g id="rack-tray">
+      <rect width="100" height="26" rx="1.8"/>
+      <rect x="3" y="3" width="94" height="20" rx="1" stroke-width=".65"/>
+      <path d="M12 3v20m64-20v20M7 8v10m2-10v10M81 8h11v10H81Z"/>
+      <path d="M84 11h5m-5 3h5" stroke-width=".75"/>
+      <use href="#rack-vent" x="21" y="8.5"/>
+    </g>
+    <g id="rack-body">
+      <rect width="244" height="152" rx="3" fill="var(--paper)" stroke-width="1.4"/>
+      <path d="M12 0v152M232 0v152M15 0v152M229 0v152"/>
+      ${[6,238].map(x => [10,54,98,142].map(y => `<use href="#rack-bolt" x="${x}" y="${y}"/>`).join('')).join('')}
+      <rect x="18" y="4" width="208" height="25" rx="2"/>
+      <path d="M47 4v25M172 4v25M177 12h24v9h-24zM181 15h16m-16 3h16" stroke-width=".8"/>
+      <circle cx="213" cy="16.5" r="6.5"/>
+      <path d="M213 12v4m-2.6-2a3.7 3.7 0 1 0 5.2 0"/>
+      ${repeat(3, row => [20,124].map(x => `<use href="#rack-tray" x="${x}" y="${34 + 29 * row}"/>`).join(''))}
+      <rect x="18" y="123" width="208" height="25" rx="2"/>
+      ${[25,172].map(x => `<use href="#rack-vent" x="${x}" y="131"/>`).join('')}
+      ${repeat(4, i => `<g transform="translate(${79 + i * 22} 129)">
+        <path d="M0 0h19v13H0zM3 3h13v6h-4v2H7V9H3z" stroke-width=".85"/>
+        <path d="M6 3v2m2-2v2m2-2v2m2-2v2" stroke-width=".6"/>
+      </g>`)}
+    </g>
+  </defs>`;
 }
 
 function blueprint(t, services, lang) {
-  const [left, right] = services.map(node => node.status === 'ready');
   return `<figure class="network-schematic">
-    <svg viewBox="0 0 1060 272" role="img" aria-label="${t.drawing}" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round">
-      ${[left, right].map((ok,i) => `<g transform="${i ? 'translate(1060 0) scale(-1 1)' : 'translate(0 0)'}">
-        <path d="M238 119h64l30 -30h22m-116 64h64l30 30h22" stroke-dasharray="${ok ? 'none' : '5 6'}"/>
-        <circle cx="302" cy="119" r="5" fill="${indicator(ok)}"/>
-        <circle cx="332" cy="183" r="5" fill="${indicator(ok)}"/>
-      </g>`).join('')}
-      ${rack(45, left)}${rack(800, right)}
-      <svg x="354" y="60" width="352" height="152">${cassette(demos[1], lang)}</svg>
+    <svg viewBox="0 0 1060 250" role="img" aria-label="${t.drawing}" fill="none" stroke="currentColor" stroke-width="1" stroke-linejoin="round">
+      ${chassis()}
+      ${services.map((service, i) => {
+        const ready = service.status === 'ready';
+        return `<g transform="translate(${i ? 798 : 18} 49)">
+          <use href="#rack-body"/>
+          <circle cx="32.5" cy="16.5" r="6.7"/>
+          <circle cx="32.5" cy="16.5" r="3.9" fill="${indicator(ready)}" stroke-width=".7"/>
+          <text x="109.5" y="20.5" text-anchor="middle" stroke="none" fill="currentColor" font-family="monospace" font-size="10.5">${new URL(service.origin).hostname}</text>
+        </g>
+        <g transform="${i ? 'translate(1060 0) scale(-1 1)' : 'translate(0 0)'}">
+          <path d="M262 99h37l19-19h32M262 151h37l19 19h32" stroke-dasharray="${ready ? 'none' : '5 5'}"/>
+          ${[99,151].map(y => `<circle cx="281" cy="${y}" r="3.4" fill="${indicator(ready)}"/>`).join('')}
+          <path d="M347 76l4 4-4 4m0 82l4 4-4 4"/>
+        </g>`;
+      }).join('')}
+      <svg x="354" y="49" width="352" height="152">${cassette(demos[1], lang)}</svg>
     </svg>
     <figcaption><span>${led(services[0])} DotTape</span><span>${t.caption}</span><span>${led(services[1])} Unstream</span></figcaption>
   </figure>`;
@@ -177,6 +203,7 @@ export const networkCSS = `
 .network-schematic{margin:2rem 0 0;border-block:1px solid var(--ink)}
 .network-schematic>svg{display:block;width:100%;height:auto;color:var(--ink)}
 .network-schematic figcaption,.network-totals{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));text-align:center}
+.network-schematic figcaption{grid-template-columns:26.4% 1fr 26.4%}
 .network-schematic figcaption{font:500 clamp(.68rem,1.15vw,.85rem) var(--mono);letter-spacing:.04em;align-items:center;padding:.7rem 0 1.15rem}
 .network-schematic figcaption span,.network-identity span,.network-matrix a{display:inline-flex;align-items:center;justify-content:center;gap:.55rem}
 .network-schematic figcaption span:nth-child(2){color:var(--soft)}
@@ -186,7 +213,7 @@ export const networkCSS = `
 .network-totals{margin:0;border-bottom:1px solid var(--ink);padding:1.4rem 0}
 .network-totals div{display:flex;flex-direction:column-reverse;justify-content:flex-end;align-items:center;gap:.55rem;padding:0 .35rem}
 .network-totals div+div{border-left:1px solid var(--divider)}
-.network-totals dd{margin:0;font-size:clamp(2.4rem,5vw,4.2rem);font-weight:700;line-height:1;letter-spacing:-.06em}
+.network-totals dd{margin:0;font:700 clamp(2.4rem,5vw,4.2rem)/1 var(--mono);letter-spacing:-.06em}
 .network-totals dt{font:500 clamp(.69rem,1.25vw,.87rem)/1.35 var(--mono);color:var(--soft);overflow-wrap:anywhere}
 .network-page section{margin-top:clamp(2.6rem,6vw,5rem)}
 .network-page h2{margin:0;line-height:1.13;font-size:clamp(1.7rem,3.8vw,2.7rem);letter-spacing:-.055em;overflow-wrap:anywhere}
@@ -217,8 +244,7 @@ export const networkCSS = `
  .network-matrix a,.network-schematic figcaption span{gap:.3rem}
  .network-schematic figcaption{letter-spacing:0}
  .network-schematic>svg{margin:.65rem 0}
- .network-schematic>svg>g{stroke-width:3}
- .network-schematic>svg>path,.network-schematic>svg>rect,.network-schematic>svg>circle{vector-effect:non-scaling-stroke;stroke-width:1}
+ .network-schematic>svg>g{stroke-width:1.55}
 }
 @media(max-width:30rem){
  .network-schematic figcaption{grid-template-columns:1fr 1fr}

@@ -153,8 +153,9 @@ export function renderRegistry({ lang, catalog, url, detail, now = Date.now() })
     if (author ? !credits.some(c => c.party === author || c.profile === author) :
       !words.every(word => search.includes(word))) continue;
     items.push(`<li><a class="registry-item" href="?edition=${pin.edition}">
+      <p class="eyebrow"><span aria-hidden="true">${String(demos.indexOf(pin) + 1).padStart(2, '0')}</span>
+        ${profile(t, entry)} <span>${size(lang, pin.bytes)}</span></p>
       <div class="registry-visual">${cassette(pin, lang)}</div>
-      <p class="eyebrow">${profile(t, entry)} · ${size(lang, pin.bytes)}</p>
       <h2>${html(entry.title)} <span aria-hidden="true">↗</span></h2>
       <p class="registry-byline">${credits.length ? credits.map(c => html(c.name || c.party)).join(' · ') : t.none}</p>
       <p class="registry-meta"><span>${t.track} · ${html(entry.trackCount)}</span><span>${names.join(' / ')}</span></p>
@@ -178,7 +179,11 @@ export const registryCSS = `
 .registry-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(1rem,3vw,2.4rem);margin-top:2rem}
 .registry-item{display:flex;flex-direction:column;height:100%;text-decoration:none;color:var(--ink);overflow-wrap:anywhere}
 .registry-visual{display:grid;place-items:center;aspect-ratio:2.28;width:100%}
-.registry-item .eyebrow{margin:1.5rem 0 .45rem}
+.registry-item .eyebrow{display:flex;align-items:center;gap:.7em;border-bottom:1px solid var(--ink);padding-bottom:.65rem;margin-bottom:1.35rem;font-size:.73rem;letter-spacing:.035em;font-weight:600;color:var(--ink)}
+.registry-item .eyebrow span{color:var(--soft);font-weight:400;flex:none}
+.registry-item .eyebrow span:first-child{padding-right:.7em;border-right:1px solid var(--rule)}
+.registry-item .eyebrow span:last-child{margin-left:auto}
+.registry-item .registry-visual{margin-bottom:1.35rem}
 .registry-item h2,.registry-sections h2,.registry-detail h2{margin:0;font-size:clamp(1.5rem,2.5vw,2.1rem);letter-spacing:-.05em;line-height:1.12}
 .registry-item h2{display:flex;justify-content:space-between;gap:.5rem}
 .registry-item h2 span{font-weight:400;color:var(--accent)}

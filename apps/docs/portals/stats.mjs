@@ -88,8 +88,9 @@ function histogram(data, t, lang, number) {
   return `<figure class="live-plot">
     <figcaption class="eyebrow">${t.activity} · UTC</figcaption>
     ${showPlot ? `<div><span>${number(peak)}</span><svg viewBox="0 0 1000 151" preserveAspectRatio="none" aria-hidden="true">
-      <path d="M0 4H1000M0 77H1000" stroke="var(--rule)" stroke-dasharray="3 5"/>
-      <path d="M0 150H1000" stroke="var(--ink)"/>${bars}</svg></div>
+      <path d="M0 4H1000M0 77H1000" stroke="var(--rule)" stroke-dasharray="8 4 2 4"/>
+      <path d="M0 150H1000${series.map((_, i) => `M${step * i} 150v-7`).join('')}M1000 150v-7" stroke="var(--ink)" vector-effect="non-scaling-stroke"/>
+      ${bars}</svg></div>
     <div class="live-axis"><span>${date(series[0])}</span>${series.length > 1 ? `<span>${date(series.at(-1))}</span>` : ''}</div>` : ''}
     ${!data.totals.listens && !data.totals.downloads ? `<p class="live-empty">${t.empty}</p>` : ''}
     <details><summary>${t.table}</summary><table>
@@ -106,8 +107,10 @@ function ranks(rows, key, number, empty, lang) {
     return `<li><span aria-hidden="true">${String(i + 1).padStart(2, '0')}</span>
       <div>${row.kind === 'author' ? '' : preview(row.id, lang)}${html(row.name)}${row.detail ? `<small>${html(row.detail)}</small>` : ''}
       <svg viewBox="0 0 500 10" preserveAspectRatio="none" aria-hidden="true">
-        <path d="M0 5H500" stroke="var(--divider)" stroke-width="10" stroke-dasharray="6 2"/>
-        <path d="M0 5H${size}" stroke="currentColor" stroke-width="10" stroke-dasharray="6 2"/>
+        <path d="M0 5H500" stroke="var(--divider)"/>
+        <path d="M0 5H500" stroke="var(--rule)" stroke-width="6" stroke-dasharray="1.5 23.5"/>
+        <path d="M0 5H${size}" stroke="currentColor" stroke-width="2"/>
+        <path d="M${size} 0v10" stroke="currentColor" stroke-width="3"/>
       </svg></div>
       <strong>${key === 'growth' ? '+' : ''}${number(row[key])}</strong></li>`;
   }).join('')}</ol>`;
@@ -172,7 +175,7 @@ export const statsCSS = `
 .live-title h1 span:before,.live-counts dt:before{content:'';display:inline-block;width:.27em;aspect-ratio:1;border-radius:50%;background:currentColor;vertical-align:.22em;margin-right:.09em}
 .live-deck{display:block;width:31%;max-width:22rem;flex:none}
 .live-nav{display:flex;flex-wrap:wrap;border-block:1px solid var(--ink);gap:0 1.8rem}
-.live-nav a{font-weight:bold;font-size:1.04rem;letter-spacing:-.02em;text-decoration:none;padding:1rem .15rem .83rem;border-bottom:4px solid transparent;color:var(--soft)}
+.live-nav a{font:600 .94rem/1.45 var(--mono);letter-spacing:-.02em;text-decoration:none;padding:1rem .15rem .83rem;border-bottom:2px solid transparent;color:var(--soft)}
 .live-nav a[aria-current],.live-nav a:hover{color:var(--ink);border-color:var(--accent)}
 .live-counts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));margin:2rem 0 1rem}
 .live-counts div+div{border-left:1px solid var(--divider);padding-left:clamp(.65rem,3vw,2.4rem)}
@@ -206,7 +209,7 @@ export const statsCSS = `
 .live-ranks strong{font:700 1.25rem var(--mono);max-width:9ch}
 .live-ranks small{display:block;font-weight:400;font-size:.95rem;margin-top:.2rem}
 .live-ranks .edition-preview{float:left;margin-right:1rem}
-.live-ranks li>div>svg{display:block;width:100%;height:.65rem;margin-top:.65rem}
+.live-ranks li>div>svg{display:block;width:100%;height:.7rem;overflow:visible;margin-top:.65rem;clear:left}
 .live-foot{border-top:1px solid var(--ink);display:flex;align-items:baseline;gap:1rem;flex-wrap:wrap;margin-top:3rem;padding-top:1.2rem}
 .live-foot p{width:100%;margin:0;max-width:74ch}
 .live-foot nav{display:flex;gap:1rem;flex-wrap:wrap}
