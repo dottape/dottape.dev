@@ -2,15 +2,14 @@
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { readFile, writeFile } from 'node:fs/promises';
-import { encodeWav } from '../apps/studio/src/archive.ts';
+import { encodeWav } from './helpers/wav.mjs';
 import { checkModel, readRecord, sha } from './v02/model.mjs';
 import { readArchive } from '../apps/docs/src/tape/archive.ts';
 import { inspectPortable } from '../apps/docs/src/tape/portable-view.ts';
-import { validateTape } from '../apps/docs/src/tape/manifest.ts';
 
 const automation = await import(process.env.PLAYWRIGHT_MODULE ?? 'playwright');
-const studio = process.argv[2] ?? 'http://127.0.0.1:8795';
-const docs = process.argv[3] ?? 'http://127.0.0.1:8793';
+const studio = process.argv[2] ?? process.env.STUDIO_URL ?? 'http://127.0.0.1:8795';
+const docs = process.argv[3] ?? process.env.LOCAL_DOCS ?? 'http://127.0.0.1:8793';
 const engine = process.env.BROWSER ?? 'chromium';
 const browser = await automation[engine].launch();
 const wav = encodeWav({
@@ -35,8 +34,16 @@ try {
     assert.equal(await page.locator('html').getAttribute('lang'), lang);
     assert.equal(await page.locator('link[rel=canonical]').getAttribute('href'), 'https://studio.dottape.dev' + path);
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+    const markdown = await page.request.get(studio + '/markdown' + path + 'index.md');
+    assert.ok(markdown.ok());
+    assert.match(await markdown.text(), /DotTape v0\.2 · Opus \/ FLAC/);
+    assert.doesNotMatch(await page.locator('main').innerText(), /v0\.1/);
     if (process.env.SHOTS) await page.screenshot({path: process.env.SHOTS + lang + '.png',fullPage:true});
   }
+  const opus = await page.locator('#quality option[value=opus]').isEnabled();
+  const preferred = opus ? 'opus' : 'flac';
+  assert.deepEqual(await page.locator('#quality option').evaluateAll(options => options.map(o => o.value).sort()), ['flac','opus']);
+  assert.equal(await page.inputValue('#quality'), preferred);
   const unexpected = [];
   const monitor = request => {
     if (!request.url().startsWith('blob:')) unexpected.push(request.method() + ' ' + request.url());
@@ -61,32 +68,44 @@ try {
   await a.locator('[aria-pressed=true]').waitFor();
   await a.getByTitle('Ferma').click();
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
-  async function download() {
+  async function download(codec, profile) {
+    await page.waitForSelector('#editor:enabled');
+    assert.equal(await page.inputValue('#quality'), codec);
+    assert.equal(await page.textContent('#output-mode'), (codec === 'opus' ? 'Opus' : 'FLAC') + ' v0.2 · ' + profile);
     const download = page.waitForEvent('download');
     await save.click();
     const file = await download;
-    assert.equal(file.suggestedFilename(), 'Estate.tape');
+    assert.equal(file.suggestedFilename(), 'Estate-' + codec + '-v0.2.tape');
     const data = await readFile(await file.path());
     const files = readArchive(data);
-    const {manifest, signatureCount} = await validateTape(files);
-    assert.equal(manifest.publisher, 'Mira');
-    assert.equal(signatureCount, 0);
-    return { data, manifest, audio: files.get('audio/A1.wav') };
+    assert.ok(![...files.keys()].some(path => /\.wav$/i.test(path)));
+    const { original, images } = await inspectPortable(files);
+    assert.equal(original.version, '0.2');
+    assert.equal(original.profile, profile);
+    assert.equal(original.representation.codec, codec);
+    assert.equal(original.editorial.parties[0].name, 'Mira');
+    // When FFmpeg is available, check the decoded frame counts and lossless masters independently.
+    if (mp3) {
+      const assets = Object.fromEntries([...files].map(([key,bytes]) => {
+        if (!key.startsWith('audio/')) return [key, {digest:sha(bytes)}];
+        const pcm = execFileSync('ffmpeg', ['-nostdin', '-v', 'error', '-i', 'pipe:0', '-f', 's16le', 'pipe:1'], {input:bytes});
+        return [key, {digest:sha(bytes), frames:pcm.length / 4, pcm:sha(pcm)}];
+      }));
+      const checked = checkModel(original, readRecord(files.get('proofs.json'), 'proofs.json'), assets);
+      assert.equal(checked.complete, false);
+      assert.deepEqual(checked.simulatedUses, ['local-play']);
+    }
+    return { data, editorial:original.editorial, images, codec };
   }
-  const first = await download();
-  assert.deepEqual(first.manifest.sides.map(s => s.items[0].title), ['Two', 'Finale']);
-  assert.ok(first.manifest.sides[1].items[0].durationMs >= 1900);
-  assert.equal(first.audio.readUInt16LE(22), 2);
-  assert.equal(first.audio.readUInt32LE(24), 44100);
-  await page.locator('summary').click();
-  await page.selectOption('#quality', '22050');
+  const first = await download(preferred, 'portable-alpha1');
+  assert.deepEqual(first.editorial.sides.map(s => s.tracks[0].title), ['Two', 'Finale']);
+  assert.ok(first.editorial.sides[1].tracks[0].frames >= 1900 * 48);
   await page.selectOption('#length', '2700000');
-  const second = await download();
-  assert.deepEqual(second.manifest.sides.map(s => s.items[0].title), ['Two', 'Finale']);
-  assert.equal(second.manifest.sideCapacityMs, 2700000);
-  assert.equal(second.audio.readUInt16LE(22), 1);
-  assert.equal(second.audio.readUInt32LE(24), 22050);
-  // Compose once, then compare the complete design in both archive profiles.
+  if (opus) await page.selectOption('#quality', 'flac');
+  const second = await download('flac', 'portable-alpha1');
+  assert.deepEqual(second.editorial.sides, first.editorial.sides);
+  assert.equal(second.editorial.sideCapacitySeconds, 2700);
+  // Compose once, then compare the complete design in both encodings.
   await page.click('#generate');
   await page.waitForSelector('#editor:enabled', { timeout: 30000 });
   assert.equal(await page.textContent('#image-error'), '');
@@ -122,24 +141,36 @@ try {
   await b.locator('li').first().getByTitle('Sposta sul lato A').click();
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
   if (process.env.SHOTS) await page.locator('#design').screenshot({path:process.env.SHOTS + 'booklet.png'});
-  const illustrated = await download();
-  const design = illustrated.manifest.design;
-  assert.equal(illustrated.manifest.profile, 'illustrated');
+  assert.ok(await page.locator('#design-portable').isVisible());
+  const illustrated = await download('flac', 'portable-alpha2');
+  const design = illustrated.editorial.design;
+  assert.equal(illustrated.images.size, 6);
   assert.equal(design.images[design.back].alt, 'Retro personalizzato');
   assert.deepEqual(design.faceTypes, {A:'full', B:'label'});
   assert.equal(design.pages[0].kind, 'thanks');
   assert.deepEqual(design.pages[1].track, {side:'B',index:0});
   assert.equal(design.pages[1].text, notes);
-  await page.waitForSelector('option[value="48000"]:enabled', { state:'attached' });
-  await page.selectOption('#quality', '48000');
-  const illustratedDownload = page.waitForEvent('download');
-  await save.click();
-  const alpha2 = await readFile(await (await illustratedDownload).path());
-  const checkedDesign = await inspectPortable(readArchive(alpha2));
-  assert.equal(checkedDesign.original.profile, 'portable-alpha2');
-  assert.deepEqual(checkedDesign.original.editorial.design, design);
-  assert.equal(checkedDesign.images.size, 6);
-  if (process.env.STUDIO_ILLUSTRATED) await writeFile(process.env.STUDIO_ILLUSTRATED, alpha2);
+  const editions = [illustrated];
+  if (opus) {
+    // Simulate encoder loss during conversion. The previous draft must still be usable.
+    await page.evaluate(() => {
+      window.savedEncoder = window.AudioEncoder;
+      window.AudioEncoder = undefined;
+    });
+    await page.selectOption('#quality', 'opus');
+    await page.waitForSelector('#errors:not(:empty)');
+    await page.evaluate(() => { window.AudioEncoder = window.savedEncoder; });
+    const recovered = await download('flac', 'portable-alpha2');
+    assert.deepEqual(recovered.editorial.design, design);
+    assert.deepEqual(recovered.editorial.sides, illustrated.editorial.sides);
+    await page.selectOption('#quality', 'opus');
+    const compact = await download('opus', 'portable-alpha2');
+    assert.deepEqual(compact.editorial.design, design);
+    assert.deepEqual(compact.editorial.sides, illustrated.editorial.sides);
+    assert.equal(compact.images.size, 6);
+    editions.push(compact);
+  }
+  if (process.env.STUDIO_ILLUSTRATED) await writeFile(process.env.STUDIO_ILLUSTRATED, editions.at(-1).data);
   await b.getByTitle('Rimuovi').click();
   await upload(b, song('Replacement'));
   await b.locator('li').waitFor();
@@ -148,10 +179,7 @@ try {
   assert.ok(await save.isEnabled());
   for (let i = 0; i < 2; i++) await pages.first().locator('.remove').click();
   for (const remove of await page.locator('.panels .remove-image').all()) await remove.click();
-  await page.selectOption('#quality', '22050');
   for (const panel of [a,b]) await panel.getByTitle('Rimuovi').click();
-  await page.waitForSelector('option[value="48000"]:enabled', { state:'attached' });
-  await page.selectOption('#quality', '48000');
   for (const panel of [a,b]) {
     await upload(panel, song('Stereo'));
     await panel.locator('li').waitFor();
@@ -159,33 +187,20 @@ try {
   await a.getByTitle('Ascolta').click();
   await a.locator('[aria-pressed=true]').waitFor();
   await a.getByTitle('Ferma').click();
-  const next = page.waitForEvent('download');
-  await save.click();
-  const experimental = await next;
-  assert.equal(experimental.suggestedFilename(), 'Estate-opus-v0.2.tape');
-  const bytes = await readFile(await experimental.path());
+  const { data:bytes, editorial } = await download(preferred, 'portable-alpha1');
+  for (const side of editorial.sides) assert.equal(side.tracks[0].frames, 96000);
   if (process.env.STUDIO_EXPORT) await writeFile(process.env.STUDIO_EXPORT, bytes);
-  const files = readArchive(bytes);
-  const manifest = readRecord(files.get('manifest.json'), 'manifest.json');
-  const proofs = readRecord(files.get('proofs.json'), 'proofs.json');
-  assert.equal(manifest.profile, 'portable-alpha1');
-  const assets = Object.fromEntries([...files].map(([key,data]) => [key, {digest:sha(data), frames:96000}]));
-  const checked = checkModel(manifest, proofs, assets);
-  assert.equal(checked.complete, false);
-  assert.deepEqual(checked.simulatedUses,['local-play']);
   page.off('request', monitor);
   assert.deepEqual(unexpected, []);
   await page.goto(docs + '/it/playground/');
-  await page.locator('#file').setInputFiles({ name:'Estate.tape', mimeType:'application/octet-stream', buffer:first.data });
-  await page.waitForSelector('#profile:visible');
-  assert.match(await page.textContent('#profile'), /v0.1 · self-contained/);
-  const loadTape = async (data, expected) => {
+  const loadTape = async (data, profile, codec) => {
     await page.locator('#file').setInputFiles({ name:'Local.tape', mimeType:'application/octet-stream', buffer:data });
-    await page.waitForFunction(text => !document.querySelector('#report').hidden &&
-      document.querySelector('#profile').textContent.includes(text), expected);
+    await page.waitForFunction(([profile, codec]) => !document.querySelector('#report').hidden &&
+      document.querySelector('#profile').textContent.includes(profile) &&
+      document.querySelector('#audio').textContent.includes(codec), [profile, codec.toUpperCase()]);
   };
-  for (const [data, profile] of [[illustrated.data, 'illustrated'], [alpha2, 'portable-alpha2']]) {
-    await loadTape(data, profile);
+  for (const {data, codec} of editions) {
+    await loadTape(data, 'portable-alpha2', codec);
     await page.locator('#booklet').waitFor();
     assert.equal(await page.textContent('#book-page h3'), 'Grazie');
     await page.click('#next-page');
@@ -194,7 +209,7 @@ try {
     assert.match(await page.textContent('#book-page small'), /B01 · Two/);
     assert.equal(await page.getAttribute('#book-page img', 'alt'), 'Il mare');
   }
-  await loadTape(bytes, 'portable-alpha1');
+  await loadTape(bytes, 'portable-alpha1', preferred);
   assert.match(await page.textContent('#signatures'), /Incompleta/);
   assert.match(await page.textContent('#json'), /"version": "0.2"/);
   await page.click('#preview summary');
@@ -208,12 +223,31 @@ try {
   await page.locator('#file').setInputFiles({ name:'Damaged.tape', mimeType:'application/octet-stream', buffer:corrupt });
   await page.locator('#error:visible').waitFor();
   assert.ok(await page.locator('#report').isHidden());
-  await loadTape(first.data, 'v0.1');
-  await page.click('#preview summary');
-  await page.waitForSelector('#play:enabled');
-  assert.ok(await page.locator('#reverse').isEnabled());
+  // A browser without an Opus encoder must still export a signed portable tape.
+  await page.addInitScript(() => Object.defineProperty(window, 'AudioEncoder', { value:undefined }));
+  await page.goto(studio + '/it/');
+  await page.waitForSelector('#editor:enabled');
+  assert.equal(await page.inputValue('#quality'), 'flac');
+  assert.ok(await page.locator('#quality option[value=opus]').isDisabled());
+  assert.ok(await page.locator('#unavailable').isVisible());
+  await page.fill('#title', 'Estate');
+  await page.fill('#publisher', 'Mira');
+  for (const panel of [a,b]) {
+    await upload(panel, song('Fallback'));
+    await panel.locator('li').waitFor();
+  }
+  await download('flac', 'portable-alpha1');
+  // Missing signing support must never downgrade a tape to an unsigned format.
+  await page.addInitScript(() => Object.defineProperty(crypto.subtle, 'generateKey', {
+    value: async () => { throw new Error('Unsupported key'); },
+  }));
+  await page.goto(studio + '/it/');
+  await page.waitForSelector('#unavailable:visible');
+  assert.match(await page.textContent('#unavailable'), /Ed25519/);
+  assert.ok(await save.isDisabled());
   assert.deepEqual(failures, []);
-  console.log(engine, mp3 ? 'WAV + MP3' : 'WAV', 'OK: four locales, mobile, audio preview, edit, stereo/mono/Opus export, illustrated WAV/Opus parity, no network during editing, Playground validation.');
+  console.log(engine, mp3 ? 'WAV + MP3' : 'WAV', 'OK: four locales, mobile, audio preview, edit, portable alpha1/alpha2,',
+    opus ? 'Opus/FLAC parity,' : 'FLAC only,', 'FLAC fallback, no network during editing, Playground validation.');
 } finally {
   await browser.close();
 }

@@ -28,7 +28,6 @@ Situazione per M1 e M2 al 14 dicembre 2026. **Approvata** indica una direzione s
 
 L’ambito approvato copre una prova di fattibilità locale. Queste scelte restano soggette a revisione prima di un rilascio stabile.
 
-- **DotTape Studio.** Crea file v0.1 senza firma sul dispositivo con [studio.dottape.dev](https://studio.dottape.dev/it/). La creazione resta separata dalla pubblicazione e dai profili degli artisti. La decisione qui sotto riguarda anche l’esportazione sperimentale in Opus.
 - **ADR 0002** sceglie un archivio ZIP32 STORE autosufficiente con manifest JSON e registrazioni PCM WAV. I contenuti per riferimento restano una proposta.
 - **Edizione illustrata** aggiunge il profilo sperimentale `illustrated` accanto a `self-contained`. Copertina e, facoltativamente, dorso, retro, etichette dei lati e libretto usano grafica locale e testo leggibile. La codifica precisa resta sperimentale.
 - **Facce della cassetta**. Con `design.faceTypes` gli artisti scelgono per ciascun lato una grafica a tutta faccia o un’etichetta superiore. Gli ID delle immagini e la J-card mantengono le loro funzioni. I lettori precedenti che rifiutano i campi sconosciuti richiedono un aggiornamento per aprire le edizioni che dichiarano questi tipi.
@@ -53,6 +52,8 @@ Una RFC chiede di valutare una modifica specifica. Un ADR registra una scelta, i
 **15 dicembre 2026 · Approvato dal responsabile del progetto per i prototipi.** Adottare il [nucleo di portable-alpha1](/spec/v0.2/) con conteggio esatto dei frame stereo a 48 kHz, ZIP32 STORE e una corrispondenza per ogni occorrenza di una traccia in FLAC oppure Ogg Opus. Calcolare impronte SHA-256 distinte per edizione, rappresentazione e archivio consegnato. Conservare le firme Ed25519 e la prova di consegna facoltativa separata. Così due codifiche condividono la stessa edizione e un file danneggiato fallisce la verifica. La riproduzione v0.1 resta invariata.
 
 **Audio illustrato · prototipo.** Conservare l’intero design v0.1 indipendentemente dal codec. Il [profilo portable-alpha2](/spec/v0.2/) firma lo stesso oggetto, inclusi testi del booklet e collegamenti ai brani. Un profilo distinto permette ai vecchi lettori di rifiutarlo esplicitamente. I file alpha1 conservano ruoli e impronte originali. Resta da verificare la compatibilità con lettori esterni.
+
+[Studio](https://studio.dottape.dev/it/) crea in locale solo cassette v0.2. Usa Ogg Opus per contenere le dimensioni quando il browser lo supporta, altrimenti usa FLAC senza perdita. Chi crea la cassetta può anche scegliere direttamente FLAC. WAV resta un formato di ingresso. La creazione resta separata dalla pubblicazione e dai profili degli artisti.
 
 **Prove e limiti.** Una decodifica locale separata con FFmpeg ha restituito 45 minuti per lato per ciascuna codifica di *Tidal Hours*. I test respingono il superamento di un solo frame, l’inversione delle tracce, le immagini alterate e le firme non valide. In Chromium, Studio ha esportato una C90 da sei master WAV canonici in 109.111.857 byte, inclusi audio Ogg Opus e metadati. Tutte le impronte dei master corrispondono e la decodifica indipendente è riuscita. Restano da provare altri lettori. La [consultazione](/governance/) è indicativa. Non c’è stata una votazione sul rilascio e non si presume un consenso esterno.
 

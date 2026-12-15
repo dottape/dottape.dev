@@ -1,24 +1,25 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { readFileSync } from 'node:fs';
-import { encodeWav } from '../apps/studio/src/archive.ts';
+import { encodeWav } from './helpers/wav.mjs';
+import { silence } from './helpers/silence.mjs';
 import { readArchive } from '../apps/docs/src/tape/archive.ts';
 import { createPortableTape, directMaster, remainingMs, stereoMaster } from '../apps/studio/src/portable.ts';
 import { checkModel, readRecord, sha } from './v02/model.mjs';
 
-// Like portable-alpha.test.mjs, separate the metadata test from a real codec round trip.
 const track = frames => ({
-  title: 'Wind', frames, durationMs: Math.round(frames / 48),
-  masterDigest: sha('master'), opus: new Uint8Array([1, 2, 3]),
+  title: 'Wind', frames, codec: 'opus',
+  masterDigest: sha(Buffer.alloc(3840)), audio: Buffer.from(silence.opus, 'base64'),
 });
 const side = 2700 * 48000;
 const demo = () => ({
   title: 'Local study', publisher: 'Mira', sideCapacityMs: 2700000,
-  sides: [[track(side - 1), track(1)], [track(side)]],
+  sides: [[track(960), track(960)], [track(960)]],
 });
 
 test('Studio v0.2 accounts for individual frames across tracks and sides before rounding', async () => {
   const request = demo();
+  request.sides[0] = [track(side - 1), track(1)];
   assert.equal(remainingMs(request.sides[0], 2700000), 0);
   request.sides[0][1] = track(2);
   assert.equal(remainingMs(request.sides[0], 2700000), -1 / 48);
@@ -73,7 +74,7 @@ test('Studio v0.2 seals the representation without claiming verified authors or 
   assert.throws(check, /Invalid edition proof/);
 });
 
-test('Studio normalizes mono to two channels and clamps 16-bit samples before Opus encoding', () => {
+test('Studio normalizes mono to two channels and clamps 16-bit samples before portable encoding', () => {
   const audio = { sampleRate:48000, numberOfChannels:1, length:3, getChannelData: () => [-1, 0.5, 1] };
   assert.deepEqual([...stereoMaster(audio)], [-32768,-32768,16384,16384,32767,32767]);
   assert.throws(() => stereoMaster({...audio, sampleRate:44100}), RangeError);
@@ -101,6 +102,8 @@ test('Studio v0.2 rejects incomplete artwork, invalid PNGs and missing track ref
   await assert.rejects(save({ cover: { ...cover, alt: ' ' } }), /alt/);
   await assert.rejects(save({ cover: { ...cover, bytes: new Uint8Array(8 * 1024 ** 2 + 1) } }), /too large/);
   const page = { kind: 'notes', title: 'A', text: 'B', track: { side: 'A', index: 3 } };
+  await assert.rejects(save({ cover, pages: Array(33).fill(page) }), /32 pages/);
+  await assert.rejects(save({ cover, pages: Array(32).fill({ ...page, image: cover }) }), /32 design images/);
   await assert.rejects(save({ cover, pages: [page] }), /must reference/);
 });
 

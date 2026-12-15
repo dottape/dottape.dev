@@ -10,8 +10,8 @@
 
 | Profile | Inside the file | What works today |
 | --- | --- | --- |
-| [v0.1 draft](spec/v0.1/index.md) | PCM WAV in a ZIP32 STORE archive | Studio creates unsigned self-contained and illustrated tapes. Playground reads both self-contained and illustrated tapes and checks optional Ed25519 signatures. |
-| [v0.2 portable](spec/v0.2/index.md) · experimental | Ogg Opus or FLAC | Studio exports Opus as alpha1 for audio alone or alpha2 with the full illustrated design. FLAC creation is a lab workflow. Playback depends on the decoder available to the reader. |
+| [v0.1 draft](spec/v0.1/index.md) | PCM WAV in a ZIP32 STORE archive | Playground reads both self-contained and illustrated tapes and checks optional Ed25519 signatures. |
+| [v0.2 portable](spec/v0.2/index.md) · experimental | Ogg Opus or FLAC | Studio creates only v0.2 tapes. Choose Ogg Opus for a compact file or FLAC for lossless audio. Both use alpha1 for audio alone and alpha2 for illustrated tapes. Playback depends on the decoder available to the reader. |
 
 The [reference reader](apps/docs/src/tape/) and [test cases](conformance/v0.1/README.md) help implementers check their work. Independent interoperability testing is still needed. Code and documentation licenses are pending. See [governance](docs/governance.md) and [how to contribute](CONTRIBUTING.md).
 

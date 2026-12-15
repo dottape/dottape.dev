@@ -29,11 +29,11 @@ const phrases = {
     'PNG RVB ou RVBA 8 bits non entrelacé. Maximum 4 096 px par côté, 8 Mpx et 8 Mio par image. Jusqu’à 32 images et 32 Mio au total.',
     'PNG RGB o RGBA de 8 bits sin entrelazado. Máximo 4096 px por lado, 8 MP y 8 MiB por imagen. Hasta 32 imágenes y 32 MiB en total.'
   ],
-  designOpus: [
-    'Illustrated Opus tapes need a portable-alpha2 reader. Open them in Playground.',
-    'Le cassette Opus illustrate richiedono un lettore portable-alpha2. Aprile nel Playground.',
-    'Les cassettes Opus illustrées nécessitent un lecteur portable-alpha2. Ouvrez-les dans le Playground.',
-    'Las cintas Opus ilustradas requieren un reproductor portable-alpha2. Ábrelas en Playground.'
+  designPortable: [
+    'Illustrated tapes need a portable-alpha2 reader. Open them in Playground.',
+    'Le cassette illustrate richiedono un lettore portable-alpha2. Aprile nel Playground.',
+    'Les cassettes illustrées nécessitent un lecteur portable-alpha2. Ouvrez-les dans le Playground.',
+    'Las cintas ilustradas requieren un reproductor portable-alpha2. Ábrelas en Playground.'
   ],
   ink: ['Ink colour', 'Colore dell’inchiostro', 'Couleur de l’encre', 'Color de la tinta'],
   generate: ['Generate artwork', 'Genera grafiche', 'Générer les visuels', 'Generar diseño'],
@@ -98,15 +98,13 @@ const phrases = {
   name: ['Your name or alias', 'Nome o pseudonimo', 'Nom ou pseudonyme', 'Nombre o seudónimo'],
   length: ['Length', 'Durata', 'Durée', 'Duración'],
   perSide: ['min per side', 'min per lato', 'min par face', 'min por cara'],
-  audio: ['Audio quality', 'Qualità audio', 'Qualité audio', 'Calidad de audio'],
-  stereo: ['Music · v0.1 WAV', 'Musica · v0.1 WAV', 'Musique · v0.1 WAV', 'Música · v0.1 WAV'],
-  mono: ['Mono · v0.1 WAV', 'Mono · v0.1 WAV', 'Mono · v0.1 WAV', 'Mono · v0.1 WAV'],
-  portable: ['Stereo · Opus v0.2 (test)', 'Stereo · Opus v0.2 (test)', 'Stéréo · Opus v0.2 (test)', 'Estéreo · Opus v0.2 (prueba)'],
+  audio: ['Audio · v0.2', 'Audio · v0.2', 'Audio · v0.2', 'Audio · v0.2'],
+  flac: ['FLAC · lossless', 'FLAC · senza perdita', 'FLAC · sans perte', 'FLAC · sin pérdida'],
   portableHint: [
-    'Up to 90 min in stereo on a C90. Opus compression reduces quality. Open it in Playground. Older v0.1 players cannot read it.',
-    'Fino a 90 min in stereo su una C90. La compressione Opus riduce la qualità. Apri il file nel Playground. I vecchi lettori v0.1 non lo leggono.',
-    'Jusqu’à 90 min en stéréo sur une C90. La compression Opus réduit la qualité. Ouvrez le fichier dans le Playground. Les anciens lecteurs v0.1 ne le lisent pas.',
-    'Hasta 90 min en estéreo en una C90. La compresión Opus reduce la calidad. Abre el archivo en Playground. Los reproductores antiguos v0.1 no lo leen.'
+    'Open your tape in Playground or another player that supports DotTape v0.2.',
+    'Apri la cassetta nel Playground o in un altro lettore compatibile con DotTape v0.2.',
+    'Ouvrez la cassette dans le Playground ou un autre lecteur compatible avec DotTape v0.2.',
+    'Abre la cinta en Playground o en otro reproductor compatible con DotTape v0.2.'
   ],
   portableNote: [
     'Local test only. A temporary key seals this file. It does not verify the artist or grant distribution rights.',
@@ -115,20 +113,29 @@ const phrases = {
     'Solo para pruebas locales. Una clave temporal firma el archivo. No verifica al artista ni concede derechos de distribución.'
   ],
   portableDone: ['Experimental file created.', 'File sperimentale creato.', 'Fichier expérimental créé.', 'Archivo experimental creado.'],
-  unavailable: ['Opus export unavailable in this browser.', 'Questo browser non supporta l’esportazione Opus.', 'Export Opus indisponible dans ce navigateur.', 'Este navegador no permite exportar a Opus.'],
-  settings: ['Export options', 'Opzioni di esportazione', 'Options d’export', 'Opciones de exportación'],
-  auto: ['Automatic', 'Automatico', 'Automatique', 'Automático'],
-  automatic: [
-    'Drop in WAV, MP3 or other supported audio. Studio converts each track on this device.',
-    'Aggiungi WAV, MP3 o altri file audio supportati. Studio converte ogni brano sul dispositivo.',
-    'Ajoutez des WAV, MP3 ou autres fichiers audio compatibles. Studio convertit chaque morceau sur cet appareil.',
-    'Añade WAV, MP3 u otros archivos de audio compatibles. Studio convierte cada canción en este dispositivo.'
+  unavailable: [
+    'Opus is unavailable in this browser. Studio will use FLAC.',
+    'Opus non è disponibile in questo browser. Studio userà FLAC.',
+    'Opus est indisponible dans ce navigateur. Studio utilisera FLAC.',
+    'Opus no está disponible en este navegador. Studio usará FLAC.'
+  ],
+  unsupported: [
+    'Studio needs a secure browser with Ed25519 support and either Opus or FLAC audio.',
+    'Studio richiede una connessione sicura e un browser che supporti Ed25519 e almeno uno tra Opus e FLAC.',
+    'Studio nécessite une connexion sécurisée et un navigateur compatible avec Ed25519 et Opus ou FLAC.',
+    'Studio necesita una conexión segura y un navegador compatible con Ed25519 y con Opus o FLAC.'
+  ],
+  inputs: [
+    'Add WAV, MP3 or other supported files. Studio converts them to 48 kHz stereo on this device.',
+    'Aggiungi WAV, MP3 o altri file supportati. Studio li converte in stereo a 48 kHz su questo dispositivo.',
+    'Ajoutez des WAV, MP3 ou autres fichiers compatibles. Studio les convertit en stéréo à 48 kHz sur cet appareil.',
+    'Añade WAV, MP3 u otros archivos compatibles. Studio los convierte a estéreo de 48 kHz en este dispositivo.'
   ],
   quality: [
-    'Automatic uses WAV for v0.1 players. If it gets too large, Studio switches to experimental stereo Opus when available. Choose mono for long tapes on v0.1 players.',
-    'In automatico Studio usa WAV per i lettori v0.1. Se il file è troppo grande passa a Opus stereo sperimentale, quando disponibile. Per le cassette lunghe sui lettori v0.1 scegli mono.',
-    'En mode automatique, Studio utilise le WAV pour les lecteurs v0.1. Si le fichier est trop grand, il passe à Opus stéréo expérimental si disponible. Choisissez mono pour les longues cassettes sur les lecteurs v0.1.',
-    'En modo automático, Studio usa WAV para los reproductores v0.1. Si el archivo es demasiado grande, cambia a Opus estéreo experimental si está disponible. Para cintas largas en los reproductores v0.1 elige mono.'
+    'Opus uses lossy compression to fit a full C90. FLAC preserves every converted sample but can reach 256 MiB sooner.',
+    'Opus comprime con perdita per far spazio a una C90 intera. FLAC conserva ogni campione convertito, ma può raggiungere prima il limite di 256 MiB.',
+    'Opus utilise une compression avec perte pour faire tenir une C90 entière. FLAC conserve chaque échantillon converti, mais peut atteindre plus vite la limite de 256 Mio.',
+    'Opus usa compresión con pérdida para que quepa una C90 entera. FLAC conserva cada muestra convertida, pero puede alcanzar antes el límite de 256 MiB.'
   ],
   side: ['Side', 'Lato', 'Face', 'Cara'],
   left: ['left', 'disponibili', 'disponibles', 'disponibles'],
@@ -163,13 +170,6 @@ const phrases = {
   error: ['Could not read this recording. Try a mono or stereo WAV.', 'Impossibile leggere il brano. Prova un WAV mono o stereo.', 'Lecture impossible. Essayez un WAV mono ou stéréo.', 'No se pudo leer el audio. Prueba con un WAV mono o estéreo.'],
   failed: ['Could not create the file. Check your tracks.', 'Creazione non riuscita. Controlla i brani.', 'Création impossible. Vérifiez les morceaux.', 'No se pudo crear el archivo. Revisa las canciones.'],
   ready: ['Ready to download.', 'Pronta da scaricare.', 'Prête à télécharger.', 'Lista para descargar.'],
-  done: ['File created. Open it in Playground to listen.', 'File creato. Aprilo nel Playground per ascoltarlo.', 'Fichier créé. Ouvrez-le dans le Playground pour l’écouter.', 'Archivo creado. Ábrelo en Playground para escucharlo.'],
-  note: [
-    'Each download creates an unsigned edition. The artist name is saved as publisher. Check permissions before sharing.',
-    'Ogni download crea un’edizione senza firma. Il nome indicato identifica chi pubblica. Verifica i permessi prima di condividerla.',
-    'Chaque téléchargement crée une édition sans signature. Le nom saisi désigne la personne qui publie. Vérifiez les autorisations avant tout partage.',
-    'Cada descarga crea una edición sin firma. El nombre indicado identifica a quien publica. Comprueba los permisos antes de compartirla.'
-  ],
   noscript: ['Enable JavaScript to create a tape in your browser.', 'Attiva JavaScript per creare una cassetta nel browser.', 'Activez JavaScript pour créer une cassette dans le navigateur.', 'Activa JavaScript para crear una cinta en el navegador.'],
   privacy: ['Privacy', 'Privacy', 'Confidentialité', 'Privacidad'],
   size: ['Media size', 'Spazio dei contenuti', 'Taille des médias', 'Tamaño de los archivos multimedia'],

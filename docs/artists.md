@@ -2,7 +2,7 @@
 
 **You spent a whole afternoon deciding how long to leave the last note hanging. That pause belongs on the record.**
 
-[Create your first tape in Studio](https://studio.dottape.dev/). Add your WAV, MP3 or other supported recordings to the two sides. Studio converts them on your device. Download the file. The [Playground](/playground/) plays WAV v0.1 and Opus or FLAC v0.2 tapes. No account is needed.
+[Create your first tape in Studio](https://studio.dottape.dev/). Add your WAV, MP3 or other supported recordings to the two sides. Download a v0.2 tape with compact Ogg Opus or lossless FLAC audio. Studio converts the recordings on your device. The [Playground](/playground/) plays WAV v0.1 and Opus or FLAC v0.2 tapes. No account is needed.
 
 Imagine you’re recording *Harbour Lights*. At the end of Side A, a guitar plays a melody aboard a departing ferry. You leave a little room for the ship’s horn. When the listener turns the tape, someone on the pier sings the words to that melody. Now we know what they couldn’t say at the dock.
 

@@ -62,21 +62,16 @@ const main = 'https://dottape.dev' + path(lang);
                   {[15,30,45].map(minutes => <option value={minutes*60000}>C{minutes*2} · {minutes} {t.perSide}</option>)}
                 </select>
               </label>
-            </div>
-            <p class="small">{t.automatic}</p>
-            <details>
-              <summary>{t.settings}</summary>
               <label>{t.audio}
                 <select id="quality" aria-describedby="hint" class="dt-select">
-                  <option value="auto">{t.auto}</option>
-                  <option value="44100">{t.stereo}</option>
-                  <option value="22050">{t.mono}</option>
-                  <option value="48000" disabled>{t.portable}</option>
+                  <option value="opus">Opus · 160 kbit/s</option>
+                  <option value="flac">{t.flac}</option>
                 </select>
               </label>
-              <p class="small" id="hint">{t.quality}</p>
-              <p class="small" id="unavailable" hidden>{t.unavailable}</p>
-            </details>
+            </div>
+            <p class="small">{t.inputs}</p>
+            <p class="small" id="hint">{t.quality}</p>
+            <p class="small" id="unavailable" hidden>{t.unavailable}</p>
           </div>
           <Cassette title={t.untitled} artist={t.name} />
         </section>
@@ -96,7 +91,7 @@ const main = 'https://dottape.dev' + path(lang);
           </section>)}
         </div>
         <p class="small">{t.source}</p>
-        <p id="compatibility" role="status" hidden>{t.portableHint}</p>
+        <p id="compatibility">{t.portableHint}</p>
         <Booklet lang={lang} />
         <h2 class="dt-section-title"><span class="dt-index">04</span>{t.export}</h2>
         <div class="save">
@@ -104,12 +99,11 @@ const main = 'https://dottape.dev' + path(lang);
             <span class="local dt-kicker">{t.local}</span>
             <p id="status" role="status">{t.need}</p>
           </div>
-          <div class="size"><span id="output-mode">WAV v0.1</span><span id="size" title={t.size}>0 / 256 MiB</span></div>
+          <div class="size"><span id="output-mode">DotTape v0.2</span><span id="size" title={t.size}>0 / 256 MiB</span></div>
           <button class="dt-action" id="save" type="button" disabled>{t.download} <span aria-hidden="true">↓</span></button>
         </div>
         <p id="errors" role="alert"></p>
-        <p class="small" id="portable-note" hidden>{t.portableNote} <a target="_blank" rel="noopener" href={main + 'playground/'}>Playground ↗</a> · <a target="_blank" rel="noopener" href={main + 'spec/v0.2/'}>v0.2 ↗</a></p>
-        <p class="small" id="standard-note">{t.note} <a target="_blank" rel="noopener" href={main + 'playground/'}>Playground ↗</a></p>
+        <p class="small" id="portable-note">{t.portableNote} <a target="_blank" rel="noopener" href={main + 'playground/'}>Playground ↗</a> · <a target="_blank" rel="noopener" href={main + 'spec/v0.2/'}>v0.2 ↗</a></p>
       </fieldset>
     </main>
     <footer><span>DotTape Studio</span><a href={main + 'privacy/'}>{t.privacy}</a><a href={main}>dottape.dev ↗</a></footer>

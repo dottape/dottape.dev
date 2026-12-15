@@ -28,7 +28,6 @@ Snapshot for M1 and M2, 14 December 2026. **Approved** means the project owner s
 
 The approved scope covers a local proof of concept. These choices remain subject to review before a stable release.
 
-- **DotTape Studio.** Create unsigned v0.1 files locally at [studio.dottape.dev](https://studio.dottape.dev/). Creation stays separate from publication and artist profiles. The experimental Opus export is covered by the decision below.
 - **ADR 0002** selects a self-contained ZIP32 STORE archive with a JSON manifest and PCM WAV recordings. Referenced media remain a proposal.
 - **Illustrated edition** adds an experimental `illustrated` profile alongside the existing `self-contained` profile. A cover, optional spine, back, side labels and booklet use local artwork and readable text. The precise encoding remains experimental.
 - **Cassette faces** use `design.faceTypes` so artists can choose a complete face or an upper label independently on each side. Existing image IDs and the J-card keep their roles. Earlier readers that reject unknown fields need an update to open editions that declare these types.
@@ -53,6 +52,8 @@ An RFC asks for review of a specific change. An ADR records a choice, its status
 **15 December 2026 · Approved for prototypes by the project owner.** Implement the [portable-alpha1 core](/spec/v0.2/) with exact 48 kHz stereo frame counts, ZIP32 STORE and one mapping per track occurrence in FLAC or Ogg Opus. Use separate SHA-256 digests for the edition, representation and delivered archive. Keep the Ed25519 proofs and optional detached delivery record. This lets two encodings share an edition while a damaged file fails verification. Current v0.1 playback stays unchanged.
 
 **Illustrated audio · prototype.** Keep the complete v0.1 design independent of the codec. The [portable-alpha2 profile](/spec/v0.2/) signs the same design object, including booklet text and track links. A distinct profile lets older readers reject it explicitly. Alpha1 files keep their original role lists and digests. Compatibility with external players remains open.
+
+[Studio](https://studio.dottape.dev/) creates only v0.2 tapes locally. Use compact Ogg Opus by default where supported and lossless FLAC otherwise. Creators can also select FLAC directly. WAV remains an input format. Creation stays separate from publication and artist profiles.
 
 **Evidence and limits.** A separate local FFmpeg decode of each *Tidal Hours* encoding yielded 45 minutes per side. Tests reject a one-frame overrun, reordered media, altered artwork and invalid signatures. A Chromium Studio export from six canonical WAV masters produced 109,111,857 bytes of Ogg Opus and metadata. All six source digests matched and the archive passed the independent decode. Other players still need testing. The [community feedback](/governance/) is advisory. No release vote or external consensus is claimed.
 

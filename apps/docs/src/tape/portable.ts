@@ -149,7 +149,7 @@ async function verify(key: string, purpose: string, raw: Uint8Array, proof: unkn
 }
 
 // Check framing before decoding. The decoder must still verify audible frames and FLAC source PCM.
-function checkAudio(bytes: Uint8Array, codec: Representation['codec'], frames: number) {
+export function checkAudio(bytes: Uint8Array, codec: Representation['codec'], frames: number) {
   const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.length);
   if (codec === 'flac') {
     check(bytes.length > 42 && view.getUint32(0) === 0x664c6143 && (view.getUint32(4) & 0x7fffffff) === 34,

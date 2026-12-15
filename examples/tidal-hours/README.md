@@ -2,7 +2,7 @@
 
 A local C90 with six original, procedurally generated instrumental movements. Side A moves from *Mooring Lights* to *Glass Buoys* and *The Last Ferry*. Side B continues with *Soundings*, *Eastward Current* and *Apricot Sky*. Each movement contains 43,200,000 stereo frames at 48 kHz. Five PNGs provide a cover, spine, side labels and booklet.
 
-This [DotTape](../../README.md) experiment exercises [v0.2 portable-alpha1](../../spec/v0.2/index.md). The lab builds both representations. [Studio](../../apps/studio/README.md) offers the Opus experiment alongside its v0.1 WAV modes.
+This [DotTape](../../README.md) experiment exercises [v0.2 portable-alpha1](../../spec/v0.2/index.md). The lab builds both representations. [Studio](../../apps/studio/README.md) exports either codec locally, with a new temporary signing key for each export. Use the lab to compare two representations of one signed edition.
 
 ```mermaid
 flowchart LR

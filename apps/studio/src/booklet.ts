@@ -181,7 +181,7 @@ export function setupBooklet(t: ReturnType<typeof copy>, editor: HTMLFieldSetEle
     if (entry) return { bytes: entry.bytes, alt: input(el, '.alt').value.trim() };
   }
 
-  function read(portable: boolean) {
+  function read() {
     const artwork: Artwork = {};
     let problem = '';
     for (const el of panels) {
@@ -209,7 +209,7 @@ export function setupBooklet(t: ReturnType<typeof copy>, editor: HTMLFieldSetEle
     if (!!artwork['label-A'] !== !!artwork['label-B']) problem = t.needLabels;
     if (active && !artwork.cover) problem = t.needCover;
     section.querySelector('#design-problem')!.textContent = problem;
-    section.querySelector<HTMLElement>('#design-opus')!.hidden = !(portable && active);
+    section.querySelector<HTMLElement>('#design-portable')!.hidden = !active;
     return { artwork, active, problem, count: pictures.size };
   }
   return { read, setLinks, bytes: () => [...pictures.values()].reduce((sum, p) => sum + p.bytes.length, 0) };

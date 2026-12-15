@@ -1,15 +1,16 @@
 import { illustratedDesign, type Artwork } from './artwork.ts';
 import { canonical, checkDesign, hash, wavDuration } from '../../docs/src/tape/manifest.ts';
-import { pack, type Recording } from './archive.ts';
+import { checkAudio, type Representation } from '../../docs/src/tape/portable.ts';
+import { pack } from './archive.ts';
 
-export interface PortableRecording {
+export type Codec = Representation['codec'];
+export interface Track {
   title: string;
-  durationMs: number;
   frames: number;
   masterDigest: string;
-  opus: Uint8Array<ArrayBuffer>;
+  codec: Codec;
+  audio: Uint8Array<ArrayBuffer>;
 }
-export type Track = Recording | PortableRecording;
 export type Sides = [Track[], Track[]];
 
 const encoder = new TextEncoder();
@@ -33,7 +34,7 @@ export function directMaster(buffer: ArrayBuffer) {
 export function stereoMaster(audio: Pick<AudioBuffer, 'numberOfChannels' | 'length' | 'sampleRate' | 'getChannelData'>) {
   if (audio.sampleRate !== 48000 || ![1, 2].includes(audio.numberOfChannels) ||
       !Number.isSafeInteger(audio.length) || audio.length <= 0 || audio.length > 2700 * 48000) {
-    throw new RangeError('Outside portable-alpha1 limits');
+    throw new RangeError('Outside portable audio limits');
   }
   const left = audio.getChannelData(0);
   const right = audio.numberOfChannels === 1 ? left : audio.getChannelData(1);
@@ -48,36 +49,43 @@ export function stereoMaster(audio: Pick<AudioBuffer, 'numberOfChannels' | 'leng
 
 export function remainingMs(side: Track[], capacityMs: number) {
   // At 48 kHz one millisecond is exactly 48 frames. Round only for display.
-  return (capacityMs * 48 - side.reduce((n, track) =>
-    n + ('frames' in track ? track.frames : track.durationMs * 48), 0)) / 48;
+  return (capacityMs * 48 - side.reduce((n, track) => n + track.frames, 0)) / 48;
 }
 
 export async function createPortableTape(input: {
   title: string; publisher: string; sideCapacityMs: number; sides: Sides; artwork?: Artwork;
 }): Promise<Blob> {
   const { title, publisher, sides, sideCapacityMs } = input;
+  const recordings = sides.flat();
   if (!title.trim() || !publisher.trim() || ![900000,1800000,2700000].includes(sideCapacityMs) ||
-      sides.length !== 2 || sides.flat().length > 254 ||
+      sides.length !== 2 || recordings.length > 254 ||
       sides.some(side => !side.length || remainingMs(side, sideCapacityMs) < 0)) {
     throw new RangeError('Invalid portable edition');
   }
+  const codec = sides[0][0].codec;
+  if (codec !== 'opus' && codec !== 'flac') throw new Error('Unsupported codec');
+  for (const track of recordings) {
+    if (track.codec !== codec || !track.title.trim() || !Number.isSafeInteger(track.frames) ||
+        track.frames < 1 || !/^[0-9a-f]{64}$/.test(track.masterDigest)) {
+      throw new Error('Invalid portable track');
+    }
+    checkAudio(track.audio, codec, track.frames);
+  }
+  const audioPath = (id: string) => 'audio/' + id + '.' + codec;
   // An ephemeral key seals this export. It is never a verified identity or an artist signature.
   const key = await crypto.subtle.generateKey('Ed25519', false, ['sign', 'verify']) as CryptoKeyPair;
   const publisherKey = base64(await crypto.subtle.exportKey('raw', key.publicKey));
   const files = new Map<string, Uint8Array<ArrayBuffer>>();
   const design = await illustratedDesign(files, input.artwork ?? {});
+  if (files.size + recordings.length > 254) throw new RangeError('Too many media entries.');
   const editorial = {
     title, sideCapacitySeconds: sideCapacityMs / 1000, publisherKey,
     parties: [{ partyId: 'publisher', name: publisher, publicKey: publisherKey }],
     sides: sides.map((side, i) => ({
       side: i === 0 ? 'A' : 'B',
       tracks: side.map((track, j) => {
-        if (!('opus' in track) || !track.title.trim() || !Number.isSafeInteger(track.frames) ||
-            track.frames < 1 || !/^[0-9a-f]{64}$/.test(track.masterDigest) || !track.opus.length) {
-          throw new Error('Invalid portable track');
-        }
         const recordingId = (i === 0 ? 'a' : 'b') + (j + 1);
-        files.set('audio/' + recordingId + '.opus', track.opus);
+        files.set(audioPath(recordingId), track.audio);
         return {
           recordingId, title: track.title, frames: track.frames, sampleRate: 48000, masterDigest: track.masterDigest,
           credits: [{ contributionId: recordingId + '-publisher', partyId: 'publisher',
@@ -96,10 +104,10 @@ export async function createPortableTape(input: {
   const edition = await hash(json(editorial));
   const tracks = [];
   for (const { recordingId, frames, sampleRate } of editorial.sides.flatMap(side => side.tracks)) {
-    const { hex: audioDigest } = await hash(files.get('audio/' + recordingId + '.opus')!);
+    const { hex: audioDigest } = await hash(files.get(audioPath(recordingId))!);
     tracks.push({ recordingId, frames, sampleRate, audioDigest });
   }
-  const representation = { editionDigest: edition.hex, codec: 'opus', tracks };
+  const representation = { editionDigest: edition.hex, codec, tracks };
   async function sign(purpose: 'edition' | 'representation', digest: Uint8Array) {
     const prefix = encoder.encode('DotTape/' + purpose + '/v0.2\n');
     const message = new Uint8Array(prefix.length + digest.length);

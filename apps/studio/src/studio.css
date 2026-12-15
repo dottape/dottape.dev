@@ -17,11 +17,6 @@ fieldset { min-width: 0; border: 0; padding: 0; margin: 0; }
 .layout { align-items: center; padding-top: 1.5rem; }
 .dt-section-title { margin: 2.2rem 0 0; }
 .fields { gap: 1.25rem 1rem; }
-.fields label:last-child { grid-column: 1/-1; }
-details { margin-top: 1rem; }
-summary { cursor: pointer; font: .85rem var(--mono); }
-details label { display: flex; align-items: center; gap: .75rem; margin-top: .7rem; }
-details select { flex: 1; }
 #compatibility { border-left: 3px solid var(--accent); padding-left: 1rem; font-weight: bold; }
 label { font-size: .95rem; font-weight: bold; }
 main :where(button:not(.dt-action), select, input) { color: inherit; background: transparent; font: inherit; border-radius: 0; border: 1px solid var(--rule); min-width: 0; }
@@ -97,7 +92,7 @@ footer span { margin-right: auto; }
   .clock, footer, .product { font-size: .71rem; }
   li input { flex-basis: 70%; }
   .save { display: grid; }
-  .size { margin: 0; display: flex; justify-content: space-between; }
+  .size { margin: 0; display: flex; flex-wrap: wrap; justify-content: space-between; }
 }
 
 /* The insert and booklet share the editor's grid and type scale. */
