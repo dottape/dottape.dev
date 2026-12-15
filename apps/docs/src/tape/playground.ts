@@ -166,7 +166,7 @@ async function inspect(file?: File, illustrated = false) {
       if ('error' in data) fail(diagnostic(data.error, locale));
       else {
         show(data, !file);
-        if (!data.portable) unstream.select(source);
+        if (!data.portable || data.portable.localPlay) unstream.select(source);
       }
     };
     job.onerror = () => {

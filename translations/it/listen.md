@@ -14,6 +14,8 @@ Durante l’ascolto, prova a mandare avanti o indietro il nastro. Sentirai la re
 
 Scegli **Apri .tape** in Unstream oppure prova una [cassetta di esempio](/examples/). Il [Playground](/playground/) è lo strumento di riferimento di DotTape per verificare i file. La sua anteprima audio funziona anche senza Unstream.
 
+Entrambi i lettori aprono i file v0.1 e le cassette sperimentali v0.2 `portable-alpha1`. Per la v0.2, ogni contributo deve consentire l’ascolto locale e il browser deve supportare il codec della cassetta (Opus o FLAC). Su queste cassette l’avanzamento rapido e il riavvolgimento sono silenziosi.
+
 Durante la verifica il file resta sul tuo dispositivo. Solo quando scegli di ascoltarlo con Unstream, il Playground passa al lettore incorporato una copia in memoria. Conferma nel lettore per consentire la verifica della cassetta, poi premi **Riproduci**. Nessun file viene caricato sul server. Se annulli, ritrovi file e risultati nel Playground. Per ascoltare in una scheda separata, seleziona di nuovo il file.
 
 ## Integrare il lettore

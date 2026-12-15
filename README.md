@@ -74,7 +74,7 @@ See the [toolchain notes](docs/toolchain.md) for verified versions, sources and 
 
 The production player accepts DotTape only at `https://dottape.dev`. For paired development, run the Unstream development server on `http://127.0.0.1:4321` and DotTape with `mise exec -- pnpm --dir apps/docs exec astro dev --host 127.0.0.1 --port 4322`. Open the exact IPv4 address on port 4322. The illustrated example uses a dedicated development URL to keep filesystem paths out of the frame. Other preview origins can use the fallback links.
 
-To test a release build, run local Wrangler as described below, then run `mise exec -- node scripts/unstream-browser.mjs` with `PLAYWRIGHT_MODULE` pointing to an external Playwright installation’s `index.mjs` and its Chromium, Firefox and WebKit binaries installed. The test serves local assets to each browser under the authorized DotTape origin and loads the real Unstream iframe. Use `--live` after deployment to check the published assets instead. Screenshots go to `output/playwright/`.
+To test a release build, run local Wrangler as described below, then run `mise exec -- node scripts/unstream-browser.mjs` with `PLAYWRIGHT_MODULE` pointing to an external Playwright installation’s `index.mjs` and its Chromium, Firefox and WebKit binaries installed. The test serves local assets to each browser under the authorized DotTape origin and loads the real Unstream iframe. Use `--live` after deployment to check the published assets instead. Screenshots go to `output/playwright/`. Set `PORTABLE_FIXTURES` to a directory of synthetic `tidal-hours-opus.tape` and `tidal-hours-flac.tape` lab builds to check v0.2 consent, cancellation and playback as well. Use `LOCAL_DOCS` to override the local Wrangler origin.
 
 ## Edit once
 

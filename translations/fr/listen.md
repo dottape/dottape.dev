@@ -14,6 +14,8 @@ Pendant l’écoute, essayez l’avance rapide ou le rembobinage. Vous entendrez
 
 Choisissez **Ouvrir .tape** dans Unstream ou essayez une [cassette d’exemple](/examples/). Le [Playground](/playground/) est l’outil de référence de DotTape pour vérifier les fichiers. Son aperçu audio fonctionne indépendamment d’Unstream.
 
+Les deux lecteurs ouvrent les fichiers v0.1 et les cassettes expérimentales v0.2 `portable-alpha1`. Pour la v0.2, chaque contribution doit autoriser l’écoute locale et votre navigateur doit prendre en charge le codec de la cassette (Opus ou FLAC). Sur ces cassettes, l’avance rapide et le rembobinage sont silencieux.
+
 La vérification s’effectue sur votre appareil. Le Playground ne transmet une copie en mémoire au lecteur intégré que si vous choisissez d’écouter la cassette avec Unstream. Confirmez dans le lecteur pour l’autoriser à vérifier la cassette, puis appuyez sur **Lecture**. Aucun fichier n’est envoyé au serveur. Si vous refusez, le Playground conserve votre fichier et les résultats. Pour écouter dans un autre onglet, sélectionnez de nouveau le fichier.
 
 ## Intégrer le lecteur

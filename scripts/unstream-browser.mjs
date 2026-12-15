@@ -6,7 +6,7 @@ import { mkdir, readFile } from 'node:fs/promises';
 const playwright = await import(process.env.PLAYWRIGHT_MODULE ?? 'playwright');
 const site = 'https://dottape.dev';
 const host = 'https://unstream.app';
-const local = 'http://127.0.0.1:8793';
+const local = process.env.LOCAL_DOCS ?? 'http://127.0.0.1:8793';
 const frame = 'iframe[data-unstream]';
 const live = process.argv.includes('--live');
 const shots = live ? 'output/playwright/live' : 'output/playwright';
@@ -197,6 +197,31 @@ async function check(engine) {
     if (!await page.locator('#preview').evaluate(el => el.open)) await page.locator('#preview summary').click();
     await page.locator('#play').click();
     await deck.locator('#play.down').waitFor({ state: 'hidden' });
+
+    if (process.env.PORTABLE_FIXTURES) {
+      for (const codec of ['opus', 'flac']) {
+        const buffer = await readFile(`${process.env.PORTABLE_FIXTURES}/tidal-hours-${codec}.tape`);
+        // Changing a shared file resets the iframe and its transfer history.
+        await page.locator('#file').setInputFiles({ ...file, buffer });
+        await ready();
+        assert.match(await page.locator('#profile').textContent(), /portable-alpha1/);
+        assert.deepEqual(await transfers(), [], 'portable selection transferred a file');
+        await send.click();
+        await deck.locator('#reject-file').click();
+        await ready();
+        assert.match(await page.locator('#unstream-status').textContent(), /cancelled/i);
+        await send.click();
+        await deck.locator('#accept-file').click();
+        await ready();
+        assert.match(await page.locator('#unstream-status').textContent(), /Tape loaded/);
+        assert.deepEqual(await transfers(), [true, true]);
+        assert.equal(await deck.locator('#play.down').count(), 0);
+        await deck.locator('#play').click();
+        await deck.locator('#play.down').waitFor();
+        await deck.locator('#stop').click();
+        console.log(engine, codec, 'passed portable consent and playback');
+      }
+    }
 
     blocked = true;
     await page.goto(site + '/es/playground/');

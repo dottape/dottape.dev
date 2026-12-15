@@ -14,6 +14,8 @@ Mientras escuchas, prueba a avanzar o rebobinar la cinta. Oirás la grabación a
 
 Elige **Abrir .tape** en Unstream o prueba un [casete de ejemplo](/examples/). El [entorno de pruebas](/playground/) es la herramienta de referencia de DotTape para verificar archivos. Su vista previa de audio funciona de forma independiente de Unstream.
 
+Ambos reproductores abren archivos v0.1 y casetes experimentales v0.2 `portable-alpha1`. Para la v0.2, cada contribución debe permitir la escucha local y el navegador debe admitir el códec del casete (Opus o FLAC). En estos casetes, el avance rápido y el rebobinado son silenciosos.
+
 La verificación se realiza en tu dispositivo. Solo cuando eliges escuchar la cinta en Unstream, el entorno de pruebas pasa una copia en memoria al reproductor integrado. Confirma la operación en el reproductor para que compruebe la cinta y pulsa **Reproducir**. No se sube ningún archivo al servidor. Si cancelas, el archivo y los resultados siguen en el entorno de pruebas. Para escuchar en otra pestaña, vuelve a seleccionar el archivo.
 
 ## Integrar el reproductor

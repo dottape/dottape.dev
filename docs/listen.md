@@ -14,6 +14,8 @@ Try winding in either direction during playback to hear the recording at 6×. Fr
 
 Choose **Open .tape** in Unstream or try a [sample cassette](/examples/). The [Playground](/playground/) is DotTape’s reference tool for checking files. Its own audio preview works independently of Unstream.
 
+Both players open v0.1 files and experimental v0.2 `portable-alpha1` tapes. For v0.2, every contribution must allow local playback and your browser must support the tape’s codec (Opus or FLAC). Fast forward and rewind are silent on these tapes.
+
 Checking a file keeps it on your device. Only when you choose to listen in Unstream does the Playground pass a copy in memory to the embedded player. Confirm inside the player to let it inspect the tape, then press **Play**. Nothing is uploaded. If you decline, the Playground keeps your file and results. To listen in a separate tab, select the file again.
 
 ## Embed the player
