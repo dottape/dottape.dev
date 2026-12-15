@@ -60,6 +60,10 @@ Ces informations concernent les fonctions disponibles sur chaque RFC. Le formula
 
 La gestion du compte et la publication sur DotTape reposent sur l’exécution du service demandé. La copie de votre contribution sur GitHub requiert votre consentement. Nous importons les réponses publiques au titre de notre intérêt légitime à préserver la cohérence des échanges. Vous pouvez lire les RFC sans fournir de données de connexion.
 
+## Exploiter un nœud
+
+Pour étudier les candidatures, nous utilisons l’identifiant du compte, l’adresse vérifiée comme contact privé, le nom de l’opérateur, l’origine HTTPS, les tarifs, l’empreinte de la preuve, les résultats, les décisions et les dates. Seuls le demandeur et les examinateurs autorisés voient le dossier. La preuve est publique sur votre serveur pendant le contrôle et expire au bout de 15 minutes. L’examen expire après sept jours. Le registre supprime normalement le dossier au premier nettoyage suivant les 30 jours après la clôture. Le compte reste actif.
+
 ## Conservation et destinataires
 
 [Cloudflare](https://www.cloudflare.com/privacypolicy/) assure l’hébergement, la base de données de la communauté et l’envoi des codes. Le cookie technique de session dure sept jours au maximum. Le code par courriel reste valable dix minutes. Une fois expiré, il ne peut plus être utilisé. Les données de sécurité, dont l’adresse IP et le navigateur, servent à prévenir et à examiner les abus.

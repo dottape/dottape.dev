@@ -60,6 +60,10 @@ The following applies when the feature is available on an RFC. The form tells yo
 
 The account and posting features rely on performance of the service you request. Mirroring your contribution to GitHub requires your consent. We import public replies on the basis of our legitimate interest in keeping a consistent record of the review. You can read the RFCs without providing account information.
 
+## Operating a node
+
+We use the account ID, verified email as a private contact, operator name, HTTPS origin, declared fees, proof digest, check results, decisions and times to review node applications. Only the applicant and authorized reviewers see the application. The proof is public on your server for the check and expires after 15 minutes. Review expires after seven days. The registry normally removes closed records within 30 days plus the next cleanup cycle. This does not delete your account.
+
 ## Retention and recipients
 
 [Cloudflare](https://www.cloudflare.com/privacypolicy/) provides hosting, the community database and code delivery. A technical session cookie lasts up to seven days. An email code is valid for ten minutes. Expiry prevents reuse. Technical security data, including IP address and browser, helps prevent and investigate abuse.

@@ -60,6 +60,10 @@ Lo siguiente se aplica cuando la función está disponible en una RFC. El formul
 
 La gestión de la cuenta y la publicación en DotTape se basan en la ejecución del servicio solicitado. Para replicar tu aportación en GitHub pedimos tu consentimiento. Importamos respuestas públicas por nuestro interés legítimo en mantener la coherencia del debate. Puedes leer las RFC sin proporcionar datos de acceso.
 
+## Gestionar un nodo
+
+Para evaluar las solicitudes usamos el identificador de cuenta, el correo verificado como contacto privado, el nombre del operador, el origen HTTPS, las tarifas, la huella de la prueba, los resultados, las decisiones y las fechas. Solo el solicitante y los revisores autorizados ven el expediente. La prueba es pública en tu servidor durante la comprobación y caduca a los 15 minutos. La revisión caduca a los siete días. El registro suele eliminar los expedientes cerrados en el primer ciclo de limpieza tras 30 días desde el cierre. La cuenta sigue activa.
+
 ## Conservación y destinatarios
 
 [Cloudflare](https://www.cloudflare.com/privacypolicy/) proporciona alojamiento, base de datos de la comunidad y envío de códigos. La cookie técnica de sesión dura como máximo siete días. El código de correo vale diez minutos. Una vez caducado, no se puede reutilizar. Los datos técnicos de seguridad, incluidos la IP y el navegador, sirven para prevenir e investigar abusos.

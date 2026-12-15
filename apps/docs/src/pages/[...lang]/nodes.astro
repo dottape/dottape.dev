@@ -1,0 +1,121 @@
+---
+import ThemeProvider from '@astrojs/starlight/components/ThemeProvider.astro';
+import SiteHeader from '../../components/SiteHeader.astro';
+import SiteFooter from '../../components/SiteFooter.astro';
+import CommunityPanel from '../../components/CommunityPanel.astro';
+import { discussionText } from '../../components/discussion-text';
+import { nodeText } from '../../components/node-text';
+import { language, localPath } from '../../i18n/languages';
+import { siteText } from '../../i18n/site';
+import '../../styles/theme.css';
+
+export function getStaticPaths() {
+  return [undefined,'it','fr','es'].map(lang=>({params:{lang}}));
+}
+const lang = language(Astro.url.pathname);
+const t = nodeText(lang);
+const login = discussionText(lang);
+---
+<!doctype html>
+<html lang={lang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="robots" content="noindex, nofollow" />
+    <meta name="referrer" content="no-referrer" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <title>{t.title} · DotTape</title>
+    <ThemeProvider />
+  </head>
+  <body class="dt-frame">
+    <SiteHeader />
+    <main id="main" tabindex="-1">
+      <div class="dt-workbench">
+        <div>
+          <a class="dt-kicker dt-hatched" href={'https://registry.dottape.dev'+localPath('/',lang)}>← DotTape Registry</a>
+          <h1>{t.title}</h1>
+          <p>{t.intro}</p>
+          <a href="https://github.com/dottape/node-cloudflare">{t.template} ↗</a>
+        </div>
+        <svg class="node-art" viewBox="0 0 360 144" fill="none" stroke="currentColor" aria-hidden="true">
+          <path d="M4 72H356M80 5V139M280 5V139" stroke-dasharray="6 3 1 3" stroke-width=".6"/>
+          {[0,1,2].map(n=><g transform={'translate(18 '+(27+n*30)+')'}>
+            <rect width="124" height="27" rx="2" fill="var(--paper)"/><rect x="4" y="4" width="116" height="19"/>
+            <circle cx="14" cy="13" r="3" fill="var(--accent)"/><path d="M30 8v11m4-11v11m4-11v11m4-11v11m4-11v11m4-11v11m4-11v11M81 11h30v5H81Z"/>
+          </g>)}
+          <path d="M143 40h32l28 32h32M143 100h34l24-28" />
+          <circle cx="203" cy="72" r="4" fill="var(--accent)"/>
+          <circle cx="280" cy="72" r="45" fill="var(--paper)"/><circle cx="280" cy="72" r="39" stroke-dasharray="2 3"/>
+          <path d="m259 72 14 14 27-30" stroke-width="2"/><path d="M280 18v18m0 72v18M225 72h20m70 0h19"/>
+        </svg>
+      </div>
+      <p>{t.contact} <a href={localPath('/privacy/',lang)}>{siteText(lang)('Privacy notice')} ↗</a></p>
+      <noscript><p>{t.script}</p></noscript>
+      <p id="feedback" role="status" tabindex="-1"></p>
+      <button id="retry" hidden>{t.refresh}</button>
+      <section id="login" hidden>
+        <CommunityPanel mode="login" title={login.loginTitle}/>
+        <form id="request-code" method="post">
+          <label>{login.email}<input name="email" type="email" required autocomplete="email" maxlength="254"/></label>
+          <button class="dt-action">{login.send}</button>
+        </form>
+        <form id="confirm-code" method="post" hidden>
+          <label>{login.code}<input name="code" required autocomplete="one-time-code" inputmode="numeric" pattern="[0-9]{6}" maxlength="6"/></label>
+          <label>{login.alias}<input name="alias" required autocomplete="nickname" minlength="2" maxlength="32" aria-describedby="rules"/></label>
+          <small id="rules">{login.rules}</small>
+          <div class="buttons"><button class="dt-action">{login.verify}</button><button type="button" id="change">{login.change}</button></div>
+        </form>
+        <button id="github"><img src="/brands/github-invertocat-white.svg" alt="" width="22" height="22" />{login.github}</button>
+      </section>
+      <div id="account" hidden>
+        <div class="buttons"><strong id="alias"></strong><button id="reload">{t.refresh}</button><button id="logout">{login.logout}</button></div>
+        <section id="moderation" hidden>
+          <h2 class="dt-section-title">{t.queue}</h2><p>{t.reviewNote}</p>
+          <div id="queue"></div>
+        </section>
+        <div class="buttons" id="pages"></div>
+        <section><h2 class="dt-section-title">{t.mine}</h2><div id="mine"></div></section>
+        <section>
+          <h2 class="dt-section-title">{t.newNode}</h2>
+          <form id="apply" method="post">
+            <label>{t.operator}<input name="name" required minlength="2" maxlength="64" autocomplete="organization"/></label>
+            <label>{t.host}<input name="origin" type="url" required autocomplete="url" placeholder="https://tapes.example.org" maxlength="255"/></label>
+            <label class="check"><input type="checkbox" required/>{t.permission}</label>
+            <label class="check"><input type="checkbox" required/>{t.grants}</label>
+            <button class="dt-action">{t.apply} →</button>
+          </form>
+        </section>
+      </div>
+    </main>
+    <SiteFooter />
+    <script src="../../components/node-applications.ts"></script>
+  </body>
+</html>
+<style is:global>
+  * { box-sizing:border-box }
+  body { background:var(--paper);color:var(--ink);font:1rem/1.5 var(--sans) }
+  a { color:inherit;text-underline-offset:.2em }
+  [hidden] { display:none!important }
+  main { overflow-wrap:anywhere;margin-bottom:4rem }
+  main p { max-width:67ch }
+  .dt-workbench { align-items:center }
+  .dt-workbench h1 { margin:1.2rem 0 }
+  .dt-workbench p { font-size:clamp(1.05rem,2vw,1.3rem) }
+  .node-art { width:36%;flex:none }
+  #feedback { font-weight:600 }
+  main section { margin-top:2rem }
+  main article { padding:1rem 0;border-bottom:1px solid var(--divider) }
+  main h3 { margin:.25rem 0 }
+  main form { display:grid;max-width:38rem;gap:1rem;margin:1.5rem 0 }
+  main label { font-weight:600 }
+  main input:not([type=checkbox]) { display:block;width:100%;margin-top:.4rem;border:1px solid var(--ink);border-radius:0;padding:.75rem;font:inherit;color:inherit;background:var(--paper) }
+  main .check { display:flex;align-items:flex-start;gap:.65rem;font-weight:400 }
+  main .check input { flex:none;width:1.15rem;height:1.15rem;accent-color:var(--ink) }
+  main button { justify-self:start;display:inline-flex;align-items:center;justify-content:center;gap:.75rem;font:500 .92rem var(--mono);cursor:pointer;color:var(--ink);background:var(--paper);border:1px solid;padding:.75rem 1rem;min-height:44px }
+  #github { background:#24292f;color:white }
+  main button:disabled { opacity:.55;cursor:progress }
+  main :focus-visible { outline:2px solid currentColor;outline-offset:3px }
+  .buttons { display:flex;align-items:center;gap:.75rem;flex-wrap:wrap;margin-block:1rem }
+  main code,main pre { display:block;white-space:pre-wrap;overflow-wrap:anywhere;max-width:70ch;font:.9rem/1.6 var(--mono);background:var(--subtle);padding:.75rem }
+  @media(max-width:44rem){ .dt-workbench{display:block}.node-art{display:block;width:100%;max-width:19rem;margin:1rem auto}main button{width:100%} }
+</style>

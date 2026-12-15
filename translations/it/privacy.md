@@ -60,6 +60,10 @@ Le funzioni seguenti si applicano quando disponibili sulla singola RFC. Il modul
 
 Per la gestione dell’account e la pubblicazione su DotTape la base giuridica è l’esecuzione del servizio richiesto. Per replicare il tuo contributo su GitHub chiediamo il consenso. Importiamo le risposte pubbliche per il legittimo interesse a mantenere coerente la discussione. Puoi leggere le RFC senza fornire i dati di accesso.
 
+## Gestire un nodo
+
+Per valutare una candidatura usiamo ID dell’account, email verificata come contatto privato, nome del gestore, origine HTTPS, tariffe dichiarate, impronta della prova, esiti, decisioni e orari. La candidatura è visibile solo a chi la presenta e ai revisori autorizzati. La prova è pubblica sul tuo server durante il controllo e scade dopo 15 minuti. La revisione scade dopo sette giorni. Il registro elimina normalmente le pratiche chiuse al primo ciclo di pulizia successivo a 30 giorni dalla chiusura. L’account resta attivo.
+
 ## Conservazione e destinatari
 
 [Cloudflare](https://www.cloudflare.com/privacypolicy/) ospita il sito e, per la community, database e invio dei codici. La sessione usa un cookie tecnico per un massimo di sette giorni. Il codice email vale dieci minuti. La scadenza ne impedisce il riutilizzo. I dati tecnici di sicurezza, inclusi IP e browser, servono per prevenire e verificare abusi.

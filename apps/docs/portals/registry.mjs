@@ -122,7 +122,7 @@ function verified(pin, entry, now) {
 export function renderRegistry({ lang, catalog, url, detail, now = Date.now() }) {
   const t = copy[lang];
   const params = url.searchParams;
-  const intro = `<div><p class="dt-kicker dt-hatched">${t.strap}</p><h1>${t.title}</h1><p class="portal-lead">${t.intro}</p></div>`;
+  const intro = `<div><p class="dt-kicker dt-hatched">${t.strap}</p><h1>${t.title}</h1><p class="portal-lead">${t.intro}</p><a class="network-history" href="https://dottape.dev/${lang === 'en' ? '' : lang + '/'}nodes/">${{en:'Register a node',it:'Registra un nodo',fr:'Enregistrer un nœud',es:'Registrar un nodo'}[lang]} ↗</a></div>`;
   const message = (text, link) => `<p class="registry-empty">${text} <a href="?">${link}</a></p>`;
   if (!catalog) return intro + message(t.failed, t.retry);
   if (params.has('edition')) {

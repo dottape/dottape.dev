@@ -14,6 +14,8 @@ The two nodes use separate Cloudflare R2 buckets on shared infrastructure. This 
 
 [Network](https://network.dottape.dev/) shows automatic lease renewal after a fresh domain challenge and full file checks. The [catalog](https://registry.dottape.dev/) lists the approved replicas. [Open Analytics](/open-analytics/) separates complete deliveries and opt-in plays. Only exact public files qualify, including local copies recognized on the device.
 
+**Operating a node.** Use [Register a node](https://dottape.dev/nodes/) with a verified DotTape account. Place the one-time proof and the silent test file on your node. The verifier checks the domain, profile, fees, health, file digest and byte ranges. Remove the proof after verification. A separate reviewer can approve registration for 30 days. Each public replica still needs permission from its publisher.
+
 ## What the registry would hold
 
 A directory of nodes tells a listener which services exist. It cannot tell them which surviving service has a particular edition. We propose two linked records.

@@ -193,7 +193,7 @@ export function renderNetwork({ lang, catalog, now = Date.now() }) {
         <p class="dt-kicker dt-hatched">${t.strap}</p>
         <h1>${title}</h1>
         <p class="portal-lead">${t.intro}</p>
-        <a class="network-history" href="https://stats.dottape.dev/${lang === 'en' ? '' : lang + '/'}?section=network">${observatoryCopy[lang].history} ↗</a>
+        <a class="network-history" href="https://stats.dottape.dev/${lang === 'en' ? '' : lang + '/'}?section=network">${observatoryCopy[lang].history} ↗</a><br><a class="network-history" href="https://dottape.dev/${lang === 'en' ? '' : lang + '/'}nodes/">${{en:'Register a node',it:'Registra un nodo',fr:'Enregistrer un nœud',es:'Registrar un nodo'}[lang]} ↗</a>
       </div>
       ${blueprint(t, services, lang)}
     </div>

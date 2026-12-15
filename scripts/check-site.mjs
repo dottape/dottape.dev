@@ -41,11 +41,17 @@ for (const name of ['manifest', 'proofs']) {
 assert.throws(() => publicSource('discoverability/assessment', 'en'));
 assert.throws(() => publicSource('glossary', '../docs'));
 assert.match(html.get('404.html'), /name="robots" content="noindex/);
-const publicPaths = [...html.keys()].filter(file => file.endsWith('index.html')).map(file => '/' + file.slice(0, -10));
+const pagePaths = [...html.keys()].filter(file => file.endsWith('index.html')).map(file => '/' + file.slice(0, -10));
+const consoles = codes.map(lang=>localPath('/nodes/',lang));
+for (const path of consoles) {
+  assert.match(html.get(path.slice(1)+'index.html'), /name="robots" content="noindex, nofollow"/);
+  assert.ok(!sitemap.includes(origin+path));
+}
+const publicPaths = pagePaths.filter(path=>!consoles.includes(path));
 assert.deepEqual(parseSitemap(sitemap, 'urlset').sort(), publicPaths.sort(), 'Sitemap must match the public HTML exactly');
 assert.deepEqual(parseSitemap(read(join(dist, 'sitemap-index.xml')), 'sitemapindex'), ['/sitemap-0.xml']);
 assert.deepEqual(read(join(dist, '_redirects')).trim().split('\n').sort(),
-  publicPaths.filter(path => path !== '/').map(path => path.slice(0, -1) + ' ' + path + ' 301').sort());
+  pagePaths.filter(path => path !== '/').map(path => path.slice(0, -1) + ' ' + path + ' 301').sort());
 const titles = new Set();
 const descriptions = new Set();
 const documents = new Map([['llms.txt', agentIndex], ['llms-full.txt', fullText]]);

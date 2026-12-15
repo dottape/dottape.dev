@@ -15,7 +15,14 @@ Use GET or HEAD. Exact filters `node`, `archive`, `edition`, `author` and `recor
 
 ## Initial admission
 
-For future operators, see the [self-service application proposal](admission-proposal.md). The live pilot accepts only the two pinned origins above.
+Independent operators can use [self-service registration](admission-proposal.md). Only the two pinned origins above have managed public demo grants. Do not apply again for either origin.
+
+Deploy registration in this order.
+
+1. Check that the REGISTRY database is `dottape-registry` and apply [applications.sql](applications.sql) there after [catalog.sql](catalog.sql). Check the new table, four named indexes and both triggers. Leave existing replica rows untouched.
+2. Deploy `apps/docs/registry/wrangler.verifier.jsonc` as a private Worker with public-only outbound requests. No public routes or credentials are required.
+3. Regenerate the docs configuration with `scripts/community-release.mjs`, preserving the existing database IDs, login email service and secrets. Confirm NODE_VERIFIER, NODE_LIMIT, NODE_INTAKE and the verified moderator contact. Deploy the tested site and Worker with the generated configuration and `--keep-vars`, followed by the portals Worker.
+4. Check the anonymous application endpoint and all four localized entry pages. Verify the pinned catalog and replica counts separately. See the [operator guide](admission-proposal.md) for shutdown and retention.
 
 Use an isolated operator directory outside source control and the approved [node template](https://github.com/dottape/node-cloudflare) with its restricted demo modes. Check the three immutable archive pins in both projects. Confirm the new R2 buckets have no public R2 domain or custom bucket domain. The custom hostnames point to Workers, not to buckets.
 

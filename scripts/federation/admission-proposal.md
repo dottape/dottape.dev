@@ -1,32 +1,29 @@
-# Applying to operate a public replica
+# Registering a public replica node
 
-**Internal proposal for [RFC 0002](../../docs/rfc/0002-federation.md).** No registration endpoint is live. This work has a separate release decision from Open Analytics.
+The [Registry](https://registry.dottape.dev/) and [Network](https://network.dottape.dev/) link to [Register a node](https://dottape.dev/nodes/). Authentication and private applications stay on dottape.dev. The [managed pilot](production.md) renews its two pinned origins separately. A new operator must use a different origin.
 
-## Current boundary
+## Operator checklist
 
-The [pilot](production.md) admits only [two pinned origins](../../apps/docs/registry/pins.mjs), `tapes.dottape.dev` and `tapes.unstream.app`. They share infrastructure. The public registry portal is read-only. The monitor can renew matching, unexpired managed grants for 30 days after a fresh per-origin challenge and full archive checks. It cannot admit an operator or add a release.
+1. Deploy the default [node template](https://github.com/dottape/node-cloudflare) on a dedicated public HTTPS hostname with a private R2 bucket. Declare your operator name, pricing model and terms revision. Restricted catalog modes serve only approved archives and cannot serve this test.
+2. Download the [silent fixture](https://dottape.dev/node-check.tape). Verify its length of 427 bytes and SHA-256 digest `a85830d668be3f176107a77978b31df30c695c9df88f0cb465e5b6fb97c4e375`. Upload it as a single part to `public/<sha256>.tape`, then write the following marker to `published/<sha256>.json` using the same digest in both paths.
 
-## Proposed operator journey
+```json
+{"sha256":"a85830d668be3f176107a77978b31df30c695c9df88f0cb465e5b6fb97c4e375","bytes":427,"etag":"4cf9c2891af3ca72191596daa0666efd"}
+```
 
-1. **Apply.** An authenticated operator submits one exact HTTPS origin at `registry.dottape.dev`, a private contact and a proposed public operator name. Return an opaque application ID and private status. Enforce one active application per origin. A duplicate request from the same operator returns the existing application.
-2. **Prove control.** Issue a random, single-use challenge bound to the application, operator, origin and node purpose. Fetch the exact bytes at `/.well-known/dottape-verification.txt` within 15 minutes. Consume the proof atomically and ask the operator to remove it. Reissue invalidates earlier challenges.
-3. **Check capabilities.** Validate `/.well-known/dottape-node.json` against the [pilot profile](probe.mjs), including byte ranges, public-only delivery and fixed telemetry paths. Record declared pricing and revision for review. Check `/healthz`, `/readyz` and the supported public metrics at `/metrics`. An unsupported profile stays private with an actionable reason.
-4. **Test delivery.** Supply a small public demo explicitly cleared for redistribution on candidate nodes. Keep its expected SHA-256 and length in the verifier. Check `/tapes/{sha256}.tape` with a full anonymous download and a 206 tail range matching the downloaded bytes. Exclude probes from download counts. Never accept a candidate-provided URL or digest as the reference.
-5. **Review.** A reviewer confirms the operator, origin, capabilities, terms and shared infrastructure risks. Record the decision, reviewer, timestamp and revision. Approval enrolls the service with no releases. Neither proof nor review grants upload, streaming, player embedding, private delivery or analytics rights.
-6. **Authorize each replica.** Require publisher approval for the specific node, edition, archive digest, index, hosting, download, terms revision and expiry. Record analytics permission separately. Recheck the file and range before listing. Confirm independent recovery before claiming redundancy. A changed archive needs a new grant.
+3. Sign in with a verified DotTape account. Submit the exact origin and operator name and consent to the checks. The account email is the private contact. One active application is allowed per origin.
+4. Within 15 minutes write the one-time token to `verification/domain.txt` as exactly 64 lowercase hexadecimal characters without a newline. Check that `/.well-known/dottape-verification.txt` returns the exact bytes. Keep tokens out of logs, command arguments, screenshots and commits.
+5. Start verification in the console. After the attempt remove the proof. A failed check needs a fresh proof and may be retried while pending. Reissue invalidates the previous proof. After success remove the marker and then the silent fixture. The file is for this check only.
+6. A separate reviewer has seven days to assess the operator, origin, capabilities, shared infrastructure and terms. Approval registers a private service for 30 days. This trial requires fresh registration after expiry. Operators can withdraw and reviewers can reject or revoke. Changes to operator, origin or terms require fresh review.
 
-## Isolation and lifecycle
+## Authorization boundary
 
-Keep pending, declined and withdrawn applications outside the catalog, search, monitoring and public metrics. Restrict access to the applicant and reviewers. Store challenge digests, bounded result codes and timestamps. Discard response bodies and redact secrets and contact data from logs. Set a retention deadline for inactive applications before accepting submissions.
+There is no automatic public listing, replica, upload, streaming, embedding, private delivery or analytics grant. A publisher must separately authorize the node, edition, exact archive, indexing, hosting, download, terms revision and expiry. Require separate analytics permission and verify full and partial delivery before listing. Confirm independent recovery before claiming redundancy. The current public monitor stays limited to the two managed origins.
 
-Use an isolated verifier with rate limits per operator and origin, bounded concurrency, byte limits and deadlines. Allow only public HTTPS hosts on port 443 and fixed paths. Reject credentials, IP literals, redirects and private or reserved destinations. Enforce address policy at connection time, including DNS changes. Send no cookies or operator credentials. Keep probes manual against reviewed pins until these controls are verified.
+## Verification and lifecycle
 
-Failed checks allow a bounded retry. Rejection or withdrawal closes the application. An operator or origin change requires fresh review. For enrolled nodes, suppress stale or failed replicas, retain the original deadline on renewal failure and require new admission after expiry. Revocation stops renewal and listing immediately. Verify direct removal with the operator separately.
+The isolated [verifier](../../apps/docs/registry/verifier.mjs) receives only the canonical HTTPS origin and proof digest. It uses [public routing](https://developers.cloudflare.com/workers/configuration/compatibility-flags/#global-fetch-strictly-public), fixed paths, deadlines and bounded response sizes without redirects or credentials. The proof must pass before any further check. The verifier then reads the public profile and pricing, health, readiness and metrics. The full digest and final 32 bytes must match the pinned fixture. Probe requests are marked to exclude them from download reports.
 
-## Delivery gates and fixtures
+The registry limits new applications to five per account and ten per origin in a rolling day. A pending application allows six proof issues at least a minute apart. Four checks can be in flight. Pausing intake with `NODE_INTAKE=paused` stops new applications, challenges, verification and approvals while keeping reads, withdrawal, rejection, revocation and cleanup available. The five-minute schedule closes expired applications and removes closed records after 30 days. Withdrawal or revocation invalidates the corresponding service. Operators remain responsible for direct removal of any hosted files.
 
-| Stage | Evidence before proceeding |
-| --- | --- |
-| Local only | Simulate duplicate applications, concurrent proof consumption, expiry, replay, redirects, address changes and oversized responses. Assert zero public records. |
-| Private trial | Invite one operator. Test malformed metadata, unavailable health, bad digest and wrong range. Review reasons must be visible only to authorized accounts. |
-| Reviewed release | Approve a service without grants and verify no listing. Grant one demo, verify only that archive, then revoke and check listing, direct delivery and renewal independently. Roll back by disabling intake and disabling only the trial grants. |
+Run `mise run verify` and `node scripts/admission-browser.mjs` with Playwright available. Local browser tests use simulated email and verifier responses. Use `--live` for anonymous checks without submitting applications.

@@ -1,8 +1,13 @@
+import { createRequire } from 'node:module';
 import { appendFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { defineConfig } from 'astro/config';
 import starlight from '@astrojs/starlight';
 import { contentWatcher, syncPages } from './content.mjs';
 
+// Configure the sitemap integration already supplied by Starlight. Operator
+// consoles have static shells, but never belong in the public page index.
+const starlightRequire = createRequire(import.meta.resolve('@astrojs/starlight'));
+const { default: sitemap } = await import(starlightRequire.resolve('@astrojs/sitemap'));
 syncPages();
 
 const label = (label, it, fr, es) => ({ label, translations: { it, fr, es } });
@@ -29,6 +34,10 @@ export default defineConfig({
         },
       },
     },
+    sitemap({
+      filter: url => !/^\/(?:(?:it|fr|es)\/)?nodes\/$/.test(new URL(url).pathname),
+      i18n: { defaultLocale:'root', locales:{ root:'en',it:'it',fr:'fr',es:'es' } },
+    }),
     starlight({
       title: 'DotTape',
       disable404Route: true,
