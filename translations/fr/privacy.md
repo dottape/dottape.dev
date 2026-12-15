@@ -18,6 +18,12 @@ Cette notice concerne le site et la [communauté DotTape](/community/). Les resp
 - **Fichiers et lecteur.** La vérification se fait sur votre appareil. Au chargement du lecteur intégré Unstream, le navigateur contacte unstream.app et lui communique des données de connexion. Si vous choisissez d’y ouvrir un fichier, le navigateur transmet au lecteur une copie intégrale, métadonnées incluses, sans nom de fichier ni date de modification. Le fichier reste en dehors des discussions.
 - **Brouillons.** Vous pouvez copier le texte dans le presse-papiers de votre appareil. Si vous le collez dans un autre service, ses règles s’appliquent également.
 
+## Mesures de l’écosystème
+
+L’[observatoire](/open-analytics/) consulte les rapports publics des nœuds et des fournisseurs et, sur autorisation, les statistiques agrégées de GitHub et Cloudflare. Les fournisseurs traitent les requêtes selon leurs propres politiques de confidentialité. Pour ces mesures, DotTape n’ajoute aucun cookie de suivi, identifiant de visiteur ou empreinte du navigateur. DotTape ne reconstitue pas les sessions et ne relie pas les visites entre sites.
+
+Chaque ventilation utilise une seule dimension. Nous appliquons des précautions supplémentaires pour le pays, le domaine référent et la section du chemin. Nous excluons les paramètres de requête et les identifiants dynamiques. Si une catégorie compte moins de 10 observations, nous masquons toute la ventilation pour cette métrique et cet intervalle. Cette précaution limite les déductions par soustraction sans garantir l’anonymat. Les règles distinctes relatives à la musique ci-dessous restent applicables.
+
 ## Comptage facultatif des écoutes et téléchargements publics
 
 **Le comptage des écoutes est désactivé par défaut.** Sur unstream.app, choisissez de compter ou non vos écoutes lors de la première insertion d’une cassette publique reconnue. Ce navigateur mémorise votre réponse sur cet appareil, même en cas de refus. Si vous acceptez, le comptage est automatique pour les cassettes publiques vérifiées, y compris les copies locales. Vous pouvez le désactiver à tout moment dans Options pour arrêter les prochains envois. Effacer les données du site réinitialise votre choix. Si le stockage est bloqué, il ne vaut que pour la page ouverte.

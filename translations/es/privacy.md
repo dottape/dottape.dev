@@ -18,6 +18,12 @@ Este aviso cubre el sitio y la [comunidad de DotTape](/community/). Los responsa
 - **Archivos y reproductor.** La comprobación se realiza en tu dispositivo. Al cargar el reproductor integrado Unstream, el navegador contacta con unstream.app y comunica datos de conexión. Solo si eliges abrir tu archivo en ese reproductor, el navegador le pasa una copia completa, incluidos los metadatos internos, sin el nombre del archivo ni su fecha de modificación. El archivo queda fuera de las conversaciones.
 - **Borradores.** Puedes copiar el texto al portapapeles de tu dispositivo. Si lo pegas en otro servicio, también se aplican sus reglas.
 
+## Mediciones del ecosistema
+
+El [observatorio](/open-analytics/) consulta informes públicos de nodos y proveedores y, cuando tiene autorización, estadísticas agregadas de GitHub y Cloudflare. Los proveedores procesan las solicitudes según sus propias políticas de privacidad. Para estas mediciones DotTape no añade cookies de seguimiento, identificadores de visitantes ni huellas digitales del navegador. Tampoco reconstruye sesiones ni vincula visitas entre sitios.
+
+Cada desglose utiliza una sola dimensión. Aplicamos precauciones adicionales para el país, el dominio de referencia y la sección de la ruta. Excluimos los parámetros de consulta y los identificadores dinámicos. Si alguna categoría tiene menos de 10 observaciones, omitimos todo el desglose de esa métrica e intervalo. Esto limita las deducciones por resta sin garantizar el anonimato. Para la música siguen vigentes las reglas que se detallan a continuación.
+
 ## Recuento opcional de escuchas y descargas públicas
 
 **El recuento de escuchas está desactivado por defecto.** En unstream.app eliges si quieres contar tus escuchas al insertar la primera cinta pública reconocida. Este navegador guarda tu respuesta en el dispositivo, incluso si rechazas el recuento. Si aceptas, el recuento es automático para las cintas públicas verificadas, incluidas las copias locales. Puedes desactivarlo en Opciones en cualquier momento para detener futuros envíos. Al borrar los datos del sitio se restablece la elección. Si el almacenamiento está bloqueado, solo se aplica a la página abierta.

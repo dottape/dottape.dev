@@ -60,3 +60,26 @@ For the selected period, the `deliveries` array lists each eligible node’s pub
 The `players` array lists each approved player’s public ID (`id`, currently `unstream-web`) and play count (`listens`) for the same period.
 
 [Weekly JSON](https://stats.dottape.dev/api/analytics/weekly) covers completed weeks beginning Monday at 00:00 UTC. [OpenMetrics 1.0](https://stats.dottape.dev/api/analytics/metrics) gives all-time totals. Neither export breaks counts down by node or listener. See the [privacy notice](/privacy/).
+
+## Ecosystem observatory
+
+The [overview](https://stats.dottape.dev/?section=overview) compares independent sources. [Music](https://stats.dottape.dev/?section=music) keeps the consent rules, exports and history above. The other charts use scheduled checks. A Worker reads public reports or authorized aggregates, filters them before storage and builds time series in UTC. Missing or delayed samples leave gaps. An unavailable source says nothing about the amount of activity.
+
+- [Network](https://stats.dottape.dev/?section=network) checks registered nodes every five minutes. Availability is the share of completed checks that found a ready node. The latency p95 is the upper bound of the time bucket containing the 95th percentile.
+- [Infrastructure](https://stats.dottape.dev/?section=infrastructure) checks GitHub and Cloudflare status pages every five minutes. An overlapping incident alone cannot explain a failed DotTape check.
+- [Open source](https://stats.dottape.dev/?section=github) reads public GitHub repository counts every six hours. Watchers subscribe to notifications. Stars measure bookmarks. With read access to traffic, each run revisits the last 14 days and replaces daily counts. Unique visitors and cloners apply to one day. Popular paths and referrers cover 14-day windows. We publish at most one ranking per fortnight.
+- [Web](https://stats.dottape.dev/?section=web) and Workers use Cloudflare aggregates every 15 minutes when authorized. Requests include bots. Sampling can make totals approximate. HTTP error rates divide responses in each error class by requests. Worker error rates divide failed executions by invocations.
+
+Scheduled Cloudflare analytics and GitHub traffic updates require separate permissions. A one-time import can be visible even when automatic updates are unavailable. Check [source status](https://stats.dottape.dev/?section=transparency) for coverage.
+
+### Reading the series
+
+The [metric catalog](https://stats.dottape.dev/api/analytics/v1/metrics) gives the source, unit, quality and calculation for each series. We add counts over disjoint intervals, keep the latest snapshot or rolling count, take the largest value for maxima and weight means by sample count. Never add daily unique counts to estimate unique people over a longer period.
+
+We keep five- and fifteen-minute data for 7 days, hourly data for 90 days and daily data for 731 days. Daily GitHub traffic, monthly aggregates and provider incident history have no scheduled expiry.
+
+### Public API
+
+[OpenAPI](https://stats.dottape.dev/api/analytics/v1/openapi.json) describes the read-only endpoints under `/api/analytics/v1/`. Browse `overview`, `properties`, `sources`, `metrics`, `methodology` and `incidents`. For series, choose `music`, `web`, `github`, `network` or `infrastructure`.
+
+[Example query](https://stats.dottape.dev/api/analytics/v1/network?period=7d&granularity=day) · Filter by `property` and `metric`. Choose `period` (24h, 7d, 30d, 90d, 1y, all), `granularity` (auto, hour, day, month) and `format` (json, csv, openmetrics).

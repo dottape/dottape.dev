@@ -18,6 +18,12 @@ Questa informativa riguarda il sito e la [community di DotTape](/community/). Ch
 - **File e lettore.** Il controllo del file avviene sul dispositivo. Quando si carica il lettore incorporato, il browser contatta unstream.app e gli comunica dati di connessione. Solo se scegli di aprire il tuo file nel lettore, il browser gli passa una copia completa, inclusi i metadati interni, senza nome del file o data di modifica. Il file non viene allegato alle discussioni.
 - **Bozze.** Puoi copiare il testo negli appunti del dispositivo. Se lo incolli in un altro servizio, si applicano anche le regole di quel servizio.
 
+## Misurazioni dell’ecosistema
+
+L’[osservatorio](/open-analytics/) legge i rapporti pubblici dei nodi e dei fornitori e, quando autorizzato, le statistiche aggregate di GitHub e Cloudflare. I fornitori trattano le richieste secondo le proprie informative sulla privacy. Per queste misurazioni DotTape non aggiunge cookie di tracciamento, identificatori dei visitatori o impronte del browser. Non ricostruisce le sessioni né collega le visite tra siti.
+
+Ogni suddivisione usa una sola dimensione. Per paese, dominio di provenienza e sezione del percorso adottiamo precauzioni aggiuntive. Escludiamo i parametri della query e gli identificatori dinamici. Se una categoria ha meno di 10 osservazioni, omettiamo l’intera suddivisione per quella metrica e quell’intervallo. Questo limita le deduzioni per sottrazione senza garantire l’anonimato. Per la musica restano valide le regole separate descritte di seguito.
+
 ## Ascolti facoltativi e download pubblici
 
 **Il conteggio degli ascolti è disattivato per impostazione predefinita.** Su unstream.app scegli se contare gli ascolti quando inserisci la prima cassetta pubblica riconosciuta. Il browser salva su questo dispositivo sia il sì sia il no. Se accetti, il conteggio è automatico per le cassette pubbliche verificate, comprese le copie locali. Puoi cambiare scelta in Opzioni in qualsiasi momento per interrompere gli invii futuri. Se cancelli i dati del sito, la scelta si azzera. Se il salvataggio è bloccato, vale solo per la pagina aperta.

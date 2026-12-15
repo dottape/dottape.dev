@@ -60,3 +60,26 @@ Pour la période choisie, le tableau `deliveries` indique l’identifiant public
 Le tableau `players` indique l’identifiant public de chaque lecteur autorisé (`id`, actuellement `unstream-web`) et le nombre d’écoutes (`listens`) sur la même période.
 
 Le [JSON hebdomadaire](https://stats.dottape.dev/api/analytics/weekly) couvre les semaines terminées commençant le lundi à 00:00 UTC. [OpenMetrics 1.0](https://stats.dottape.dev/api/analytics/metrics) fournit les totaux cumulés. Les chiffres sont agrégés sans ventilation par nœud ou par auditeur. Consultez la [politique de confidentialité](/privacy/).
+
+## Observatoire de l’écosystème
+
+La [vue d’ensemble](https://stats.dottape.dev/fr/?section=overview) compare des sources indépendantes. La [musique](https://stats.dottape.dev/fr/?section=music) conserve les règles de consentement, les exports et l’historique décrits plus haut. Pour les autres graphiques, un Worker consulte périodiquement des rapports publics ou des agrégats autorisés, les filtre avant leur enregistrement et construit des séries temporelles en UTC. Les relevés manquants ou tardifs laissent des lacunes. Une source indisponible ne signifie pas que l’activité est nulle.
+
+- Le [réseau](https://stats.dottape.dev/fr/?section=network) vérifie les nœuds enregistrés toutes les cinq minutes. La disponibilité correspond à la part des contrôles terminés qui ont trouvé un nœud prêt. La latence p95 indique la borne supérieure de la tranche de durée qui contient le 95ᵉ percentile.
+- Pour l’[infrastructure](https://stats.dottape.dev/fr/?section=infrastructure), nous consultons les pages d’état de GitHub et Cloudflare toutes les cinq minutes. La simultanéité d’un incident et d’un échec de contrôle sur DotTape ne prouve aucun lien de causalité.
+- La rubrique [open source](https://stats.dottape.dev/fr/?section=github) relève les compteurs publics des dépôts GitHub toutes les six heures. Les abonnés reçoivent des notifications, les étoiles signalent les favoris. Avec l’accès au trafic, chaque collecte relit les 14 derniers jours et remplace les décomptes quotidiens. Les visiteurs uniques et les auteurs distincts de clonages se rapportent à une journée. Les classements des chemins et des sites référents couvrent 14 jours et sont publiés au maximum une fois par quinzaine.
+- Le [Web](https://stats.dottape.dev/fr/?section=web) et les Workers utilisent les agrégats Cloudflare toutes les 15 minutes lorsque l’accès est autorisé. Les requêtes incluent les robots. L’échantillonnage peut rendre les totaux approximatifs. Pour les taux d’erreur HTTP, nous divisons les réponses de chaque classe d’erreur par les requêtes. Pour les Workers, nous divisons les exécutions en échec par les invocations.
+
+Les mises à jour automatiques des statistiques Cloudflare et du trafic GitHub nécessitent des autorisations distinctes. Un import ponctuel peut rester visible sans mise à jour automatique. Consultez l’[état des sources](https://stats.dottape.dev/fr/?section=transparency) pour vérifier la couverture.
+
+### Lire les séries
+
+Le [catalogue des métriques](https://stats.dottape.dev/api/analytics/v1/metrics) indique la source, l’unité, la qualité et le calcul de chaque série. Nous additionnons les décomptes des intervalles disjoints, retenons la dernière mesure instantanée ou glissante, prenons la valeur la plus élevée pour les maximums et pondérons les moyennes par le nombre d’échantillons. Additionner les visiteurs uniques quotidiens ne permet pas de dénombrer ceux d’une période plus longue.
+
+Nous conservons les données à cinq et quinze minutes pendant 7 jours, les données horaires pendant 90 jours et les données quotidiennes pendant 731 jours. Le trafic quotidien GitHub, les agrégats mensuels et l’historique des incidents des fournisseurs n’ont pas de date d’expiration prévue.
+
+### API publique
+
+[OpenAPI](https://stats.dottape.dev/api/analytics/v1/openapi.json) décrit les points d’accès en lecture seule sous `/api/analytics/v1/`. Consultez `overview`, `properties`, `sources`, `metrics`, `methodology` et `incidents`. Pour les séries, choisissez `music`, `web`, `github`, `network` ou `infrastructure`.
+
+[Exemple de requête](https://stats.dottape.dev/api/analytics/v1/network?period=7d&granularity=day) · Filtrez par `property` et `metric`. Choisissez `period` (24h, 7d, 30d, 90d, 1y, all), `granularity` (auto, hour, day, month) et `format` (json, csv, openmetrics).

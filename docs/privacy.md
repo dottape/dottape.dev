@@ -18,6 +18,12 @@ This notice covers the website and [DotTape community](/community/). Operators o
 - **Files and player.** File inspection runs on your device. Loading the embedded Unstream player connects your browser to unstream.app and shares connection information. Only when you choose to open your file in that player does the browser pass it a complete copy, including embedded metadata, without its filename or modification date. The file stays out of discussions.
 - **Drafts.** You can copy text to your device clipboard. If you paste it into another service, that service’s rules also apply.
 
+## Ecosystem measurements
+
+The [observatory](/open-analytics/) reads public node and provider reports and, where authorized, aggregate statistics from GitHub and Cloudflare. Providers process requests under their own privacy policies. DotTape adds no tracking cookies, visitor identifiers or browser fingerprints for these measurements and does not reconstruct sessions or link visits across sites.
+
+Each breakdown uses one dimension. The following safeguards apply to country, referring domain and route section. We exclude query strings and dynamic identifiers. If any category has fewer than 10 observations, we withhold the entire breakdown for that metric and interval. This limits inference by subtraction but cannot guarantee anonymity. The separate rules for music counts below still apply.
+
 ## Optional play counts and public downloads
 
 **Play counts are off by default.** On unstream.app, choose whether to count plays when you first insert a recognized public tape. This browser saves your yes or no on this device. If you agree, counting starts automatically for verified public tapes, including local copies. Change your choice in Options at any time to stop future reports. Clearing site data resets the choice. If storage is blocked, it lasts only in the open page.
