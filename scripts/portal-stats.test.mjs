@@ -93,3 +93,21 @@ test('show reconciled node shares separately from plays, with no percentages for
     assert.doesNotMatch(render({ ...live, deliveries }), /tapes\.dottape\.dev|tapes\.unstream\.app/);
   }
 });
+
+test('music peaks describe observed buckets and the short rankings expand independently', () => {
+  const snapshot = { ...live, rows:Array.from({length:5}, (_,i) => ({
+    ...first,id:String(i),name:'Record '+i,listens:5-i,growth:i,
+  })) };
+  for (const [lang, text] of [['it','Picco'],['fr','Pic'],['en','Peak'],['es','Pico']]) {
+    const html = render(snapshot,'',lang);
+    assert.ok(html.includes('>'+text+' · '));
+    assert.match(html, /<details id="live-count-table">/);
+    const [main, more] = html.split('<details id="live-rank-listens">');
+    assert.match(main,/Record 2/);
+    assert.doesNotMatch(main,/Record 3/);
+    assert.match(more,/<ol class="live-ranks" start="4">.*?Record 3/s);
+    assert.match(more,/<details id="live-rank-growth">/);
+    assert.doesNotMatch(render(live,'',lang),/id="live-rank-/);
+  }
+  assert.doesNotMatch(render({...live,series:[{...live.series[0],...zero}]}),/class="live-peaks"/);
+});

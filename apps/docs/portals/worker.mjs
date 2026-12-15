@@ -1,4 +1,4 @@
-import { renderNetwork } from './network.mjs';
+import { renderNetwork, nodeStatus } from './network.mjs';
 import { renderRegistry } from './registry.mjs';
 import { renderObservatory, reportQuery } from './observatory.mjs';
 import { renderStats } from './stats.mjs';
@@ -69,7 +69,7 @@ export default {
       const report = ['today','7d','30d','12m','all'].includes(period) ? live + '?period=' + period : live;
       const [shell, directory, stats] = await Promise.all([
         asset('/' + portal + '/' + lang + '/'),
-        portal === 'stats' ? null : json(catalog + (detail ? '?edition=' + edition : ''), base),
+        portal === 'stats' ? json(catalog,base).catch(()=>null) : json(catalog + (detail ? '?edition=' + edition : ''), base),
         portal === 'stats' ? json(observatory || report, base).catch(() => null) : null,
       ]);
       if (!shell.ok) throw new Error('Missing shell');
@@ -85,7 +85,8 @@ export default {
         headers.set('Retry-After', '30');
         headers.set('X-Robots-Tag', 'noindex');
       }
-      const html = page.replace('__PORTAL_CONTENT__', () => content);
+      const html = page.replace('__PORTAL_CONTENT__', () =>
+        (portal === 'stats' ? nodeStatus(lang,directory) : '') + content);
       return new Response(method === 'HEAD' ? null : html, { headers, status: portal === 'stats' && !stats ? 503 : 200 });
     } catch (error) {
       if (local) console.error(error.message);

@@ -11,7 +11,9 @@ const time = ms => new Date(ms).toISOString().slice(0, 19).replace('T', ' ');
 await mkdir(folder, { recursive: true });
 
 async function compareReport(page, lang, section) {
-  const sourceTable = page.locator('.obs > .obs-table');
+  const sourceToggle = page.locator('.obs-sources > summary');
+  if (await sourceToggle.count()) await sourceToggle.click();
+  const sourceTable = page.locator('.obs-sources .obs-table,.obs > .obs-table');
   await sourceTable.focus();
   await page.keyboard.press('ArrowRight');
   assert.ok(await sourceTable.evaluate(el => el === document.activeElement));
@@ -26,7 +28,7 @@ async function compareReport(page, lang, section) {
     assert.deepEqual(await page.locator('.obs dt code').allTextContents(), data.metrics.map(m => m.id));
     return;
   }
-  const actual = await page.locator('.obs details table tbody tr').evaluateAll(rows => rows.map(row => {
+  const actual = await page.locator('.obs section details table tbody tr').evaluateAll(rows => rows.map(row => {
     const [property, dimension, period, value] = Array.from(row.cells, cell => cell.textContent);
     return [row.closest('table').getAttribute('aria-label'), property, dimension, period, value.split(' · ')[0]];
   }));
@@ -41,7 +43,9 @@ async function compareReport(page, lang, section) {
     assert.ok(await page.locator('.obs [role=status]').isVisible(), page.url());
     return;
   }
-  const details = page.locator('.obs details').first();
+  const full = page.locator('.obs-full > summary');
+  if (await full.count()) await full.click();
+  const details = page.locator('.obs section details').first();
   const summary = details.locator('summary');
   await summary.focus();
   if (!(await details.evaluate(el => el.open))) await page.keyboard.press('Enter');
@@ -79,13 +83,28 @@ for (const engine of [chromium, webkit]) {
         assert.equal(response.status(), 200, url);
         assert.equal(await page.locator('html').getAttribute('lang'), lang);
         assert.equal(await page.locator('h1').count(), 1);
+        assert.equal(await page.locator('[data-node-status] [data-state]').count(),2);
+        assert.ok(await page.locator('[data-node-status]').evaluate(el=>el.getBoundingClientRect().top < document.querySelector('h1').getBoundingClientRect().top));
         assert.equal(await page.locator('.obs-nav a[aria-current]').getAttribute('href'), '?section=' + section);
         assert.equal(await page.locator('.obs-nav a').count(), sections.length);
         assert.equal(await page.locator('script[src*="cloudflareinsights"], [data-cf-beacon]').count(), 0);
         if (section !== 'music') {
           assert.equal(await page.locator('h1').textContent(), copy[lang].sections[sections.indexOf(section)]);
           assert.ok(await page.locator('.obs-stamp').isVisible(), url);
-          assert.ok(await page.locator('.obs > .obs-table[tabindex="0"] table thead th[scope=col]').count() > 0);
+          assert.ok(await page.locator('.obs .obs-table[tabindex="0"] table thead th[scope=col]').count() > 0);
+          if (section === 'web' || section === 'github') {
+            assert.equal(await page.locator('.geo-domains').count(), 1);
+            assert.equal(await page.locator('.geo-domains .geo-empty,.geo-domains table').count(), 1);
+          }
+          if (section === 'web') {
+            assert.ok(await page.locator('.geo-world svg').first().isVisible(), url);
+            assert.ok(await page.locator('.geo-world path').count() > 150, url);
+            assert.equal(await page.locator('.geo-grid .geo-empty,.geo-grid table').count(), 1);
+            if (lang === 'it') await page.locator('.geo').first().screenshot({ path: folder + '/world-' + engine.name() + '.png' });
+          }
+          if (lang === 'it' && ['overview','github','web','infrastructure'].includes(section)) {
+            await page.screenshot({path:folder+'/'+section+'-'+engine.name()+'.png'});
+          }
           if (lang === 'it' && section === 'network') {
             await page.screenshot({ path: folder + '/network-' + engine.name() + '.png', caret: 'initial' });
           }

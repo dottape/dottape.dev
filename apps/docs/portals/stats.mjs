@@ -6,6 +6,7 @@ const periods = ['live', 'today', '7d', '30d', '12m', 'all'];
 const views = ['edition', 'track', 'author', 'downloads'];
 const labels = {
   en: {
+    peak: 'Peak', more: 'More positions',
     players: 'Plays by player', nodes: 'Downloads by node',
     playHint: 'Includes plays of matching local copies.', deliveryHint: 'Only complete deliveries of public tapes count.',
     base: 'Audio edition', illustrated: 'Illustrated edition',
@@ -19,6 +20,7 @@ const labels = {
     method: 'How we count', exports: 'Public data', credits: 'Coauthors can share the same plays.',
   },
   it: {
+    peak: 'Picco', more: 'Altre posizioni',
     players: 'Ascolti per lettore', nodes: 'Download per nodo',
     playHint: 'Sono inclusi gli ascolti delle copie locali riconosciute.', deliveryHint: 'Contiamo solo le consegne complete di cassette pubbliche.',
     base: 'Edizione audio', illustrated: 'Edizione illustrata',
@@ -32,6 +34,7 @@ const labels = {
     method: 'Come contiamo', exports: 'Dati pubblici', credits: 'Più autori possono condividere gli stessi ascolti.',
   },
   fr: {
+    peak: 'Pic', more: 'Autres positions',
     players: 'Écoutes par lecteur', nodes: 'Téléchargements par nœud',
     playHint: 'Les écoutes des copies locales reconnues sont incluses.', deliveryHint: 'Seuls les envois complets de cassettes publiques comptent.',
     base: 'Édition audio', illustrated: 'Édition illustrée',
@@ -45,6 +48,7 @@ const labels = {
     method: 'Méthode de calcul', exports: 'Données publiques', credits: 'Les coauteurs peuvent partager les mêmes écoutes.',
   },
   es: {
+    peak: 'Pico', more: 'Más posiciones',
     players: 'Escuchas por reproductor', nodes: 'Descargas por nodo',
     playHint: 'Incluye las escuchas de copias locales reconocidas.', deliveryHint: 'Solo cuentan las entregas completas de casetes públicos.',
     base: 'Edición de audio', illustrated: 'Edición ilustrada',
@@ -83,6 +87,10 @@ function histogram(data, t, lang, number) {
   const date = point => format.format(new Date(point.bucket));
   const showPlot = series.some(point => point.listens || point.downloads);
   const peak = Math.max(1, ...series.flatMap(p => [p.listens, p.downloads]));
+  const peaks = ['listens','downloads'].map(key => {
+    const point = series.reduce((best,p) => p[key] > best[key] ? p : best);
+    return point[key] ? `<li class="live-${key}">${t.peak} · ${t[key]} <b>${number(point[key])}</b> · ${date(point)} UTC</li>` : '';
+  }).join('');
   const step = 1000 / series.length;
   const width = Math.min(42, step * .36);
   const bars = series.map((p, index) => {
@@ -103,7 +111,8 @@ function histogram(data, t, lang, number) {
       ${bars}</svg></div>
     <div class="live-axis"><span>${date(series[0])}</span>${series.length > 1 ? `<span>${date(series.at(-1))}</span>` : ''}</div>` : ''}
     ${!data.totals.listens && !data.totals.downloads ? `<p class="live-empty">${t.empty}</p>` : ''}
-    <details><summary>${t.table}</summary><table>
+    ${showPlot ? `<ul class="live-peaks">${peaks}</ul>` : ''}
+    <details id="live-count-table"><summary>${t.table}</summary><table>
       <thead><tr><th scope="col">${t.date} UTC</th><th scope="col">${t.listens}</th><th scope="col">${t.downloads}</th></tr></thead>
       <tbody>${series.map(p => `<tr><th scope="row">${date(p)}</th><td>${number(p.listens)}</td><td>${number(p.downloads)}</td></tr>`).join('')}</tbody>
     </table></details></figure>`;
@@ -112,7 +121,7 @@ function histogram(data, t, lang, number) {
 function ranks(rows, key, number, empty, lang) {
   const values = rows.filter(row => row[key] > 0).sort((a,b) => b[key] - a[key] || a.id.localeCompare(b.id));
   if (!values.length) return `<p class="live-empty">${empty}</p>`;
-  return `<ol class="live-ranks">${values.map((row, i) => {
+  const items = values.map((row, i) => {
     const size = row[key] / values[0][key] * 500;
     return `<li><span aria-hidden="true">${String(i + 1).padStart(2, '0')}</span>
       <div>${row.kind === 'author' ? '' : preview(row.id, lang)}${html(row.name)}${row.detail ? `<small>${html(row.detail)}</small>` : ''}
@@ -123,7 +132,10 @@ function ranks(rows, key, number, empty, lang) {
         <path d="M${size} 0v10" stroke="currentColor" stroke-width="3"/>
       </svg></div>
       <strong>${key === 'growth' ? '+' : ''}${number(row[key])}</strong></li>`;
-  }).join('')}</ol>`;
+  });
+  const first = `<ol class="live-ranks">${items.slice(0,3).join('')}</ol>`;
+  return items.length <= 3 ? first : first + `<details id="live-rank-${key}"><summary>${labels[lang].more} · ${number(items.length-3)}</summary>
+    <ol class="live-ranks" start="4">${items.slice(3).join('')}</ol></details>`;
 }
 
 // The two lists have independent denominators. Do not join player and node
@@ -145,9 +157,11 @@ function breakdown(data, metric, t, lang, number) {
     const share = total ? value / total : 0;
     const label = plays ? source.name : new URL(source.origin).hostname;
     return `<li><span>${html(label)}</span><strong>${number(value)}</strong><small>${total ? percent.format(share) : '—'}</small>
-      <svg viewBox="0 0 100 8" preserveAspectRatio="none" aria-hidden="true">
-        <path d="M0 0H100M0 7H100M10 0v3M20 0v3M30 0v3M40 0v3M50 0v5M60 0v3M70 0v3M80 0v3M90 0v3" fill="none" stroke="var(--rule)" stroke-width=".4"/>
-        <rect y="3" width="${share * 100}" height="4" fill="currentColor"/>
+      <svg viewBox="-28 -28 56 56" aria-hidden="true" fill="none">
+        <circle r="25" stroke="var(--soft)" pathLength="100" stroke-dasharray=".6 4.4" stroke-width="3"/>
+        <circle r="19" stroke="var(--divider)" stroke-width="5"/>
+        ${share ? `<circle r="19" stroke="currentColor" stroke-width="5" pathLength="100" stroke-dasharray="${share*100} 100" transform="rotate(-90)"/>` : ''}
+        <path d="M-5 0H5M0 -5V5M0 -22V-28" stroke="currentColor"/>
       </svg></li>`;
   }).join('');
   return `<section id="${id}">
@@ -242,7 +256,10 @@ export const statsCSS = `
 .live-plot svg{flex:1;width:100%;height:clamp(8rem,14vw,11rem);min-width:0}
 .live-axis{display:flex;justify-content:space-between;margin-top:.4rem;gap:.5rem}
 .live-plot details{margin-top:1rem;font-size:.95rem}
-.live-plot summary{cursor:pointer;width:fit-content;text-decoration:underline;text-underline-offset:.2em}
+.live-peaks{list-style:none;padding:0;margin:1rem 0 0;font:var(--tech)}
+.live-peaks li{padding:.35rem 0;border-top:1px solid var(--divider)}
+.live-peaks li:before{content:'';display:inline-block;width:.58rem;height:.58rem;background:currentColor;margin-right:.45rem}
+.live-plot summary,.live-split summary{cursor:pointer;width:fit-content;text-decoration:underline;text-underline-offset:.2em}
 .live-plot table{width:100%;border-collapse:collapse;table-layout:fixed;margin-top:1rem}
 .live-plot td,.live-plot th{text-align:right;padding:.45rem .15rem;border-bottom:1px solid var(--divider)}
 .live-plot th:first-child{text-align:left}
@@ -250,17 +267,18 @@ export const statsCSS = `
 .live-sources{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--column-gap);margin-bottom:var(--block-space)}
 .live-sources section{scroll-margin-block-start:2rem}
 .live-sources ul{list-style:none;padding:0;margin:1.35rem 0 0}
-.live-sources li{display:grid;grid-template-columns:minmax(0,1fr) auto 6ch;align-items:baseline;gap:.45rem 1rem;margin-top:1.25rem;font:500 1rem/1.35 var(--mono)}
+.live-sources li{display:grid;grid-template-columns:clamp(2.7rem,5vw,4rem) minmax(0,1fr) auto 6ch;align-items:center;gap:.45rem .8rem;padding:.75rem 0;border-top:1px solid var(--divider);font:500 1rem/1.35 var(--mono)}
 .live-sources strong{font-size:1.35rem}
 .live-sources small{color:var(--soft);text-align:right}
-.live-sources svg{grid-column:1/-1;width:100%;height:.85rem}
+.live-sources svg{grid-column:1;grid-row:1;width:100%;height:auto}
 #players svg{color:var(--accent)}
 .live-split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:2rem;margin-top:2rem}
 .live-split section:only-child{grid-column:1/-1}
 .live-split section+section{padding-left:2rem;border-left:1px solid var(--divider)}
 .live-split h3{font-size:1.5rem}
-.live-split h3 span,.live-ranks li:first-child div>svg{color:var(--accent)}
+.live-split h3 span,.live-ranks:not([start]) li:first-child div>svg{color:var(--accent)}
 .live-note,.live-empty,.live-foot p,.live-ranks small{color:var(--soft);margin-top:.7rem}
+.live-split details{margin-top:1rem}
 .live-ranks{list-style:none;padding:0;margin:1.3rem 0 0}
 .live-ranks li{display:grid;grid-template-columns:auto minmax(0,1fr) minmax(0,max-content);gap:1rem;align-items:baseline;border-top:1px solid var(--divider);padding:1rem 0}
 .live-ranks li>div{font-size:1.2rem;font-weight:bold;letter-spacing:-.025em}
@@ -294,6 +312,11 @@ export const statsCSS = `
 .live-page h2+.live-nav{grid-template-columns:repeat(2,minmax(0,1fr))}
 .live-nav a{padding:.75rem 0 .45rem;font-size:.86rem}
 .live-counts dt{font-size:.82rem}
+.live-sources li{grid-template-columns:2.9rem minmax(0,1fr) auto;gap:.15rem .65rem}
+.live-sources svg{grid-row:1/3}
+.live-sources li span{grid-row:1/3}
+.live-sources strong{text-align:right;font-size:1.1rem}
+.live-sources small{grid-column:3}
 .live-plot div>span,.live-clock{font-size:.72rem}
 .live-ranks li{gap:.65rem}
 }

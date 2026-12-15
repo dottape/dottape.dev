@@ -176,12 +176,14 @@ export function renderObservatory({lang, url, snapshot: data}) {
     </div>`).join('')}</div></section>` : '';
   function events() {
     if (!['infrastructure','overview','network'].includes(section)) return '';
-    const title = heading(t.incidents);
+    const title = `<h2 class="dt-section-title">${t.incidents}</h2>`;
     if (!incidents.length) return title + `<p>${data.availability === 'available' ? t.none : t.empty}</p>`;
     const active = incidents.filter(e => e.start <= data.generatedAt && (e.end == null || e.end > data.generatedAt));
-    const current = active.slice(0,3).map(e=>`<p><b>${property(e.property)}</b> · ${escape(e.title)}</p>`).join('');
+    const priority = e => !active.includes(e) ? 3 : e.source==='network' ? 0 : e.kind==='maintenance' ? 2 : 1;
+    const ordered = [...incidents].sort((a,b) => priority(a)-priority(b) || b.start-a.start);
+    const current = ordered.filter(e=>priority(e)<2).slice(0,1).map(e=>`<p><b>${property(e.property)}</b> · ${escape(e.title)}</p>`).join('');
     return title + current + `<details class="obs-events"><summary>${t.active} · ${active.length} / ${incidents.length}</summary>
-      <ol>${[...incidents].sort((a,b) => Number(active.includes(b))-Number(active.includes(a)) || b.start-a.start).map(event => {
+      <ol>${ordered.map(event => {
         const name = escape(event.title);
         const link = /^https:\/\//.test(event.url) ? `<a href="${escape(event.url)}">${name} ↗</a>` : name;
         const overlaps = event.overlaps?.map(key => {

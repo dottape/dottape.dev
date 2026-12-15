@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { renderNetwork, networkCSS } from '../apps/docs/portals/network.mjs';
+import { renderNetwork, networkCSS, nodeStatus } from '../apps/docs/portals/network.mjs';
 import { nodes, demos } from '../apps/docs/registry/pins.mjs';
 
 const now = Date.parse('2026-12-15T12:00Z');
@@ -79,4 +79,19 @@ test('a missing catalog has no invented zeroes, links or timestamps and no untru
   const invalid = render(hostile);
   assert.doesNotMatch(invalid, /<script>|javascript:|Invalid Date/);
   assert.deepEqual(totals(invalid), ['1', '3', '3']);
+});
+
+test('registry status precedes the copy matrix and distinguishes a failed check from an expired one', () => {
+  const data = fixture();
+  data.nodes[0].status = 'unreachable';
+  assert.ok(render(data).indexOf('network-operators') < render(data).indexOf('network-matrix'));
+  for (const lang of ['en','it','fr','es']) {
+    const status = nodeStatus(lang,data,now);
+    assert.match(status,/data-state="unreachable"/);
+    assert.match(status,/data-state="ready"/);
+    assert.match(status,/11:59 UTC/);
+    assert.doesNotMatch(status,/undefined/);
+    assert.equal(nodeStatus(lang,data,now+15*60000).match(/data-state="stale"/g).length,2);
+    assert.equal(nodeStatus(lang,null,now).match(/data-state="unknown"/g).length,2);
+  }
 });

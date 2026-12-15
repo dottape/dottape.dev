@@ -12,7 +12,7 @@ const copy = {
     matrix: 'Tape availability', tape: 'Edition', base: 'Audio', illustrated: 'Illustrated',
     note: 'Open a verified copy in the catalog. Times show the last file check in UTC. A dash means no current verification.',
     operators: 'Node checks', sampled: 'Last health check', renewed: 'Authorization renewed', until: 'Authorized until',
-    ready: 'Ready', degraded: 'Degraded', unverified: 'Unverified', stale: 'Check expired', unknown: 'Unknown',
+    ready: 'Ready', unreachable: 'Unreachable', degraded: 'Degraded', unverified: 'Unverified', stale: 'Check expired', unknown: 'Unknown',
     failed: 'The registry is unavailable. Current status and counts are unknown.', retry: 'Try again',
     freshness: 'Health checks expire after 15 minutes. A file check lasts up to two hours. Both checks and the node authorization must be current.',
   },
@@ -25,7 +25,7 @@ const copy = {
     matrix: 'Disponibilità delle cassette', tape: 'Edizione', base: 'Audio', illustrated: 'Illustrata',
     note: 'Apri una copia verificata nel catalogo. Gli orari indicano l’ultima verifica del file in UTC. Un trattino indica che manca una verifica valida.',
     operators: 'Verifiche dei nodi', sampled: 'Ultimo controllo del servizio', renewed: 'Rinnovo autorizzazione', until: 'Autorizzato fino al',
-    ready: 'Pronto', degraded: 'Servizio limitato', unverified: 'Non verificato', stale: 'Verifica scaduta', unknown: 'Stato ignoto',
+    ready: 'Pronto', unreachable: 'Non raggiungibile', degraded: 'Servizio limitato', unverified: 'Non verificato', stale: 'Verifica scaduta', unknown: 'Stato ignoto',
     failed: 'Il registro non è raggiungibile. Stato e conteggi non sono disponibili.', retry: 'Riprova',
     freshness: 'I controlli del servizio scadono dopo 15 minuti. La verifica del file vale fino a due ore. Servono entrambi i controlli e un’autorizzazione del nodo validi.',
   },
@@ -38,7 +38,7 @@ const copy = {
     matrix: 'Disponibilité des cassettes', tape: 'Édition', base: 'Audio', illustrated: 'Illustrée',
     note: 'Ouvrez une copie vérifiée dans le catalogue. Les heures indiquent le dernier contrôle du fichier en UTC. Un tiret indique qu’aucune vérification valide n’est disponible.',
     operators: 'Contrôles des nœuds', sampled: 'Dernier contrôle du service', renewed: 'Autorisation renouvelée', until: 'Autorisé jusqu’au',
-    ready: 'Prêt', degraded: 'Service dégradé', unverified: 'Non vérifié', stale: 'Contrôle expiré', unknown: 'État inconnu',
+    ready: 'Prêt', unreachable: 'Injoignable', degraded: 'Service dégradé', unverified: 'Non vérifié', stale: 'Contrôle expiré', unknown: 'État inconnu',
     failed: 'Le registre est indisponible. L’état actuel et les chiffres sont inconnus.', retry: 'Réessayer',
     freshness: 'Les contrôles du service expirent après 15 minutes. La vérification du fichier reste valable deux heures au maximum. Les deux contrôles et l’autorisation du nœud doivent être valides.',
   },
@@ -51,7 +51,7 @@ const copy = {
     matrix: 'Disponibilidad de los casetes', tape: 'Edición', base: 'Audio', illustrated: 'Ilustrada',
     note: 'Abre una copia verificada en el catálogo. Las horas indican la última verificación del archivo en UTC. Un guion indica que no hay una verificación vigente.',
     operators: 'Controles de nodos', sampled: 'Último control del servicio', renewed: 'Renovación del permiso', until: 'Autorizado hasta',
-    ready: 'Listo', degraded: 'Servicio limitado', unverified: 'Sin verificar', stale: 'Control caducado', unknown: 'Estado desconocido',
+    ready: 'Listo', unreachable: 'Inaccesible', degraded: 'Servicio limitado', unverified: 'Sin verificar', stale: 'Control caducado', unknown: 'Estado desconocido',
     failed: 'El registro no está disponible. Se desconocen el estado actual y las cifras.', retry: 'Reintentar',
     freshness: 'Los controles del servicio caducan a los 15 minutos. La verificación del archivo dura hasta dos horas. Ambos controles y la autorización del nodo deben estar vigentes.',
   },
@@ -134,7 +134,7 @@ function serviceView(pin, catalog, now) {
   if (match) {
     if (match.status === 'unverified' || !(until > now)) status = 'unverified';
     else if (!current(sampled, now, 15) || match.status === 'stale') status = 'stale';
-    else if (['ready', 'degraded'].includes(match.status)) status = match.status;
+    else if (['ready', 'degraded', 'unreachable'].includes(match.status)) status = match.status;
   }
   return { ...pin, status, sampled: sampled <= now ? sampled : null, until,
     renewed: renewed <= now ? renewed : null, name: pin.id === 'dottape' ? 'DotTape' : 'Unstream' };
@@ -146,6 +146,23 @@ function replicaTime(pin, service, entry, now) {
     r.bytes === pin.bytes && r.codec === 'wav' && r.url === service.origin + '/tapes/' + pin.archive + '.tape' &&
     current(timestamp(r.checkedAt), now, 120));
   return replica ? timestamp(replica.checkedAt) : null;
+}
+
+// The most recent registry check is independent of historical chart filters.
+export function nodeStatus(lang, catalog, now = Date.now()) {
+  const t = copy[lang], directory = Array.isArray(catalog?.nodes) ? catalog : null;
+  const services = nodes.map(pin => serviceView(pin,directory,now));
+  const path = lang === 'en' ? '/' : '/' + lang + '/';
+  return `<aside class="node-status" aria-label="${t.operators}" data-node-status data-stale="${t.stale}">
+    <a href="https://network.dottape.dev${path}">${t.operators} ↗</a>
+    ${services.map(service=>{
+      const iso = service.sampled ? new Date(service.sampled).toISOString() : '';
+      const expires = Math.min(service.sampled+900000,service.until);
+      const time = iso && (iso.slice(0,10) === new Date(now).toISOString().slice(0,10) ? iso.slice(11,16) : iso.slice(0,16).replace('T',' '));
+      return `<a href="?section=network&amp;property=${service.id}" data-expires="${Number.isFinite(expires) ? expires : 0}">
+        <b>${service.name}</b><span>${led(service)}<span>${t[service.status]}</span></span>
+        ${iso ? `<time title="${t.sampled}" datetime="${iso}">${time} UTC</time>` : ''}</a>`;
+    }).join('')}</aside>`;
 }
 
 export function renderNetwork({ lang, catalog, now = Date.now() }) {
@@ -183,23 +200,9 @@ export function renderNetwork({ lang, catalog, now = Date.now() }) {
     ${!data ? `<p class="network-error">${t.failed} <a href="?">${t.retry}</a></p>` : ''}
     <dl class="network-totals">${counts.map(([label, count]) =>
       `<div><dt>${label}</dt><dd>${data ? count : '—'}</dd></div>`).join('')}</dl>
-    <section class="network-matrix">
-      <div class="network-heading">
-        <h2 class="dt-section-title"><span class="dt-index">01</span>${t.matrix}<b>UTC</b></h2>
-        <p>${t.note}</p>
-      </div>
-      <table aria-label="${t.matrix}"><thead><tr><th scope="col">${t.tape}</th>
-      ${services.map(service => `<th scope="col">${service.name}</th>`).join('')}</tr></thead>
-      <tbody>${rows.map(({ pin, checks }) => `<tr>
-        <th scope="row"><div class="network-edition">${preview(pin.edition, lang)}<div>${pin.title}<small>${pin.profile === 'illustrated' ? t.illustrated : t.base} · v0.1</small></div></div></th>
-        ${checks.map((at, i) => `<td>${at === null ? '—' :
-          `<a href="${registry}?edition=${pin.edition}" aria-label="${pin.title} · ${pin.profile === 'illustrated' ? t.illustrated : t.base} · ${services[i].name} · ${dates.format(at)} UTC">
-            ${led(services[i])}${time(at, true)}<span aria-hidden="true">↗</span></a>`}</td>`).join('')}
-      </tr>`).join('')}</tbody></table>
-    </section>
     <section class="network-operators">
       <div class="network-heading">
-        <h2 class="dt-section-title"><span class="dt-index">02</span>${t.operators}<b>UTC</b></h2>
+        <h2 class="dt-section-title"><span class="dt-index">01</span>${t.operators}<b>UTC</b></h2>
         <p>${t.freshness}</p>
         <a class="network-downloads" href="https://stats.dottape.dev/${lang === 'en' ? '' : lang + '/'}#nodes">${t.downloads} ↗</a>
       </div>
@@ -211,6 +214,20 @@ export function renderNetwork({ lang, catalog, now = Date.now() }) {
           <div><dt>${t.renewed}</dt><dd>${time(service.renewed)}</dd></div>
           <div><dt>${t.until}</dt><dd>${time(service.until)}</dd></div></dl>
       </article>`).join('')}</div>
+    </section>
+    <section class="network-matrix">
+      <div class="network-heading">
+        <h2 class="dt-section-title"><span class="dt-index">02</span>${t.matrix}<b>UTC</b></h2>
+        <p>${t.note}</p>
+      </div>
+      <table aria-label="${t.matrix}"><thead><tr><th scope="col">${t.tape}</th>
+      ${services.map(service => `<th scope="col">${service.name}</th>`).join('')}</tr></thead>
+      <tbody>${rows.map(({ pin, checks }) => `<tr>
+        <th scope="row"><div class="network-edition">${preview(pin.edition, lang)}<div>${pin.title}<small>${pin.profile === 'illustrated' ? t.illustrated : t.base} · v0.1</small></div></div></th>
+        ${checks.map((at, i) => `<td>${at === null ? '—' :
+          `<a href="${registry}?edition=${pin.edition}" aria-label="${pin.title} · ${pin.profile === 'illustrated' ? t.illustrated : t.base} · ${services[i].name} · ${dates.format(at)} UTC">
+            ${led(services[i])}${time(at, true)}<span aria-hidden="true">↗</span></a>`}</td>`).join('')}
+      </tr>`).join('')}</tbody></table>
     </section>
   </div>`;
 }
@@ -233,6 +250,14 @@ export const networkCSS = `
 .network-schematic figcaption span:nth-child(2){color:var(--soft);border-inline:var(--plate-rule)}
 .network-led{display:inline-block;background:var(--paper);width:.64rem;height:.64rem;border:1px solid var(--ink);border-radius:50%;flex:none}
 .network-led[data-state="ready"]{background:var(--accent);border-color:var(--accent)}
+.node-status{display:flex;flex-wrap:wrap;gap:.65rem 2rem;align-items:center;border-block:1px solid var(--ink);padding:.9rem 0;margin:0 0 1.5rem;font:500 .84rem/1.45 var(--mono)}
+.node-status a{display:flex;align-items:center;gap:.6rem;flex-wrap:wrap;text-decoration:none}
+.node-status a:first-child{margin-inline-end:auto;text-transform:uppercase;font-weight:600}
+.node-status a:hover{text-decoration:underline}
+.node-status a>span{display:flex;gap:.42rem;align-items:center}
+.node-status time{color:var(--soft);font-size:.8rem}
+.network-led[data-state="unreachable"]{border:2px solid var(--accent);border-radius:0;transform:rotate(45deg)}
+@media(max-width:54rem){.node-status{display:grid;grid-template-columns:1fr;gap:.4rem}.node-status a{min-height:1.75rem}.node-status time{margin-left:auto}.node-status b{min-width:5rem}}
 .network-led[data-state="degraded"]{background:var(--ink)}
 .network-totals{margin:0;border-block:var(--plate-rule);padding:1.4rem 0}
 .network-totals div{display:flex;flex-direction:column-reverse;justify-content:flex-end;align-items:center;gap:.55rem;padding:0 .35rem}

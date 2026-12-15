@@ -70,6 +70,7 @@ test('section routing keeps music on the original API and strips unrelated filte
 
 test('stats worker fetches public reports and passes validators without forwarding private headers', async t => {
   const upstream = t.mock.method(globalThis, 'fetch', async (url,options) => {
+    if (url === 'https://dottape.dev/api/registry/v1/catalog') return new Response(null,{status:503});
     assert.equal(url, 'https://dottape.dev/api/analytics/v1/web?period=7d');
     const headers = new Headers(options.headers);
     assert.equal(headers.has('Cookie'),false);
@@ -81,14 +82,17 @@ test('stats worker fetches public reports and passes validators without forwardi
     ASSETS:{fetch:async () => new Response('<main>__PORTAL_CONTENT__</main>')},
   });
   assert.equal(result.status,200);
-  assert.match(await result.text(), /Requests received at the edge/);
+  const html = await result.text();
+  assert.match(html, /Requests received at the edge/);
+  assert.match(html, /data-state="unknown"/);
+  assert.ok(html.indexOf('data-node-status') < html.indexOf('<h1>'));
   const response = await worker.fetch(new Request(origin+'/api/analytics/v1/web?period=7d',{
     headers:{Cookie:'private',Authorization:'private','If-None-Match':'"v1"'},
   }),{});
   assert.equal(response.status,304);
   assert.equal(response.headers.get('ETag'),'"v1"');
   assert.equal((await worker.fetch(new Request(origin+'/api/analytics/v1/admin'),{})).status,404);
-  assert.equal(upstream.mock.callCount(),2);
+  assert.equal(upstream.mock.callCount(),3);
 });
 
 test('every public metric has a localized title and definition', () => {
@@ -98,4 +102,25 @@ test('every public metric has a localized title and definition', () => {
       assert.ok(localDefinition(id,lang),id);
     }
   }
+});
+
+test('default Web compares zones, retains latest uniques, never mixes host totals or nonpublic paths into rankings', () => {
+  const url = new URL(origin+'/?section=web');
+  assert.match(reportQuery(url),/web\?period=7d$/);
+  const rows = [
+    ['zone-dottape','zone_unique_visitors',341],['zone-dottape','zone_unique_visitors',257],
+    ['zone-dottape','zone_page_views',32],['zone-dottape','zone_page_views',100],
+    ['docs','http_visits',50],['docs','http_visits',100],
+    ['docs','http_top_pages',10,{page:'/it/'}],['docs','http_top_pages',90,{page:'/hidden/'}]
+  ].map(([property,metric,value,dimensions={}],i)=>({...fixture.rows[i%2],dimensions,property,metric,value}));
+  const snapshot = {...fixture, rows, properties:[...fixture.properties,{id:'zone-dottape',name:'dottape.dev (+ *.dottape.dev)'}],
+    metrics:Object.entries(definitions).filter(([,m])=>m.category==='web').map(([id,m])=>({id,...m}))};
+  const page=renderObservatory({lang:'en',url,snapshot});
+  const summary=page.split('<details class="obs-full">')[0];
+  assert.match(summary,/<strong>257<\/strong>/);
+  assert.match(summary,/<strong>132<\/strong>/);
+  assert.match(summary,/<b>150<\/b>/);
+  assert.match(summary,/dottape.dev\/it\//);
+  assert.doesNotMatch(summary,/598|hidden\//);
+  assert.match(page,/<details class="obs-full">/);
 });

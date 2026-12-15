@@ -12,6 +12,10 @@ async function refresh(force = false) {
     });
     if (!response.ok) return;
     const updated = new DOMParser().parseFromString(await response.text(), 'text/html');
+    const status = document.querySelector('[data-node-status]');
+    const nextStatus = updated.querySelector('[data-node-status]');
+    if (status && nextStatus && !document.hidden && !status.contains(document.activeElement) &&
+        !window.getSelection()?.toString()) status.replaceWith(nextStatus);
     if (document.hidden || !updated.querySelector('[data-live-totals]')) return;
     const dashboard = document.querySelector('[data-live-dashboard]');
     const totals = dashboard.querySelector('[data-live-totals]');
@@ -19,11 +23,17 @@ async function refresh(force = false) {
       // Preserve keyboard focus, expanded tables, and active text selections.
       if (window.getSelection()?.toString()) return;
       const next = updated.querySelector('[data-live-dashboard]');
-      if (dashboard.querySelector('details[open]')) next.querySelector('details')?.setAttribute('open', '');
+      for (const detail of dashboard.querySelectorAll('details[open][id]')) {
+        const updatedDetail = next.querySelector('#' + CSS.escape(detail.id));
+        if (updatedDetail) updatedDetail.open = true;
+      }
       const controls = 'a, summary';
-      const index = [...dashboard.querySelectorAll(controls)].indexOf(document.activeElement);
+      const active = document.activeElement;
+      const focus = active?.matches('summary') && dashboard.contains(active)
+        ? next.querySelector('#' + CSS.escape(active.parentElement.id) + ' > summary')
+        : [...next.querySelectorAll(controls)].find(control => control.href && control.href === active?.href && dashboard.contains(active));
       dashboard.replaceWith(next);
-      if (index >= 0) next.querySelectorAll(controls)[index]?.focus({ preventScroll: true });
+      focus?.focus({ preventScroll: true });
       lastDetails = started;
     } else {
       totals.replaceWith(updated.querySelector('[data-live-totals]'));
@@ -33,6 +43,21 @@ async function refresh(force = false) {
   } catch {
     // Keep the last successful snapshot and its visible timestamp during outages.
   } finally { pending = false; }
+}
+function expireChecks() {
+  const strip = document.querySelector('[data-node-status]');
+  if (!strip) return;
+  for (const link of strip.querySelectorAll('[data-expires]')) {
+    const led = link.querySelector('[data-state]');
+    if (Number(link.dataset.expires) <= Date.now() && ['ready','degraded','unreachable'].includes(led?.dataset.state)) {
+      led.dataset.state = 'stale';
+      led.nextElementSibling.textContent = strip.dataset.stale;
+    }
+  }
+}
+if (document.querySelector('[data-node-status]')) {
+  setInterval(expireChecks, 15000);
+  document.addEventListener('visibilitychange', expireChecks);
 }
 if (document.querySelector('[data-live-dashboard]')) {
   setInterval(() => refresh(), 30000);
