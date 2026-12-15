@@ -2,6 +2,8 @@
 
 ¿Qué reglas debería seguir una cinta digital? Cuéntanos una experiencia de escucha, una duda sobre una licencia o una prueba con un reproductor. Cada RFC es una propuesta que puedes ayudar a mejorar.
 
+**Prueba el [borrador v0.2](/spec/v0.2/).** ¿Coinciden dos reproductores en el punto exacto donde termina la cara A al abrir la misma edición en FLAC y Opus? Elige una de las [seis preguntas abiertas](/open-questions/) y cuéntanos qué archivos y reproductores probaste.
+
 ## Debate abierto · RFC 0006
 
 Una cinta contiene diez temas. La licencia de la base del séptimo tema solo permite la escucha en línea. **¿Qué debería ver quien quiere comprar la descarga completa antes de pagar?**

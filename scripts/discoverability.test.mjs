@@ -17,13 +17,13 @@ const xml = (kind, urls) => {
 const page = path => `<html lang=en><head><title>DotTape ${path}</title>
   <meta content="A description of ${path}" name='description'>
   <link href="${canonical + path}" rel="canonical">
-  <link href="/markdown/spec/v0.1.md" type="text/markdown" rel="alternate">
+  <link href="/markdown/spec/v0.2.md" type="text/markdown" rel="alternate">
   <script type="application/ld+json">${JSON.stringify({
     '@context': 'https://schema.org', '@graph': [{ '@type': 'WebPage', '@id': canonical + path + '#page', url: canonical + path }],
   })}</script>
   </head><body><main><h1>Digital cassettes</h1>
   <p id="draft">DotTape is a draft open cassette format with two finite sides.</p>
-  <a href="/spec/v0.1/#draft">Specification</a></main></body></html>`;
+  <a href="/spec/v0.2/#draft">Specification</a></main></body></html>`;
 
 async function fixture(t, respond) {
   const server = createServer(respond);
@@ -50,10 +50,10 @@ Allow: /examples/
 User-agent: OAI-SearchBot
 User-agent: Bingbot
 Disallow: /spec/*
-Allow: /spec/v0.1/$
+Allow: /spec/v0.2/$
 User-agent: OAI-SearchBot
-Allow: /spec/v0.1/allowed
-Disallow: /spec/v0.1/allowed`);
+Allow: /spec/v0.2/allowed
+Disallow: /spec/v0.2/allowed`);
   assert.equal(rules.allows('GPTBot', draft), false);
   assert.equal(rules.allows('GPTBot', '/examples/'), true);
   assert.equal(rules.allows('oai-searchbot', draft), true);
@@ -66,7 +66,7 @@ test('sitemaps reject malformed entries, duplicates, redirects, wrong origins an
   const valid = xml('urlset', [canonical + draft]);
   assert.deepEqual(sitemap(valid, 'urlset'), [draft]);
   for (const bad of [valid.replace('</url>', ''), valid + '<bad>', valid.replace('<loc>', '<oops>'),
-    xml('urlset', [canonical + draft, canonical + draft]), xml('urlset', [canonical + '/spec/v0.1']),
+    xml('urlset', [canonical + draft, canonical + draft]), xml('urlset', [canonical + '/spec/v0.2']),
     xml('urlset', ['https://example.invalid/']), xml('urlset', [canonical + '/?token=secret'])]) {
     assert.deepEqual(sitemap(bad, 'urlset'), []);
   }
@@ -128,8 +128,8 @@ test('offline audit validates static HTML and reports blocking regressions', asy
     if (path === '/sitemap-index.xml') return respond('application/xml', xml('sitemapindex', [canonical + '/sitemap-0.xml']));
     if (path === '/sitemap-0.xml') return respond('application/xml', xml('urlset', sample.map(p => canonical + p)));
     if (path === draft.slice(0, -1)) return res.writeHead(308, { location: draft }).end();
-    if (path.startsWith('/llms')) return respond('text/plain', '# DotTape\n' + canonical + '/markdown/spec/v0.1.md');
-    if (path.endsWith('.md') || req.headers.accept === 'text/markdown') return respond('text/markdown', '# DT-01');
+    if (path.startsWith('/llms')) return respond('text/plain', '# DotTape\n' + canonical + '/markdown/spec/v0.2.md');
+    if (path.endsWith('.md') || req.headers.accept === 'text/markdown') return respond('text/markdown', '# DotTape v0.2 — Working draft\n\nportable-alpha1');
     if (/^\/(?:it\/|fr\/|es\/)?nodes\/$/.test(path)) {
       res.setHeader('X-Robots-Tag', 'noindex, nofollow');
       res.setHeader('Cache-Control', broken ? 'public' : 'private, no-store');
@@ -144,7 +144,8 @@ test('offline audit validates static HTML and reports blocking regressions', asy
   const good = await audit(settings);
   assert.ok(good.data.checks.some(c => c.name === 'Private node consoles' && c.status === 'PASS'));
   assert.equal(good.failed(), false);
-  assert.match(good.data.checks.find(c => c.name === 'Social previews').detail, /Check .*\/spec\/v0\.1\//);
+  assert.ok(good.data.checks.some(c => c.name === 'HTML / Markdown / HTML' && c.status === 'PASS'));
+  assert.match(good.data.checks.find(c => c.name === 'Social previews').detail, /Check .*\/spec\/v0\.2\//);
   assert.ok(good.data.checks.some(c => c.name === 'Simulated GPTBot' && c.status === 'PASS'));
   assert.ok(good.data.checks.some(c => c.name === 'AI retrieval' && c.status === 'NOT RUN'));
   vary = 'Accept-Encoding';

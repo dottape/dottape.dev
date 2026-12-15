@@ -2,7 +2,7 @@
 
 Consulta la [hoja de ruta de DotTape](https://community.dottape.dev/roadmap?board=dottape) para ver las novedades, las pruebas en curso y los planes para el formato, Studio y Playground.
 
-De M0 a M2 se cubre el trabajo local aprobado. El perfil experimental y el lector de navegador ofrecen un caso de prueba común a implementadores independientes. Los hitos posteriores son propuestas. La publicación y el despliegue requieren decisiones separadas.
+El [borrador de trabajo v0.2](/spec/v0.2/) está abierto a la [revisión de la comunidad](/open-questions/). Los hitos M0 a M2 documentan el trabajo previo sobre las cintas WAV de la v0.1 y el reproductor del navegador. La publicación y el despliegue requieren decisiones separadas.
 
 ## M0 · Base documental
 

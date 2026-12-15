@@ -2,18 +2,20 @@
 
 **One story. Two sides.** A `.tape` holds an ordered sequence of music, a point where the listener turns the cassette and, optionally, a sleeve and booklet. An artist can write an album around the turn. A curator can make a mixtape for one person.
 
-[Create a tape](https://studio.dottape.dev/) · [Inspect an example](https://dottape.dev/playground/?example=illustrated) · [Listen](https://unstream.app/?tape=demo) · [Read the draft](https://dottape.dev/spec/v0.1/) · [Join the discussion](https://dottape.dev/community/)
+[Create a tape](https://studio.dottape.dev/) · [Inspect an example](https://dottape.dev/playground/?example=illustrated) · [Listen](https://unstream.app/?tape=demo) · [Read the v0.2 draft](https://dottape.dev/spec/v0.2/) · [Join the discussion](https://dottape.dev/community/)
 
 ![C60 transport and mirrored scales. Turning at 10 minutes on side A puts the head at 20 minutes on side B.](docs/blueprint/tape-path.svg)
 
 ## Which profile should I use?
 
+**v0.2 is the current working draft.** The [decision register](docs/decisions.md) records the core approved for prototypes, including exact timing at 48 kHz and separate identities for the edition, encoding and delivered file. Independent players still need to test compatibility. The [open questions](docs/open-questions.md) explain where community feedback can shape the draft.
+
 | Profile | Inside the file | What works today |
 | --- | --- | --- |
-| [v0.1 draft](spec/v0.1/index.md) | PCM WAV in a ZIP32 STORE archive | Playground reads both self-contained and illustrated tapes and checks optional Ed25519 signatures. |
-| [v0.2 portable](spec/v0.2/index.md) · experimental | Ogg Opus or FLAC | Studio creates only v0.2 tapes. Choose Ogg Opus for a compact file or FLAC for lossless audio. Both use alpha1 for audio alone and alpha2 for illustrated tapes. Playback depends on the decoder available to the reader. |
+| [v0.2 portable](spec/v0.2/index.md) · working draft | Ogg Opus or FLAC | Studio creates only v0.2 tapes. Choose Ogg Opus for a compact file or FLAC for lossless audio. Both use alpha1 for audio alone and alpha2 for illustrated tapes. Playback depends on the decoder available to the reader. |
+| [v0.1 archive](spec/v0.1/index.md) · superseded | PCM WAV in a ZIP32 STORE archive | Playground reads both self-contained and illustrated tapes and checks optional Ed25519 signatures. |
 
-The [reference reader](apps/docs/src/tape/) and [test cases](conformance/v0.1/README.md) help implementers check their work. Independent interoperability testing is still needed. Code and documentation licenses are pending. See [governance](docs/governance.md) and [how to contribute](CONTRIBUTING.md).
+The [reference reader](apps/docs/src/tape/) and [v0.2 test cases](conformance/v0.2/) help implementers check their work. Code and documentation licenses are pending. See [governance](docs/governance.md) and [how to contribute](CONTRIBUTING.md).
 
 ## From a local file to a public demo
 
@@ -42,7 +44,7 @@ Only public demos qualify for [analytics](docs/open-analytics.md). A complete el
 
 ## Listen to a tape
 
-[Unstream](https://unstream.app/?tape=demo) is the first official app for listening to `.tape` files. Play *On the way home* and turn the tape after twenty seconds to hear the reply. The [listening guide](docs/listen.md) explains how to open a local file and how the embedded player works. Anyone can build another compatible player, editor or validator from the [independent draft](spec/v0.1/index.md).
+[Unstream](https://unstream.app/?tape=demo) is the first official app for listening to `.tape` files. Play *On the way home* and turn the tape after twenty seconds to hear the reply. The [listening guide](docs/listen.md) explains how to open a local file and how the embedded player works. Anyone can build another compatible player, editor or validator from the [independent draft](spec/v0.2/index.md).
 
 The website uses the hosted [Unstream Embed v1](https://unstream.app/developers/embed/) in a separate frame. The wordmark is a raster capture of the public Unstream masthead. The player implementation stays on unstream.app. The Playground can still validate a file, inspect it and preview its audio locally if the frame is blocked. Sending a validated tape to the player takes a separate click, followed by confirmation inside the frame. The Playground and player exchange no local paths or listening history.
 
@@ -52,7 +54,7 @@ The website uses the hosted [Unstream Embed v1](https://unstream.app/developers/
 
 ## Read the draft
 
-- Start with the [portable v0.2 experiment](spec/v0.2/index.md), its [manifest schema](spec/v0.2/manifest.schema.json) and the [Tidal Hours lab](examples/tidal-hours/README.md) to compare a full C90 in FLAC and Ogg Opus. Playground also reads illustrated Opus and FLAC using portable-alpha2.
+- Start with the [v0.2 working draft](spec/v0.2/index.md), its [manifest schema](spec/v0.2/manifest.schema.json) and the [Tidal Hours lab](examples/tidal-hours/README.md) to compare a full C90 in FLAC and Ogg Opus. Playground also reads illustrated Opus and FLAC using portable-alpha2.
 - [Choose a review question](https://dottape.dev/community/) and read the discussion without an account. Sign in to comment or vote.
 - [Discuss the RFCs](https://community.dottape.dev/?board=rfc) or inspect the [community integration](docs/community.md).
 - Follow the [DotTape Network roadmap](docs/roadmap.md) from [peer delivery](docs/rfc/0013-peer-network.md) and [three storage slots](docs/rfc/0014-three-tape-storage.md) through [DotTracks](docs/rfc/0015-dottracks.md), [verification](docs/rfc/0016-peer-verification.md), [privacy](docs/rfc/0017-peer-privacy.md) and [governance](docs/rfc/0018-network-governance.md). The [pilot cases](conformance/federation/peer-pilot.json) use simulated transfers. No points are issued.
@@ -62,7 +64,7 @@ The website uses the hosted [Unstream Embed v1](https://unstream.app/developers/
 - Review [Open Finance](docs/open-finance.md) for projected sponsorship and the [historical expense ledger](apps/docs/public/open-finance.csv). Each language renders the same CSV into HTML and Markdown. Keep private receipts outside the repository. Leave undocumented amounts pending. See the [optional reporting service](docs/finance-sync.md) for automated Base fees and Cloudflare charges. The historical ledger and live figures can overlap. Never add them together.
 - Read how [artists](https://dottape.dev/artists/) might fund a recording, how [curators](https://dottape.dev/curators/) can make a mixtape for one person and what [listeners](https://dottape.dev/listeners/) can discover by hearing a whole album.
 - Follow one recording through the [domain model](docs/domain-model.md) and [glossary](docs/glossary.md).
-- Compare [the timing example](examples/minimal.json) with [two timing cases](conformance/v0.1/README.md).
+- Compare [the v0.1 timing example](examples/minimal.json) with [two timing cases](conformance/v0.1/README.md).
 - Check the [decision register](docs/decisions.md), [governance proposal](docs/governance.md), [open questions](docs/open-questions.md) and [roadmap](docs/roadmap.md).
 - Review the [documentation decision](docs/adr/0001-documentation.md), [packaging decision](docs/adr/0002-packaging.md) and [timing RFC](docs/rfc/0001-timing.md).
 - Review [RFC 0005](docs/rfc/0005-portable-audio.md) for lossless and portable audio across Android, Apple devices, desktop and the WebAssembly player.
@@ -87,7 +89,7 @@ mise run verify
 mise run dev
 ```
 
-`mise install` prepares Node and pnpm. `mise run install` installs the locked workspace with strict peer checks. The dev server normally opens at [localhost:4321](http://localhost:4321/). Use [the versioned page](http://localhost:4321/spec/v0.1/) to inspect the draft. Stop a foreground server with Ctrl+C. If Astro reports a background process, run `mise exec -- pnpm --dir apps/docs exec astro dev stop`.
+`mise install` prepares Node and pnpm. `mise run install` installs the locked workspace with strict peer checks. The dev server normally opens at [localhost:4321](http://localhost:4321/). Use [the versioned page](http://localhost:4321/spec/v0.2/) to inspect the draft. Stop a foreground server with Ctrl+C. If Astro reports a background process, run `mise exec -- pnpm --dir apps/docs exec astro dev stop`.
 
 Open the [local Playground](http://localhost:4321/playground/). Expand **Audio preview**. Play the one-second tone at the start of Side A of *Harbour Lights*. Pause and flip to Side B, then rewind to zero to hear its answer. The preview remembers position and direction by edition digest in browser storage. Clearing site data removes these positions. With storage blocked, progress survives only in memory on this page. Inspect the credits, policy and signature results. Drop a local `.tape` file to repeat the checks without uploading it. A damaged archive should produce an error and disable playback. Use a secure browser context such as localhost with Web Crypto support for Ed25519.
 
@@ -111,14 +113,14 @@ To test a release build, run local Wrangler as described below, then run `mise e
 
 Nx runs the `docs` application. The verification task also builds Studio and the three portals. The specification, examples and conformance cases remain ordinary files with no package or framework dependency. Future schemas and SDKs need their own review before adding projects.
 
-1. Edit the v0.1 draft in `spec/v0.1/index.md`. Keep the separate experiment in `spec/v0.2/index.md`. Start each public Markdown document with one H1 and a blank line. Keep site-specific presentation in `apps/docs/`.
+1. Edit the current draft in `spec/v0.2/index.md`. Preserve `spec/v0.1/index.md` for existing files and references. Start each public Markdown document with one H1 and a blank line. Keep site-specific presentation in `apps/docs/`.
 2. For a new public document, add its path to [the public page map](apps/docs/content.mjs) and its navigation entry to [the Astro configuration](apps/docs/astro.config.mjs). Restart the dev server after changing the map. The site derives the title from the H1. Never edit `src/content/docs/generated/`.
 3. Update example data and expectations with the rule. The [MDX walkthrough](apps/docs/src/content/docs/examples.mdx) imports the original JSON and sample archive directly. Changes to the signed edition require fresh disposable keys, signatures and commitments. Keep private keys out of fixtures.
 4. Run `mise run verify`. The examples use synthetic data. They cannot certify a live federation, authenticate an artist, verify a real token or enforce playback restrictions.
 
 ## Machine-readable documentation
 
-Start with [llms.txt](https://dottape.dev/llms.txt) or the [English Markdown collection](https://dottape.dev/llms-full.txt). The [English draft](https://dottape.dev/markdown/spec/v0.1.md) is served directly from the canonical text. Translations are informative. HTML documentation pages advertise their Markdown counterpart through a `text/markdown` alternate link. Site-relative links and diagrams in the sources are resolved when the website is built.
+Start with [llms.txt](https://dottape.dev/llms.txt) or the [English Markdown collection](https://dottape.dev/llms-full.txt). The [English draft](https://dottape.dev/markdown/spec/v0.2.md) is served directly from the canonical text. Translations are informative. HTML documentation pages advertise their Markdown counterpart through a `text/markdown` alternate link. Site-relative links and diagrams in the sources are resolved when the website is built.
 
 Every public page also has a Markdown version in the same language. On Cloudflare, request the page URL with `Accept: text/markdown` or follow its alternate link on any static host. Browsers receive HTML by default. The [Content Signals](apps/docs/public/robots.txt) allow search indexing, AI training and use as AI input. These signals express preferences and do not enforce access restrictions.
 
@@ -136,11 +138,11 @@ After building, test the Cloudflare routing locally without an account.
 mise exec -- pnpm --dir apps/docs exec wrangler dev --local --ip 127.0.0.1 --port 8793
 ```
 
-In another terminal, compare both versions of the draft and inspect the crawler preferences.
+In another terminal, compare the HTML and Markdown representations of the draft and inspect the crawler preferences.
 
 ```sh
-curl -i http://127.0.0.1:8793/spec/v0.1/
-curl -i -H 'Accept: text/markdown' http://127.0.0.1:8793/spec/v0.1/
+curl -i http://127.0.0.1:8793/spec/v0.2/
+curl -i -H 'Accept: text/markdown' http://127.0.0.1:8793/spec/v0.2/
 curl http://127.0.0.1:8793/robots.txt
 ```
 

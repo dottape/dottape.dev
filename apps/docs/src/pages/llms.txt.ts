@@ -12,7 +12,9 @@ export const GET: APIRoute = async ({ site }) => {
 ## Primary sources
 
 - [DotTape](${site}): Project overview
-- [DotTape v0.1](${site}spec/v0.1/): Canonical English draft with links to individual requirements
+- [DotTape v0.2](${site}spec/v0.2/): Current English working draft
+- [Decisions](${site}decisions/): Scope approved for prototypes
+- [Open questions](${site}open-questions/): Proposals for community review
 - [Glossary](${site}glossary/): Definitions and stable term links
 
 ## Documentation
@@ -26,9 +28,9 @@ ${list(true)}
 
 ## Optional
 
-- [Italiano](${site}markdown/it/spec/v0.1.md)
-- [Français](${site}markdown/fr/spec/v0.1.md)
-- [Español](${site}markdown/es/spec/v0.1.md)
+- [Italiano](${site}markdown/it/spec/v0.2.md)
+- [Français](${site}markdown/fr/spec/v0.2.md)
+- [Español](${site}markdown/es/spec/v0.2.md)
 - [Source repository](https://github.com/dottape/dottape.dev)
 `);
 };

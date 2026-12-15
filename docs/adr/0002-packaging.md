@@ -18,7 +18,7 @@ An edition can carry the creator’s visual design and writing under the experim
 
 ## Compression direction
 
-Keep the archive seekable and compress each recording independently. RFC 0005 proposes FLAC and Ogg Opus representations for the next interoperability experiment. This changes media validation, timing and signature handling. The v0.1 archive limit and WAV requirements remain in effect.
+The [v0.2 working draft](/spec/v0.2/) applies the compression approach from [RFC 0005](/rfc/0005/) to FLAC and Ogg Opus. The WAV and size limits above apply to v0.1 only.
 
 ## Proposed referenced profile
 

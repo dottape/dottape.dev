@@ -1,5 +1,7 @@
 # Registro delle decisioni
 
+**15 dicembre 2026.** La [v0.2](/spec/v0.2/) sostituisce la [v0.1](/spec/v0.1/) come bozza di lavoro. Dopo l’approvazione del nucleo per i prototipi restano [sei proposte](/open-questions/) da verificare con la community.
+
 Situazione per M1 e M2 al 14 dicembre 2026. **Approvata** indica una direzione scelta dal responsabile del progetto. **Proposta** indica una scelta ancora sostituibile in revisione. **Aperta** indica che manca una scelta. Un requisito della bozza può esprimere un principio approvato la cui codifica resta aperta.
 
 ## Indirizzo approvato

@@ -20,7 +20,7 @@ A record shop or a listening club can introduce a local scene with the same care
 
 ## What stays between you
 
-Keep the dedication and your sister’s name in a private message, separate from the edition, including its artwork. Private dedications have no storage format in the [v0.1 draft](/spec/v0.1/).
+Keep the dedication and your sister’s name in a private message, separate from the edition, including its artwork. [DotTape v0.2](/spec/v0.2/) keeps private dedications outside the file.
 
 The [Playground](/playground/) checks the file locally. Check [the permissions for each track and image](/rfc/0006/) yourself before sharing. Under the [private invitation proposal](/rfc/0003/), the tape stays on your device until you invite your sister. She has seven days to accept once. Listening is private by default. Downloading the file or inviting someone else requires separate permission.
 

@@ -30,7 +30,13 @@ assert.ok(read(join(dist, 'sitemap-index.xml')).includes(origin + '/sitemap-0.xm
 assert.match(headers, /\/markdown\/\*\s+Content-Type: text\/markdown/);
 assert.match(headers, /\/_astro\/\*\.tape\s+Access-Control-Allow-Origin: https:\/\/unstream\.app\s+Content-Type: application\/octet-stream/);
 assert.match(agentIndex, /^# DotTape\n\n> /);
-assert.equal(read(join(dist, 'markdown/spec/v0.1.md')), read(pages['spec/v0.1']));
+for (const slug of ['spec/v0.2', 'spec/v0.1']) {
+  assert.equal(read(join(dist, 'markdown/' + slug + '.md')), read(pages[slug]));
+}
+for (const text of [agentIndex, fullText]) {
+  assert.match(text, /The English v0\.2 specification is the current working draft/);
+  assert.ok(text.indexOf('/markdown/spec/v0.2.md') < text.indexOf('/markdown/spec/v0.1.md'));
+}
 for (const name of ['manifest', 'proofs']) {
   const file = name + '.schema.json';
   const source = read(join('spec/v0.2', file));
@@ -83,9 +89,9 @@ assert.ok(illustrated, 'Missing illustrated .tape download');
 assert.deepEqual(readFileSync(join(dist, illustrated[1])), readFileSync('examples/harbour-lights-illustrated/harbour-lights-illustrated.tape'));
 assert.ok(html.get('examples/index.html').includes(illustrated[1]));
 assert.ok(html.get('manifesto/index.html').includes('/playground/?example=illustrated'));
-const draft = html.get('spec/v0.1/index.html');
+const archivedDraft = html.get('spec/v0.1/index.html');
 const rules = read(pages['spec/v0.1']).match(/DT-\d+/g);
-for (const rule of new Set(rules)) assert.ok(draft.includes(rule), rule);
+for (const rule of new Set(rules)) assert.ok(archivedDraft.includes(rule), rule);
 for (const token of ['minimal.json', 'at-capacity.json', 'side-overflow.json', 'SIDE_CAPACITY_EXCEEDED']) {
   assert.ok(html.get('examples/index.html').includes(token), token);
 }
@@ -98,6 +104,7 @@ for (const lang of ['en', 'it', 'fr', 'es']) {
   const comment = 'href="https://community.dottape.dev/p/6"';
   for (const route of ['', 'playground/']) {
     const header = html.get(prefix + route + 'index.html').match(/<header\b[^>]*>[\s\S]*?<\/header>/)?.[0];
+    assert.ok(header?.includes(`href="/${prefix}spec/v0.2/"`) && !header.includes('spec/v0.1/'), route + lang);
     assert.ok(header?.includes(guide), `Missing Community navigation on ${prefix}${route}`);
   }
   // The horizontal workbench would push the introduction underneath the drawing.
@@ -105,7 +112,9 @@ for (const lang of ['en', 'it', 'fr', 'es']) {
   assert.ok(hero && !hero.includes('dt-workbench'), 'Unexpected home workbench layout: ' + lang);
   assert.ok(home.indexOf('id="index"') > home.indexOf('id="headline"') && home.indexOf('id="index"') < home.indexOf('id="community"'), lang);
   assert.ok(home.includes('href="#claim"') && home.includes('id="claim-username"'), lang);
-  assert.ok(home.includes(`href="/${prefix}spec/v0.2/"`), lang);
+  const index = home.slice(home.indexOf('id="index"'), home.indexOf('class="chapters"'));
+  for (const link of ['spec/v0.2', 'open-questions']) assert.ok(index.includes(`href="/${prefix}${link}/"`), lang);
+  assert.ok(!index.includes('v0.1'), lang);
   const community = home.match(/<section id="community"[^>]*>[\s\S]*?<\/section>/)?.[0];
   for (const link of [guide, proposal, comment]) {
     assert.ok(community?.includes(link), `Missing home community link on ${lang}: ${link}`);
@@ -190,9 +199,17 @@ for (const lang of ['en', 'it', 'fr', 'es']) {
       const expected = origin + localPath(route, code === 'x-default' ? 'en' : code);
       assert.ok(page.includes('hreflang="' + code + '" href="' + expected + '"'), file);
     }
+    if (slug === 'spec/v0.2' || slug === 'spec/v0.1') {
+      const article = node('TechArticle');
+      assert.equal(article.version, slug.slice('spec/v'.length));
+      assert.equal(article.creativeWorkStatus, slug === 'spec/v0.2' ? 'Draft' : 'Superseded');
+      assert.equal(article['@id'], origin + route + '#specification');
+      if (prefix) {
+        assert.equal(article.translationOfWork['@id'], origin + '/' + slug + '/#specification');
+        assert.ok(page.includes('/' + slug + '/?lang=en'), 'Missing English source link in ' + file);
+      }
+    }
     if (slug === 'spec/v0.1') {
-      assert.equal(node('TechArticle').version, '0.1');
-      assert.equal(node('TechArticle').creativeWorkStatus, 'Draft');
       for (const id of new Set(rules)) assert.ok(info.ids.has(id), file + '#' + id);
     }
     if (slug === 'glossary') {
@@ -258,7 +275,8 @@ for (const lang of ['en', 'it', 'fr', 'es']) {
       for (const [, json] of blocks) JSON.parse(json);
       for (const url of [download[1], illustrated[1]]) assert.ok(markdown.includes(origin + url), path);
     } else {
-      assert.ok(markdown.includes(`](${origin}/${prefix}spec/v0.1/)`), path);
+      assert.ok(markdown.includes(`](${origin}/${prefix}spec/v0.2/)`), path);
+      if (!slug) assert.ok(markdown.includes(`](${origin}/${prefix}open-questions/)`), path);
     }
     if (slug && slug !== 'playground' && slug !== 'ph') {
       const entry = slug === 'examples' ? `apps/docs/src/content/docs/${prefix}examples.mdx`
@@ -287,7 +305,7 @@ for (const lang of ['en', 'it', 'fr', 'es']) {
     }
   }
   const spec = html.get(prefix + 'spec/v0.1/index.html');
-  if (prefix) assert.ok(spec.includes('/spec/v0.1/?lang=en'), 'Missing English source link in ' + lang);
+  if (prefix) assert.ok(agentIndex.includes(`/markdown/${prefix}spec/v0.2.md`), lang);
   for (const rule of new Set(rules)) assert.ok(spec.includes(rule), lang + ' ' + rule);
 }
 

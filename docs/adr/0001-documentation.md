@@ -8,7 +8,7 @@ A reader should be able to review the format in a plain text editor. A contribut
 
 ## Decision
 
-Store the draft at `spec/v0.1/index.md`. Keep explanatory documents in `docs/` and sample data in `examples/` and `conformance/`. The site selects its public inputs explicitly. It converts the first heading into page metadata and passes the Markdown body through unchanged. MDX can explain an example and import its actual data on the website.
+Store each draft in its own version directory. The current draft is `spec/v0.2/index.md`. Keep `spec/v0.1/index.md` for compatibility. Keep explanatory documents in `docs/` and sample data in `examples/` and `conformance/`. The site selects its public inputs explicitly. It converts the first heading into page metadata and passes the Markdown body through unchanged. MDX can explain an example and import its actual data on the website.
 
 Use mise for the local toolchain, pnpm for the workspace and Nx for tasks. The Astro and Starlight application lives in `apps/docs/`. Build a static site for Cloudflare Workers Static Assets. A server runtime, credentials and a network connection to a music service are unnecessary to read the built pages locally.
 

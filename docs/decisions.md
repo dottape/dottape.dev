@@ -1,5 +1,7 @@
 # Decision register
 
+**15 December 2026.** [v0.2](/spec/v0.2/) supersedes [v0.1](/spec/v0.1/) as the working draft. Approval of the prototype core leaves [six proposals](/open-questions/) open for community review.
+
 Snapshot for M1 and M2, 14 December 2026. **Approved** means the project owner selected this direction. **Proposed** means reviewers can still replace it. **Open** means there is no selection. A draft requirement can express an approved principle while its encoding remains open.
 
 ## Approved direction

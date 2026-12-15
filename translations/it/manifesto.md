@@ -81,7 +81,7 @@ Quando regali una cassetta fai una piccola promessa. «Potrai riascoltarla quand
 
 Immagina che chiuda il negozio dove hai comprato *Harbour Lights*. La band ha ancora il disco. Tu hai ancora la tua copia. Perché dovreste aver bisogno del negozio per ascoltarla?
 
-È per questo che abbiamo scelto di creare **uno standard aperto e indipendente per le cassette digitali**. Chiunque può leggere la [specifica di DotTape](/spec/v0.1/) e costruire un editor o un lettore compatibile. Vogliamo che gli artisti e chi ascolta abbiano voce nelle [decisioni sul futuro del formato](/governance/). Nessun negozio, servizio di pagamento o lettore ha l’esclusiva su `.tape`.
+È per questo che abbiamo scelto di creare **uno standard aperto e indipendente per le cassette digitali**. Chiunque può leggere la [specifica di DotTape](/spec/v0.2/) e costruire un editor o un lettore compatibile. Vogliamo che gli artisti e chi ascolta abbiano voce nelle [decisioni sul futuro del formato](/governance/). Nessun negozio, servizio di pagamento o lettore ha l’esclusiva su `.tape`.
 
 **Se fai musica**, puoi preparare una sola edizione e distribuirla dal tuo sito, ai concerti o attraverso un’etichetta. Se cambi distributore, porti con te il disco così come l’hai composto. Il punto in cui gira il nastro, la copertina e il nome di chi ha registrato la sirena restano insieme nello stesso file.
 

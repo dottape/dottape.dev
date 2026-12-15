@@ -2,7 +2,7 @@
 
 Follow the [DotTape roadmap](https://community.dottape.dev/roadmap?board=dottape) to see what has shipped, what is being tested and what is planned for the format, Studio and Playground.
 
-M0 through M2 cover approved local work. The experimental file profile and browser reader give independent implementers a common test case. Further milestones are proposals. Public release and deployment require separate decisions.
+The [v0.2 working draft](/spec/v0.2/) is ready for [community review](/open-questions/). Milestones M0–M2 document the earlier v0.1 work on WAV tapes and the browser reader. Public release and deployment require separate decisions.
 
 ## M0 · Documentation foundation
 

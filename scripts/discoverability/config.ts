@@ -1,13 +1,14 @@
 import { parseArgs } from 'node:util';
 
 export const canonical = 'https://dottape.dev';
-export const draft = '/spec/v0.1/';
+export const draft = '/spec/v0.2/';
+export const draftMarkdown = '/markdown' + draft.slice(0, -1) + '.md';
 export const userAgent = 'DotTapeSiteCheck/1.0 (+https://dottape.dev/)';
 export const simulations = ['Googlebot', 'bingbot', 'OAI-SearchBot', 'GPTBot', 'ChatGPT-User', 'ClaudeBot', 'PerplexityBot'];
 // Policy names also include product tokens that never issue HTTP requests.
 export const policyTokens = ['*', ...simulations, 'Claude-SearchBot', 'Claude-User', 'Perplexity-User',
   'Applebot', 'Applebot-Extended', 'Google-Extended', 'DuckAssistBot', 'CCBot', 'Meta-ExternalAgent', 'Meta-ExternalFetcher'];
-export const sample = ['/', draft, '/glossary/', '/examples/', '/it/spec/v0.1/', '/fr/spec/v0.1/', '/es/spec/v0.1/',
+export const sample = ['/', draft, '/glossary/', '/examples/', '/it' + draft, '/fr' + draft, '/es' + draft,
   '/ph/', '/it/ph/', '/fr/ph/', '/es/ph/'];
 export type Config = ReturnType<typeof configure>;
 

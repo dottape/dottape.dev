@@ -81,7 +81,7 @@ When you give someone a tape, you make a small promise. “You can play this aga
 
 Imagine the shop where you bought *Harbour Lights* closes down. The band still has the album. You still have your copy. Why should either of you need the shop to play it?
 
-That’s why we chose to build **an independent open standard for digital cassettes**. Anyone can read the [DotTape specification](/spec/v0.1/) and build a compatible editor or player. We want artists and listeners to have a say in [how the format evolves](/governance/). No shop, payment service or player has exclusive rights to `.tape`.
+That’s why we chose to build **an independent open standard for digital cassettes**. Anyone can read the [DotTape specification](/spec/v0.2/) and build a compatible editor or player. We want artists and listeners to have a say in [how the format evolves](/governance/). No shop, payment service or player has exclusive rights to `.tape`.
 
 **If you make music**, you can put together one edition and offer it on your website, at shows or through a label. Change distributors and the record goes with you, just as you made it. The side break, the artwork and the credit for the person who recorded the ferry horn all travel in the same file.
 

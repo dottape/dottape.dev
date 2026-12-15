@@ -22,6 +22,7 @@ const labels = {
     'Una base solo permite la escucha en línea. ¿Qué debería ver quien compra la cinta antes de pagar?',
   ],
   'Manifesto': ['Manifesto', 'Manifeste', 'Manifiesto'],
+  'Open questions': ['Questioni aperte', 'Questions ouvertes', 'Preguntas abiertas'],
   'Specification': ['Specifica', 'Spécification', 'Especificación'],
   'Roadmap': ['Piano di lavoro', 'Feuille de route', 'Hoja de ruta'],
   'Draft': ['Bozza', 'Projet', 'Borrador'],

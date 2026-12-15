@@ -14,7 +14,7 @@ const url = (path: string) => localPath(path, lang);
   <SiteTitle />
   <nav aria-label={t('Main')}>
     <a href={url('/manifesto/')}>{t('Manifesto')}</a>
-    <a href={url('/spec/v0.1/')}>{t('Specification')}</a>
+    <a href={url('/spec/v0.2/')}>{t('Specification')}</a>
     <a href={url('/playground/')} aria-current={Astro.url.pathname === url('/playground/') ? "page" : undefined}>Playground</a>
     <a href={url('/roadmap/')}>{t('Roadmap')}</a>
     <a href={`https://network.dottape.dev${url('/')}`}>Network</a>
@@ -24,7 +24,7 @@ const url = (path: string) => localPath(path, lang);
     <ThemeSelect />
     <LanguageSelect />
   </div>
-  <a class="revision" href={url('/spec/v0.1/')}><span>{t('Draft')}</span><span>v0.1</span></a>
+  <a class="revision" href={url('/spec/v0.2/')}><span>{t('Draft')}</span><span>v0.2</span></a>
 </header>
 <style>
   .skip { position: absolute; left: 1rem; top: -10rem; padding: 1rem; background: var(--paper); z-index: 20; }

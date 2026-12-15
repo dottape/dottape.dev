@@ -2,6 +2,19 @@
 
 Ogni domanda indica quali prove potrebbero cambiare la bozza. L’ordine riflette le dipendenze tra decisioni.
 
+## Revisione della v0.2
+
+[Leggi la bozza attuale, la v0.2](/spec/v0.2/).
+
+Il [nucleo approvato per i prototipi](/decisions/) offre alla community un punto di partenza per verificare queste sei proposte. [Sfoglia le discussioni](https://community.dottape.dev/).
+
+- [RFC 0007 · Identità dell’edizione](/rfc/0007/)
+- [RFC 0008 · Durata esatta](/rfc/0008/)
+- [RFC 0009 · Paternità delle opere](/rfc/0009/)
+- [RFC 0010 · Consegna privata](/rfc/0010/)
+- [RFC 0011 · Continuità](/rfc/0011/)
+- [RFC 0012 · Compatibilità](/rfc/0012/)
+
 ## DotTape Network
 
 Conviene riservare sempre il terzo posto a una cassetta rara? Partiamo da un suggerimento facoltativo. Confrontiamo quante proposte vengono accettate, quante edizioni ottengono una seconda fonte e quanti download richiedono ancora l’intervento di un nodo. Leggi il [piano di prova](/roadmap/) e discuti ogni proposta nella sua pagina.
@@ -12,19 +25,6 @@ Conviene riservare sempre il terzo posto a una cassetta rara? Partiamo da un sug
 - [RFC 0016 · Verifica del servizio](/rfc/0016/)
 - [RFC 0017 · Privacy dei peer](/rfc/0017/)
 - [RFC 0018 · Governo della rete](/rfc/0018/)
-
-## Revisione della v0.2
-
-[Leggi la specifica sperimentale v0.2](/spec/v0.2/).
-
-Esamina le sei proposte per la v0.2. Il formato del file v0.1 resta invariato. [Sfoglia le discussioni](https://community.dottape.dev/).
-
-- [RFC 0007 · Identità dell’edizione](/rfc/0007/)
-- [RFC 0008 · Durata esatta](/rfc/0008/)
-- [RFC 0009 · Paternità delle opere](/rfc/0009/)
-- [RFC 0010 · Consegna privata](/rfc/0010/)
-- [RFC 0011 · Continuità](/rfc/0011/)
-- [RFC 0012 · Compatibilità](/rfc/0012/)
 
 ## Cosa sopravvive al cambio di lettore?
 

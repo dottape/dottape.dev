@@ -22,7 +22,7 @@ Checking a file keeps it on your device. Only when you choose to listen in Unstr
 
 ## Embed the player
 
-The [open specification](/spec/v0.1/) lets anyone build a compatible player, editor or validator. The hosted Unstream player has its own rules. In production, only `https://dottape.dev` and `https://unstream.app` can embed or control it.
+The [open specification](/spec/v0.2/) lets anyone build a compatible player, editor or validator. The hosted Unstream player has its own rules. In production, only `https://dottape.dev` and `https://unstream.app` can embed or control it.
 
 The compact player needs no JavaScript on the host page. Allow at least 320 pixels of width and keep a direct link available if the frame is blocked.
 

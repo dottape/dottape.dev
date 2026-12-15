@@ -2,6 +2,7 @@
 import { mkdir, writeFile } from 'node:fs/promises';
 import assert from 'node:assert/strict';
 import { parseArgs } from 'node:util';
+import { draft } from './discoverability/config.ts';
 
 const playwright = await import(process.env.PLAYWRIGHT_MODULE ?? 'playwright');
 const { values } = parseArgs({ options: { 'base-url': { type: 'string' }, live: { type: 'boolean' } } });
@@ -11,7 +12,7 @@ if (base.href !== base.origin + '/' || (base.origin !== site &&
     !(base.protocol === 'http:' && ['127.0.0.1', 'localhost', '[::1]'].includes(base.hostname)))) {
   throw new Error('Use a loopback HTTP origin or https://dottape.dev');
 }
-const paths = ['/', '/spec/v0.1/', '/playground/', '/glossary/', '/examples/', '/it/spec/v0.1/', '/fr/glossary/', '/es/'];
+const paths = ['/', draft, '/spec/v0.1/', '/playground/', '/glossary/', '/examples/', '/it' + draft, '/fr/glossary/', '/es/'];
 const report = {
   timestamp: new Date().toISOString(), origin: base.origin, blockedRequests: 0,
   checks: [], lab: [], errors: [],
@@ -99,8 +100,8 @@ async function homepageLanguage(engine, browser) {
       await page.locator('noscript a[hreflang=en]').first().click();
       await page.waitForURL(base.href + '?lang=en');
     }
-    await page.goto(base.href + 'spec/v0.1/');
-    assert.equal(page.url(), base.href + 'spec/v0.1/');
+    await page.goto(base.origin + draft);
+    assert.equal(page.url(), base.origin + draft);
     report.checks.push({ engine, path: '/', locale: 'it-IT', javaScriptEnabled, failed: [] });
     await context.close();
   }
@@ -132,7 +133,7 @@ async function lab(browser) {
   const context = await isolatedContext(browser, { viewport: { width: 1366, height: 840 } });
   await context.addInitScript(observeLab);
   const page = await context.newPage();
-  for (const path of ['/', '/spec/v0.1/', '/playground/']) {
+  for (const path of ['/', draft, '/playground/']) {
     await page.goto(new URL(path, base).href);
     await page.evaluate(() => document.fonts.ready.then(() => true));
     await page.waitForTimeout(1400); // Sample the initial view before keyboard input ends LCP observation.

@@ -22,7 +22,7 @@ Durante la verifica il file resta sul tuo dispositivo. Solo quando scegli di asc
 
 ## Integrare il lettore
 
-La [specifica aperta](/spec/v0.1/) permette a chiunque di creare lettori, editor e strumenti di verifica compatibili. Il lettore ospitato da Unstream ha regole proprie. In produzione, solo `https://dottape.dev` e `https://unstream.app` possono incorporarlo o controllarlo.
+La [specifica aperta](/spec/v0.2/) permette a chiunque di creare lettori, editor e strumenti di verifica compatibili. Il lettore ospitato da Unstream ha regole proprie. In produzione, solo `https://dottape.dev` e `https://unstream.app` possono incorporarlo o controllarlo.
 
 Per il lettore compatto non serve JavaScript nella pagina che lo ospita. Riserva almeno 320 pixel di larghezza e lascia un collegamento diretto a disposizione di chi ha il riquadro bloccato.
 

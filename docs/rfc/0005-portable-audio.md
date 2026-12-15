@@ -7,9 +7,9 @@ An artist leaves a two-second silence before the closing song on Side A. A liste
 
 ## Scope and status
 
-DotTape defines files and tests that independent readers can share. A downstream application provides the listening experience. The Playground has a diagnostic PCM preview. It does not yet decode compressed audio or run a WebAssembly player.
+The [v0.2 working draft](/spec/v0.2/) uses FLAC and Ogg Opus in ZIP32 STORE archives. Playground can preview them when the browser supports the codec and the tape permits playback. The v0.1 reader remains available for PCM WAV tapes.
 
-The approved direction is to keep ZIP STORE and pursue FLAC for lossless delivery and Opus for smaller downloads. The following profile names, packaging rules, signature changes and implementation architecture are proposals. The experimental v0.1 reader continues to accept PCM WAV only. Introduce a new version or profile before shipping incompatible bytes.
+The [decision register](/decisions/) records the core approved for prototypes. The profile names and WebAssembly architecture proposed below remain subject to review.
 
 ## Two encodings, one authored sequence
 

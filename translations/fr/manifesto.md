@@ -81,7 +81,7 @@ En offrant une cassette, on fait une petite promesse. « Tu pourras la réécout
 
 Imaginez que la boutique où vous avez acheté *Harbour Lights* ferme ses portes. Le groupe a toujours son disque. Vous avez toujours votre exemplaire. Pourquoi faudrait-il encore passer par la boutique pour l’écouter ?
 
-C’est pour cela que nous avons choisi de créer **un standard ouvert et indépendant pour les cassettes numériques**. Tout le monde peut lire la [spécification de DotTape](/spec/v0.1/) et concevoir un éditeur ou un lecteur compatible. Nous voulons que les artistes et leur public aient leur mot à dire sur [l’avenir du format](/governance/). Aucune boutique, aucun service de paiement, aucun lecteur n’a l’exclusivité du format `.tape`.
+C’est pour cela que nous avons choisi de créer **un standard ouvert et indépendant pour les cassettes numériques**. Tout le monde peut lire la [spécification de DotTape](/spec/v0.2/) et concevoir un éditeur ou un lecteur compatible. Nous voulons que les artistes et leur public aient leur mot à dire sur [l’avenir du format](/governance/). Aucune boutique, aucun service de paiement, aucun lecteur n’a l’exclusivité du format `.tape`.
 
 **Si vous faites de la musique**, vous pouvez proposer la même édition sur votre site, à vos concerts ou par l’intermédiaire d’un label. Si vous changez de distributeur, vous emportez votre disque tel que vous l’avez conçu. Le moment où l’on retourne la cassette, la pochette et le nom de la personne qui a enregistré la sirène du ferry tiennent dans un même fichier.
 

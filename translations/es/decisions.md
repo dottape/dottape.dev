@@ -1,5 +1,7 @@
 # Registro de decisiones
 
+**15 de diciembre de 2026.** La [v0.2](/spec/v0.2/) sustituye a la [v0.1](/spec/v0.1/) como borrador de trabajo. Tras la aprobación del núcleo para los prototipos quedan [seis propuestas](/open-questions/) por revisar con la comunidad.
+
 Estado de M1 y M2 a 14 de diciembre de 2026. **Aprobado** indica que el responsable del proyecto eligió esa orientación. **Propuesto** indica que aún puede sustituirse durante la revisión. **Abierto** indica que no hay elección. Un requisito del borrador puede expresar un principio aprobado cuya codificación sigue abierta.
 
 ## Orientación aprobada

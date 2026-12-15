@@ -81,7 +81,7 @@ Cuando regalas una cinta, haces una pequeña promesa. «Podrás volver a escucha
 
 Imagina que cierra la tienda donde compraste *Harbour Lights*. La banda sigue teniendo el disco. Tú sigues teniendo tu copia. ¿Por qué tendríais que depender de la tienda para escucharlo?
 
-Por eso decidimos crear **un estándar abierto e independiente para casetes digitales**. Cualquiera puede leer la [especificación de DotTape](/spec/v0.1/) y crear un editor o un reproductor compatible. Queremos que los artistas y quienes escuchan su música tengan voz en las [decisiones sobre el futuro del formato](/governance/). Ninguna tienda, servicio de pago o aplicación tiene la exclusiva de `.tape`.
+Por eso decidimos crear **un estándar abierto e independiente para casetes digitales**. Cualquiera puede leer la [especificación de DotTape](/spec/v0.2/) y crear un editor o un reproductor compatible. Queremos que los artistas y quienes escuchan su música tengan voz en las [decisiones sobre el futuro del formato](/governance/). Ninguna tienda, servicio de pago o aplicación tiene la exclusiva de `.tape`.
 
 **Si haces música**, puedes preparar una sola edición y ofrecerla en tu web, en tus conciertos o a través de un sello. Si cambias de distribuidora, te llevas el disco tal como lo concebiste. El momento de cambiar de cara, la portada y el nombre de quien grabó la sirena del ferry viajan en el mismo archivo.
 

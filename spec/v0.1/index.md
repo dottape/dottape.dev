@@ -1,12 +1,12 @@
-# DotTape specification v0.1 — DRAFT
+# DotTape specification v0.1 — Superseded draft
 
-**Experimental file profile · 14 December 2026 · draft standard**
+**Draft of 14 December 2026.** [The v0.2 working draft](https://dottape.dev/spec/v0.2/) supersedes this draft. Keep v0.1 as a reference for existing WAV tapes and the design rules that v0.2 reuses.
 
 A tape is a finite listening sequence in two parts, inspired by the audio cassette. An artist can compose a concept album around the turn between sides. A curator can arrange recordings into a mixtape. Both use the same model, with no requirement to declare a narrative or a genre. This draft describes what survives when a tape moves between independent tools.
 
 ## Scope and status
 
-MUST and MUST NOT express requirements. The self-contained and illustrated profiles define the bytes for local v0.1 experiments. Both carry their own media. Treat incompatible changes as a new profile or version. This is a working draft awaiting independent interoperability review. Both profiles cover DT-01 through DT-06. Publication, rights and provenance obligations cannot all be tested from a single file.
+MUST and MUST NOT express requirements. The self-contained and illustrated profiles define the bytes for local v0.1 experiments. Both carry their own media. Treat incompatible changes as a new profile or version. Both profiles cover DT-01 through DT-06. Publication, rights and provenance obligations cannot all be tested from a single file.
 
 ## Draft requirements
 

@@ -20,7 +20,7 @@ Un disquaire ou un club d’écoute peut faire découvrir la musique d’une vil
 
 ## Ce qui reste entre vous
 
-Gardez la dédicace et le nom de votre sœur dans un message privé, en dehors de l’édition et des illustrations. La [version provisoire v0.1](/spec/v0.1/) laisse ouverte la question du stockage des dédicaces privées.
+Gardez la dédicace et le nom de votre sœur dans un message privé, en dehors de l’édition et des illustrations. Dans [DotTape v0.2](/spec/v0.2/), les dédicaces privées restent en dehors du fichier.
 
 Le [Playground](/playground/) vérifie le fichier sur votre appareil. Avant tout partage, vérifiez [les autorisations pour chaque piste et chaque image](/rfc/0006/). Selon la [proposition sur les invitations privées](/rfc/0003/), la cassette reste sur votre appareil jusqu’à ce que vous invitiez votre sœur. L’invitation est à usage unique et valable sept jours. Par défaut, elle permet une écoute privée. Télécharger le fichier ou inviter une autre personne exige des autorisations distinctes.
 

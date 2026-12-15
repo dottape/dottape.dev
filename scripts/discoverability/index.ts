@@ -1,5 +1,5 @@
 import { pathToFileURL } from 'node:url';
-import { canonical, configure, draft, policyTokens, sample, simulations, type Config } from './config.ts';
+import { canonical, configure, draft, draftMarkdown, policyTokens, sample, simulations, type Config } from './config.ts';
 import { client, type ResponseData } from './http.ts';
 import { brokenLinks, inspect, metadataIssues, privateMaterial, type Page } from './inspect.ts';
 import { certificate, dns } from './network.ts';
@@ -164,17 +164,17 @@ export async function audit(config: Config) {
   add('Trailing slash', slash.log.final !== config.origin + draft || !ok(slash, 'text/html') ? 'FAIL'
     : [301, 308].includes(slash.log.attempts[0].status!) ? 'PASS' : 'WARNING', 'Initial HTTP ' + slash.log.attempts[0].status);
   const md = await get(draft, { accept: 'text/markdown' });
-  const direct = await get('/markdown/spec/v0.1.md');
+  const direct = await get(draftMarkdown);
   const again = await get(draft, { accept: 'text/html, */*;q=0.8' });
   const draftPage = pages.get(draft)!;
   const same = ok(again, 'text/html') && inspect(again.text, draft).fingerprint === draftPage.fingerprint;
   const negotiated = ok(md, 'text/markdown') && ok(direct, 'text/markdown') && md.text === direct.text &&
-    md.text.includes('DT-01') && varies(md) && varies(again) && varies(specification!) && !!draftPage.markdown;
+    md.text.startsWith('# DotTape v0.2 ') && md.text.includes('portable-alpha1') && varies(md) && varies(again) && varies(specification!) && draftPage.markdown === draftMarkdown;
   add('HTML / Markdown / HTML', !same ? 'FAIL' : negotiated ? 'PASS' : 'WARNING',
-    'Checked HTML stability, Vary, Markdown MIME, DT-01 and direct document parity');
+    'Checked HTML stability, Vary, Markdown MIME, v0.2 core profile and direct document parity');
   for (const path of ['/llms.txt', '/llms-full.txt']) {
     const file = await get(path);
-    const found = ok(file, 'text/plain') && file.text.startsWith('# DotTape') && file.text.includes(canonical + '/markdown/spec/v0.1.md');
+    const found = ok(file, 'text/plain') && file.text.startsWith('# DotTape') && file.text.includes(canonical + draftMarkdown);
     add(path, found ? 'PASS' : 'WARNING', observed(file));
     if (privateMaterial(file.text)) privateCount++;
   }

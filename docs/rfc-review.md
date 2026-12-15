@@ -2,6 +2,8 @@
 
 Which rules should a digital cassette follow? Bring a listening experience, a licensing question or a player test. Each RFC is a proposal you can help improve.
 
+**Test the [v0.2 working draft](/spec/v0.2/).** Can two players open the same edition in FLAC and Opus and agree on the exact point where side A ends? Choose one of the [six open questions](/open-questions/) and tell us which files and players you tried.
+
 ## Open discussion · RFC 0006
 
 A mixtape has ten tracks. The beat on track seven is licensed for streaming only. **What should a listener see before paying for the full download?**

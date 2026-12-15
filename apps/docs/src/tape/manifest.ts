@@ -416,7 +416,7 @@ export async function validateTape(entries: Map<string, Uint8Array>): Promise<Va
   const manifest = readJson(entries, 'manifest.json');
   object(manifest, 'manifest');
   text(manifest.version, 'version');
-  check(manifest.version === '0.1', 'Unsupported version. This reader accepts .tape v0.1.');
+  check(manifest.version === '0.1', 'Unsupported version. Check the version in manifest.json.');
   text(manifest.profile, 'profile');
   check(manifest.profile === 'self-contained' || manifest.profile === 'illustrated',
     'Unsupported profile. Expected self-contained or illustrated.');

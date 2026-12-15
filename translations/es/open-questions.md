@@ -2,6 +2,19 @@
 
 Cada pregunta identifica pruebas que podrían cambiar el borrador. El orden refleja las dependencias entre decisiones.
 
+## Revisión de la v0.2
+
+[Lee el borrador actual, la v0.2](/spec/v0.2/).
+
+El [núcleo aprobado para los prototipos](/decisions/) permite a la comunidad poner a prueba estas seis propuestas. [Explora los debates](https://community.dottape.dev/).
+
+- [RFC 0007 · Identidad de la edición](/rfc/0007/)
+- [RFC 0008 · Duración exacta](/rfc/0008/)
+- [RFC 0009 · Autoría](/rfc/0009/)
+- [RFC 0010 · Entrega privada](/rfc/0010/)
+- [RFC 0011 · Continuidad](/rfc/0011/)
+- [RFC 0012 · Compatibilidad](/rfc/0012/)
+
 ## DotTape Network
 
 ¿Conviene reservar siempre la tercera plaza para una cinta rara? Empecemos por una sugerencia opcional. Comparemos cuántas sugerencias se aceptan, cuántas ediciones consiguen una segunda fuente y cuántas descargas siguen necesitando un nodo. Consulta el [plan de pruebas](/roadmap/) y comenta cada propuesta en su página.
@@ -12,19 +25,6 @@ Cada pregunta identifica pruebas que podrían cambiar el borrador. El orden refl
 - [RFC 0016 · Verificación del servicio](/rfc/0016/)
 - [RFC 0017 · Privacidad de los pares](/rfc/0017/)
 - [RFC 0018 · Gobernanza de la red](/rfc/0018/)
-
-## Revisión de la v0.2
-
-[Lee la especificación experimental v0.2](/spec/v0.2/).
-
-Revisa las seis propuestas para la v0.2. El formato del archivo v0.1 sigue igual. [Explora los debates](https://community.dottape.dev/).
-
-- [RFC 0007 · Identidad de la edición](/rfc/0007/)
-- [RFC 0008 · Duración exacta](/rfc/0008/)
-- [RFC 0009 · Autoría](/rfc/0009/)
-- [RFC 0010 · Entrega privada](/rfc/0010/)
-- [RFC 0011 · Continuidad](/rfc/0011/)
-- [RFC 0012 · Compatibilidad](/rfc/0012/)
 
 ## ¿Qué se conserva al cambiar de reproductor?
 

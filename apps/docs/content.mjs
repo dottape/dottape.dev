@@ -16,8 +16,8 @@ const ledger = 'apps/docs/public/open-finance.csv';
 
 // Only explicitly selected public sources enter the build.
 export const pages = {
-  'spec/v0.1': 'spec/v0.1/index.md',
   'spec/v0.2': 'spec/v0.2/index.md',
+  'spec/v0.1': 'spec/v0.1/index.md',
   manifesto: 'docs/manifesto.md',
   artists: 'docs/artists.md',
   curators: 'docs/curators.md',
@@ -84,9 +84,12 @@ export function glossaryTerms(lang) {
 
 export function documentPage(slug, lang) {
   let markdown = publicSource(slug, lang);
-  if (lang !== 'en') {
+  if (lang === 'en' && slug.startsWith('spec/')) {
+    // Keep absolute links in the standalone draft, but stay on this host in previews.
+    markdown = markdown.replaceAll('](https://dottape.dev/', '](/');
+  } else if (lang !== 'en') {
     markdown = markdown.replaceAll('](/', '](/' + lang + '/')
-      .replaceAll('](https://dottape.dev/spec/v0.1/)', '](/spec/v0.1/?lang=en)');
+      .replace(/\]\(https:\/\/dottape\.dev\/(spec\/v\d+\.\d+\/)\)/g, '](/$1?lang=en)');
   }
   // Fragment links belong to the presentation, never the canonical draft.
   if (slug === 'spec/v0.1' || slug === 'glossary') {

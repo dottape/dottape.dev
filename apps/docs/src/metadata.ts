@@ -18,11 +18,11 @@ export function metadata(path: string, site: URL, overrides: Overrides = {}) {
   const copy = format[lang];
   const slug = localPath(path, 'en').slice(1, -1);
   const home = !slug;
-  const spec = slug === 'spec/v0.1';
+  const version = slug.match(/^spec\/v(\d+\.\d+)$/)?.[1];
   const launch = slug === 'ph' ? launchText(lang) : undefined;
   const title = overrides.title ?? launch?.title ?? (home ? copy.title : 'Playground — ' + copy.title);
   const description = overrides.description ?? launch?.description ?? (home ? copy.definition : playgroundText(lang)(
-    'Open a local .tape file. Inspect v0.1 WAV and v0.2 Opus or FLAC audio, side durations, hashes and signatures.'));
+    'Open a local .tape file. Inspect v0.2 Opus or FLAC and v0.1 WAV audio, side durations, hashes and signatures.'));
   const url = new URL(path, site).href;
   const image = new URL(overrides.image ?? '/social.png', site).href;
   const id = (path: string) => ({ '@id': new URL(path, site).href });
@@ -30,7 +30,7 @@ export function metadata(path: string, site: URL, overrides: Overrides = {}) {
   const standard = id('/#format');
   const website = id('/#website');
   const page = id(path + '#webpage');
-  const article = id(path + (spec ? '#specification' : '#article'));
+  const article = id(path + (version ? '#specification' : '#article'));
   const glossary = id(path + '#terms');
   const repository = id('/#source');
   const person = id('/contributors/#creator');
@@ -52,8 +52,8 @@ export function metadata(path: string, site: URL, overrides: Overrides = {}) {
   if (technical) graph.push({
     ...article, '@type': 'TechArticle', url, headline: title, description, image, inLanguage: lang,
     about: standard, mainEntityOfPage: page, publisher: project,
-    ...(spec && { version: '0.1', creativeWorkStatus: 'Draft', identifier: 'DotTape v0.1',
-      translationOfWork: lang === 'en' ? undefined : id('/spec/v0.1/#specification') }),
+    ...(version && { version, creativeWorkStatus: version === '0.2' ? 'Draft' : 'Superseded', identifier: 'DotTape v' + version,
+      translationOfWork: lang === 'en' ? undefined : id('/' + slug + '/#specification') }),
     datePublished: overrides.published, dateModified: overrides.modified,
   });
   if (slug === 'glossary') {

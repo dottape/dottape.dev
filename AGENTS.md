@@ -1,7 +1,7 @@
 # DotTape — agent instructions
 Read README.md, docs/decisions.md and the local PROJECT_CONTEXT.md when present before working. Treat proposals as provisional. Keep the specification independent of Unstream, any backend, blockchain or payment provider. Work documentation-first, with normative requirements, examples, validation and conformance fixtures. Record architecture decisions and unresolved questions. Do not publish repositories, deploy services, change DNS, spend money or choose irreversible licenses without approval. Use English for project documentation and update the Italian, French and Spanish translations of public pages.
 
-The canonical draft lives in spec/v0.1/index.md. The website and its Markdown endpoints derive from public sources listed in apps/docs/content.mjs. Never edit generated pages or include private notes in the site. Run mise run verify before submitting changes.
+The current working draft lives in spec/v0.2/index.md. Distinguish the core approved for prototypes from proposals awaiting community review. Preserve spec/v0.1/index.md as the superseded draft for compatibility. The website and its Markdown endpoints derive from public sources listed in apps/docs/content.mjs. Never edit generated pages or include private notes in the site. Run mise run verify before submitting changes.
 
 Priority update (2026-12-14): DotTape first. AstroJS documentation website, deployable to Cloudflare, is an explicit requirement. Starlight and static-only Workers assets are recommended implementation choices; keep normative content independent of the web framework. Validate the build locally. Do not deploy or begin implementing Unstream.
 

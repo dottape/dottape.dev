@@ -3,7 +3,7 @@ import type { Language } from './languages';
 // Each row contains Italian, French and Spanish. The source phrase is the English fallback.
 const messages = {
   "Public demo recognized. View the edition and available replicas ↗": ["Demo pubblica riconosciuta. Vedi l’edizione e le repliche disponibili ↗", "Démo publique reconnue. Voir l’édition et les répliques disponibles ↗", "Demo pública reconocida. Ver la edición y las réplicas disponibles ↗"],
-  "Open a local .tape file. Inspect v0.1 WAV and v0.2 Opus or FLAC audio, side durations, hashes and signatures.": ["Apri un file .tape locale. Esamina audio WAV v0.1 e Opus o FLAC v0.2, durata dei lati, impronte e firme.", "Ouvrez un fichier .tape local. Examinez le son WAV v0.1 et Opus ou FLAC v0.2, la durée des faces, les empreintes et les signatures.", "Abre un archivo .tape local. Revisa audio WAV v0.1 y Opus o FLAC v0.2, duración de las caras, huellas y firmas."],
+  "Open a local .tape file. Inspect v0.2 Opus or FLAC and v0.1 WAV audio, side durations, hashes and signatures.": ["Apri un file .tape locale. Esamina audio Opus o FLAC v0.2 e WAV v0.1, durata dei lati, impronte e firme.", "Ouvrez un fichier .tape local. Examinez le son Opus ou FLAC v0.2 et WAV v0.1, la durée des faces, les empreintes et les signatures.", "Abre un archivo .tape local. Revisa audio Opus o FLAC v0.2 y WAV v0.1, duración de las caras, huellas y firmas."],
   "Integrity checked": ["Integrità verificata", "Intégrité vérifiée", "Integridad comprobada"],
   "Author signatures": ["Firme degli autori", "Signatures des auteurs", "Firmas de los autores"],
   "Incomplete": ["Incompleta", "Incomplète", "Incompleta"],
@@ -13,7 +13,7 @@ const messages = {
   "Local playback is not permitted for every track.": ["Manca il permesso di ascolto locale per almeno un brano.", "Il manque une autorisation de lecture locale pour au moins un morceau.", "Falta el permiso de reproducción local para al menos una canción."],
   "Inspect a": ["Verifica un file", "Vérifiez un fichier", "Comprueba un archivo"],
   "file against the": ["rispetto alla", "selon la", "según la"],
-  "v0.1 specification": ["specifica v0.1", "spécification v0.1", "especificación v0.1"],
+  "v0.2 specification": ["specifica v0.2", "spécification v0.2", "especificación v0.2"],
   "Base example": ["Esempio base", "Exemple de base", "Ejemplo básico"],
   "Illustrated example": ["Esempio illustrato", "Exemple illustré", "Ejemplo ilustrado"],
   "Guest mode": ["Modalità ospite", "Mode invité", "Modo invitado"],

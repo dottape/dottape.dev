@@ -2,6 +2,8 @@
 
 Quelles règles pour une cassette numérique ? Racontez une expérience d’écoute, une question de licence ou un essai sur un lecteur. Chaque RFC est une proposition que vous pouvez aider à améliorer.
 
+**Testez la [version de travail v0.2](/spec/v0.2/).** Deux lecteurs qui ouvrent la même édition en FLAC et en Opus situent-ils la fin de la face A au même endroit ? Choisissez une des [six questions ouvertes](/open-questions/) et indiquez les fichiers et les lecteurs utilisés.
+
 ## Discussion ouverte · RFC 0006
 
 Une cassette contient dix morceaux. La licence du beat de la septième piste autorise uniquement la diffusion en ligne. **Que devrait voir la personne qui souhaite télécharger la cassette entière avant de payer ?**

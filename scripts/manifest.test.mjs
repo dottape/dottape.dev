@@ -114,7 +114,7 @@ test('Select version and profile before checking fields specific to v0.1', async
 
 test('Reject incompatible layouts, invalid media references, inconsistent timings and malformed metadata', async () => {
   for (const [change, error] of [
-    [m => m.version = '1.0', /v0.1/],
+    [m => m.version = '1.0', /Unsupported version\. Check the version in manifest\.json\./],
     [m => m.profile = 'referenced', /self-contained/],
     [m => m.title = ' ', /title/],
     [m => m.alternate = [], /Unknown field/],

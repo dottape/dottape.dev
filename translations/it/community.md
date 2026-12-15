@@ -2,6 +2,8 @@
 
 Quali regole dovrebbe seguire una cassetta digitale? Racconta un’esperienza di ascolto, un dubbio su una licenza o una prova con un lettore. Ogni RFC è una proposta che puoi aiutare a migliorare.
 
+**Metti alla prova la [bozza v0.2](/spec/v0.2/).** Due lettori che aprono la stessa edizione in FLAC e Opus individuano lo stesso punto di fine del lato A? Scegli una delle [sei questioni aperte](/open-questions/) e raccontaci quali file e lettori hai provato.
+
 ## Discussione aperta · RFC 0006
 
 Una cassetta contiene dieci brani. La licenza del beat della settima traccia consente solo lo streaming. **Cosa dovrebbe vedere chi vuole acquistare il download integrale prima di pagare?**

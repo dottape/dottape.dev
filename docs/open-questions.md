@@ -2,6 +2,19 @@
 
 Each question identifies evidence that could change the draft. The order reflects dependencies between decisions.
 
+## Review of v0.2
+
+[Read the current v0.2 draft](/spec/v0.2/).
+
+The [core approved for prototyping](/decisions/) gives the community a starting point for testing these six proposals. [Browse discussions](https://community.dottape.dev/).
+
+- [RFC 0007 · Edition identity](/rfc/0007/)
+- [RFC 0008 · Exact duration](/rfc/0008/)
+- [RFC 0009 · Authorship](/rfc/0009/)
+- [RFC 0010 · Private delivery](/rfc/0010/)
+- [RFC 0011 · Continuity](/rfc/0011/)
+- [RFC 0012 · Compatibility](/rfc/0012/)
+
 ## DotTape Network
 
 Should a third slot always be reserved for a rare tape? Start with a voluntary suggestion. Compare how often people accept it, how many editions gain a second source and how many downloads still need help from a node. Read the [pilot roadmap](/roadmap/) and discuss each proposal on its own page.
@@ -12,19 +25,6 @@ Should a third slot always be reserved for a rare tape? Start with a voluntary s
 - [RFC 0016 · Service verification](/rfc/0016/)
 - [RFC 0017 · Peer privacy](/rfc/0017/)
 - [RFC 0018 · Network governance](/rfc/0018/)
-
-## Review of v0.2
-
-[Read the experimental v0.2 specification](/spec/v0.2/).
-
-Review the six v0.2 proposals. The v0.1 file format stays unchanged. [Browse discussions](https://community.dottape.dev/).
-
-- [RFC 0007 · Edition identity](/rfc/0007/)
-- [RFC 0008 · Exact duration](/rfc/0008/)
-- [RFC 0009 · Authorship](/rfc/0009/)
-- [RFC 0010 · Private delivery](/rfc/0010/)
-- [RFC 0011 · Continuity](/rfc/0011/)
-- [RFC 0012 · Compatibility](/rfc/0012/)
 
 ## What survives a change of player?
 

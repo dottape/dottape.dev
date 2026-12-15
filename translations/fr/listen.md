@@ -22,7 +22,7 @@ La vérification s’effectue sur votre appareil. Le Playground ne transmet une 
 
 ## Intégrer le lecteur
 
-La [spécification ouverte](/spec/v0.1/) permet à chacun de créer un lecteur, un éditeur ou un validateur compatible. Le lecteur hébergé par Unstream a ses propres règles. En production, seuls `https://dottape.dev` et `https://unstream.app` peuvent l’intégrer ou le piloter.
+La [spécification ouverte](/spec/v0.2/) permet à chacun de créer un lecteur, un éditeur ou un validateur compatible. Le lecteur hébergé par Unstream a ses propres règles. En production, seuls `https://dottape.dev` et `https://unstream.app` peuvent l’intégrer ou le piloter.
 
 Le lecteur compact se passe de JavaScript sur la page qui l’héberge. Prévoyez au moins 320 pixels de largeur et proposez un lien direct au cas où le cadre serait bloqué.
 

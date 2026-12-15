@@ -61,8 +61,8 @@ export default defineConfig({
         { slug: 'community', ...label('Community', 'Community', 'Communauté', 'Comunidad') },
         { ...label('Music and listening', 'Musica e ascolto', 'Musique et écoute', 'Música y escucha'), items: ['manifesto', 'artists', 'curators', 'listeners', 'listen'] },
         { ...label('The format', 'Il formato', 'Le format', 'El formato'), items: [
-          { slug: 'spec/v0.1', ...label('Specification v0.1', 'Specifica v0.1', 'Spécification v0.1', 'Especificación v0.1'), badge: { text: { en: 'Draft', it: 'Bozza', fr: 'Projet', es: 'Borrador' } } },
-          { slug: 'spec/v0.2', ...label('Specification v0.2', 'Specifica v0.2', 'Spécification v0.2', 'Especificación v0.2'), badge: { text: { en: 'Alpha', it: 'Alfa', fr: 'Alpha', es: 'Alfa' } } },
+          { slug: 'spec/v0.2', ...label('Specification v0.2', 'Specifica v0.2', 'Spécification v0.2', 'Especificación v0.2'), badge: { text: { en: 'Draft', it: 'Bozza', fr: 'Projet', es: 'Borrador' } } },
+          { slug: 'spec/v0.1', ...label('Specification v0.1', 'Specifica v0.1', 'Spécification v0.1', 'Especificación v0.1'), badge: { text: { en: 'Archive', it: 'Archivio', fr: 'Archive', es: 'Archivo' } } },
           { label: 'Playground', link: '/playground/' },
           { slug: 'examples', ...label('Example & fixtures', 'Esempio e dati di prova', 'Exemple et jeux de test', 'Ejemplo y datos de prueba') },
           'domain-model', 'glossary',

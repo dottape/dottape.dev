@@ -2,7 +2,7 @@
 
 Segui la [roadmap di DotTape](https://community.dottape.dev/roadmap?board=dottape) per sapere cosa è già disponibile, cosa è in prova e cosa è previsto per il formato, Studio e Playground.
 
-Le tappe da M0 a M2 riguardano il lavoro locale approvato. Il profilo di file sperimentale e il lettore nel browser offrono un caso di prova comune a chi sviluppa in modo indipendente. Le tappe successive sono proposte. Rilascio pubblico e messa online richiedono decisioni separate.
+La [bozza di lavoro v0.2](/spec/v0.2/) è aperta alla [revisione della community](/open-questions/). Le tappe da M0 a M2 documentano il lavoro svolto per la v0.1 sulle cassette WAV e sul lettore nel browser. Rilascio pubblico e messa online richiedono decisioni separate.
 
 ## M0 · Fondamenti della documentazione
 

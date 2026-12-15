@@ -22,7 +22,7 @@ La verificación se realiza en tu dispositivo. Solo cuando eliges escuchar la ci
 
 ## Integrar el reproductor
 
-La [especificación abierta](/spec/v0.1/) permite que cualquiera desarrolle reproductores, editores y validadores compatibles. El reproductor alojado en Unstream tiene sus propias reglas. En producción, solo `https://dottape.dev` y `https://unstream.app` pueden integrarlo o controlarlo.
+La [especificación abierta](/spec/v0.2/) permite que cualquiera desarrolle reproductores, editores y validadores compatibles. El reproductor alojado en Unstream tiene sus propias reglas. En producción, solo `https://dottape.dev` y `https://unstream.app` pueden integrarlo o controlarlo.
 
 El reproductor compacto no necesita JavaScript en la página que lo aloja. Reserva al menos 320 píxeles de ancho y ofrece un enlace directo por si se bloquea el marco.
 

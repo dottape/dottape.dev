@@ -1,5 +1,7 @@
 # Registre des décisions
 
+**15 décembre 2026.** La [v0.2](/spec/v0.2/) remplace la [v0.1](/spec/v0.1/) comme version de travail. Après l’approbation du socle pour les prototypes, [six propositions](/open-questions/) restent à examiner avec la communauté.
+
 État des étapes M1 et M2 au 14 décembre 2026. **Approuvé** signifie que le responsable du projet a choisi cette orientation. **Proposé** signifie qu’elle peut encore être remplacée lors de l’examen. **Ouvert** indique qu’aucun choix n’est fait. Une exigence provisoire peut exprimer un principe approuvé dont l’encodage reste ouvert.
 
 ## Orientations approuvées

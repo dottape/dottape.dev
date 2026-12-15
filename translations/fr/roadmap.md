@@ -2,7 +2,7 @@
 
 Consultez la [feuille de route de DotTape](https://community.dottape.dev/roadmap?board=dottape) pour suivre les nouveautés, les essais en cours et les projets pour le format, Studio et Playground.
 
-Les étapes M0 à M2 couvrent les travaux locaux approuvés. Le profil de fichier expérimental et le lecteur dans le navigateur fournissent un cas de test commun aux équipes indépendantes. Les étapes suivantes sont proposées. La diffusion publique et le déploiement exigent des décisions distinctes.
+La [version de travail v0.2](/spec/v0.2/) est ouverte à [l’examen de la communauté](/open-questions/). Les étapes M0 à M2 retracent les premiers travaux sur les cassettes WAV de la v0.1 et le lecteur dans le navigateur. La diffusion publique et le déploiement exigent des décisions distinctes.
 
 ## M0 · Fondations documentaires
 
