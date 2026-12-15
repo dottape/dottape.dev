@@ -1,4 +1,4 @@
-import { demos, nodes } from './pins.mjs';
+import { demos, nodes, players, playGrant } from './pins.mjs';
 
 const hour = 3600000;
 const day = 24 * hour;
@@ -56,6 +56,8 @@ export async function snapshot(db, period, now) {
   ])).map(item => item.results);
 
   const active = new Map();
+  const byNode = new Map();
+  const byPlayer = new Map();
   const rows = new Map();
   const authors = new Map();
   const add = (kind, id, name, detail = '') => {
@@ -73,7 +75,9 @@ export async function snapshot(db, period, now) {
       if (first < selected.start) selected.start = first;
     }
     add('edition', pin.edition, pin.title, pin.profile);
-    if (grant.node !== 'unstream') continue;
+    byNode.set(grant.node, { id: grant.node, downloads: 0 });
+    if (grant.node !== playGrant) continue;
+    for (const player of players) byPlayer.set(player.counter, { id: player.id, listens: 0 });
     const size = pin.segmentsPerTrack ?? 1;
     for (const track of tracks) {
       if (track.edition !== pin.edition) continue;
@@ -94,14 +98,18 @@ export async function snapshot(db, period, now) {
   const totals = zero();
   const unassigned = zero();
   for (const cell of counts) {
-    const grant = active.get(cell.node + '/' + cell.archive);
+    // On play cells the legacy node column identifies a reporting client.
+    // On downloads it identifies the server that delivered the archive.
+    const source = cell.side ? byPlayer.get(cell.node) : byNode.get(cell.node);
+    if (!source) continue;
+    const grant = active.get((cell.side ? playGrant : cell.node) + '/' + cell.archive);
     if (!grant || cell.bucket < slot(grant.from, cell.bucket.length)) continue;
     const edition = grant.pin.edition;
     const id = [edition, cell.side, cell.position].join('/');
     const affected = [rows.get('edition/' + edition)];
     if (cell.side) {
       const track = rows.get('track/' + id);
-      if (!track || cell.node !== 'unstream') continue;
+      if (!track) continue;
       affected.push(track, ...authors.get(id));
     }
     const metric = cell.side ? 'listens' : 'downloads';
@@ -123,10 +131,12 @@ export async function snapshot(db, period, now) {
     if (dailyTotal) unassigned[metric] += amount;
     if (!dailyTotal && (!point || entireDay)) continue;
     totals[metric] += amount;
+    source[metric] += amount;
     for (const row of affected) row[metric] += amount;
   }
   if (unassigned.listens < 0 || unassigned.downloads < 0) throw new Error('Inconsistent counters');
   return { status: 'live', asOf: new Date(now).toISOString(), period, totals, unassigned,
+    deliveries: nodes.map(n => byNode.get(n.id)).filter(Boolean), players: [...byPlayer.values()],
     series: [...series.values()], rows: [...rows.values()] };
 }
 

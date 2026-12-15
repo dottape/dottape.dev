@@ -27,6 +27,8 @@ async function refresh(force = false) {
       lastDetails = started;
     } else {
       totals.replaceWith(updated.querySelector('[data-live-totals]'));
+      const sources = updated.querySelector('[data-live-sources]');
+      if (sources) dashboard.querySelector('[data-live-sources]')?.replaceWith(sources);
     }
   } catch {
     // Keep the last successful snapshot and its visible timestamp during outages.

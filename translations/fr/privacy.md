@@ -32,6 +32,10 @@ Les deux [nœuds publics](/rfc/0002/) comptent séparément les réponses fourni
 
 [Open Analytics Live](https://stats.dottape.dev/fr/) publie des totaux agrégés exacts dès la première écoute admissible et le premier téléchargement public complet. Nous ne publions ni identifiant d’auditeur ni heure exacte des événements. En période de faible activité, une personne qui sait quand vous écoutiez de la musique pourrait déduire le titre choisi en observant l’évolution des chiffres. Les totaux ne mesurent pas le nombre d’auditeurs uniques.
 
+[Écoutes par lecteur](https://stats.dottape.dev/fr/#players) indique les écoutes admissibles sur la période choisie, y compris celles des copies locales reconnues. Seul Unstream Web participe aujourd’hui. La future application de bureau Unstream et chaque lecteur tiers devront obtenir une autorisation distincte. Les totaux par lecteur restent distincts de ceux par nœud et par édition. Le lecteur ne transmet aucun champ supplémentaire ni identifiant d’appareil. L’origine déclarée n’authentifie ni l’application ni la personne qui écoute.
+
+[Téléchargements par nœud](https://stats.dottape.dev/fr/#nodes) indique le nombre de téléchargements publics complets assurés par chaque nœud autorisé et sa part du total pour la période choisie. Nous n’attribuons aucune écoute à un nœud de distribution, même si un fichier local correspond à une édition publique. En période de faible activité, une personne qui sait quand vous avez téléchargé un fichier pourrait en déduire quel nœud l’a fourni.
+
 Nous conservons les décomptes horaires pendant 32 jours, les décomptes quotidiens pendant 13 mois et les décomptes hebdomadaires pendant 52 semaines complètes au plus, en plus de la semaine en cours. Nous conservons les totaux mensuels tant que le comptage est autorisé pour l’édition afin d’afficher le cumul depuis le début.
 
 ## Si vous participez

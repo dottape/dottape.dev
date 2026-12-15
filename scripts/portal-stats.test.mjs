@@ -75,3 +75,21 @@ test('zero activity is distinct from missing data or invalid counts, with no syn
     assert.doesNotMatch(html, /<dd>|Harbour Lights|<svg class="live-plot"/);
   }
 });
+
+test('show reconciled node shares separately from plays, with no percentages for an empty period', () => {
+  const both = [{ id:'dottape', downloads:1 }, { id:'unstream', downloads:1 }];
+  const output = render({ ...live, deliveries:both, players:[{ id:'unstream-web', listens:1 }] }, '', 'it');
+  assert.match(output, /Unstream Web/);
+  assert.match(output, /100%/);
+  assert.doesNotMatch(render({ ...live, players:[{ id:'unstream-web', listens:2 }] }), /Unstream Web/);
+  assert.doesNotMatch(render({ ...live, players:[{ id:'<script>', listens:1 }] }), /<script>/);
+  assert.match(output, /Download per nodo/);
+  assert.equal(output.match(/50%/g)?.length, 2);
+  assert.match(output, /tapes\.unstream\.app/);
+  const empty = render({ ...live, totals:zero, deliveries:[{ id:'dottape', downloads:0 }] });
+  assert.match(empty, /tapes\.dottape\.dev/);
+  assert.doesNotMatch(empty, /NaN|Infinity|tapes\.unstream\.app/);
+  for (const deliveries of [undefined, [both[0]], [both[0], both[0]], [{ id:'invalid', downloads:2 }]]) {
+    assert.doesNotMatch(render({ ...live, deliveries }), /tapes\.dottape\.dev|tapes\.unstream\.app/);
+  }
+});

@@ -3,6 +3,7 @@ import { demos, nodes } from '../registry/pins.mjs';
 
 const copy = {
   en: {
+    downloads: 'Downloads by node',
     strap: 'Federation',
     intro: 'See which nodes can deliver each public demo tape. DotTape and Unstream use separate storage on the same Cloudflare infrastructure.',
     drawing: 'The two demo nodes and the public tape they replicate', caption: 'Public demo network',
@@ -15,6 +16,7 @@ const copy = {
     freshness: 'Health checks expire after 15 minutes. A file check lasts up to two hours. Both checks and the node authorization must be current.',
   },
   it: {
+    downloads: 'Download per nodo',
     strap: 'Federazione',
     intro: 'Scopri quali nodi possono distribuire ogni cassetta dimostrativa pubblica. DotTape e Unstream usano archivi separati sulla stessa infrastruttura Cloudflare.',
     drawing: 'I due nodi dimostrativi e la cassetta pubblica che replicano', caption: 'Rete delle demo pubbliche',
@@ -27,6 +29,7 @@ const copy = {
     freshness: 'I controlli del servizio scadono dopo 15 minuti. La verifica del file vale fino a due ore. Servono entrambi i controlli e un’autorizzazione del nodo validi.',
   },
   fr: {
+    downloads: 'Téléchargements par nœud',
     strap: 'Fédération',
     intro: 'Découvrez quels nœuds peuvent distribuer chaque cassette de démonstration publique. DotTape et Unstream utilisent des espaces de stockage distincts sur la même infrastructure Cloudflare.',
     drawing: 'Les deux nœuds de démonstration et la cassette publique qu’ils répliquent', caption: 'Réseau de démonstration public',
@@ -39,6 +42,7 @@ const copy = {
     freshness: 'Les contrôles du service expirent après 15 minutes. La vérification du fichier reste valable deux heures au maximum. Les deux contrôles et l’autorisation du nœud doivent être valides.',
   },
   es: {
+    downloads: 'Descargas por nodo',
     strap: 'Federación',
     intro: 'Descubre qué nodos pueden entregar cada casete de demostración público. DotTape y Unstream usan almacenes separados en la misma infraestructura de Cloudflare.',
     drawing: 'Los dos nodos de demostración y el casete público que replican', caption: 'Red de demostración pública',
@@ -195,6 +199,7 @@ export function renderNetwork({ lang, catalog, now = Date.now() }) {
       <div class="network-heading">
         <h2 class="dt-section-title"><span class="dt-index">02</span>${t.operators}<b>UTC</b></h2>
         <p>${t.freshness}</p>
+        <a class="network-downloads" href="https://stats.dottape.dev/${lang === 'en' ? '' : lang + '/'}#nodes">${t.downloads} ↗</a>
       </div>
       <div class="network-services">${services.map(service => `<article>
         <div class="network-identity"><h3>${service.name}</h3>
@@ -234,6 +239,7 @@ export const networkCSS = `
 .network-totals dt{font:500 clamp(.69rem,1.25vw,.87rem)/1.35 var(--mono);color:var(--soft);overflow-wrap:anywhere}
 .network-page section{display:grid;grid-template-columns:minmax(0,27fr) minmax(0,70fr);gap:var(--column-gap);margin-top:var(--block-space);align-items:start}
 .network-heading p{font-size:1rem;margin-top:1.1rem;text-wrap:pretty}
+.network-downloads{display:inline-block;font:500 .9rem/1.45 var(--mono);margin-bottom:1.5rem}
 .network-heading h2{overflow-wrap:anywhere}
 .network-matrix table{border-collapse:collapse;width:100%;table-layout:fixed;border-top:1px solid var(--ink)}
 .network-matrix tr{border-bottom:1px solid var(--divider)}

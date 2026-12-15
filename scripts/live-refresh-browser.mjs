@@ -14,9 +14,11 @@ for (const engine of [chromium, webkit]) {
     await summary.focus();
     await page.locator('[data-live-dashboard]').evaluate(element => { element.dataset.original = 'yes'; });
     for (const step of [1,2]) {
+      await page.locator('[data-live-sources]').evaluate(element => { element.dataset.original = 'yes'; });
       await page.locator('[data-live-totals]').evaluate(element => { element.dataset.original = 'yes'; });
       await page.clock.fastForward(30000);
       await page.locator('[data-live-totals]:not([data-original])').waitFor({ timeout: 5000 });
+      assert.equal(await page.locator('[data-live-sources]:not([data-original])').count(), 1);
       assert.equal(await page.locator('[data-live-dashboard][data-original]').count(), step === 1 ? 1 : 0);
       assert.equal(await page.locator('details[open] summary:focus').count(), 1);
       assert.equal(await page.locator('.live-plot tbody tr').count(), 7);

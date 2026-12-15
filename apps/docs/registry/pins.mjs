@@ -4,6 +4,15 @@ export const nodes = [
   { id: 'unstream', origin: 'https://tapes.unstream.app' },
 ];
 
+// The pilot checks play eligibility against one existing replica grant. It says
+// nothing about the download source. All approved players share that eligibility.
+export const playGrant = 'unstream';
+// Each approved web client has its own origin and stable counter. Preserve the
+// existing web counter for historical buckets. Never accept a client-supplied ID.
+export const players = [
+  { id: 'unstream-web', name: 'Unstream Web', origin: 'https://unstream.app', counter: 'unstream' },
+];
+
 export const demos = [
   {
     title: 'Harbour Lights', profile: 'self-contained', bytes: 34543,

@@ -43,6 +43,10 @@ Tutti gli orari sono in UTC. **Ultime 24 h** mostra 24 intervalli orari, compres
 
 [Open Analytics Live](https://stats.dottape.dev/it/) pubblica totali aggregati esatti dal primo ascolto valido e dal primo download pubblico completo. Non pubblichiamo identificativi degli ascoltatori né orari esatti dei singoli eventi. Quando il traffico è basso, chi sa quando hai ascoltato musica potrebbe dedurre quale brano hai scelto osservando come cambiano i numeri. I totali non misurano gli ascoltatori unici.
 
+[Ascolti per lettore](https://stats.dottape.dev/it/#players) conta gli ascolti validi nel periodo scelto, inclusi quelli delle copie locali riconosciute. Oggi partecipa solo Unstream Web. La futura app desktop di Unstream e i lettori di terzi richiederanno ciascuno un’autorizzazione separata. I totali per lettore restano separati da quelli per nodo ed edizione. Il lettore non invia campi aggiuntivi né identificativi del dispositivo. L’origine dichiarata non autentica l’app né chi ascolta.
+
+[Download per nodo](https://stats.dottape.dev/it/#nodes) mostra quanti download pubblici completi ha servito ciascun nodo autorizzato e la sua quota sul totale del periodo scelto. Non attribuiamo gli ascolti ai nodi di distribuzione, anche quando un file locale corrisponde a un’edizione pubblica. Se il traffico è basso, chi sa quando hai scaricato un file potrebbe dedurre quale nodo lo ha fornito.
+
 Conserviamo i conteggi orari per 32 giorni, quelli giornalieri per 13 mesi e quelli settimanali per un massimo di 52 settimane complete oltre a quella in corso. Conserviamo i totali mensili finché l’edizione è autorizzata al conteggio per mostrarne il totale storico.
 
 ## Esportazioni pubbliche
@@ -50,5 +54,9 @@ Conserviamo i conteggi orari per 32 giorni, quelli giornalieri per 13 mesi e que
 Il [report JSON in diretta](https://stats.dottape.dev/api/analytics/live) accetta i seguenti periodi. Il valore predefinito è `live`.
 
 `GET /api/analytics/live?period=live` · `today` · `7d` · `30d` · `12m` · `all`
+
+Per il periodo scelto, l’elenco `deliveries` riporta l’identificativo pubblico (`id`) e il numero di download (`downloads`) di ciascun nodo autorizzato. Questi conteggi per nodo non sono suddivisi per edizione, brano o ascoltatore.
+
+L’elenco `players` riporta l’identificativo pubblico di ciascun lettore autorizzato (`id`, oggi `unstream-web`) e il numero di ascolti (`listens`) nello stesso periodo.
 
 Il [JSON settimanale](https://stats.dottape.dev/api/analytics/weekly) copre settimane concluse con inizio il lunedì alle 00:00 UTC. [OpenMetrics 1.0](https://stats.dottape.dev/api/analytics/metrics) riporta i totali storici. I dati sono aggregati senza suddivisione per nodo o ascoltatore. Consulta l’[informativa sulla privacy](/privacy/).

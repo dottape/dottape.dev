@@ -6,7 +6,7 @@ import { readFileSync } from 'node:fs';
 import { communityDB } from './helpers/community-db.mjs';
 import { collect, weekly, prune } from '../apps/docs/registry/counts.mjs';
 import { refreshRegistry } from '../apps/docs/registry/monitor.mjs';
-import { demos, nodes } from '../apps/docs/registry/pins.mjs';
+import { demos, nodes, players } from '../apps/docs/registry/pins.mjs';
 
 const demo = demos[0];
 const { archive, edition } = demo;
@@ -43,7 +43,7 @@ function setup(t) {
 test('plays require exact approved input and current authorization, aggregate immediately and publish exact closed weeks', async t => {
   const { db, DB, env, run, submit } = setup(t);
   const play = { archive, side: 'A', position: 1 };
-  for (const extra of [{ archive: 'x' }, { side: 'C' }, { position: 2 }, { email: 'x' }, { info: 'z'.repeat(600) }]) {
+  for (const extra of [{ archive: 'x' }, { side: 'C' }, { position: 2 }, { email: 'x' }, { player: 'unstream-web' }, { info: 'z'.repeat(600) }]) {
     assert.equal(await submit({ ...play, ...extra }), 400);
   }
   assert.equal(await submit(play, 'play', 'https://other.example'), 403);
@@ -143,6 +143,8 @@ test('first live play, complete transfer, explicit coauthors and duplicate repor
     const data = await result.json();
     assert.equal(data.series.length, length);
     assert.deepEqual(data.totals, { listens: 1, downloads: 1 });
+    assert.deepEqual(data.players, [{ id: 'unstream-web', listens: 1 }]);
+    assert.deepEqual(data.deliveries, [{ id: 'dottape', downloads: 1 }, { id: 'unstream', downloads: 0 }]);
     assert.deepEqual(data.unassigned, { listens: 0, downloads: 0 });
     assert.deepEqual(data.rows.map(row => [row.kind,row.listens,row.downloads,row.growth]), [
       ['edition',1,1,1], ['track',1,0,1], ['author',1,0,1], ['author',1,0,1],
@@ -163,6 +165,48 @@ test('first live play, complete transfer, explicit coauthors and duplicate repor
   }
   assert.equal((await live(new Request(request('live'), { method:'POST' }), DB, now)).status, 405);
   assert.equal((await live(request('live'), undefined, now)).status, 503);
+});
+
+test('two approved players can share a grant without sharing counters or inflating network totals', async t => {
+  const { DB, submit } = setup(t);
+  const other = { origin: 'https://reader.example', id: 'independent-web', counter: 'independent-web' };
+  const play = { archive, side:'A', position:1 };
+  assert.equal(await submit(play, 'play', other.origin), 403);
+  players.push(other);
+  t.after(() => players.pop());
+  assert.equal(await submit(play), 204);
+  assert.equal(await submit(play, 'play', other.origin), 204);
+  assert.equal(await submit(play, 'play', other.origin), 204);
+  await prune(DB, now);
+  for (const period of ['live', '7d', 'all']) {
+    const data = await snapshot(DB, period, now);
+    assert.deepEqual(data.players, [{ id:'unstream-web', listens:1 }, { id:other.id, listens:2 }]);
+    assert.deepEqual(data.totals, { listens:3, downloads:0 });
+    assert.ok(data.deliveries.every(d => d.downloads === 0));
+    assert.equal(data.rows.find(r => r.kind === 'track').listens, 3);
+  }
+});
+
+test('node totals count only deliveries, including historical cutover counts and eligible replicas', async t => {
+  const { DB, run, submit } = setup(t);
+  assert.equal(await submit({ archive, side: 'A', position: 1 }), 204);
+  for (const grain of ['day', 'hour']) {
+    const bucket = grain === 'day' ? '2026-12-15' : '2026-12-15T12';
+    for (const { id } of nodes) {
+      run("INSERT INTO live_counts VALUES (?,?,?,?,'',0,?)", grain, bucket, archive, id,
+        grain === 'hour' ? 1 : id === 'unstream' ? 3 : 2);
+    }
+  }
+  const data = await snapshot(DB, 'live', now);
+  assert.deepEqual(data.deliveries, [{ id: 'dottape', downloads: 2 }, { id: 'unstream', downloads: 3 }]);
+  assert.deepEqual(data.players, [{ id: 'unstream-web', listens: 1 }]);
+  assert.equal(data.totals.downloads, 5);
+  assert.equal(data.unassigned.downloads, 3);
+  run("UPDATE replicas SET grant_until=? WHERE node='unstream'", now);
+  assert.deepEqual((await snapshot(DB, 'live', now)).players, []);
+  assert.deepEqual((await snapshot(DB, 'live', now)).deliveries, [{ id: 'dottape', downloads: 2 }]);
+  run('DELETE FROM replicas');
+  assert.deepEqual((await snapshot(DB, 'live', now)).deliveries, []);
 });
 
 test('legacy totals stay out of hourly bars and survive the UTC midnight boundary', async t => {

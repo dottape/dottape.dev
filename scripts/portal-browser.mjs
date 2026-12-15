@@ -32,6 +32,7 @@ for (const engine of [chromium, webkit]) {
         assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true, base + path);
         assert.equal(await page.evaluate(() => !!document.styleSheets.length), true);
         if (portal === 'network') {
+          assert.equal(await page.locator('.network-downloads').getAttribute('href'), 'https://stats.dottape.dev/' + path + '#nodes');
           const diagram = await page.locator('.network-schematic > svg').boundingBox();
           const cover = await page.locator('.network-schematic .edition-cover').boundingBox();
           assert.ok(cover.width > 0 && cover.x > diagram.x + diagram.width / 2);
@@ -40,6 +41,19 @@ for (const engine of [chromium, webkit]) {
         if (portal === 'stats') {
           const totals = page.locator('[data-live-totals] dd');
           assert.equal(await totals.count(), 2);
+          for (const [index, section] of ['#players', '#nodes'].entries()) {
+            const names = await page.locator(section + ' li span').allTextContents();
+            assert.ok(names.includes(index ? 'tapes.dottape.dev' : 'Unstream Web'));
+            const count = text => Number(text.replace(/[^0-9]/g, ''));
+            const values = await page.locator(section + ' strong').allTextContents();
+            assert.equal(values.reduce((sum, value) => sum + count(value), 0), count(await totals.nth(index).innerText()));
+          }
+          const players = await page.locator('#players').boundingBox();
+          const nodes = await page.locator('#nodes').boundingBox();
+          assert.ok(mobile ? nodes.y >= players.y + players.height : nodes.x >= players.x + players.width);
+          if (path === 'it/' && !mobile) await page.locator('[data-live-sources]').screenshot({
+            caret: 'initial', path: folder + 'sources-' + engine.name() + '.png',
+          });
           assert.equal(await page.locator('.live-plot summary').count(), 1);
           await page.locator('.live-plot summary').click();
           const period = new URL(page.url()).searchParams.get('period') ?? 'live';

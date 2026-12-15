@@ -43,6 +43,10 @@ All periods use UTC. **Last 24 h** covers 24 hourly intervals including the curr
 
 [Open Analytics Live](https://stats.dottape.dev/) publishes exact aggregate counts from the first qualifying play and the first complete public download. We publish no listener IDs or exact event times. When traffic is low, someone who knows when you were listening may infer which track you played by watching the numbers change. Totals do not measure unique listeners.
 
+[Plays by player](https://stats.dottape.dev/#players) counts qualifying plays for the selected period, including those from matching local copies. Only Unstream Web participates today. A future Unstream desktop app and third-party players each need separate approval. Player totals stay separate from node and edition totals. Play reports need no extra fields or device IDs. The reported origin does not authenticate the app or the listener.
+
+[Downloads by node](https://stats.dottape.dev/#nodes) shows how many complete public downloads each eligible node served and its share of the total for the selected period. We do not attribute plays to delivery nodes, even when a local file matches a public edition. When activity is low, someone who knows when you downloaded a file may infer which node served it.
+
 We keep hourly counts for 32 days, daily counts for 13 months and up to 52 complete weeks plus the current week. We keep monthly totals for as long as the edition remains eligible so we can show all-time counts.
 
 ## Public exports
@@ -50,5 +54,9 @@ We keep hourly counts for 32 days, daily counts for 13 months and up to 52 compl
 The [live JSON report](https://stats.dottape.dev/api/analytics/live) accepts the following periods. The default is `live`.
 
 `GET /api/analytics/live?period=live` · `today` · `7d` · `30d` · `12m` · `all`
+
+For the selected period, the `deliveries` array lists each eligible node’s public ID (`id`) and download count (`downloads`). It does not break these counts down by edition, track or listener.
+
+The `players` array lists each approved player’s public ID (`id`, currently `unstream-web`) and play count (`listens`) for the same period.
 
 [Weekly JSON](https://stats.dottape.dev/api/analytics/weekly) covers completed weeks beginning Monday at 00:00 UTC. [OpenMetrics 1.0](https://stats.dottape.dev/api/analytics/metrics) gives all-time totals. Neither export breaks counts down by node or listener. See the [privacy notice](/privacy/).

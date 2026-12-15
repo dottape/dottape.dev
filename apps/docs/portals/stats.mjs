@@ -1,9 +1,11 @@
 import { cassette, preview } from './edition-art.mjs';
-import { demos } from '../registry/pins.mjs';
+import { demos, nodes, players } from '../registry/pins.mjs';
 const periods = ['live', 'today', '7d', '30d', '12m', 'all'];
 const views = ['edition', 'track', 'author', 'downloads'];
 const labels = {
   en: {
+    players: 'Plays by player', nodes: 'Downloads by node',
+    playHint: 'Includes plays of matching local copies.', deliveryHint: 'Only complete deliveries of public tapes count.',
     base: 'Audio edition', illustrated: 'Illustrated edition',
     strap: 'Public tapes', periods: ['Last 24 h', 'Today', '7 days', '30 days', '12 months', 'All time'],
     select: 'Select period', listens: 'Plays', downloads: 'Downloads', edition: 'Editions', track: 'Tracks', author: 'Authors',
@@ -15,6 +17,8 @@ const labels = {
     method: 'How we count', exports: 'Public data', credits: 'Coauthors can share the same plays.',
   },
   it: {
+    players: 'Ascolti per lettore', nodes: 'Download per nodo',
+    playHint: 'Sono inclusi gli ascolti delle copie locali riconosciute.', deliveryHint: 'Contiamo solo le consegne complete di cassette pubbliche.',
     base: 'Edizione audio', illustrated: 'Edizione illustrata',
     strap: 'Cassette pubbliche', periods: ['Ultime 24 h', 'Oggi', '7 giorni', '30 giorni', '12 mesi', 'Sempre'],
     select: 'Seleziona periodo', listens: 'Ascolti', downloads: 'Download', edition: 'Edizioni', track: 'Brani', author: 'Autori',
@@ -26,6 +30,8 @@ const labels = {
     method: 'Come contiamo', exports: 'Dati pubblici', credits: 'Più autori possono condividere gli stessi ascolti.',
   },
   fr: {
+    players: 'Écoutes par lecteur', nodes: 'Téléchargements par nœud',
+    playHint: 'Les écoutes des copies locales reconnues sont incluses.', deliveryHint: 'Seuls les envois complets de cassettes publiques comptent.',
     base: 'Édition audio', illustrated: 'Édition illustrée',
     strap: 'Cassettes publiques', periods: ['Dernières 24 h', 'Aujourd’hui', '7 jours', '30 jours', '12 mois', 'Depuis le début'],
     select: 'Choisir la période', listens: 'Écoutes', downloads: 'Téléchargements', edition: 'Éditions', track: 'Pistes', author: 'Auteurs',
@@ -37,6 +43,8 @@ const labels = {
     method: 'Méthode de calcul', exports: 'Données publiques', credits: 'Les coauteurs peuvent partager les mêmes écoutes.',
   },
   es: {
+    players: 'Escuchas por reproductor', nodes: 'Descargas por nodo',
+    playHint: 'Incluye las escuchas de copias locales reconocidas.', deliveryHint: 'Solo cuentan las entregas completas de casetes públicos.',
     base: 'Edición de audio', illustrated: 'Edición ilustrada',
     strap: 'Casetes públicos', periods: ['Últimas 24 h', 'Hoy', '7 días', '30 días', '12 meses', 'Siempre'],
     select: 'Elegir período', listens: 'Escuchas', downloads: 'Descargas', edition: 'Ediciones', track: 'Pistas', author: 'Autores',
@@ -116,6 +124,37 @@ function ranks(rows, key, number, empty, lang) {
   }).join('')}</ol>`;
 }
 
+// The two lists have independent denominators. Do not join player and node
+// observations, or derive a source from a matching title, edition or file.
+function breakdown(data, metric, t, lang, number) {
+  const plays = metric === 'listens';
+  const id = plays ? 'players' : 'nodes';
+  const sources = plays ? players : nodes;
+  const list = plays ? data.players : data.deliveries;
+  const total = data.totals[metric];
+  const percent = new Intl.NumberFormat(lang, { style: 'percent', maximumFractionDigits: 1 });
+  const valid = Array.isArray(list) && list.length > 0 && list.length <= sources.length &&
+    list.every(row => validCount(row?.[metric]) && sources.some(s => s.id === row.id)) &&
+    new Set(list.map(row => row.id)).size === list.length &&
+    list.reduce((sum, row) => sum + row[metric], 0) === total;
+  const entries = valid && list.map(row => {
+    const source = sources.find(s => s.id === row.id);
+    const value = row[metric];
+    const share = total ? value / total : 0;
+    const label = plays ? source.name : new URL(source.origin).hostname;
+    return `<li><span>${html(label)}</span><strong>${number(value)}</strong><small>${total ? percent.format(share) : '—'}</small>
+      <svg viewBox="0 0 100 8" preserveAspectRatio="none" aria-hidden="true">
+        <path d="M0 0H100M0 7H100M10 0v3M20 0v3M30 0v3M40 0v3M50 0v5M60 0v3M70 0v3M80 0v3M90 0v3" fill="none" stroke="var(--rule)" stroke-width=".4"/>
+        <rect y="3" width="${share * 100}" height="4" fill="currentColor"/>
+      </svg></li>`;
+  }).join('');
+  return `<section id="${id}">
+    <h2 class="dt-section-title"><span class="dt-index">${plays ? '02' : '03'}</span>${t[id]}</h2>
+    <p class="live-note">${plays ? t.playHint : t.deliveryHint}</p>
+    ${valid ? `<ul>${entries}</ul>` : `<p class="live-empty">${t.unavailable}</p>`}
+  </section>`;
+}
+
 export function renderStats({ lang, url, snapshot: data }) {
   const t = labels[lang];
   const title = `<div class="live-title portal-hero dt-spread"><div><p class="dt-kicker dt-hatched">${t.strap}</p>
@@ -152,7 +191,11 @@ export function renderStats({ lang, url, snapshot: data }) {
     </div>
     ${histogram(data, t, lang, number)}
     </div>
-    <h2 class="dt-section-title"><span class="dt-index">02</span>${t.ranking}</h2>
+    <div class="live-sources" data-live-sources>
+      ${breakdown(data, 'listens', t, lang, number)}
+      ${breakdown(data, 'downloads', t, lang, number)}
+    </div>
+    <h2 class="dt-section-title"><span class="dt-index">04</span>${t.ranking}</h2>
     ${tabs(views, view, t.ranking, item => t[item], item => href(period, item))}
     <div class="live-split">
       <section><h3>${t[key]} · ${t.periods[periods.indexOf(period)]}</h3>
@@ -201,6 +244,14 @@ export const statsCSS = `
 .live-plot td,.live-plot th{text-align:right;padding:.45rem .15rem;border-bottom:1px solid var(--divider)}
 .live-plot th:first-child{text-align:left}
 .live-page h2+.live-nav{border-top:0}
+.live-sources{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--column-gap);margin-bottom:var(--block-space)}
+.live-sources section{scroll-margin-block-start:2rem}
+.live-sources ul{list-style:none;padding:0;margin:1.35rem 0 0}
+.live-sources li{display:grid;grid-template-columns:minmax(0,1fr) auto 6ch;align-items:baseline;gap:.45rem 1rem;margin-top:1.25rem;font:500 1rem/1.35 var(--mono)}
+.live-sources strong{font-size:1.35rem}
+.live-sources small{color:var(--soft);text-align:right}
+.live-sources svg{grid-column:1/-1;width:100%;height:.85rem}
+#players svg{color:var(--accent)}
 .live-split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:2rem;margin-top:2rem}
 .live-split section:only-child{grid-column:1/-1}
 .live-split section+section{padding-left:2rem;border-left:1px solid var(--divider)}
@@ -223,7 +274,8 @@ export const statsCSS = `
 .live-clock{margin-top:1rem}
 }
 @media(max-width:760px){
-.live-split{grid-template-columns:minmax(0,1fr)}
+.live-sources,.live-split{grid-template-columns:minmax(0,1fr)}
+.live-sources li{font-size:.84rem;column-gap:.6rem}
 .live-split section+section{border-left:0;border-top:1px solid var(--divider);padding:1.5rem 0 0}
 .live-nav{gap:0 1rem}
 .live-nav a{font-size:.95rem}

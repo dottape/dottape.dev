@@ -1,6 +1,6 @@
 import { allTimeMetrics, snapshot } from './live.mjs';
 import { openAnalytics, analyticsResponse } from '../analytics.mjs';
-import { demos, nodes } from './pins.mjs';
+import { demos, nodes, players, playGrant } from './pins.mjs';
 import { authentic, proofKey } from './managed.mjs';
 
 const day = 86400000;
@@ -42,9 +42,11 @@ export async function collect(request, env, now = Date.now()) {
   const headers = new Headers({ 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex' });
   const reply = status => new Response(null, { status, headers });
   if (url.search || request.headers.has('cookie') || request.headers.has('authorization')) return reply(400);
+  const player = play && players.find(p => p.origin === request.headers.get('origin'));
   if (play) {
-    if (request.headers.get('origin') !== 'https://unstream.app') return reply(403);
-    headers.set('Access-Control-Allow-Origin', 'https://unstream.app');
+    if (!player) return reply(403);
+    headers.set('Access-Control-Allow-Origin', player.origin);
+    headers.set('Vary', 'Origin');
     headers.set('Access-Control-Allow-Headers', 'Content-Type');
     headers.set('Access-Control-Allow-Methods', 'POST');
     if (request.method === 'OPTIONS') return reply(204);
@@ -55,7 +57,7 @@ export async function collect(request, env, now = Date.now()) {
   const data = await read(request).catch(() => null);
   const pin = demos.find(d => d.archive === data?.archive);
   if (!pin || Object.keys(data).length !== (play ? 3 : 5)) return reply(400);
-  const node = nodes.find(n => play ? n.id === 'unstream' : n.origin === data.origin);
+  const node = nodes.find(n => play ? n.id === playGrant : n.origin === data.origin);
   if (!node) return reply(403);
   const { archive, side, position, time, nonce, signature } = data;
   const params = [node.id, node.origin, archive, pin.edition, pin.bytes, now, now, now,
@@ -74,7 +76,7 @@ export async function collect(request, env, now = Date.now()) {
         db.prepare(`INSERT INTO weekly_plays SELECT ?,?,?,?,1 WHERE ${eligibility}
           ON CONFLICT(week,archive,side,position) DO UPDATE SET listens=listens+1`)
           .bind(week, archive, side, position, ...criteria),
-        rollups(db, now, archive, node.id, side, position, eligibility, criteria),
+        rollups(db, now, archive, player.counter, side, position, eligibility, criteria),
       ]);
       return reply(result.meta.changes ? 204 : 403);
     }
@@ -105,8 +107,9 @@ export async function prune(db, now = Date.now()) {
       .bind(new Date(now - 32 * day).toISOString().slice(0, 13)),
     db.prepare("DELETE FROM live_counts WHERE grain='day' AND bucket<?").bind(firstMonth.toISOString().slice(0, 10)),
     db.prepare(`DELETE FROM live_counts WHERE grain='month' AND NOT EXISTS (
-      SELECT 1 FROM replicas r JOIN services s ON r.node=s.id WHERE r.node=live_counts.node
-        AND r.archive=live_counts.archive AND r.analytics_from IS NOT NULL AND r.grant_until>? AND s.verified_until>?)`).bind(now, now),
+      SELECT 1 FROM replicas r JOIN services s ON r.node=s.id WHERE r.node=CASE
+        WHEN live_counts.side='' THEN live_counts.node ELSE ? END
+        AND r.archive=live_counts.archive AND r.analytics_from IS NOT NULL AND r.grant_until>? AND s.verified_until>?)`).bind(playGrant, now, now),
     db.prepare('DELETE FROM delivery_nonces WHERE expires<?').bind(now),
     db.prepare('DELETE FROM weekly_plays WHERE week<?').bind(monday(now, 52)),
     db.prepare('DELETE FROM weekly_downloads WHERE week<?').bind(monday(now, 52)),
@@ -133,8 +136,8 @@ export async function weekly(request, db, now = Date.now()) {
       g.analytics_from < Date.parse(week + 'T00:00:00Z') + 7 * day);
     const reports = [];
     for (const { week, archive, side, position, listens } of plays) {
-      const grant = approved(archive, 'unstream', week);
-      if (grant) reports.push({ node: 'unstream', edition: grant.edition, week, side, position, listens, revision: 1 });
+      const grant = approved(archive, playGrant, week);
+      if (grant) reports.push({ node: playGrant, edition: grant.edition, week, side, position, listens, revision: 1 });
     }
     const rows = openAnalytics(reports, (_, edition, side, position) => {
       const size = demos.find(d => d.edition === edition).segmentsPerTrack ?? 1;
