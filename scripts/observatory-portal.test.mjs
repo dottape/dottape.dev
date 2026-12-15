@@ -124,3 +124,14 @@ test('default Web compares zones, retains latest uniques, never mixes host total
   assert.doesNotMatch(summary,/598|hidden\//);
   assert.match(page,/<details class="obs-full">/);
 });
+
+test('Web compares every public host with visits, including the least visited site', async () => {
+  const {properties} = await import('../apps/docs/observatory/properties.mjs');
+  const hosts = properties.filter(p=>p.host).sort((a,b)=>Number(a.id==='community-site')-Number(b.id==='community-site'));
+  const snapshot = {...fixture, properties:hosts, rows:hosts.map((p,i)=>({...fixture.rows[0],
+    property:p.id,metric:'http_visits',value:hosts.length-i}))};
+  const page = renderObservatory({lang:'en',url:new URL(origin+'/?section=web'),snapshot});
+  const ranking = page.split('<ol class="dash-rank">')[1].split('</ol>')[0];
+  assert.ok(ranking.includes('community.dottape.dev'));
+  for (const host of hosts) assert.ok(ranking.includes(host.name),host.name);
+});

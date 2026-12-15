@@ -1,5 +1,7 @@
 # Roadmap
 
+Follow the [DotTape roadmap](https://community.dottape.dev/roadmap?board=dottape) to see what has shipped, what is being tested and what is planned for the format, Studio and Playground.
+
 M0 through M2 cover approved local work. The experimental file profile and browser reader give independent implementers a common test case. Further milestones are proposals. Public release and deployment require separate decisions.
 
 ## M0 · Documentation foundation

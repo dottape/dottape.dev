@@ -1,5 +1,7 @@
 # Hoja de ruta
 
+Consulta la [hoja de ruta de DotTape](https://community.dottape.dev/roadmap?board=dottape) para ver las novedades, las pruebas en curso y los planes para el formato, Studio y Playground.
+
 De M0 a M2 se cubre el trabajo local aprobado. El perfil experimental y el lector de navegador ofrecen un caso de prueba común a implementadores independientes. Los hitos posteriores son propuestas. La publicación y el despliegue requieren decisiones separadas.
 
 ## M0 · Base documental

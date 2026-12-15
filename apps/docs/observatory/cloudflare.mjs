@@ -42,9 +42,8 @@ const httpFields = {
   cache: 'count sum { edgeResponseBytes }',
   country: 'count',
   bot: 'count',
-  route: 'count',
-  page: 'count',
 };
+const documents = { ...httpFields, route: 'count', page: 'count' };
 const workerFields = {
   totals: 'sum { requests errors }',
   outcome: 'sum { requests errors }',
@@ -67,11 +66,13 @@ async function collect({ property, env, now, fetch, since }, workers) {
   const scope = workers ? 'accounts' : 'zones';
   const dataset = workers ? 'workersInvocationsAdaptive' : 'httpRequestsAdaptiveGroups';
   const withEmbed = !workers && Boolean(property.embedPath);
-  const fields = workers ? workerFields : withEmbed ? { ...httpFields, embed: 'count' } : httpFields;
+  // A community URL can identify a discussion or an account flow. Never group it by path.
+  const webFields = property.omitPaths ? httpFields : documents;
+  const fields = workers ? workerFields : withEmbed ? { ...webFields, embed: 'count' } : webFields;
   const filter = workers ? 'scriptName: $target' : `clientRequestHTTPHost: $target, requestSource: "eyeball",
     AND: [{clientRequestPath_notlike: "/health%"}, {clientRequestPath_notlike: "/api/analytics%"},
           {clientRequestPath_notlike: "/api/observatory%"}, {clientRequestPath_notlike: "/api/registry%"},
-          {clientRequestPath_notlike: "/.well-known/%"}]`;
+          {clientRequestPath_notlike: "/.well-known/%"}, {clientRequestPath_notlike: "/api/dottape/analytics%"}]`;
   async function query(keys) {
     const embed = keys.includes('embed');
     const documentFilter = `, clientRequestHTTPMethodName: "GET",
@@ -98,9 +99,9 @@ async function collect({ property, env, now, fetch, since }, workers) {
   }
   // A denied filter invalidates the whole document. Try each document alias independently.
   let rows = await query(Object.keys(fields));
-  if (rows === null && withEmbed) rows = await query(Object.keys(httpFields));
-  if (rows === null && !workers) {
-    const regular = Object.keys(httpFields).filter(key => key !== 'page');
+  if (rows === null && withEmbed) rows = await query(Object.keys(webFields));
+  if (rows === null && !workers && !property.omitPaths) {
+    const regular = Object.keys(webFields).filter(key => key !== 'page');
     if (withEmbed) rows = await query([...regular, 'embed']);
     if (rows === null) rows = await query(regular);
   }

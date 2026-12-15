@@ -16,6 +16,7 @@ const sites = [
   ['docs', 'dottape.dev', 'dottape-docs'],
   ['studio', 'studio.dottape.dev', 'dottape-studio'],
   ['stats', 'stats.dottape.dev'], ['registry', 'registry.dottape.dev'], ['network-site', 'network.dottape.dev'],
+  ['community-site', 'community.dottape.dev', 'dottape-openheard'],
   ['player', 'unstream.app', 'unstream-web'],
   ['tapes', 'tapes.dottape.dev', 'dottape-demo-node'], ['distribution', 'tapes.unstream.app', 'unstream-demo-node'],
 ];
@@ -29,6 +30,7 @@ export const properties = [
   })),
   ...sites.map(([id,host]) => ({ id, host, name: host, category: 'web',
     sources:id==='docs' ? ['cloudflare-http','referrals'] : ['cloudflare-http'],
+    ...(id==='community-site' && {omitPaths:true}),
     ...(id==='player' && {embedPath:'/embed/v1/'}),
     zoneKey: host.endsWith('unstream.app') ? 'OBS_ZONE_UNSTREAM' : 'OBS_ZONE_DOTTAPE' })),
   ...[...sites.filter(item => item[2]), ['portals','DotTape Portals','dottape-portals']].map(([id,name,worker]) =>

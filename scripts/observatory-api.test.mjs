@@ -134,3 +134,15 @@ test('zone history keeps daily unique visitors separate from additive page views
   await assert.rejects(collectZone({env,property,now,fetch:async()=>Response.json({errors:[{}]})}));
   await assert.rejects(collectZone({env,property,now,fetch:async()=>Response.json({data:{viewer:{zones:[{days:[{dimensions:{date:'2026-12-15'}}]}]}}})}));
 });
+
+test('three five-minute ticks can reach every configured host, script and zone', async t=>{
+  const {dispatch} = await import('../apps/docs/observatory/scheduler.mjs');
+  const {env,db} = setup(t);
+  Object.assign(env,{OBS_ZONE_DOTTAPE:'dt',OBS_ZONE_UNSTREAM:'us',OBS_CF_ACCOUNT_ID:'account'});
+  const limited = async () => new Response(null,{status:429});
+  for (let i=0;i<3;i++) await dispatch(env,[],now+5*i*minute,limited);
+  const jobs = db.prepare("SELECT property FROM obs_jobs WHERE source LIKE 'cloudflare-%'").all().map(row=>row.property);
+  for (const p of byProperty.values()) {
+    if (p.sources.some(s=>s.startsWith('cloudflare-'))) assert.ok(jobs.includes(p.id),p.id);
+  }
+});

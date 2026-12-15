@@ -1,5 +1,7 @@
 # Piano di lavoro
 
+Segui la [roadmap di DotTape](https://community.dottape.dev/roadmap?board=dottape) per sapere cosa è già disponibile, cosa è in prova e cosa è previsto per il formato, Studio e Playground.
+
 Le tappe da M0 a M2 riguardano il lavoro locale approvato. Il profilo di file sperimentale e il lettore nel browser offrono un caso di prova comune a chi sviluppa in modo indipendente. Le tappe successive sono proposte. Rilascio pubblico e messa online richiedono decisioni separate.
 
 ## M0 · Fondamenti della documentazione

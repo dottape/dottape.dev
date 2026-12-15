@@ -66,12 +66,14 @@ export async function dispatch(env, checks, now, transport = fetch) {
   // One anonymous repository per tick. The authenticated installation has
   // a separate API budget. Bound its fan-out to three pairs of jobs.
   const githubBudget = hasApp(env) || env.OBS_GITHUB_TOKEN ? 6 : 1;
+  // Three ticks cover nine hosts, seven Workers and two occasional zone reports.
+  const cloudflareBudget = 6;
   let github = 0, cf = 0;
   for (const property of properties) for (const source of property.sources) {
     const next = due.get(source+'/'+property.id);
     if (!enabled(source,property,env) || next > now) continue;
     if (source.startsWith('github') && github++ >= githubBudget) continue;
-    if (source.startsWith('cloudflare-') && cf++ >= 5) continue;
+    if (source.startsWith('cloudflare-') && cf++ >= cloudflareBudget) continue;
     // A monitor gap never becomes an outage observation.
     const run = source === 'network' && observations.has(property.id)
       ? async () => observations.get(property.id) : collectors[source];

@@ -10,6 +10,7 @@ A mixtape has ten tracks. The beat on track seven is licensed for streaming only
 
 - **[Discuss RFC 0006 on Openheard](https://community.dottape.dev/p/6)**. To post, sign in with the code DotTape emails you.
 - [Browse discussions](https://community.dottape.dev/). You can vote for or against a proposal, change your vote or withdraw it. Only a documented decision can change the specification.
+- Follow the [DotTape roadmap](https://community.dottape.dev/roadmap?board=dottape) to see what has shipped, what is being tested and what is planned for the format, Studio and Playground.
 - For feedback on the player, use the [Unstream board](https://community.dottape.dev/?board=unstream).
 - **Without an account** you can read every proposal and its discussion.
 

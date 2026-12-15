@@ -10,6 +10,7 @@ Une cassette contient dix morceaux. La licence du beat de la septième piste aut
 
 - **[Discuter de la RFC 0006 sur Openheard](https://community.dottape.dev/p/6)**. Pour publier, saisissez le code que DotTape vous envoie par e-mail.
 - [Parcourir les discussions](https://community.dottape.dev/). Vous pouvez voter pour ou contre une proposition, modifier votre vote ou le retirer. Seule une décision documentée peut modifier la spécification.
+- Consultez la [feuille de route de DotTape](https://community.dottape.dev/roadmap?board=dottape) pour suivre les nouveautés, les essais en cours et les projets pour le format, Studio et Playground.
 - Pour donner votre avis sur le lecteur, utilisez le [forum Unstream](https://community.dottape.dev/?board=unstream).
 - **Sans compte**, vous pouvez lire toutes les propositions et les discussions associées.
 

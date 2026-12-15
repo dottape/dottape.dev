@@ -7,9 +7,9 @@ import portal from '../apps/docs/portals/worker.mjs';
 
 const now = Date.parse('2026-12-15T12:05Z');
 const data = {
-  asOf:new Date(now).toISOString(),posts:21,comments:4,votes:10,downvotes:3,changelog:2,
-  boards:{rfc:18,ideas:1,support:0,showcase:0,developers:0,unstream:2},
-  statuses:{open:20,review:0,planned:1,progress:0,done:0,closed:0},
+  asOf:new Date(now).toISOString(),posts:24,comments:4,votes:10,downvotes:3,changelog:2,
+  boards:{rfc:18,ideas:1,support:0,showcase:0,developers:0,unstream:2,dottape:3},
+  statuses:{open:23,review:0,planned:1,progress:0,done:0,closed:0},
   rfc:{posts:18,comments:0,votes:8,downvotes:2},
 };
 const path = '/api/analytics/v1/community';
@@ -32,12 +32,14 @@ test('only current public aggregate gauges enter the community reports and local
   assert.equal(transport.mock.callCount(),0);
   const snapshot = await (await request()).json();
   assert.equal(snapshot.availability,'available');
-  assert.equal(snapshot.rows.length,21);
+  assert.equal(snapshot.rows.length,22);
   assert.equal(snapshot.rows.find(r=>r.metric==='community_rfc_comments').value,0);
   const csv = await (await request('?format=csv')).text();
   const metrics = await (await request('?format=openmetrics')).text();
   assert.match(csv,/community_boards_ideas/);
   assert.match(csv,/community_boards_unstream/);
+  assert.match(csv,/community_boards_dottape/);
+  assert.match(metrics,/dottape_obs_community_boards_dottape\{[^}]+\} 3\n/);
   assert.match(metrics,/dottape_obs_community_boards_unstream\{[^}]+\} 2\n/);
   assert.match(csv,/community_rfc_downvotes/);
   assert.match(metrics,/dottape_obs_community_statuses_planned\{[^}]+\} 1\n/);
@@ -47,7 +49,8 @@ test('only current public aggregate gauges enter the community reports and local
     assert.ok(html.includes(t.community.labels[2]));
     assert.ok(html.includes(t.community.statuses[5]));
     assert.match(html,/<th scope="row">Unstream<\/th><td>2<\/td>/);
-    assert.match(html,/<td>21<\/td><td>18<\/td>/);
+    assert.match(html,/<th scope="row">DotTape<\/th><td>3<\/td>/);
+    assert.match(html,/<td>24<\/td><td>18<\/td>/);
     assert.match(html,/<td>3<\/td><td>2<\/td>/);
     assert.match(html,/<td>4<\/td><td>0<\/td>/);
     assert.match(html,/community\?format=csv/);
@@ -55,14 +58,27 @@ test('only current public aggregate gauges enter the community reports and local
   }
 });
 
-test('older snapshots omit only the Unstream gauge and never infer a count from other boards',async t=>{
+test('six-board snapshots retain Unstream and omit the DotTape gauge',async t=>{
+  const boards = {...data.boards};
+  delete boards.dottape;
+  t.mock.method(globalThis,'fetch',async()=>Response.json({...data,posts:21,statuses:{...data.statuses,open:20},boards}));
+  const snapshot = await (await request()).json();
+  assert.equal(snapshot.availability,'available');
+  assert.equal(snapshot.rows.length,21);
+  assert.equal(snapshot.rows.find(r=>r.metric==='community_boards_unstream').value,2);
+  assert.doesNotMatch(JSON.stringify(snapshot),/community_boards_dottape/);
+  assert.match(renderObservatory({lang:'en',url,snapshot}),/<th scope="row">DotTape<\/th><td>—<\/td>/);
+});
+
+test('five-board snapshots never infer missing counts from other boards',async t=>{
   const boards = {...data.boards,unknown:8};
   delete boards.unstream;
+  delete boards.dottape;
   t.mock.method(globalThis,'fetch',async()=>Response.json({...data,posts:19,statuses:{...data.statuses,open:18},boards}));
   const snapshot = await (await request()).json();
   assert.equal(snapshot.availability,'available');
   assert.equal(snapshot.rows.length,20);
-  assert.doesNotMatch(JSON.stringify(snapshot),/unknown|community_boards_unstream/);
+  assert.doesNotMatch(JSON.stringify(snapshot),/unknown|community_boards_unstream|community_boards_dottape/);
   assert.match(renderObservatory({lang:'en',url,snapshot}),/<th scope="row">Unstream<\/th><td>—<\/td>/);
 });
 
@@ -72,6 +88,8 @@ test('outages, stale results and invalid counts never become zeros or disclose e
     {asOf:'2025-01-01T12:00Z'},{asOf:'tomorrow'},{boards:{}},{statuses:{}},
     {boards:{...data.boards,unstream:null}},{boards:{...data.boards,unstream:-1}},
     {boards:{...data.boards,unstream:undefined,unknown:2}},
+    {boards:{...data.boards,dottape:null}},{boards:{...data.boards,dottape:-1}},
+    {boards:{...data.boards,dottape:undefined,unknown:3}},
     {boards:{...data.boards,developers:undefined}}]) {
     if (bad) transport.mock.mockImplementation(async()=>Response.json({...data,...bad}));
     const snapshot = await (await request()).json();

@@ -4,7 +4,7 @@ export const copy = {
     uptime:'Period availability', checks:'Ready checks / completed checks. Missing checks are excluded.', overlap:'Overlapping events', active:'Active now',
     community: {
       labels:['All discussions', 'Posts', 'Comments', 'Upvotes', 'Downvotes', 'Published changelog entries', 'Posts by board', 'Posts by status', 'View discussions'],
-      boards:['RFC', 'Ideas', 'Support', 'Showcase', 'Developers', 'Unstream'],
+      boards:['RFC', 'Ideas', 'Support', 'Showcase', 'Developers', 'Unstream', 'DotTape'],
       statuses:['Open', 'Under review', 'Planned', 'In progress', 'Shipped', 'Closed'],
     },
     leads: {
@@ -35,7 +35,7 @@ export const copy = {
     uptime:'Disponibilità nel periodo', checks:'Controlli con esito pronto / controlli completati. Sono esclusi quelli mancanti.', overlap:'Eventi sovrapposti', active:'In corso',
     community: {
       labels:['Tutte le discussioni', 'Post', 'Commenti', 'Voti positivi', 'Voti negativi', 'Aggiornamenti pubblicati', 'Post per sezione', 'Post per stato', 'Apri le discussioni'],
-      boards:['RFC', 'Idee', 'Assistenza', 'Progetti', 'Sviluppatori', 'Unstream'],
+      boards:['RFC', 'Idee', 'Assistenza', 'Progetti', 'Sviluppatori', 'Unstream', 'DotTape'],
       statuses:['Aperti', 'In esame', 'Pianificati', 'In corso', 'Completati', 'Chiusi'],
     },
     leads: {
@@ -66,7 +66,7 @@ export const copy = {
     uptime:'Disponibilité sur la période', checks:'Contrôles prêts / contrôles terminés. Les contrôles manquants sont exclus.', overlap:'Événements simultanés', active:'En cours',
     community: {
       labels:['Toutes les discussions', 'Publications', 'Commentaires', 'Votes positifs', 'Votes négatifs', 'Notes de version publiées', 'Publications par rubrique', 'Publications par état', 'Voir les discussions'],
-      boards:['RFC', 'Idées', 'Assistance', 'Projets', 'Développeurs', 'Unstream'],
+      boards:['RFC', 'Idées', 'Assistance', 'Projets', 'Développeurs', 'Unstream', 'DotTape'],
       statuses:['Ouvertes', 'En examen', 'Planifiées', 'En cours', 'Terminées', 'Fermées'],
     },
     leads: {
@@ -97,7 +97,7 @@ export const copy = {
     uptime:'Disponibilidad del periodo', checks:'Controles con resultado listo / controles completados. Se excluyen los ausentes.', overlap:'Eventos coincidentes', active:'En curso',
     community: {
       labels:['Todos los debates', 'Publicaciones', 'Comentarios', 'Votos positivos', 'Votos negativos', 'Novedades publicadas', 'Publicaciones por sección', 'Publicaciones por estado', 'Ver debates'],
-      boards:['RFC', 'Ideas', 'Ayuda', 'Proyectos', 'Desarrolladores', 'Unstream'],
+      boards:['RFC', 'Ideas', 'Ayuda', 'Proyectos', 'Desarrolladores', 'Unstream', 'DotTape'],
       statuses:['Abiertas', 'En revisión', 'Planificadas', 'En curso', 'Completadas', 'Cerradas'],
     },
     leads: {

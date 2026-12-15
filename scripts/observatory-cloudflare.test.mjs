@@ -188,3 +188,23 @@ test('a capped document list is withheld instead of publishing incomplete rankin
   assert.equal(value(result, 'http_requests'), 100);
   assert.ok(result.observations.every(o => o.metric !== 'http_top_pages'));
 });
+
+test('community traffic uses the DotTape zone without reading path dimensions, including on retry', async () => {
+  const {byProperty} = await import('../apps/docs/observatory/properties.mjs');
+  const property = byProperty.get('community-site');
+  assert.equal(byProperty.get('service-community-site').worker,'dottape-openheard');
+  assert.equal(byProperty.get('player').zoneKey,'OBS_ZONE_UNSTREAM');
+  let calls = 0;
+  const result = await collectHttp({property, env:{...env,OBS_ZONE_DOTTAPE:'zone-dt'},now,fetch:async (_,init)=>{
+    const {query,variables} = JSON.parse(init.body);
+    assert.equal(variables.id,'zone-dt');
+    assert.equal(variables.target,'community.dottape.dev');
+    assert.match(query,/clientRequestPath_notlike: "\/api\/dottape\/analytics%"/);
+    assert.doesNotMatch(query,/dimensions\s*\{[^}]*clientRequestPath|\b(page|route):/);
+    if (++calls === 1) return Response.json({errors:[{}]});
+    return response(http);
+  }});
+  assert.equal(calls,2);
+  assert.equal(value(result,'http_requests'),100);
+  assert.ok(result.observations.every(o=>!o.dimensions?.route && !o.dimensions?.page));
+});

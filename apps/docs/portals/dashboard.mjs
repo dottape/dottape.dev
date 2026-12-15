@@ -50,7 +50,7 @@ export function dashboard(data,lang,url) {
       <strong>${value == null ? '—' : number(value)}</strong>
       ${last ? plot(rows,start,end) : ''}<small>${last ? (latest || date(rows[0].start)===date(last.end-1) ? date(last.start)+' UTC' : date(rows[0].start)+' – '+date(last.end-1)) : c.availability.insufficient_data}</small></a>`;
   };
-  const rank = (items,limit=8) => {
+  const rank = (items,limit=items.length) => {
     items.sort((a,b)=>b.value-a.value);
     const max = items[0]?.value || 1;
     return `<ol class="dash-rank">${items.slice(0,limit).map(item=>`<li><a href="${item.href}"><span>${item.name}</span>
