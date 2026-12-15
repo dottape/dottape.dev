@@ -13,6 +13,7 @@ for (const [engine,width,colorScheme] of [[chromium,1180,'light'],[webkit,375,'d
     for (const [i,path,selector] of [[0,'/it/?section=network','[name=metric]'],[1,'/it/','[name=node]'],
       [2,'/it/','#quality'],[3,'/it/open-finance/','#fee'],[0,'/it/','[data-dt-theme]'],[3,'/it/','language'],[3,'/it/','theme']]) {
       await page.goto(urls[i]+path,{waitUntil:'domcontentloaded'});
+      if (selector==='[name=metric]') await page.locator('.obs-filters > summary').click();
       if (selector==='#quality') await page.locator('.settings details summary').click();
       const main = ['theme','language'].includes(selector);
       const select = page.locator(main ? (selector==='theme' ? 'starlight-theme-select select' : '[data-language] select') : 'select'+selector).first();

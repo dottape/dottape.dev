@@ -1,3 +1,7 @@
+import { dashboard, dashboardCSS, controls } from './dashboard.mjs';
+import { operations, operationsCSS } from './operations.mjs';
+import { repositories, repositoriesCSS } from './repositories.mjs';
+import { geography, geographyCSS } from './geography.mjs';
 import { copy, metricName, localDefinition, localLimit } from './observatory-labels.mjs';
 
 const sections = ['overview','music','web','github','network','infrastructure','transparency'];
@@ -17,6 +21,8 @@ export function reportQuery(url) {
     if (key === 'granularity' && !intervals.includes(value)) continue;
     if (value && /^[a-z0-9._-]{1,100}$/i.test(value)) query.set(key, value);
   }
+  if (['web','github','overview'].includes(section) && !query.has('period') &&
+      (!query.has('metric') || /^(zone_|github_|web_referrals)/.test(query.get('metric')))) query.set('period','7d');
   const resource = section === 'transparency' ? 'methodology' : section;
   return '/api/analytics/v1/' + resource + (query.size ? '?' + query : '');
 }
@@ -149,12 +155,14 @@ export function renderObservatory({lang, url, snapshot: data}) {
   const heading = title => `<h2 class="dt-section-title"><span class="dt-index">${String(++index).padStart(2,'0')}</span>${title}</h2>`;
   const grains = intervals.map((id,i) => [id,t.granularity[i]])
     .filter(([id]) => !data.granularities || data.granularities.includes(id));
-  const filters = `<form method="get"><input type="hidden" name="section" value="${section}">
+  const ui = controls(lang), chosen = url.searchParams.get('metric'), scope = url.searchParams.get('property');
+  const filters = `<details class="obs-filters"${chosen || scope ? ' open' : ''}><summary>${ui.filters}</summary><form method="get"><input type="hidden" name="section" value="${section}">
     <input type="hidden" name="period" value="${escape(data.period)}">
     ${select('property',t.property,[['',t.all], ...properties.map(p => [p.id,p.name])])}
     ${select('metric',t.metric,[['',t.all], ...metrics.map(m => [m.id,metricName(m.id,lang)])])}
     ${select('granularity',t.interval,grains)}
-    <button>${t.apply}</button></form>
+    <button>${t.apply}</button></form></details>
+    ${chosen || scope ? `<a href="?section=${section}&amp;period=${escape(data.period)}">← ${scope && section==='web' ? ui.compare : ui.all}</a>` : ''}
     <nav class="live-nav" aria-label="${t.period}">${periods.filter(p => data.periods.includes(p)).map(p => {
       const query = new URLSearchParams(api.split('?')[1]);
       query.set('section',section);
@@ -171,8 +179,9 @@ export function renderObservatory({lang, url, snapshot: data}) {
     const title = heading(t.incidents);
     if (!incidents.length) return title + `<p>${data.availability === 'available' ? t.none : t.empty}</p>`;
     const active = incidents.filter(e => e.start <= data.generatedAt && (e.end == null || e.end > data.generatedAt));
-    return title + `<details class="obs-events"><summary>${t.active} · ${active.length} / ${incidents.length}</summary>
-      <ol>${[...incidents].sort((a,b) => b.start-a.start).map(event => {
+    const current = active.slice(0,3).map(e=>`<p><b>${property(e.property)}</b> · ${escape(e.title)}</p>`).join('');
+    return title + current + `<details class="obs-events"><summary>${t.active} · ${active.length} / ${incidents.length}</summary>
+      <ol>${[...incidents].sort((a,b) => Number(active.includes(b))-Number(active.includes(a)) || b.start-a.start).map(event => {
         const name = escape(event.title);
         const link = /^https:\/\//.test(event.url) ? `<a href="${escape(event.url)}">${name} ↗</a>` : name;
         const overlaps = event.overlaps?.map(key => {
@@ -231,18 +240,34 @@ export function renderObservatory({lang, url, snapshot: data}) {
   const network = `<a href="https://network.dottape.dev${localPath(lang)}">${t.current} ↗</a>`;
   const exports = ['json','csv','openmetrics'].map(format =>
     `<a href="${escape(api + (api.includes('?') ? '&' : '?') + 'format=' + format)}">${format === 'openmetrics' ? 'OpenMetrics' : format.toUpperCase()}</a>`).join('');
+  const compact = !transparency && !chosen;
+  const summary = !compact && !(section==='web' && chosen==='http_top_pages') ? '' :
+    section==='github' ? repositories(data,lang,url) : ['network','infrastructure'].includes(section) ?
+    operations(data,lang,url) : dashboard(data,lang,url);
   const content = transparency ? definitions() : rows.length ? metrics.map(series).join('') : `<p role="status">${t.empty}</p>`;
-  return `<div class="obs">${intro}${transparency ? '' : filters}
+  const active = incidents.some(e=>e.start<=data.generatedAt && (e.end==null || e.end>data.generatedAt));
+  const alert = active ? events() : '';
+  const detail = `${rows.length && !transparency ? `<p>${t.latest}</p>` : ''}${content}`;
+  const sourcesPanel = `${freshness()}${limitations.length ? heading(t.limits) + `<ul>${limitations.map(text => `<li>${localized(localLimit(text,lang),text)}</li>`).join('')}</ul>` : ''}`;
+  return `<div class="obs">${intro}${alert}${transparency ? '' : filters}
     <p class="obs-stamp">${t.generated} · ${time(data.generatedAt)} UTC · ${state(data.availability)}</p>
-    ${section === 'network' ? network : ''}${uptime}
-    ${rows.length && !transparency ? `<p>${t.latest}</p>` : ''}${content}${events()}${freshness()}
-    ${limitations.length ? heading(t.limits) + `<ul>${limitations.map(text => `<li>${localized(localLimit(text,lang),text)}</li>`).join('')}</ul>` : ''}
+    ${section === 'network' ? network : ''}${summary}
+    ${scope?.startsWith('zone-') ? '' : geography(data,lang,section,chosen || (section==='web' && scope && scope!=='docs' ? 'http_requests' : null))}
+    ${compact && rows.length ? `<details class="obs-full"><summary>${ui.series}</summary>${uptime}${detail}</details>` : uptime+detail}
+    ${active ? '' : events()}
+    ${transparency ? sourcesPanel : `<details class="obs-sources"><summary>${ui.sources}</summary>${sourcesPanel}</details>`}
     ${heading(t.exports)}<nav class="obs-links" aria-label="${t.exports}">${exports}
       <a href="${api.split('/v1/')[0]}/v1/openapi.json">OpenAPI</a>
       <a href="${docs}open-analytics/">${t.method} ↗</a><a href="${docs}privacy/">${t.privacy} ↗</a></nav></div>`;
 }
 
-export const observatoryCSS = `
+export const observatoryCSS = dashboardCSS + operationsCSS + repositoriesCSS + geographyCSS + `
+.obs .obs-filters,.obs .obs-full,.obs .obs-sources{margin:1.2rem 0}
+.obs .obs-full>summary,.obs .obs-filters>summary,.obs .obs-sources>summary{font:600 .94rem/1.5 var(--mono);padding:1rem 0}
+.obs .obs-full>summary:hover,.obs .obs-filters>summary:hover,.obs .obs-sources>summary:hover{color:var(--accent)}
+.obs .obs-stamp{font:500 .8rem/1.5 var(--mono);color:var(--soft)}
+.obs .portal-hero{margin-bottom:1.5rem}
+
 .obs{font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
 .obs-drawing{width:100%;max-width:34rem;justify-self:end}
 .obs-nav,.obs-links{display:flex;flex-wrap:wrap;gap:.45rem 1.5rem;font:600 .92rem/1.45 var(--mono)}

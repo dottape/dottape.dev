@@ -44,3 +44,7 @@ audio, posting comments or downloading a registry edition.
 ## Select controls
 
 Use a native select with class `dt-select`, a visible label or accessible name and the shared arrow gutter. Leave 2.5rem on the trailing edge for the chevron and inset the outer stroke by .9rem. The theme and language selectors supplied by Starlight keep their own icons. The picker uses paper, ink, thin rules, a check mark and the selected theme's accent where base-select is supported. Preserve platform controls in forced colors and native menus elsewhere. Check keyboard opening, option movement and Escape on desktop and a narrow dark screen using `scripts/blueprint-select-browser.mjs`.
+
+### Observatory dashboards
+
+Lead with the question a reader can answer. Compare repositories by repository, sites by hostname and daily audience by zone. Use a shared baseline in a ranking, mark gaps and distinguish unavailable data from zero. Keep the UTC range visible. Country maps use a hatched fallback and a separate table including unmapped territories. Keep advanced filters, exact series and provenance within keyboard-operated disclosures. All summaries and links work without JavaScript.
