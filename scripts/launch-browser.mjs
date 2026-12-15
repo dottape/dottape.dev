@@ -72,6 +72,11 @@ for (const [engine,width,scheme] of [[chromium,1340,'light'],[webkit,375,'dark']
       assert.equal(response.status(),200);
       await step('choose');
       await fits();
+      const badge = page.locator('a[href="https://www.producthunt.com/products/dottape"]');
+      await badge.waitFor({state:'visible'});
+      const box = await badge.boundingBox();
+      assert(box.height >= 44 && box.x >= 0 && box.x + box.width <= page.viewportSize().width);
+      assert((await badge.textContent()).includes('Product Hunt'));
       const frame = page.locator('#demo iframe[data-unstream]');
       assert.equal(new URL(await frame.getAttribute('src')).searchParams.get('lang'),prefix.slice(0,-1)||'en');
       await page.locator('.listen').click();

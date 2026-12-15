@@ -1,5 +1,9 @@
 # DotTape discoverability
 
+The localized `/ph/` pages link to the public DotTape product page on Product Hunt.
+Keep the link in HTML and Markdown. Render the badge locally without a vote count,
+third-party scripts or remote images. Never use an editor or maker invitation URL.
+
 Engineering notes for [DotTape](../../README.md). These files stay outside the published site and its public Markdown collection. Do not include private configuration or identifying event details here.
 
 The crawler checks target the main documentation site. For the other origins, use the [Studio checks](../../apps/studio/README.md), [portal checks](../../scripts/federation/production.md#open-analytics-live-and-public-portals) and [Blueprint layout checks](blueprint.md).

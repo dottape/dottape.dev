@@ -3,7 +3,7 @@ import { pages, publicSource } from '../content.mjs';
 import { examplesMarkdown } from './agent-examples';
 import { home } from './i18n/home';
 import { codes, localPath, type Language } from './i18n/languages';
-import { launchText } from './i18n/launch';
+import { launchText, productHuntUrl } from './i18n/launch';
 import { playgroundText } from './i18n/playground';
 import { rfcDiscussion, siteText } from './i18n/site';
 import { unstreamText } from './i18n/unstream';
@@ -60,6 +60,7 @@ export async function markdown(site: URL, slug: typeof routes[number], lang: Lan
       `[${t.listen}](https://unstream.app/?tape=demo)`,
       link(t.claim, '/ph/#claim'),
       '## ' + t.join, t.invitation,
+      `[${t.productHunt}](${productHuntUrl})`,
       link(t.discussion, '/community/'),
       `[${t.roadmap}](https://community.dottape.dev/roadmap?board=dottape)`,
       `[${t.ideas}](https://community.dottape.dev/?board=ideas)`,

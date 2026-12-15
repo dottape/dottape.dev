@@ -263,7 +263,10 @@ for (const lang of ['en', 'it', 'fr', 'es']) {
       assert.equal(node('WebPage').mainEntity['@id'], origin + '/#format');
       assert.ok(markdown.startsWith('# ' + t.headline + '\n\n' + t.intro), path);
       assert.ok(info.ids.has('claim') && markdown.includes('](' + origin + route + '#claim)'), path);
+      assert.ok(markdown.includes(`[${t.productHunt}](https://www.producthunt.com/products/dottape)`), path);
+      assert.doesNotMatch(page, /api\.producthunt\.com|maker-invite/);
       for (const href of [
+        'https://www.producthunt.com/products/dottape',
         `https://studio.dottape.dev/${prefix}`, `https://unstream.app/?tape=demo`,
         `/${prefix}community/`, `/${prefix}spec/v0.2/`, 'https://community.dottape.dev/roadmap?board=dottape',
         'https://community.dottape.dev/?board=ideas', 'https://community.dottape.dev/?board=showcase',
