@@ -98,7 +98,10 @@ async function handle(request, env) {
   const action = url.pathname.slice('/api/community/'.length);
   const moderationReady = Boolean(env.MODERATOR_EMAIL && env.OPENAI_API_KEY);
   // A deliberately scoped pilot can offer accounts and advisory votes before posting opens.
-  const enabled = Boolean(inScope && env.DB && env.MAILER?.send && env.MAIL_FROM &&
+  const mailReady = env.LOGIN_MAIL !== undefined
+    ? typeof env.LOGIN_MAIL?.sendLoginCode === 'function'
+    : env.MAILER?.send && env.MAIL_FROM;
+  const enabled = Boolean(inScope && env.DB && mailReady &&
     env.BETTER_AUTH_SECRET?.length >= 32 && (moderationReady || pilot === rfc));
   const commenting = enabled && moderationReady && (!pilot || mirror);
   if (action === 'thread' && request.method === 'GET') {

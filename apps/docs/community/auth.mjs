@@ -44,6 +44,11 @@ export function options(env) {
       otpLength: 6, expiresIn: 600, allowedAttempts: 5, storeOTP: 'hashed',
       async sendVerificationOTP({ email, otp, type }, ctx) {
         try {
+          if (env.LOGIN_MAIL !== undefined) {
+            const accepted = await env.LOGIN_MAIL.sendLoginCode(email, otp);
+            if (accepted !== true) throw new Error('Mail service did not confirm delivery');
+            return;
+          }
           await env.MAILER.send({
             from: env.MAIL_FROM, to: email, subject: 'DotTape sign-in code',
             text: 'Your DotTape sign-in code is ' + otp + '. It expires in 10 minutes. Do not share it.',

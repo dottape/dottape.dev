@@ -8,13 +8,20 @@ if (!/^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/.test(database ?? '')) {
 }
 const source = JSON.parse(readFileSync(new URL('wrangler.jsonc', directory), 'utf8'));
 if (source.name !== 'dottape-docs' || source.routes[0]?.pattern !== 'dottape.dev') throw new Error('Unexpected Worker');
-const sender = 'accesso@auth.dottape.dev';
+const service = process.env.DOTTAPE_EMAILFLARE_SERVICE;
+if (service !== undefined && !/^[a-z0-9][a-z0-9-]{0,62}$/.test(service)) {
+  throw new Error('DOTTAPE_EMAILFLARE_SERVICE must be a Worker name.');
+}
+const sender = 'login@auth.dottape.dev';
 const config = {
   ...source,
   d1_databases: [{ binding: 'DB', database_name: 'dottape-community', database_id: database }],
-  send_email: [{ name: 'MAILER', allowed_sender_addresses: [sender] }],
+  ...(service
+    ? { services: [{ binding: 'LOGIN_MAIL', service, entrypoint: 'DotTapeLogin' }] }
+    : { send_email: [{ name: 'MAILER', allowed_sender_addresses: [sender] }] }),
   vars: {
-    MAIL_FROM: sender, COMMUNITY_PILOT_RFC: '0006',
+    ...(!service && { MAIL_FROM: sender }),
+    COMMUNITY_PILOT_RFC: '0006',
     GITHUB_DISCUSSION_ID_0006: 'D_kwDOWS7s984AsGkb',
   },
   triggers: { crons: ['*/5 * * * *'] },

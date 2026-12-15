@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { auth, currentUser } from '../apps/docs/community/auth.mjs';
+import { community } from '../apps/docs/community/index.mjs';
 import { communityDB } from './helpers/community-db.mjs';
 
 const email = 'reader@example.test';
@@ -25,6 +26,40 @@ function fixture(t) {
     code: () => mail.at(-1).text.match(/\b\d{6}\b/)[0],
     verify: (code, name = alias) => auth('verify', request(), env, { email, alias: name, code }),
   };
+}
+
+test('a private login service alone enables the pilot and accepts the code', async t => {
+  const { env, send, verify } = fixture(t);
+  delete env.MAILER;
+  delete env.MAIL_FROM;
+  env.COMMUNITY_PILOT_RFC = '0006';
+  let args;
+  env.LOGIN_MAIL = { async sendLoginCode(...values) { args = values; return true; } };
+  const thread = await community(new Request(origin + '/api/community/thread?rfc=0006'), env);
+  assert.equal((await thread.json()).enabled, true);
+  assert.deepEqual(await (await send()).json(), { ok: true });
+  assert.equal(args.length, 2);
+  assert.equal(args[0], email);
+  assert.match(args[1], /^\d{6}$/);
+  assert.equal((await verify(args[1])).status, 200);
+});
+
+for (const outcome of [false, 'true', undefined, new Error('RPC failed')]) {
+  test('unconfirmed RPC invalidates the OTP without a second send on ' + String(outcome), async t => {
+    const { env, send, verify, mail } = fixture(t);
+    let otp;
+    env.LOGIN_MAIL = { async sendLoginCode(address, code) {
+      otp = code;
+      if (outcome instanceof Error) throw outcome;
+      return outcome;
+    } };
+    const failed = await send();
+    assert.equal(failed.status, 503);
+    assert.deepEqual(await failed.json(), { error: 'unavailable' });
+    assert.equal(mail.length, 0);
+    assert.match(otp, /^\d{6}$/);
+    assert.equal((await verify(otp)).status, 400);
+  });
 }
 
 test('Better Auth stores the verified email privately and only exposes a stable pseudonym', async t => {
