@@ -88,4 +88,4 @@ Propose a conformance suite and test with independent tools. Review the compatib
 
 First compare [edition proofs](/rfc/0007/) and [exact side lengths](/rfc/0008/) across two readers. Next test an illustrated C90 on real devices, an omitted permission and a private recovery with a node offline. Publish the outcomes and [compatibility limits](/rfc/0012/) before selecting a release profile.
 
-[Review of v0.2](/open-questions/). [Discuss the six proposals on GitHub](https://github.com/dottape/dottape.dev/issues/1).
+[Review of v0.2](/open-questions/). [Browse discussions](https://community.dottape.dev/).

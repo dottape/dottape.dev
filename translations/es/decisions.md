@@ -58,7 +58,7 @@ Una RFC solicita revisar un cambio concreto. Un ADR documenta una elección, su 
 
 La propuesta distingue edición, codificación, ZIP y copia. El tiempo sigue las tramas originales. Una persona puede acreditar varias funciones. Cada uso exige permisos específicos. Siguen abiertos el límite experimental de 2 GiB, las correcciones y el cuórum de recuperación. El Playground guarda la posición en el navegador. El modo invitado la olvida al recargar.
 
-[Revisión de la v0.2](/open-questions/). [Debatir las seis propuestas en GitHub](https://github.com/dottape/dottape.dev/issues/1).
+[Revisión de la v0.2](/open-questions/). [Explora los debates](https://community.dottape.dev/).
 
 ## DotTape Network
 

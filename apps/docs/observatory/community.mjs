@@ -1,0 +1,58 @@
+// Fixed keys only. Never copy a board title, author, message or provider error to an export.
+const boards = ['rfc','ideas','support','showcase','developers'];
+const statuses = ['open','review','planned','progress','done','closed'];
+const counts = ['posts','comments','votes'];
+const property = 'community', source = 'openheard';
+const endpoint = 'https://community.dottape.dev/api/dottape/analytics';
+
+function count(n) {
+  if (!Number.isSafeInteger(n) || n < 0) throw new Error('Invalid aggregate');
+  return n;
+}
+
+async function read(now, service) {
+  const send = service ? service.fetch.bind(service) : fetch;
+  const response = await send(endpoint,{credentials:'omit',redirect:'manual',signal:AbortSignal.timeout(3500)});
+  if (!response.ok || response.redirected || Number(response.headers.get('Content-Length')) > 4096) {
+    await response.body?.cancel();
+    throw new Error('Unavailable');
+  }
+  const data = await response.json();
+  const stamp = Date.parse(data.asOf);
+  if (!Number.isFinite(stamp) || stamp > now + 60_000 || stamp < now - 900_000) throw new Error('Stale');
+  const rows = [];
+  function add(key, value) {
+    rows.push({property,source,metric:'community_'+key,value:count(value),dimensions:{},unit:'count',
+      quality:'exact',start:stamp,end:stamp,collectedAt:stamp,publishedAt:stamp,availability:'available',completeness:1});
+  }
+  for (const key of counts) {
+    add(key,data[key]);
+    add('rfc_'+key,data.rfc[key]);
+    if (data.rfc[key] > data[key]) throw new Error('Invalid RFC subset');
+  }
+  add('changelog',data.changelog);
+  for (const [group,keys] of [['boards',boards],['statuses',statuses]]) {
+    let total = 0;
+    for (const key of keys) {
+      add(group+'_'+key,data[group][key]);
+      total += data[group][key];
+    }
+    if (total !== data.posts) throw new Error('Incomplete breakdown');
+  }
+  if (data.rfc.posts !== data.boards.rfc) throw new Error('Inconsistent RFC count');
+  return {stamp,rows};
+}
+
+export async function communityReport(now, live, service) {
+  // Preview and local builds never contact production. An outage is distinct from observed zero.
+  const snapshot = live ? await read(now, service).catch(()=>null) : null;
+  const availability = snapshot ? 'available' : 'unavailable';
+  const rows = snapshot?.rows ?? [];
+  return {
+    generatedAt:now,period:'current',availability,rows,
+    properties:[{id:property,name:'community.dottape.dev'}],
+    sources:[{id:source,name:'Openheard',url:endpoint,interval:60}],
+    health:[{property,source,availability,lastSuccess:snapshot?.stamp ?? null}],
+    metrics:rows.map(row=>({id:row.metric,source,aggregation:'gauge',unit:row.unit,quality:row.quality})),
+  };
+}

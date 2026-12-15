@@ -94,8 +94,10 @@ async function handle(request, env) {
   const pilot = env.COMMUNITY_PILOT_RFC;
   const inScope = pilot === undefined || pilot === rfc;
   const discussionId = mirrors(env).get(rfc) ?? '';
-  const mirror = Boolean(discussionId);
   const action = url.pathname.slice('/api/community/'.length);
+  const external = env.COMMUNITY_BOARD === 'openheard';
+  const mirror = !external && Boolean(discussionId);
+  if (external && ['comment', 'vote', 'report', 'review'].includes(action)) return error(410, 'moved_to_openheard');
   const moderationReady = Boolean(env.MODERATOR_EMAIL && env.OPENAI_API_KEY);
   // A deliberately scoped pilot can offer accounts and advisory votes before posting opens.
   const mailReady = env.LOGIN_MAIL !== undefined
@@ -103,10 +105,13 @@ async function handle(request, env) {
     : env.MAILER?.send && env.MAIL_FROM;
   const enabled = Boolean(inScope && env.DB && mailReady &&
     env.BETTER_AUTH_SECRET?.length >= 32 && (moderationReady || pilot === rfc));
-  const commenting = enabled && moderationReady && (!pilot || mirror);
+  const commenting = !external && enabled && moderationReady && (!pilot || mirror);
   if (action === 'thread' && request.method === 'GET') {
     if (!env.DB || !inScope) return Response.json({ enabled: false, commenting: false, rfc, mirror: false, votes: emptyVotes, vote: null, user: null, comments: [], queue: [] });
-    return thread(env, await currentUser(request, env), enabled, rfc, mirror, commenting);
+    const user = await currentUser(request, env);
+    if (external) return Response.json({ enabled, commenting: false, rfc, mirror: false, votes: emptyVotes, vote: null,
+      user, githubLogin: githubLogin(env), walletLogin: walletLogin(env), comments: [], queue: [] });
+    return thread(env, user, enabled, rfc, mirror, commenting);
   }
   if (action === 'auth/callback/github' && request.method === 'GET' && enabled && githubLogin(env) &&
       url.origin === (env.COMMUNITY_ORIGIN || 'https://dottape.dev')) return auth(action, request, env);

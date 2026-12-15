@@ -82,7 +82,7 @@ async function downloadLinks(response, db) {
 
 export default {
   async scheduled(_event, env) {
-    const jobs = await Promise.allSettled([pullDiscussion(env), syncFinance(env), expireApplications(env), refreshRegistry(env.REGISTRY, fetch, Date.now(), env)
+    const jobs = await Promise.allSettled([env.COMMUNITY_BOARD === 'openheard' ? undefined : pullDiscussion(env), syncFinance(env), expireApplications(env), refreshRegistry(env.REGISTRY, fetch, Date.now(), env)
       .then(checks => dispatch(env, checks, Date.now())), prune(env.REGISTRY)]);
     const failed = jobs.find(job => job.status === 'rejected');
     if (failed) throw failed.reason;

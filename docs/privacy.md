@@ -48,17 +48,15 @@ We keep hourly counts for 32 days, daily counts for 13 months and up to 52 compl
 
 ## If you participate
 
-The following applies when the feature is available on an RFC. The form tells you whether a comment will also be published on GitHub.
+You can read every RFC without signing in. We host the [Openheard board](https://community.dottape.dev/) for public feedback.
 
 **Accounts.** To provide the service you request, we process your alias, identifier, login method, session and verification information. Email access requires an address to deliver a code via Cloudflare. GitHub may provide a username, image, email, identifier and authorization credentials. We encrypt stored OAuth tokens. Linking your GitHub account is optional. Your email address stays private.
 
-**Discussions.** To publish your contribution we display your alias, text, date and any GitHub reference. We record your individual vote so you can change it and publish only totals. Reports and moderation decisions are private. Leave out contracts, other people’s personal information and unreleased material.
+**Community profile.** Sign in with a DotTape email code to post. Openheard uses your account identifier, name and email to maintain your profile. The board and node applications have separate sessions and permissions.
 
-**Moderation.** In our legitimate interest in protecting the discussion, we send the alias and text to [OpenAI](https://developers.openai.com/api/docs/guides/your-data), including for imported comments. A comment that passes can appear automatically. A person reviews uncertain results, failures and reports. You can ask for a review at the contact above.
+**Public contributions.** Your display name, posts, comments, publication dates and any files you attach to public contributions are visible to everyone. Sign in to upvote a proposal. We record upvotes and display totals. Openheard can also show your name and avatar among recent voters. Openheard does not copy posts to GitHub. Keep contracts, personal details and unreleased music private.
 
-**GitHub.** In mirrored discussions, you agree to publication on [GitHub](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement) as well. If you signed in through GitHub the post uses your profile. With email access the project bot posts under your alias. To keep the conversation readable, we import author, content, date, identifiers, links and changes from linked public discussions. A GitHub post may already be visible there before DotTape checks it. Removing external copies may require a separate request.
-
-The account and posting features rely on performance of the service you request. Mirroring your contribution to GitHub requires your consent. We import public replies on the basis of our legitimate interest in keeping a consistent record of the review. You can read the RFCs without providing account information.
+For the community, [Open Analytics](/open-analytics/) publishes only aggregate counts of boards, statuses, RFC posts, public comments, upvotes and published updates. These statistics exclude private data.
 
 ## Operating a node
 
@@ -66,9 +64,9 @@ We use the account ID, verified email as a private contact, operator name, HTTPS
 
 ## Retention and recipients
 
-[Cloudflare](https://www.cloudflare.com/privacypolicy/) provides hosting, the community database and code delivery. A technical session cookie lasts up to seven days. An email code is valid for ten minutes. Expiry prevents reuse. Technical security data, including IP address and browser, helps prevent and investigate abuse.
+[Cloudflare](https://www.cloudflare.com/privacypolicy/) provides hosting, the community databases and code delivery. A DotTape session cookie lasts up to seven days. An email code is valid for ten minutes. Expiry prevents reuse. Technical security data, including IP address and browser, helps prevent and investigate abuse.
 
-The community database runs and stores data in the European Union. This restriction applies to that database. We keep profiles and linked identities while the account is active, contributions and votes while needed to document a discussion, and moderation evidence to handle reports and disputes. We consider deletion requests for these records, subject to legal obligations and the protection of rights. Expiry of a credential does not immediately delete every record.
+The DotTape and Openheard community databases run and store data in the European Union. We keep profiles and linked identities while the account is active, contributions and votes while needed to document a discussion, and moderation evidence to handle reports and disputes. We consider deletion requests for these records, subject to legal obligations and the protection of rights. Expiry of a credential does not immediately delete every record.
 
 Providers may process data outside the European Economic Area. Where required, transfers rely on adequacy decisions or appropriate safeguards such as standard contractual clauses. You can request details and a copy of the applicable safeguards.
 

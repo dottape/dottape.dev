@@ -48,17 +48,15 @@ Conserviamo i conteggi orari per 32 giorni, quelli giornalieri per 13 mesi e que
 
 ## Se scegli di partecipare
 
-Le funzioni seguenti si applicano quando disponibili sulla singola RFC. Il modulo indica se il commento sarà pubblicato anche su GitHub.
+Puoi leggere tutte le RFC senza accedere. Ospitiamo la [bacheca Openheard](https://community.dottape.dev/) per i contributi pubblici.
 
 **Account.** Per fornirti il servizio richiesto trattiamo alias, identificativo, accesso scelto, sessione e dati di verifica. L’accesso via email richiede un indirizzo per ricevere il codice tramite Cloudflare. GitHub può fornire nome utente, immagine, email, identificativo e credenziali di autorizzazione. Conserviamo i token OAuth in forma cifrata. Il collegamento dell’account GitHub è facoltativo. Il tuo indirizzo email resta privato.
 
-**Discussioni.** Per pubblicare il contributo mostriamo alias, testo, data ed eventuale riferimento GitHub. Registriamo il voto individuale per consentire di cambiarlo e mostriamo solo i totali. Le segnalazioni e le decisioni dei moderatori restano riservate. Evita contratti, dati di terzi e materiale inedito.
+**Profilo della community.** Per pubblicare, accedi con il codice DotTape inviato per email. Openheard usa identificativo, nome e indirizzo email per gestire il profilo. La bacheca e le candidature dei nodi hanno sessioni e permessi separati.
 
-**Moderazione.** Per il legittimo interesse a proteggere la discussione, inviamo ad [OpenAI](https://developers.openai.com/api/docs/guides/your-data) alias e testo, anche per i commenti importati. Se il controllo è superato il commento può apparire automaticamente. In caso di dubbio, errore o segnalazione interviene una persona. Puoi chiedere il riesame al contatto indicato sopra.
+**Contributi pubblici.** Chiunque può vedere il nome visualizzato, gli interventi, i commenti, le date di pubblicazione e i file che alleghi ai contributi pubblici. Per votare devi accedere. Registriamo i voti positivi e mostriamo i totali. Openheard può mostrare il tuo nome e il tuo avatar tra quelli di chi ha votato di recente. Openheard non copia i contributi su GitHub. Evita contratti, dati personali e musica inedita.
 
-**GitHub.** Nelle discussioni sincronizzate, confermi la pubblicazione anche su [GitHub](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement). Se hai effettuato l’accesso con GitHub, il commento usa il tuo profilo. Se accedi via email, lo pubblica il bot del progetto con il tuo alias. Per mantenere il confronto leggibile importiamo dalle discussioni pubbliche collegate autore, contenuto, data, identificativi, collegamenti e aggiornamenti. Un commento scritto su GitHub può essere già visibile prima della verifica su DotTape. Le copie esterne possono richiedere una richiesta separata di rimozione.
-
-Per la gestione dell’account e la pubblicazione su DotTape la base giuridica è l’esecuzione del servizio richiesto. Per replicare il tuo contributo su GitHub chiediamo il consenso. Importiamo le risposte pubbliche per il legittimo interesse a mantenere coerente la discussione. Puoi leggere le RFC senza fornire i dati di accesso.
+Per la community, [Open Analytics](/open-analytics/) pubblica solo conteggi aggregati di bacheche, stati, interventi sulle RFC, commenti pubblici, voti positivi e aggiornamenti pubblicati. Queste statistiche escludono i dati privati.
 
 ## Gestire un nodo
 
@@ -66,9 +64,9 @@ Per valutare una candidatura usiamo ID dell’account, email verificata come con
 
 ## Conservazione e destinatari
 
-[Cloudflare](https://www.cloudflare.com/privacypolicy/) ospita il sito e, per la community, database e invio dei codici. La sessione usa un cookie tecnico per un massimo di sette giorni. Il codice email vale dieci minuti. La scadenza ne impedisce il riutilizzo. I dati tecnici di sicurezza, inclusi IP e browser, servono per prevenire e verificare abusi.
+[Cloudflare](https://www.cloudflare.com/privacypolicy/) ospita il sito e, per la community, database e invio dei codici. La sessione DotTape usa un cookie tecnico per un massimo di sette giorni. Il codice email vale dieci minuti. La scadenza ne impedisce il riutilizzo. I dati tecnici di sicurezza, inclusi IP e browser, servono per prevenire e verificare abusi.
 
-Il database della community opera e conserva i dati nell’Unione europea. Questo vincolo riguarda il solo database. Conserviamo il profilo e i collegamenti finché l’account è attivo, i contributi e i voti finché servono a documentare la discussione, le prove di moderazione per gestire segnalazioni e contestazioni. Valutiamo le richieste di cancellazione anche per questi dati, fatti salvi gli obblighi di legge e la tutela di diritti. La scadenza di una credenziale non comporta la cancellazione immediata di ogni registrazione.
+I database della community di DotTape e Openheard operano e conservano i dati nell’Unione europea. Conserviamo il profilo e i collegamenti finché l’account è attivo, i contributi e i voti finché servono a documentare la discussione, le prove di moderazione per gestire segnalazioni e contestazioni. Valutiamo le richieste di cancellazione anche per questi dati, fatti salvi gli obblighi di legge e la tutela di diritti. La scadenza di una credenziale non comporta la cancellazione immediata di ogni registrazione.
 
 I fornitori possono trattare dati fuori dallo Spazio economico europeo. Dove richiesto, i trasferimenti si basano su decisioni di adeguatezza o garanzie appropriate come le clausole contrattuali standard. Puoi chiedere dettagli e una copia delle garanzie applicabili.
 

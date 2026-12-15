@@ -32,5 +32,3 @@ flowchart TD
 ```
 
 **Recommended decision.** Admit an optional extension only after two readers demonstrate identical core playback with and without support for that feature.
-
-[Discuss the six proposals on GitHub](https://github.com/dottape/dottape.dev/issues/1).

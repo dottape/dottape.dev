@@ -17,7 +17,7 @@ Conviene riservare sempre il terzo posto a una cassetta rara? Partiamo da un sug
 
 [Leggi la specifica sperimentale v0.2](/spec/v0.2/).
 
-Esamina le sei proposte per la v0.2. Il formato del file v0.1 resta invariato. [Discuti le sei proposte su GitHub](https://github.com/dottape/dottape.dev/issues/1).
+Esamina le sei proposte per la v0.2. Il formato del file v0.1 resta invariato. [Sfoglia le discussioni](https://community.dottape.dev/).
 
 - [RFC 0007 · Identità dell’edizione](/rfc/0007/)
 - [RFC 0008 · Durata esatta](/rfc/0008/)

@@ -58,11 +58,11 @@ La música, las ilustraciones, las interpretaciones y las notas tienen permisos 
 
 ## Revisión de la v0.2
 
-La consulta propuesta ofrece tres opciones. Apoyar el borrador, pedir cambios o expresar oposición. Cada cuenta puede modificar o retirar su voto por RFC. Solo se publican los totales. El voto es consultivo. Un cambio requiere una decisión documentada y una prueba reproducible. Si se activa la sincronización con GitHub, el formulario indica el destino antes del envío.
+Cada RFC tiene un debate público en [Openheard](https://community.dottape.dev/). Describe el cambio que propones y cómo probarlo. Un voto positivo indica interés. Solo una decisión documentada puede cambiar la especificación.
 
 Antes de adoptar una regla, registrar el caso, la recomendación, las objeciones y el resultado de una prueba independiente. Para la [sucesión del registro](/rfc/0011/), nombrar de antemano a los custodios y simular un relevo en disputa. En una [retirada privada](/rfc/0010/), indicar las réplicas pendientes sin publicar datos de los destinatarios. Un comentario o un voto por sí solo no cambia una edición firmada.
 
-[Revisión de la v0.2](/open-questions/). [Debatir las seis propuestas en GitHub](https://github.com/dottape/dottape.dev/issues/1).
+[Revisión de la v0.2](/open-questions/). [Explora los debates](https://community.dottape.dev/).
 
 ## DotTape Network
 

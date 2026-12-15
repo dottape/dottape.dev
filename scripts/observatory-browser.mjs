@@ -6,14 +6,14 @@ const { chromium, webkit } = await import(process.env.PLAYWRIGHT_MODULE ?? 'play
 const live = process.argv.includes('--live');
 const base = live ? 'https://stats.dottape.dev/' : 'http://127.0.0.1:8818/stats/';
 const folder = 'output/playwright/observatory';
-const sections = ['overview', 'music', 'web', 'github', 'network', 'infrastructure', 'transparency'];
+const sections = ['overview', 'music', 'web', 'github', 'network', 'infrastructure', 'transparency', 'community'];
 const time = ms => new Date(ms).toISOString().slice(0, 19).replace('T', ' ');
 await mkdir(folder, { recursive: true });
 
 async function compareReport(page, lang, section) {
   const sourceToggle = page.locator('.obs-sources > summary');
   if (await sourceToggle.count()) await sourceToggle.click();
-  const sourceTable = page.locator('.obs-sources .obs-table,.obs > .obs-table');
+  const sourceTable = page.locator('.obs-sources .obs-table,.obs > .obs-table').first();
   await sourceTable.focus();
   await page.keyboard.press('ArrowRight');
   assert.ok(await sourceTable.evaluate(el => el === document.activeElement));
@@ -24,6 +24,14 @@ async function compareReport(page, lang, section) {
   const response = await page.request.get(endpoint.href, { maxRedirects: 0 });
   assert.equal(response.status(), 200, endpoint.href);
   const data = await response.json();
+  if (section === 'community') {
+    if (!data.rows.length) assert.ok(await page.locator('.obs [role=status]').isVisible());
+    else {
+      const posts = data.rows.find(row=>row.metric==='community_posts').value;
+      assert.equal(await page.locator('.obs > .obs-table tbody td').first().textContent(),posts.toLocaleString(lang));
+    }
+    return;
+  }
   if (section === 'transparency') {
     assert.deepEqual(await page.locator('.obs dt code').allTextContents(), data.metrics.map(m => m.id));
     return;

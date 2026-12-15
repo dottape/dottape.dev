@@ -35,4 +35,4 @@ Permissions in these local tests are illustrative. Each credit has a unique ID, 
 
 **Tidal Hours** has three 15-minute movements on each side. The two archives share one edition and five illustrations. Compare the reconstructed hashes and verify both representations. Swapping the final tracks, truncating a frame or changing the cover must fail. A one-frame overrun fails even when the display reads 45:00.
 
-This experiment leaves multi-rate conversion, extensions, access services and certificate issuance to the [six proposals](/open-questions/). [Report a compatibility case](https://github.com/dottape/dottape.dev/issues/1).
+This experiment leaves multi-rate conversion, extensions, access services and certificate issuance to the [six proposals](/open-questions/). [Report a compatibility case](https://community.dottape.dev/p/12).

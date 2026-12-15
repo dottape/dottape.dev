@@ -88,4 +88,4 @@ Proposer une suite de conformité et procéder à des tests avec des outils ind�
 
 Comparer d’abord [preuves d’identité](/rfc/0007/) et [durées exactes](/rfc/0008/) sur deux lecteurs. Tester ensuite une C90 illustrée sur des appareils réels, une autorisation omise et une récupération privée avec un nœud hors ligne. Publier les résultats et les [limites de compatibilité](/rfc/0012/) avant de choisir un profil à diffuser.
 
-[Examen de la v0.2](/open-questions/). [Discuter des six propositions sur GitHub](https://github.com/dottape/dottape.dev/issues/1).
+[Examen de la v0.2](/open-questions/). [Parcourir les discussions](https://community.dottape.dev/).

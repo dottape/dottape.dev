@@ -23,7 +23,8 @@ function setup(t) {
 test('read-only public contracts, empty providers, format validation and per-resource budget', async t=>{
   const {env,get} = setup(t);
   const spec = await (await get('openapi.json')).json();
-  assert.equal(Object.keys(spec.paths).length,11);
+  assert.equal(Object.keys(spec.paths).length,12);
+  t.mock.method(globalThis,'fetch',async()=>{ throw new Error('Offline'); });
   for (const route of Object.keys(spec.paths)) {
     const path = route.split('/').pop();
     const res = await get(path);

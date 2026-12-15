@@ -25,6 +25,7 @@ const config = {
   ],
   services: [
     ...(service ? [{ binding: 'LOGIN_MAIL', service, entrypoint: 'DotTapeLogin' }] : []),
+    { binding:'COMMUNITY_STATS', service:'dottape-openheard' },
     { binding:'NODE_VERIFIER', service:'dottape-admission-verifier' },
   ],
   ratelimits: [...source.ratelimits, {name:'NODE_LIMIT',namespace_id:'19765',simple:{limit:20,period:60}}],
@@ -34,7 +35,7 @@ const config = {
     NODE_INTAKE: 'on',
     COMMUNITY_PILOT_RFC: '0006',
     COMMUNITY_WALLET_LOGIN: 'false',
-    GITHUB_DISCUSSION_ID_0006: 'D_kwDOWS7s984AsGkb',
+    COMMUNITY_BOARD: 'openheard',
   },
   triggers: { crons: ['*/5 * * * *'] },
 };

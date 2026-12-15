@@ -88,4 +88,4 @@ Proporre una serie di prove di conformità e usare strumenti indipendenti. Rived
 
 Confrontare prima [prove di identità](/rfc/0007/) e [durate esatte dei lati](/rfc/0008/) su due lettori. Provare poi una C90 illustrata su dispositivi reali, un permesso omesso e un recupero privato con un nodo spento. Pubblicare risultati e [limiti di compatibilità](/rfc/0012/) prima di scegliere un profilo per il rilascio.
 
-[Revisione della v0.2](/open-questions/). [Discuti le sei proposte su GitHub](https://github.com/dottape/dottape.dev/issues/1).
+[Revisione della v0.2](/open-questions/). [Sfoglia le discussioni](https://community.dottape.dev/).

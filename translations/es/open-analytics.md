@@ -91,3 +91,7 @@ Conservamos los datos de cinco y quince minutos durante 7 días, los horarios du
 [OpenAPI](https://stats.dottape.dev/api/analytics/v1/openapi.json) describe los endpoints de solo lectura bajo `/api/analytics/v1/`. Consulta `overview`, `properties`, `sources`, `metrics`, `methodology` e `incidents`. Para las series, elige `music`, `web`, `github`, `network` o `infrastructure`.
 
 [Ejemplo de consulta](https://stats.dottape.dev/api/analytics/v1/network?period=7d&granularity=day) · Filtra por `property` y `metric`. Elige `period` (24h, 7d, 30d, 90d, 1y, all), `granularity` (auto, hour, day, month) y `format` (json, csv, openmetrics).
+
+## Actividad de la comunidad
+
+La sección [Comunidad](https://stats.dottape.dev/es/?section=community) muestra las publicaciones públicas actuales por sección y estado, los comentarios públicos, los votos positivos y las novedades publicadas. Los totales incluyen las RFC. Los votos expresan interés, sin contar participantes únicos ni decidir la especificación. Se excluyen las publicaciones fusionadas, los contenidos pendientes de aprobación, las notas internas, los textos y los datos de las cuentas. [Descarga los datos actuales](https://stats.dottape.dev/api/analytics/v1/community) en JSON o añade `?format=csv` o `?format=openmetrics`. Si la fuente no está disponible, el informe no muestra valores.

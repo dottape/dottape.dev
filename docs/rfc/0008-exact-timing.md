@@ -31,5 +31,3 @@ Verify [FLAC and Ogg Opus](/rfc/0005/) against the same master timeline. Check F
 These estimates exclude artwork and packaging. Measure FLAC on real recordings.
 
 **Recommendation for review.** Trial ZIP32 STORE up to 2 GiB (2,147,483,648 bytes including headers). Keep entry, image and metadata limits. Verify lengths and offsets before allocation, hash incrementally and decode in bounded windows. Never label a partial read verified. Before adoption measure peak memory, start time, seeking and uninterrupted playback on phones, desktop and web with a full illustrated C90.
-
-[Discuss the six proposals on GitHub](https://github.com/dottape/dottape.dev/issues/1).

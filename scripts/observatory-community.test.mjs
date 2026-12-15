@@ -1,0 +1,88 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { observatory } from '../apps/docs/observatory/api.mjs';
+import { renderObservatory, reportQuery } from '../apps/docs/portals/observatory.mjs';
+import { copy } from '../apps/docs/portals/observatory-labels.mjs';
+import portal from '../apps/docs/portals/worker.mjs';
+
+const now = Date.parse('2026-12-15T12:05Z');
+const data = {
+  asOf:new Date(now).toISOString(),posts:19,comments:4,votes:10,changelog:2,
+  boards:{rfc:18,ideas:1,support:0,showcase:0,developers:0},
+  statuses:{open:18,review:0,planned:1,progress:0,done:0,closed:0},
+  rfc:{posts:18,comments:0,votes:8},
+};
+const path = '/api/analytics/v1/community';
+const request = (query='', origin='https://dottape.dev') => observatory(
+  new Request(origin+path+query,{headers:{Cookie:'my-secret',Authorization:'my-secret'}}),{},null,now);
+const url = new URL('https://stats.dottape.dev/?section=community&period=7d&property=docs');
+
+test('only current public aggregate gauges enter the community reports and localized HTML',async t=>{
+  const transport = t.mock.method(globalThis,'fetch',async(address,options)=>{
+    assert.equal(address,'https://community.dottape.dev/api/dottape/analytics');
+    assert.equal(options.credentials,'omit');
+    assert.equal(options.redirect,'manual');
+    assert.equal(options.headers,undefined);
+    return Response.json({...data,email:'private@example.net',boards:{...data.boards,confidential:12}});
+  });
+  assert.equal(reportQuery(url),path);
+  for (const q of ['?period=24h','?property=docs','?format=xml','?granularity=hour']) assert.equal((await request(q)).status,400);
+  const local = await (await request('','http://localhost:8816')).json();
+  assert.equal(local.availability,'unavailable');
+  assert.equal(transport.mock.callCount(),0);
+  const snapshot = await (await request()).json();
+  assert.equal(snapshot.availability,'available');
+  assert.equal(snapshot.rows.length,18);
+  assert.equal(snapshot.rows.find(r=>r.metric==='community_rfc_comments').value,0);
+  const csv = await (await request('?format=csv')).text();
+  const metrics = await (await request('?format=openmetrics')).text();
+  assert.match(csv,/community_boards_ideas/);
+  assert.match(metrics,/dottape_obs_community_statuses_planned\{[^}]+\} 1\n/);
+  assert.doesNotMatch(JSON.stringify(snapshot)+csv+metrics,/private|confidential|my-secret/);
+  for (const [lang,t] of Object.entries(copy)) {
+    const html = renderObservatory({lang,url,snapshot});
+    assert.ok(html.includes(t.community.labels[2]));
+    assert.ok(html.includes(t.community.statuses[5]));
+    assert.match(html,/<td>19<\/td><td>18<\/td>/);
+    assert.match(html,/<td>4<\/td><td>0<\/td>/);
+    assert.match(html,/community\?format=csv/);
+    assert.doesNotMatch(html,/undefined|NaN|<script|<select/);
+  }
+});
+
+test('outages, stale results and invalid counts never become zeros or disclose errors',async t=>{
+  const transport = t.mock.method(globalThis,'fetch',async()=>{throw new Error('confidential');});
+  for (const bad of [null,{votes:-1},{comments:'4'},{rfc:{...data.rfc,votes:11}},{posts:20},
+    {asOf:'2025-01-01T12:00Z'},{asOf:'tomorrow'},{boards:{}},{statuses:{}}]) {
+    if (bad) transport.mock.mockImplementation(async()=>Response.json({...data,...bad}));
+    const snapshot = await (await request()).json();
+    assert.equal(snapshot.availability,'unavailable');
+    assert.deepEqual(snapshot.rows,[]);
+    const page = renderObservatory({lang:'it',url,snapshot});
+    assert.ok(page.includes(copy.it.failure));
+    assert.doesNotMatch(page,/confidential|<td>0<\/td>/);
+  }
+});
+
+test('the production Worker reads through the dedicated binding without forwarding user credentials', async t=>{
+  const publicFetch = t.mock.method(globalThis,'fetch',async()=>{ throw Error('unexpected network fetch'); });
+  const env = {COMMUNITY_STATS:{ async fetch(address,options) {
+    assert.equal(this,env.COMMUNITY_STATS);
+    assert.equal(address,'https://community.dottape.dev/api/dottape/analytics');
+    assert.equal(options.headers,undefined);
+    return Response.json(data);
+  }}};
+  const response = await observatory(new Request('https://dottape.dev'+path,{headers:{Cookie:'private'}}),env,null,now);
+  assert.equal((await response.json()).availability,'available');
+  assert.equal(publicFetch.mock.callCount(),0);
+});
+
+test('stats proxy forwards only the conditional public request',async t=>{
+  t.mock.method(globalThis,'fetch',async(address,{headers})=>{
+    assert.equal(address,'https://dottape.dev'+path);
+    assert.deepEqual([...headers],[['if-none-match','"test"']]);
+    return new Response(null,{status:304});
+  });
+  const result = await portal.fetch(new Request(url.origin+path,{headers:{Cookie:'private','If-None-Match':'"test"'}}),{});
+  assert.equal(result.status,304);
+});

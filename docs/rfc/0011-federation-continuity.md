@@ -30,5 +30,3 @@ flowchart TD
 ```
 
 **Recommended decision.** Publish a signed succession rule and test restoration before admitting a registry to the federation. A surviving server cannot appoint itself custodian.
-
-[Discuss the six proposals on GitHub](https://github.com/dottape/dottape.dev/issues/1).

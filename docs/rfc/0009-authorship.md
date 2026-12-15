@@ -33,5 +33,3 @@ Start with a trusted link between Mira’s `partyId` and her public key. Keep a 
 Build the inventory independently of grants. For each requested action, territory, time and encoding, check every applicable master, work, performance, beat, sample, image and text under [RFC 0006](/rfc/0006/). Keep contracts and evidence private. A missing or contradictory permission puts the use on hold. A streaming-only beat blocks both complete downloads. Check streaming separately. A verified signature alone grants no permission.
 
 **Recommendation for review.** Require the publisher and affected contributor to sign a correction referencing the edition, prior record hash, field, old value and replacement. Keep the original visible. Flag conflicting branches for review. Reassess rights for substantive changes and issue a new edition when attribution changes.
-
-[Discuss the six proposals on GitHub](https://github.com/dottape/dottape.dev/issues/1).

@@ -1,9 +1,10 @@
+import { communityReport } from './community.mjs';
 import { ranges, report } from './report.mjs';
 import { definitions } from './model.mjs';
 import { byProperty } from './properties.mjs';
 
 const root = '/api/analytics/v1/';
-const resources = ['overview','properties','sources','metrics','music','web','github','network','infrastructure','incidents','methodology'];
+const resources = ['overview','properties','sources','metrics','music','web','github','community','network','infrastructure','incidents','methodology'];
 const filters = {
   period:Object.keys(ranges), property:[...byProperty.keys()], metric:Object.keys(definitions),
   granularity:['auto','hour','day','month'], format:['json','csv','openmetrics'],
@@ -15,7 +16,7 @@ const openapi = {
     description:'Read-only UTC aggregates. Times are Unix milliseconds. Coverage is a fraction. Missing readings are not zero.'},
   servers:[{url:'https://stats.dottape.dev'}],
   paths:Object.fromEntries(resources.map(name=>[root+name,{get:{
-    operationId:name,parameters:Object.entries(filters).map(([name,values])=>({name,in:'query',schema:{type:'string',enum:values}})),
+    operationId:name,parameters:Object.entries(filters).filter(([key])=>name!=='community' || key==='format').map(([name,values])=>({name,in:'query',schema:{type:'string',enum:values}})),
     responses:{200:{description:'Public aggregate snapshot',content:{
       'application/json':{schema:{type:'object',required:['generatedAt','availability','rows','health','metrics','properties','sources','period'],
         properties:{generatedAt:{type:'integer'},period:{type:'string'},rows:{type:'array',items:{type:'object',
@@ -58,6 +59,7 @@ export async function observatory(request,env,ctx,now = Date.now()) {
   if (url.search.length>256 || (resource==='openapi.json' && params.size)) return fail(400);
   const options = {period:'24h',granularity:'auto',format:'json'};
   for (const [key,value] of params) {
+    if (resource==='community' && key!=='format') return fail(400);
     if (!Object.hasOwn(filters,key) || !filters[key].includes(value) || params.getAll(key).length>1) return fail(400);
     options[key]=value;
   }
@@ -82,7 +84,8 @@ export async function observatory(request,env,ctx,now = Date.now()) {
     const cached = await cache?.match(cacheKey);
     if (cached) return conditional(cached);
     if (env.OBS_LIMIT && !(await env.OBS_LIMIT.limit({key:resource})).success) return fail(429,{'Retry-After':'60'});
-    const data = resource==='openapi.json' ? openapi : await report(env.REGISTRY,resource,options,now);
+    const data = resource==='openapi.json' ? openapi :
+      resource==='community' ? await communityReport(now,url.origin==='https://dottape.dev',env.COMMUNITY_STATS) : await report(env.REGISTRY,resource,options,now);
     if (!data) return fail(400);
     const {format} = options;
     const body = format==='csv' ? csv(data,resource) : format==='openmetrics' ? exposition(data) : JSON.stringify(data);

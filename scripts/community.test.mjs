@@ -247,3 +247,18 @@ test('pilot · reserve at most 75 email deliveries per UTC day across all recipi
   assert.equal((await send('code', { email: 'newday@example.test' })).status, 200);
   assert.equal(db.prepare("SELECT count FROM rateLimit WHERE id='pilot-mail'").get().count, 1);
 });
+
+test('Openheard keeps DotTape login available and closes legacy participation', async t => {
+  const { env, send, login, ai, gh } = setup(t);
+  env.COMMUNITY_PILOT_RFC = '0006';
+  env.COMMUNITY_BOARD = 'openheard';
+  const cookie = await login('reader');
+  const state = await send('thread?rfc=0006', undefined, cookie);
+  assert.ok(state.user.id);
+  assert.equal(state.commenting, false);
+  assert.equal(state.mirror, false);
+  for (const action of ['vote','comment','report','review']) {
+    assert.equal((await send(action, {}, cookie)).status, 410);
+  }
+  assert.deepEqual([ai, gh], [[], []]);
+});

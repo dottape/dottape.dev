@@ -2,14 +2,14 @@
 
 Which rules should a digital cassette follow? Bring a listening experience, a licensing question or a player test. Each RFC is a proposal you can help improve.
 
-## Open vote · RFC 0006
+## Open discussion · RFC 0006
 
 A mixtape has ten tracks. The beat on track seven is licensed for streaming only. **What should a listener see before paying for the full download?**
 
 [Read the proposal](/rfc/0006/) to block both downloads, check streaming rights separately and let the curator issue a new edition without that track.
 
-- **[Vote or comment on DotTape](/rfc/0006/#discussion)** with an email address or GitHub. Vote totals are public. Approved comments appear here and on GitHub.
-- **[Comment on GitHub](https://github.com/dottape/dottape.dev/discussions/2)** if you prefer to reply there with your GitHub account.
+- **[Discuss RFC 0006 on Openheard](https://community.dottape.dev/p/6)**. To post, sign in with the code DotTape emails you.
+- [Browse discussions](https://community.dottape.dev/). An upvote shows interest. Only a documented decision can change the specification.
 - **Without an account** you can read every proposal and prepare a reply on your device.
 
 ![A cassette between two speech bubbles. One contains a waveform and the other a check mark.](figures/community.svg "Fig. 21 · One tape, two voices")
@@ -31,7 +31,7 @@ See the [Founding Contributors proposal](/contributors/#founding-contributors) f
 At the end of each RFC, draft a reply. Include what you tried, what you expected and one change you would make. Copying keeps the text on your device. **It does not submit anything.**
 
 - **Invited by someone?** Paste the reply into the conversation where you received the invitation. Say whether the person may share an anonymous summary.
-- **Want a public record?** Use the GitHub link on the RFC. For the six portable format proposals, join [issue 1](https://github.com/dottape/dottape.dev/issues/1). A GitHub account is required to post there.
+- **Want a public record?** Follow the Openheard link at the end of the RFC and paste your reply there. All four languages share one thread per proposal.
 
 Use a fictional case. Leave out contracts, unreleased music, private messages and personal details. Write in English, Italian, French or Spanish.
 

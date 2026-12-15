@@ -17,7 +17,7 @@ Should a third slot always be reserved for a rare tape? Start with a voluntary s
 
 [Read the experimental v0.2 specification](/spec/v0.2/).
 
-Review the six v0.2 proposals. The v0.1 file format stays unchanged. [Discuss the six proposals on GitHub](https://github.com/dottape/dottape.dev/issues/1).
+Review the six v0.2 proposals. The v0.1 file format stays unchanged. [Browse discussions](https://community.dottape.dev/).
 
 - [RFC 0007 · Edition identity](/rfc/0007/)
 - [RFC 0008 · Exact duration](/rfc/0008/)

@@ -88,4 +88,4 @@ Proponer una batería de pruebas de conformidad y probar con herramientas indepe
 
 Comparar primero [pruebas de identidad](/rfc/0007/) y [duraciones exactas](/rfc/0008/) en dos lectores. Probar después una C90 ilustrada en dispositivos reales, un permiso omitido y una recuperación privada con un nodo desconectado. Publicar los resultados y [límites de compatibilidad](/rfc/0012/) antes de elegir un perfil de lanzamiento.
 
-[Revisión de la v0.2](/open-questions/). [Debatir las seis propuestas en GitHub](https://github.com/dottape/dottape.dev/issues/1).
+[Revisión de la v0.2](/open-questions/). [Explora los debates](https://community.dottape.dev/).

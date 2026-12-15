@@ -45,7 +45,7 @@ export default {
       paths.map(p => '<url><loc>' + site + p + '</loc></url>').join('') + '</urlset>', 'application/xml');
     if (paths.includes(path + '/')) return Response.redirect(url.origin + url.pathname + '/' + url.search, 308);
     try {
-      if (portal === 'stats' && /^\/api\/analytics\/v1\/(?:overview|music|web|github|network|infrastructure|methodology|incidents|properties|sources|metrics|openapi\.json)$/.test(path)) {
+      if (portal === 'stats' && /^\/api\/analytics\/v1\/(?:overview|music|web|github|community|network|infrastructure|methodology|incidents|properties|sources|metrics|openapi\.json)$/.test(path)) {
         const headers = new Headers();
         for (const key of ['Accept','If-None-Match']) {
           if (request.headers.has(key)) headers.set(key,request.headers.get(key));

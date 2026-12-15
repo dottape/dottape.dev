@@ -10,7 +10,7 @@ import LanguageHead from '../components/LanguageHead.astro';
 import { language, localPath } from '../i18n/languages';
 import { format } from '../i18n/format';
 import { home } from '../i18n/home';
-import { rightsDiscussion, siteText } from '../i18n/site';
+import { rfcDiscussion, siteText } from '../i18n/site';
 import { unstreamText } from '../i18n/unstream';
 const lang = language(Astro.url.pathname);
 const app = unstreamText(lang);
@@ -73,8 +73,8 @@ const chapters = [
           <p class="label dt-kicker dt-hatched">{t('Open discussion')} · RFC 0006</p>
           <p class="question">{t('One beat is cleared for streaming only. What should the buyer see before paying for the tape?')}</p>
           <div class="actions">
-            <a class="button dt-action" href={url('/rfc/0006/#discussion')}>{t('Vote or comment on DotTape')} <span aria-hidden="true">→</span></a>
-            <a href={rightsDiscussion}>{t('Comment on GitHub')} <span aria-hidden="true">↗</span></a>
+            <a class="button dt-action" href={url('/rfc/0006/')}>{t('Read RFC 0006')} <span aria-hidden="true">→</span></a>
+            <a href={rfcDiscussion('0006')}>{t('Discuss on Openheard')} <span aria-hidden="true">↗</span></a>
           </div>
         </div>
       </section>

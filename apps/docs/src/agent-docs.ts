@@ -4,7 +4,7 @@ import { examplesMarkdown } from './agent-examples';
 import { home } from './i18n/home';
 import { codes, localPath, type Language } from './i18n/languages';
 import { playgroundText } from './i18n/playground';
-import { rightsDiscussion, siteText } from './i18n/site';
+import { rfcDiscussion, siteText } from './i18n/site';
 import { unstreamText } from './i18n/unstream';
 
 // Only entries in the site's public page registry receive routes. The raw
@@ -33,7 +33,7 @@ export async function markdown(site: URL, slug: typeof routes[number], lang: Lan
       '## ' + t('Community'),
       link(t('How to participate'), '/community/'),
       'RFC 0006 · ' + t('One beat is cleared for streaming only. What should the buyer see before paying for the tape?'),
-      link(t('Vote or comment on DotTape'), '/rfc/0006/#discussion') + ' · [' + t('Comment on GitHub') + '](' + rightsDiscussion + ')',
+      link(t('Read RFC 0006'), '/rfc/0006/') + ' · [' + t('Discuss on Openheard') + '](' + rfcDiscussion('0006') + ')',
       player.official, player.invitation, `[${player.open}](https://unstream.app/?tape=demo)`,
       '## ' + copy.audience, copy.purpose,
       ...Object.entries(copy.roles).map(([role, [title, body]]) => '### ' + link(title, '/' + role + '/') + '\n\n' + body),
@@ -65,7 +65,11 @@ export async function markdown(site: URL, slug: typeof routes[number], lang: Lan
       '## ' + player.player, player.choice, link(player.guide, '/listen/'),
     ].join('\n\n') + '\n';
   }
-  const text = publicSource(slug, lang);
+  let text = publicSource(slug, lang);
+  if (slug.startsWith('rfc/')) {
+    const thread = rfcDiscussion(slug.slice(4));
+    if (!text.includes(thread)) text = text.trimEnd() + '\n\n[' + siteText(lang)('Discuss on Openheard') + '](' + thread + ')\n';
+  }
   const suffix = lang === 'en' ? '' : '-' + lang;
   return text.replaceAll('](/', '](' + new URL(localPath('/', lang), site))
     .replace(/\]\((?:\.\.\/)?figures\/[\w-]+\.svg "Fig\. (\d+)/g,

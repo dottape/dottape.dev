@@ -31,5 +31,3 @@ After [copy 17 changes hands](/rfc/0003/), refuse new sessions tied to the old h
 For deletion, block new access, record the withdrawal and track removal of affected ciphertext and keys from each replica and backup. A returning node must check withdrawals before serving. Keep deletion pending while evidence is missing. Previously exported clear files cannot be recalled.
 
 **Recommended decision.** Require evidence of deletion from each operator before reporting completion, even during an extended outage.
-
-[Discuss the six proposals on GitHub](https://github.com/dottape/dottape.dev/issues/1).

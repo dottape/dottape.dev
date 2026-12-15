@@ -54,11 +54,11 @@ An RFC asks for review of a specific change. An ADR records a choice, its status
 
 **Illustrated audio · prototype.** Keep the complete v0.1 design independent of the codec. The [portable-alpha2 profile](/spec/v0.2/) signs the same design object, including booklet text and track links. A distinct profile lets older readers reject it explicitly. Alpha1 files keep their original role lists and digests. Compatibility with external players remains open.
 
-**Evidence and limits.** A separate local FFmpeg decode of each *Tidal Hours* encoding yielded 45 minutes per side. Tests reject a one-frame overrun, reordered media, altered artwork and invalid signatures. A Chromium Studio export from six canonical WAV masters produced 109,111,857 bytes of Ogg Opus and metadata. All six source digests matched and the archive passed the independent decode. Other players still need testing. The [community poll](/governance/) is advisory. No release vote or external consensus is claimed.
+**Evidence and limits.** A separate local FFmpeg decode of each *Tidal Hours* encoding yielded 45 minutes per side. Tests reject a one-frame overrun, reordered media, altered artwork and invalid signatures. A Chromium Studio export from six canonical WAV masters produced 109,111,857 bytes of Ogg Opus and metadata. All six source digests matched and the archive passed the independent decode. Other players still need testing. The [community feedback](/governance/) is advisory. No release vote or external consensus is claimed.
 
 The working proposal separates edition, encoding, ZIP and copy. Time follows the source frames. One author can attest to several roles. Permissions are checked per use. The 2 GiB trial limit, correction rules and recovery quorum remain open. The Playground keeps local progress in the browser by default. Guest mode forgets it on reload.
 
-[Review of v0.2](/open-questions/). [Discuss the six proposals on GitHub](https://github.com/dottape/dottape.dev/issues/1).
+[Review of v0.2](/open-questions/). [Browse discussions](https://community.dottape.dev/).
 
 ## DotTape Network
 

@@ -33,5 +33,3 @@ flowchart TD
 ```
 
 **Recommendation for review.** Accept spelling fixes through a [signed correction](/rfc/0009/) and preserve the original credit history. Require a new edition for a change of author.
-
-[Discuss the six proposals on GitHub](https://github.com/dottape/dottape.dev/issues/1).

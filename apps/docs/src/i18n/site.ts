@@ -1,6 +1,9 @@
 import type { Language } from './languages';
 
-export const rightsDiscussion = 'https://github.com/dottape/dottape.dev/discussions/2';
+// The 18 founding RFCs have fixed numeric post IDs in the DotTape board.
+export function rfcDiscussion(rfc: string) {
+  return 'https://community.dottape.dev/p/' + Number(rfc);
+}
 
 const labels = {
   'Create a tape': ['Crea una cassetta', 'Créer une cassette', 'Crear una cinta'],
@@ -9,8 +12,8 @@ const labels = {
   'Privacy notice': ['Informativa privacy', 'Politique de confidentialité', 'Aviso de privacidad'],
   'How to participate': ['Come partecipare', 'Comment participer', 'Cómo participar'],
   'Open discussion': ['Discussione aperta', 'Discussion ouverte', 'Debate abierto'],
-  'Vote or comment on DotTape': ['Vota o commenta su DotTape', 'Voter ou commenter sur DotTape', 'Vota o comenta en DotTape'],
-  'Comment on GitHub': ['Commenta su GitHub', 'Commenter sur GitHub', 'Comenta en GitHub'],
+  'Read RFC 0006': ['Leggi la RFC 0006', 'Lire la RFC 0006', 'Lee la RFC 0006'],
+  'Discuss on Openheard': ['Discuti su Openheard', 'Participer sur Openheard', 'Participa en Openheard'],
   'One beat is cleared for streaming only. What should the buyer see before paying for the tape?': [
     'Un beat è autorizzato solo in streaming. Cosa dovrebbe vedere chi acquista la cassetta prima di pagare?',
     'Un beat est réservé à la diffusion en ligne. Que doit voir la personne qui achète la cassette avant de payer ?',

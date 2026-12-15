@@ -58,11 +58,11 @@ Music, artwork, performances and liner notes have their own permissions. A proje
 
 ## Review of v0.2
 
-The proposed community poll has three choices. Support the draft, request changes or oppose it. Each account can change or withdraw one vote per RFC. Only totals are public. The result informs review. A change still needs a recorded decision and a reproducible test. When a GitHub mirror is configured, the form identifies that destination before submission.
+Each RFC has a public discussion on [Openheard](https://community.dottape.dev/). Describe the change you want and how to test it. An upvote shows interest. Only a documented decision can change the specification.
 
 Before adopting a rule, record the example, the recommended answer, objections and the result of an independent test. For [registry succession](/rfc/0011/), name the trustees in advance and rehearse a contested handover. For [private withdrawal](/rfc/0010/), report outstanding replicas without publishing recipient details. A comment or vote alone cannot change a signed edition.
 
-[Review of v0.2](/open-questions/). [Discuss the six proposals on GitHub](https://github.com/dottape/dottape.dev/issues/1).
+[Review of v0.2](/open-questions/). [Browse discussions](https://community.dottape.dev/).
 
 ## DotTape Network
 

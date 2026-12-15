@@ -48,17 +48,15 @@ Nous conservons les décomptes horaires pendant 32 jours, les décomptes quotidi
 
 ## Si vous participez
 
-Ces informations concernent les fonctions disponibles sur chaque RFC. Le formulaire précise si le commentaire sera également publié sur GitHub.
+Vous pouvez lire toutes les RFC sans vous connecter. Nous hébergeons [Openheard](https://community.dottape.dev/) pour les contributions publiques.
 
 **Compte.** Pour fournir le service demandé, nous traitons votre pseudonyme, votre identifiant, le mode de connexion, la session et les données de vérification. La connexion par courriel nécessite une adresse pour envoyer le code via Cloudflare. GitHub peut fournir un nom d’utilisateur, une image, une adresse électronique, un identifiant et des données d’autorisation. Nous chiffrons les jetons OAuth conservés. Vous pouvez choisir d’associer votre compte GitHub. Votre adresse électronique reste privée.
 
-**Discussions.** Pour publier votre contribution, nous affichons le pseudonyme, le texte, la date et tout lien GitHub associé. Nous enregistrons les votes individuels pour permettre leur modification et publions uniquement les totaux. Les signalements et les décisions de modération restent confidentiels. Évitez les contrats, les données de tiers et les œuvres inédites.
+**Profil communautaire.** Pour publier, utilisez le code DotTape reçu par e-mail. Openheard utilise votre identifiant, votre nom et votre adresse e-mail pour gérer votre profil. Les sessions et les droits du forum et des candidatures de nœuds sont distincts.
 
-**Modération.** Pour protéger les échanges, au titre de notre intérêt légitime, nous envoyons le pseudonyme et le texte à [OpenAI](https://developers.openai.com/api/docs/guides/your-data), y compris pour les commentaires importés. Un commentaire accepté peut apparaître automatiquement. Une personne examine les résultats incertains, les erreurs et les signalements. Vous pouvez demander un réexamen au contact indiqué plus haut.
+**Contributions publiques.** Tout le monde peut voir votre nom affiché, vos publications, vos commentaires, leurs dates et les fichiers joints à vos contributions publiques. Connectez-vous pour voter. Nous enregistrons les votes positifs et affichons les totaux. Openheard peut aussi afficher votre nom et votre avatar parmi les personnes ayant voté récemment. Openheard ne copie pas les contributions sur GitHub. Gardez confidentiels les contrats, les données personnelles et la musique inédite.
 
-**GitHub.** Pour les discussions synchronisées, vous acceptez également la publication sur [GitHub](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement). Si vous vous connectez via GitHub, votre profil est utilisé. Si vous vous connectez par courriel, le robot du projet publie avec votre pseudonyme. Pour préserver la continuité des échanges, nous importons auteur, contenu, date, identifiants, liens et modifications des discussions publiques associées. Un message GitHub peut y être visible avant son contrôle par DotTape. La suppression des copies externes peut nécessiter une demande distincte.
-
-La gestion du compte et la publication sur DotTape reposent sur l’exécution du service demandé. La copie de votre contribution sur GitHub requiert votre consentement. Nous importons les réponses publiques au titre de notre intérêt légitime à préserver la cohérence des échanges. Vous pouvez lire les RFC sans fournir de données de connexion.
+Pour la communauté, [Open Analytics](/open-analytics/) publie uniquement des décomptes agrégés des tableaux, des statuts, des publications sur les RFC, des commentaires publics, des votes positifs et des mises à jour publiées. Ces statistiques excluent les données privées.
 
 ## Exploiter un nœud
 
@@ -66,9 +64,9 @@ Pour étudier les candidatures, nous utilisons l’identifiant du compte, l’ad
 
 ## Conservation et destinataires
 
-[Cloudflare](https://www.cloudflare.com/privacypolicy/) assure l’hébergement, la base de données de la communauté et l’envoi des codes. Le cookie technique de session dure sept jours au maximum. Le code par courriel reste valable dix minutes. Une fois expiré, il ne peut plus être utilisé. Les données de sécurité, dont l’adresse IP et le navigateur, servent à prévenir et à examiner les abus.
+[Cloudflare](https://www.cloudflare.com/privacypolicy/) assure l’hébergement, les bases de données de la communauté et l’envoi des codes. Le cookie technique de session DotTape dure sept jours au maximum. Le code par courriel reste valable dix minutes. Une fois expiré, il ne peut plus être utilisé. Les données de sécurité, dont l’adresse IP et le navigateur, servent à prévenir et à examiner les abus.
 
-La base de données de la communauté fonctionne et stocke les données dans l’Union européenne. Cette restriction concerne uniquement cette base. Nous conservons le profil et les associations tant que le compte est actif, les contributions et les votes tant qu’ils documentent la discussion et les éléments de modération pour traiter les signalements et les litiges. Nous examinons les demandes d’effacement sous réserve des obligations légales et de la défense des droits. L’expiration d’un code ne supprime pas immédiatement tous les enregistrements.
+Les bases de données de la communauté DotTape et d’Openheard fonctionnent et stockent les données dans l’Union européenne. Nous conservons le profil et les associations tant que le compte est actif, les contributions et les votes tant qu’ils documentent la discussion et les éléments de modération pour traiter les signalements et les litiges. Nous examinons les demandes d’effacement sous réserve des obligations légales et de la défense des droits. L’expiration d’un code ne supprime pas immédiatement tous les enregistrements.
 
 Les prestataires peuvent traiter des données hors de l’Espace économique européen. Lorsque cela est requis, les transferts reposent sur des décisions d’adéquation ou des garanties appropriées telles que les clauses contractuelles types. Vous pouvez demander des précisions et une copie des garanties applicables.
 

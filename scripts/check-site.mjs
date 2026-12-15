@@ -93,14 +93,14 @@ for (const lang of ['en', 'it', 'fr', 'es']) {
   const prefix = lang === 'en' ? '' : lang + '/';
   const home = html.get(prefix + 'index.html');
   const guide = `href="/${prefix}community/"`;
-  const vote = `href="/${prefix}rfc/0006/#discussion"`;
-  const comment = 'href="https://github.com/dottape/dottape.dev/discussions/2"';
+  const proposal = `href="/${prefix}rfc/0006/"`;
+  const comment = 'href="https://community.dottape.dev/p/6"';
   for (const route of ['', 'playground/']) {
     const header = html.get(prefix + route + 'index.html').match(/<header\b[^>]*>[\s\S]*?<\/header>/)?.[0];
     assert.ok(header?.includes(guide), `Missing Community navigation on ${prefix}${route}`);
   }
   const community = home.match(/<section id="community"[^>]*>[\s\S]*?<\/section>/)?.[0];
-  for (const link of [guide, vote, comment]) {
+  for (const link of [guide, proposal, comment]) {
     assert.ok(community?.includes(link), `Missing home community link on ${lang}: ${link}`);
   }
   assert.ok(home.includes('/unstream-wordmark.png'), prefix);
@@ -137,17 +137,17 @@ for (const lang of ['en', 'it', 'fr', 'es']) {
     const page = html.get(file);
     assert.ok(page, file);
     const route = '/' + file.slice(0, -10);
-    if (slug === 'community') assert.ok(page.includes(vote) && page.includes(comment), file);
+    if (slug === 'community') assert.ok(page.includes(proposal) && page.includes(comment), file);
     if (/^rfc\/\d{4}$/.test(slug)) {
-      const intro = page.slice(page.indexOf('id="discussion"'), page.indexOf('id="thread"'));
+      const intro = page.slice(page.indexOf('id="discussion"'), page.indexOf('id="local-reply"'));
       assert.ok(intro.includes('id="discussion-title"') && intro.includes('<svg'), file + ' public discussion panel');
       for (const token of ['id="discussion"', 'id="local-reply"', `data-rfc="${slug.slice(4)}"`]) {
         assert.ok(page.includes(token), file + ' ' + token);
       }
-      for (const [start, end] of [['local-reply', 'copy-reply'], ['comments', 'sign-in']]) {
-        const area = page.slice(page.indexOf(`id="${start}"`), page.indexOf(`id="${end}"`));
-        assert.ok(area.includes(`href="/${prefix}privacy/"`), file + ' privacy before ' + end);
-      }
+      assert.ok(intro.includes(`href="https://community.dottape.dev/p/${Number(slug.slice(4))}"`), file + ' Openheard thread');
+      assert.ok(!page.includes('id="poll"') && !page.includes('id="thread"'), file + ' legacy poll');
+      const draft = page.slice(page.indexOf('id="local-reply"'), page.indexOf('id="copy-reply"'));
+      assert.ok(draft.includes(`href="/${prefix}privacy/"`), file + ' privacy before copy');
     }
     const info = inspect(page, route);
     assert.deepEqual(metadataIssues(info, route, preview ? 'preview' : 'production'), [], file);
@@ -201,8 +201,11 @@ for (const lang of ['en', 'it', 'fr', 'es']) {
     const path = `markdown/${prefix}${slug || 'index'}.md`;
     assert.ok(page.includes(`type="text/markdown" href="/${path}"`), file);
     const markdown = read(join(dist, path));
+    if (slug.startsWith('rfc/')) {
+      assert.ok(markdown.includes(`(https://community.dottape.dev/p/${Number(slug.slice(4))})`), path + ' Openheard thread');
+    }
     if (slug === 'privacy') {
-      for (const token of ['Walter Franchetti', 'https://wa.lter.it/', 'OpenAI', 'Cloudflare', 'GitHub']) {
+      for (const token of ['Walter Franchetti', 'https://wa.lter.it/', 'Openheard', 'Cloudflare', 'GitHub']) {
         assert.ok(markdown.includes(token) && page.includes(token), path + ' ' + token);
       }
     }

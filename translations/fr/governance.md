@@ -58,11 +58,11 @@ La musique, les illustrations, les interprétations et les notes de pochette ont
 
 ## Examen de la v0.2
 
-La consultation proposée offre trois choix. Soutenir le projet, demander des modifications ou exprimer son opposition. Chaque compte peut modifier ou retirer son vote pour chaque RFC. Seuls les totaux sont publics. Le vote est consultatif. Une modification exige une décision documentée et un test reproductible. Si la synchronisation avec GitHub est active, le formulaire indique la destination avant l’envoi.
+Chaque RFC a sa discussion publique sur [Openheard](https://community.dottape.dev/). Décrivez la modification souhaitée et la manière de la tester. Un vote positif indique un intérêt. Seule une décision documentée peut modifier la spécification.
 
 Avant d’adopter une règle, consigner le cas, la recommandation, les objections et le résultat d’un test indépendant. Pour la [succession du registre](/rfc/0011/), désigner les dépositaires à l’avance et simuler une transmission contestée. Pour le [retrait privé](/rfc/0010/), signaler les répliques en attente sans publier les coordonnées des destinataires. Un commentaire ou un vote seul ne modifie pas une édition signée.
 
-[Examen de la v0.2](/open-questions/). [Discuter des six propositions sur GitHub](https://github.com/dottape/dottape.dev/issues/1).
+[Examen de la v0.2](/open-questions/). [Parcourir les discussions](https://community.dottape.dev/).
 
 ## DotTape Network
 

@@ -4,7 +4,7 @@ import { repositories, repositoriesCSS } from './repositories.mjs';
 import { geography, geographyCSS } from './geography.mjs';
 import { copy, metricName, localDefinition, localLimit } from './observatory-labels.mjs';
 
-const sections = ['overview','music','web','github','network','infrastructure','transparency'];
+const sections = ['overview','music','web','github','network','infrastructure','transparency','community'];
 const periods = ['24h','7d','30d','90d','1y','all'];
 const intervals = ['auto','hour','day','month'];
 const escape = value => String(value).replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;');
@@ -14,6 +14,7 @@ const time = ms => Number.isFinite(ms) ? new Date(ms).toISOString().slice(0,19).
 export function reportQuery(url) {
   const section = url.searchParams.get('section');
   if (!sections.includes(section) || section === 'music') return null;
+  if (section === 'community') return '/api/analytics/v1/community';
   const query = new URLSearchParams();
   for (const key of ['period','property','metric','granularity']) {
     const value = url.searchParams.get(key);
@@ -90,6 +91,13 @@ const plates = {
       <path d="M119 41h29l21 21h21M119 49h26l21 21h24M119 83h24l21-21M290 54h29l15-15h20M290 62h32l15-15h17M290 78h34l13 13h17"/>
       ${[354,382,410,438].map(x => `<rect x="${x}" y="25" width="18" height="82" rx="2"/><path d="M${x+5} 32h8v68h-8z" fill="url(#h)"/>`).join('')}`,
   ],
+  community: [
+    ['POST','REPLY','VOTE'],
+    `<path d="M17 25h108v64H74l-21 17V89H17zM30 41h81M30 56h81M30 71h47"/>
+    <path d="M186 43h108v62h-28v15l-19-15h-61zM201 59h77M201 74h43M201 89h77" fill="url(#h)"/>
+    <path d="M125 49h32v29h29M294 79h42V49h31"/>
+    <circle cx="409" cy="49" r="42"/><path d="M387 52l22-22 22 22h-14v17h-16V52z" fill="url(#h)"/>`,
+  ],
   transparency: [
     ['SOURCE','SCHEMA','EXPORT'],
     `<path d="M23 19h76l20 20v76H23zM99 19v20h20M34 45h53M34 58h73M34 71h73M34 84h54M34 97h60"/>
@@ -156,7 +164,7 @@ export function renderObservatory({lang, url, snapshot: data}) {
   const grains = intervals.map((id,i) => [id,t.granularity[i]])
     .filter(([id]) => !data.granularities || data.granularities.includes(id));
   const ui = controls(lang), chosen = url.searchParams.get('metric'), scope = url.searchParams.get('property');
-  const filters = `<details class="obs-filters"${chosen || scope ? ' open' : ''}><summary>${ui.filters}</summary><form method="get"><input type="hidden" name="section" value="${section}">
+  const filters = section === 'community' ? '' : `<details class="obs-filters"${chosen || scope ? ' open' : ''}><summary>${ui.filters}</summary><form method="get"><input type="hidden" name="section" value="${section}">
     <input type="hidden" name="period" value="${escape(data.period)}">
     ${select('property',t.property,[['',t.all], ...properties.map(p => [p.id,p.name])])}
     ${select('metric',t.metric,[['',t.all], ...metrics.map(m => [m.id,metricName(m.id,lang)])])}
@@ -244,6 +252,30 @@ export function renderObservatory({lang, url, snapshot: data}) {
   const network = `<a href="https://network.dottape.dev${localPath(lang)}">${t.current} ↗</a>`;
   const exports = ['json','csv','openmetrics'].map(format =>
     `<a href="${escape(api + (api.includes('?') ? '&' : '?') + 'format=' + format)}">${format === 'openmetrics' ? 'OpenMetrics' : format.toUpperCase()}</a>`).join('');
+  const exportLinks = () => `${heading(t.exports)}<nav class="obs-links" aria-label="${t.exports}">${exports}
+      <a href="${api.split('/v1/')[0]}/v1/openapi.json">OpenAPI</a>
+      <a href="${docs}open-analytics/">${t.method} ↗</a><a href="${docs}privacy/">${t.privacy} ↗</a></nav>`;
+  if (section === 'community') {
+    const {labels,boards,statuses} = t.community;
+    const values = new Map(rows.map(r => [r.metric,r.value]));
+    const count = key => {
+      const n = values.get('community_'+key);
+      return Number.isSafeInteger(n) && n >= 0 ? number(n) : '—';
+    };
+    const breakdown = (label,group,keys,names) => heading(label) +
+      table(label,[label,labels[1]],keys.map((key,i)=>[names[i],count(group+'_'+key)]));
+    const details = rows.length ? `
+      ${heading(labels[0])}
+      ${table(labels[0],[t.metric,labels[0],'RFC'],['posts','comments','votes'].map((key,i)=>[labels[i+1],count(key),count('rfc_'+key)]))}
+      <p>${labels[4]} · <strong>${count('changelog')}</strong></p>
+      ${breakdown(labels[5],'boards',['rfc','ideas','support','showcase','developers'],boards)}
+      ${breakdown(labels[6],'statuses',['open','review','planned','progress','done','closed'],statuses)}` : `<p role="status">${t.failure}</p>`;
+    return `<div class="obs">${intro}
+      <p class="obs-stamp">${t.collected} · ${time(health[0]?.lastSuccess)} UTC · ${state(data.availability)}</p>
+      <a href="https://community.dottape.dev/">${labels[7]} ↗</a>
+      ${details}<details class="obs-sources"><summary>${ui.sources}</summary>${freshness()}</details>
+      ${exportLinks()}</div>`;
+  }
   const compact = !transparency && !chosen;
   const summary = !compact && !(section==='web' && chosen==='http_top_pages') ? '' :
     section==='github' ? repositories(data,lang,url) : ['network','infrastructure'].includes(section) ?
@@ -260,9 +292,7 @@ export function renderObservatory({lang, url, snapshot: data}) {
     ${compact && rows.length ? `<details class="obs-full"><summary>${ui.series}</summary>${uptime}${detail}</details>` : uptime+detail}
     ${active ? '' : events()}
     ${transparency ? sourcesPanel : `<details class="obs-sources"><summary>${ui.sources}</summary>${sourcesPanel}</details>`}
-    ${heading(t.exports)}<nav class="obs-links" aria-label="${t.exports}">${exports}
-      <a href="${api.split('/v1/')[0]}/v1/openapi.json">OpenAPI</a>
-      <a href="${docs}open-analytics/">${t.method} ↗</a><a href="${docs}privacy/">${t.privacy} ↗</a></nav></div>`;
+    ${exportLinks()}</div>`;
 }
 
 export const observatoryCSS = dashboardCSS + operationsCSS + repositoriesCSS + geographyCSS + `

@@ -58,7 +58,7 @@ Una RFC chiede di valutare una modifica specifica. Un ADR registra una scelta, i
 
 La proposta distingue edizione, codifica, ZIP e copia. Il tempo segue i frame della sorgente. Un autore può attestare più ruoli. Ogni uso richiede permessi specifici. Restano aperti il limite sperimentale di 2 GiB, le regole di rettifica e il quorum per il ripristino. Il Playground conserva la posizione nel browser. In modalità ospite la dimentica al ricaricamento.
 
-[Revisione della v0.2](/open-questions/). [Discuti le sei proposte su GitHub](https://github.com/dottape/dottape.dev/issues/1).
+[Revisione della v0.2](/open-questions/). [Sfoglia le discussioni](https://community.dottape.dev/).
 
 ## DotTape Network
 

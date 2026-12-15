@@ -17,7 +17,7 @@ Cada pregunta identifica pruebas que podrían cambiar el borrador. El orden refl
 
 [Lee la especificación experimental v0.2](/spec/v0.2/).
 
-Revisa las seis propuestas para la v0.2. El formato del archivo v0.1 sigue igual. [Debatir las seis propuestas en GitHub](https://github.com/dottape/dottape.dev/issues/1).
+Revisa las seis propuestas para la v0.2. El formato del archivo v0.1 sigue igual. [Explora los debates](https://community.dottape.dev/).
 
 - [RFC 0007 · Identidad de la edición](/rfc/0007/)
 - [RFC 0008 · Duración exacta](/rfc/0008/)

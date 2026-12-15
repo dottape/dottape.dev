@@ -54,11 +54,11 @@ Une RFC sollicite un examen d’une modification précise. Une ADR consigne un c
 
 **Audio illustré · prototype.** Conserver tout le graphisme v0.1 quel que soit le codec. Le [profil portable-alpha2](/spec/v0.2/) signe le même objet, y compris les textes du livret et les liens vers les pistes. Un profil distinct permet aux anciens lecteurs de le refuser explicitement. Les fichiers alpha1 conservent leurs rôles et empreintes d’origine. La compatibilité avec les lecteurs externes reste à vérifier.
 
-**Essais et limites.** Un décodage local séparé avec FFmpeg a donné 45 minutes par face pour chaque encodage de *Tidal Hours*. Les tests rejettent un dépassement d’une trame, un changement d’ordre des pistes, une illustration modifiée et une signature invalide. Dans Chromium, Studio a exporté une C90 de 109 111 857 octets à partir de six originaux WAV canoniques, audio Ogg Opus et métadonnées compris. Les six empreintes correspondent et le décodage indépendant a réussi. Il reste à tester d’autres lecteurs. Le [sondage](/governance/) est consultatif. Il n’y a eu aucun vote de publication et aucun consensus externe n’est présumé.
+**Essais et limites.** Un décodage local séparé avec FFmpeg a donné 45 minutes par face pour chaque encodage de *Tidal Hours*. Les tests rejettent un dépassement d’une trame, un changement d’ordre des pistes, une illustration modifiée et une signature invalide. Dans Chromium, Studio a exporté une C90 de 109 111 857 octets à partir de six originaux WAV canoniques, audio Ogg Opus et métadonnées compris. Les six empreintes correspondent et le décodage indépendant a réussi. Il reste à tester d’autres lecteurs. Le [retour de la communauté](/governance/) est consultatif. Il n’y a eu aucun vote de publication et aucun consensus externe n’est présumé.
 
 La proposition distingue édition, encodage, ZIP et copie. Le temps suit les trames de la source. Une personne peut attester plusieurs rôles. Chaque usage exige ses autorisations. La limite expérimentale de 2 Gio, les rectifications et le quorum de reprise restent à débattre. Le Playground conserve la position dans le navigateur. En mode invité, il l’oublie au rechargement.
 
-[Examen de la v0.2](/open-questions/). [Discuter des six propositions sur GitHub](https://github.com/dottape/dottape.dev/issues/1).
+[Examen de la v0.2](/open-questions/). [Parcourir les discussions](https://community.dottape.dev/).
 
 ## DotTape Network
 
