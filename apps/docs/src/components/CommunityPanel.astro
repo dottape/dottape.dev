@@ -7,26 +7,31 @@ const { mode, title } = Astro.props;
 ---
 <div class="panel">
   <div class="dt-sheet" aria-hidden="true">
-    <svg viewBox="0 0 124 72" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round">
-      <path d="M4 36H120 M62 4V68" stroke-dasharray="6 3 1 3" stroke-width=".65"/>
-      <rect x="17" y="12" width="70" height="46" rx="4"/>
-      <rect x="22" y="17" width="60" height="29" rx="2"/>
-      <path d="M29 58L33 50H70L75 58 M27 21H77 M27 24H50" stroke-width="1"/>
-      {[36,68].map(x => (
+    <svg viewBox="0 0 124 72" fill="none" stroke="currentColor" stroke-width="1.15" stroke-linejoin="round">
+      <path d="M4 36H120 M48 4V68" stroke-dasharray="6 3 1 3" stroke-width=".6"/>
+      <rect x="11" y="12" width="74" height="48" rx="2.5" fill="var(--paper)"/>
+      <rect x="15" y="16" width="66" height="29" rx="2" stroke-width=".8"/>
+      <path d="M16 25H80M19 20H45m19 0h12M13 47H82M22 60l3-11h46l3 11" stroke-width=".85"/>
+      <rect x="24" y="28" width="48" height="14" rx="7" stroke-width=".9"/>
+      {[32,64].map(x => (
         <g transform={`translate(${x} 35)`}>
-          <circle r="8"/><circle r="4" stroke-dasharray="2.2 2"/>
-          <path d="M-5 19H-2M2 19H5" stroke-width="2"/>
+          <circle r="5.6" stroke-width=".7"/><circle r="3.7"/>
+          <path d="M0-3.5v1.5m0 4v1.5M-3-1.7l1.2.7m3.6 2 1.2.7M-3 1.7l1.2-.7m3.6-2 1.2-.7"/>
+          <circle cy="20" r="1.45" stroke-width=".8"/>
         </g>
       ))}
-      <rect x="47" y="32" width="10" height="6" rx="1"/>
-      <circle cx="92" cy="43" r="20" fill="var(--sl-color-black)"/>
+      <path d="M14 15h1m66 0h1m-68 42h1m66 0h1M39 54h2m14 0h2"/>
+      <rect x="39" y="31" width="18" height="8" rx="1" stroke-width=".85"/>
+      <path d="M44 31q2 4 0 8m7-8q-2 4 0 8M48 31v2" stroke-width=".8"/>
+      <circle cx="92" cy="43" r="20" fill="var(--paper)"/>
+      <path d="M92 20v6m0 34v6M69 43h6m34 0h6" stroke-width=".7"/>
       {mode === 'discussion' && <g>
         <path d="M80 34h24v16H93l-7 6v-6h-6Z"/>
-        <path d="M85 42h2m4 0h2m4 0h2" stroke-width="2.5"/>
+        <path d="M85 42h2m4 0h2m4 0h2" stroke-width="1.8"/>
       </g>}
-      {mode === 'login' && <g><path d="M86 40V36a6 6 0 0 1 12 0v4"/><rect x="83" y="40" width="18" height="14" rx="2"/><path d="M92 45v5" stroke-width="3"/></g>}
+      {mode === 'login' && <g><path d="M86 40V36a6 6 0 0 1 12 0v4"/><rect x="83" y="40" width="18" height="14" rx="2"/><path d="M92 45v5" stroke-width="1.8"/></g>}
       {mode === 'profile' && <g><circle cx="92" cy="38" r="6"/><path d="M81 54a11 9 0 0 1 22 0Z"/></g>}
-      {mode === 'review' && <g><circle cx="90" cy="41" r="10"/><path d="M97 48l8 8 M85 41l4 4 6-8" stroke-width="2.25"/></g>}
+      {mode === 'review' && <g><circle cx="90" cy="41" r="10"/><path d="M97 48l8 8 M85 41l4 4 6-8" stroke-width="1.4"/></g>}
     </svg>
   </div>
   {Astro.props.mode === 'discussion'
@@ -35,7 +40,7 @@ const { mode, title } = Astro.props;
 </div>
 <style>
   .panel { display: flex; align-items: stretch; border: 1px solid; margin: 0 0 1rem; }
-  .dt-sheet { display: grid; align-items: center; flex: 0 0 28%; max-width: 8rem; border: 0; border-right: 1px solid; }
+  .dt-sheet { background: none; display: grid; align-items: center; flex: 0 0 28%; max-width: 8rem; border: 0; border-right: 1px solid; }
   svg { display: block; width: 100%; }
   h2, h3 { margin: 0; align-self: center; padding: .6rem clamp(.65rem, 3vw, 1.15rem); font-size: clamp(1.05rem, 3vw, 1.4rem); line-height: 1.15; }
   h2 span { display: block; font: 500 .78rem/1.5 var(--sl-font-mono); letter-spacing: .05em; margin-bottom: .15rem; }
