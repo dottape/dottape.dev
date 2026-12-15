@@ -63,15 +63,14 @@ export function openAnalytics(reports, eligible, now = Date.now()) {
     }
   }
   return [...totals.keys()].sort().map(key => totals.get(key))
-    .filter(row => row.listens >= 20)
-    .map(row => ({ ...row, listens: row.listens - row.listens % 10 }));
+    .filter(row => row.listens > 0);
 }
 
 export function openMetrics(rows, downloads) {
   requireValid(Array.isArray(rows));
   const lines = [
     '# TYPE dottape_weekly_listens gauge',
-    '# HELP dottape_weekly_listens Rounded qualifying track plays in a closed UTC week.',
+    '# HELP dottape_weekly_listens Qualifying track plays in a closed UTC week.',
   ];
   const seen = new Set();
   for (const row of rows) {
@@ -79,7 +78,7 @@ export function openMetrics(rows, downloads) {
     const { kind, id: value, week, listens } = row;
     requireValid((kind === 'edition' && matches(value, editionId) ||
       kind === 'track' && matches(value, trackId) || kind === 'author' && matches(value, id)) &&
-      Number.isSafeInteger(listens) && listens >= 20 && listens % 10 === 0);
+      Number.isSafeInteger(listens) && listens > 0);
     monday(week);
     const labels = `kind="${kind}",id="${value}",week="${week}"`;
     requireValid(!seen.has(labels));
@@ -89,11 +88,11 @@ export function openMetrics(rows, downloads) {
   if (downloads !== undefined) {
     requireValid(Array.isArray(downloads));
     lines.push('# TYPE dottape_weekly_downloads gauge',
-      '# HELP dottape_weekly_downloads Rounded full public file deliveries in a closed UTC week.');
+      '# HELP dottape_weekly_downloads Full public file deliveries in a closed UTC week.');
     for (const row of downloads) {
       exact(row, ['kind', 'id', 'week', 'downloads']);
       requireValid(row.kind === 'edition' && matches(row.id, editionId) &&
-        Number.isSafeInteger(row.downloads) && row.downloads >= 20 && row.downloads % 10 === 0);
+        Number.isSafeInteger(row.downloads) && row.downloads > 0);
       monday(row.week);
       const labels = `id="${row.id}",week="${row.week}"`;
       requireValid(!seen.has(labels));

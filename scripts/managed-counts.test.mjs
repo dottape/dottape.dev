@@ -1,3 +1,4 @@
+import { live, snapshot } from '../apps/docs/registry/live.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createHmac } from 'node:crypto';
@@ -29,6 +30,7 @@ function setup(t) {
     run("INSERT INTO replicas VALUES (?, ?, ?, ?, 'v1', ?)", n.id, archive, now + 2 * week, now, now - 1);
   }
   schema('managed');
+  schema('live');
   // Deterministic clock independent of the sqlite host.
   run('INSERT OR IGNORE INTO managed SELECT node,archive,revision,grant_until,grant_until,NULL FROM replicas');
   const env = { REGISTRY: DB, PLAY_LIMIT: { limit: async () => ({ success: true }) }, DOTTAPE_PROOF_KEY: key };
@@ -38,7 +40,7 @@ function setup(t) {
   return { db, DB, env, run, submit };
 }
 
-test('plays require exact approved input and current authorization, aggregate immediately and suppress small weeks', async t => {
+test('plays require exact approved input and current authorization, aggregate immediately and publish exact closed weeks', async t => {
   const { db, DB, env, run, submit } = setup(t);
   const play = { archive, side: 'A', position: 1 };
   for (const extra of [{ archive: 'x' }, { side: 'C' }, { position: 2 }, { email: 'x' }, { info: 'z'.repeat(600) }]) {
@@ -47,11 +49,11 @@ test('plays require exact approved input and current authorization, aggregate im
   assert.equal(await submit(play, 'play', 'https://other.example'), 403);
   for (let i = 0; i < 19; i++) assert.equal(await submit(play), 204);
   const get = async date => (await weekly(request('weekly'), DB, date)).json();
-  assert.deepEqual((await get(now + week)).rows, []);
+  assert.deepEqual((await get(now + week)).rows.map(r => r.listens), [19,19]);
   for (let i = 0; i < 8; i++) assert.equal(await submit(play), 204);
   assert.deepEqual((await get(now)).rows, []);
   assert.equal(db.prepare('SELECT count(*) n FROM weekly_plays').get().n, 1);
-  assert.deepEqual((await get(now + week)).rows.map(r => [r.kind,r.listens]), [['edition',20],['track',20]]);
+  assert.deepEqual((await get(now + week)).rows.map(r => [r.kind,r.listens]), [['edition',27],['track',27]]);
   env.PLAY_LIMIT.limit = () => ({ success: false });
   assert.equal(await submit(play), 429);
   env.PLAY_LIMIT.limit = () => ({ success: true });
@@ -62,7 +64,7 @@ test('plays require exact approved input and current authorization, aggregate im
   assert.equal(db.prepare('SELECT count(*) n FROM weekly_plays').get().n, 0);
 });
 
-test('delivery signatures bind the origin and archive, resist replay and expose only a separate rounded gauge', async t => {
+test('delivery signatures bind the origin and archive, resist replay and expose only a separate exact gauge', async t => {
   const { db, DB, submit, run } = setup(t);
   const nonce = 'b'.repeat(64);
   const body = { origin, nonce, archive, time: now, signature: sign('dottape-delivery-v1', origin, archive, now, nonce) };
@@ -74,8 +76,8 @@ test('delivery signatures bind the origin and archive, resist replay and expose 
   assert.equal(db.prepare('SELECT downloads FROM weekly_downloads').get().downloads, 1);
   run("INSERT INTO weekly_downloads VALUES ('2026-12-14', ?, 'unstream', 26)", archive);
   const result = await (await weekly(request('weekly'), DB, now + week)).json();
-  assert.deepEqual(result, { status: 'published', rows: [], downloads: [{ kind: 'edition', id: edition, week: '2026-12-14', downloads: 20 }] });
-  assert.match(await (await weekly(request('metrics'), DB, now + week)).text(), /dottape_weekly_downloads\{.*\} 20/);
+  assert.deepEqual(result, { status: 'published', rows: [], downloads: [{ kind: 'edition', id: edition, week: '2026-12-14', downloads: 27 }] });
+  assert.match(await (await weekly(request('metrics'), DB, now + week)).text(), /dottape_weekly_downloads\{.*\} 27/);
   await prune(DB, now + 120001);
   assert.equal(db.prepare('SELECT count(*) n FROM delivery_nonces').get().n, 0);
 });
@@ -118,4 +120,90 @@ test('renewal requires a new challenge, healthy node and tagged full digest, pre
   revoke = true;
   await refreshRegistry(DB, transport, now + 2, env);
   assert.equal(read().grant_until, now + 2000);
+});
+
+test('first live play, complete transfer, explicit coauthors and duplicate reports across all views', async t => {
+  const { DB, submit, run } = setup(t);
+  for (const profile of ['mira', 'leo']) {
+    run('INSERT INTO parties VALUES (?,?,?,?)', edition, profile, profile, profile);
+    for (const role of ['writer','music']) {
+      run("INSERT INTO credits VALUES (?,?,?,NULL,'A',1)", edition, profile, role);
+    }
+  }
+  run("INSERT INTO parties VALUES (?, 'label', 'Label', 'label')", edition);
+  run("INSERT INTO credits VALUES (?, 'label', 'producer', NULL,NULL,NULL)", edition);
+  assert.equal(await submit({ archive, side: 'A', position: 1 }), 204);
+  const nonce = 'b'.repeat(64);
+  const delivery = { origin, nonce, archive, time: now, signature: sign('dottape-delivery-v1', origin, archive, now, nonce) };
+  assert.equal(await submit(delivery, 'delivery'), 204);
+  assert.equal(await submit(delivery, 'delivery'), 409);
+  for (const [period,length] of Object.entries({ live:24, today:13, '7d':7, '30d':30, '12m':12, all:1 })) {
+    const result = await live(request('live?period=' + period), DB, now);
+    assert.equal(result.status, 200);
+    const data = await result.json();
+    assert.equal(data.series.length, length);
+    assert.deepEqual(data.totals, { listens: 1, downloads: 1 });
+    assert.deepEqual(data.unassigned, { listens: 0, downloads: 0 });
+    assert.deepEqual(data.rows.map(row => [row.kind,row.listens,row.downloads,row.growth]), [
+      ['edition',1,1,1], ['track',1,0,1], ['author',1,0,1], ['author',1,0,1],
+    ]);
+    assert.doesNotMatch(JSON.stringify(data), /nonce|signature|node"|archive"|profile"|label|visitor|@/);
+    assert.equal(data.series.at(-1).downloads, 1);
+  }
+  const metrics = await (await weekly(request('metrics'), DB, now)).text();
+  assert.match(metrics, /dottape_all_time_listens\{kind="author",id="mira"\} 1/);
+  assert.match(metrics, /dottape_all_time_downloads\{kind="network",id="all"\} 1/);
+  assert.equal(metrics.match(/# EOF/g).length, 1);
+  run("UPDATE replicas SET analytics_from=NULL WHERE node='unstream'");
+  assert.deepEqual((await snapshot(DB, 'all', now)).totals, { listens:0, downloads:1 });
+  run("DELETE FROM replicas WHERE node='dottape'");
+  assert.deepEqual((await snapshot(DB, 'all', now)).rows, []);
+  for (const query of ['period=year','period=all&period=today','id=unknown']) {
+    assert.equal((await live(request('live?' + query), DB, now)).status, 400);
+  }
+  assert.equal((await live(new Request(request('live'), { method:'POST' }), DB, now)).status, 405);
+  assert.equal((await live(request('live'), undefined, now)).status, 503);
+});
+
+test('legacy totals stay out of hourly bars and survive the UTC midnight boundary', async t => {
+  const { DB, submit, run } = setup(t);
+  run("INSERT INTO live_counts VALUES ('day','2026-12-15',?,'unstream','A',1,9)", archive);
+  assert.equal(await submit({ archive, side: 'A', position: 1 }), 204);
+  const next = Date.parse('2026-12-16T00:00Z');
+  for (const date of [now, next]) {
+    const result = await snapshot(DB, 'live', date);
+    assert.equal(result.totals.listens, 10);
+    assert.equal(result.unassigned.listens, 9);
+    assert.equal(result.series.reduce((sum, point) => sum + point.listens, 0), 1);
+  }
+  assert.equal((await snapshot(DB, 'today', next)).totals.listens, 0);
+  assert.equal((await snapshot(DB, 'live', now + 86400000)).totals.listens, 0);
+  assert.equal((await snapshot(DB, '7d', next)).totals.listens, 10);
+});
+
+test('rolling comparison ignores older counts and retention keeps all-time monthly aggregates', async t => {
+  const { DB, submit, run, db } = setup(t);
+  run('UPDATE replicas SET analytics_from=?', now - week * 3);
+  assert.equal(await submit({ archive, side: 'A', position: 1 }), 204);
+  for (const [date,n] of [['2026-12-01',15],['2026-12-02',2],['2026-12-09',4]]) {
+    run("INSERT INTO live_counts VALUES ('day',?,?,'unstream','A',1,?)",date, archive,n);
+  }
+  const data = await snapshot(DB, '7d', now);
+  assert.equal(data.totals.listens, 5);
+  assert.equal(data.rows[0].growth, 3);
+  assert.equal((await snapshot(DB, '30d', now)).totals.listens, 22);
+  run('UPDATE replicas SET grant_until=?', now + 61 * week);
+  run('UPDATE services SET verified_until=?', now + 61 * week);
+  await prune(DB, now + 60 * week);
+  assert.deepEqual(db.prepare('SELECT DISTINCT grain FROM live_counts').all().map(row => row.grain), ['month']);
+  run('UPDATE replicas SET analytics_from=NULL');
+  await prune(DB, now + 60 * week);
+  assert.equal(db.prepare('SELECT count(*) n FROM live_counts').get().n, 0);
+});
+
+test('a rollup failure rolls back the weekly increment atomically', async t => {
+  const { db, submit } = setup(t);
+  db.exec("CREATE TRIGGER reject_rollup BEFORE INSERT ON live_counts BEGIN SELECT RAISE(ABORT,'offline'); END");
+  assert.equal(await submit({ archive, side: 'A', position: 1 }), 503);
+  assert.equal(db.prepare('SELECT count(*) n FROM weekly_plays').get().n, 0);
 });

@@ -1,3 +1,4 @@
+import { allTimeMetrics, snapshot } from './live.mjs';
 import { openAnalytics, analyticsResponse } from '../analytics.mjs';
 import { demos, nodes } from './pins.mjs';
 import { authentic, proofKey } from './managed.mjs';
@@ -24,6 +25,16 @@ const active = `SELECT 1 FROM replicas r JOIN services s ON s.id=r.node JOIN arc
   WHERE r.node=? AND s.origin=? AND s.purpose='node' AND r.archive=? AND a.edition=? AND a.bytes=?
     AND r.grant_until>? AND s.verified_until>? AND r.analytics_from<=? AND s.health='ready'
     AND s.sampled_at>? AND s.sampled_at<=? AND r.checked_at>? AND r.checked_at<=?`;
+
+// Re-evaluate the exact same grant inside the same D1 transaction. No separate
+// event table, listener identifier, or dependency on connection-local changes().
+function rollups(db, now, archive, node, side, position, eligibility, params) {
+  const iso = new Date(now).toISOString();
+  return db.prepare(`WITH slots(grain,bucket) AS (VALUES ('hour',?),('day',?),('month',?))
+    INSERT INTO live_counts SELECT grain,bucket,?,?,?,?,1 FROM slots WHERE ${eligibility}
+    ON CONFLICT(grain,bucket,archive,node,side,position) DO UPDATE SET amount=amount+1`)
+    .bind(iso.slice(0,13), iso.slice(0,10), iso.slice(0,7), archive, node, side, position, ...params);
+}
 
 export async function collect(request, env, now = Date.now()) {
   const url = new URL(request.url);
@@ -57,10 +68,14 @@ export async function collect(request, env, now = Date.now()) {
       // A shared ceiling per public track, with no listener/IP key.
       const limited = await env.PLAY_LIMIT.limit({ key: archive + '/' + side + position });
       if (!limited.success) return reply(429);
-      const result = await db.prepare(`INSERT INTO weekly_plays SELECT ?,?,?,?,1 WHERE EXISTS(${active})
-        AND EXISTS(SELECT 1 FROM tracks WHERE edition=? AND side=? AND position=?)
-        ON CONFLICT(week,archive,side,position) DO UPDATE SET listens=listens+1`)
-        .bind(week, archive, side, position, ...params, pin.edition, side, (position - 1) * (pin.segmentsPerTrack ?? 1) + 1).run();
+      const eligibility = `EXISTS(${active}) AND EXISTS(SELECT 1 FROM tracks WHERE edition=? AND side=? AND position=?)`;
+      const criteria = [...params, pin.edition, side, (position - 1) * (pin.segmentsPerTrack ?? 1) + 1];
+      const [result] = await db.batch([
+        db.prepare(`INSERT INTO weekly_plays SELECT ?,?,?,?,1 WHERE ${eligibility}
+          ON CONFLICT(week,archive,side,position) DO UPDATE SET listens=listens+1`)
+          .bind(week, archive, side, position, ...criteria),
+        rollups(db, now, archive, node.id, side, position, eligibility, criteria),
+      ]);
       return reply(result.meta.changes ? 204 : 403);
     }
     if (!Number.isSafeInteger(time) || Math.abs(time - now) > 60000 ||
@@ -73,6 +88,7 @@ export async function collect(request, env, now = Date.now()) {
       db.prepare('INSERT INTO delivery_nonces VALUES (?,?)').bind(nonce, now + 120000),
       db.prepare(`INSERT INTO weekly_downloads SELECT ?,?,?,1 WHERE EXISTS(${active})
         ON CONFLICT(week,archive,node) DO UPDATE SET downloads=downloads+1`).bind(week, archive, node.id, ...params),
+      rollups(db, now, archive, node.id, '', 0, `EXISTS(${active})`, params),
     ]);
     return reply(result.meta.changes ? 204 : 403);
   } catch (error) {
@@ -82,7 +98,15 @@ export async function collect(request, env, now = Date.now()) {
 
 export async function prune(db, now = Date.now()) {
   if (!db) return;
+  const date = new Date(now);
+  const firstMonth = new Date(Date.UTC(date.getUTCFullYear(), date.getUTCMonth() - 12, 1));
   await db.batch([
+    db.prepare("DELETE FROM live_counts WHERE grain='hour' AND bucket<?")
+      .bind(new Date(now - 32 * day).toISOString().slice(0, 13)),
+    db.prepare("DELETE FROM live_counts WHERE grain='day' AND bucket<?").bind(firstMonth.toISOString().slice(0, 10)),
+    db.prepare(`DELETE FROM live_counts WHERE grain='month' AND NOT EXISTS (
+      SELECT 1 FROM replicas r JOIN services s ON r.node=s.id WHERE r.node=live_counts.node
+        AND r.archive=live_counts.archive AND r.analytics_from IS NOT NULL AND r.grant_until>? AND s.verified_until>?)`).bind(now, now),
     db.prepare('DELETE FROM delivery_nonces WHERE expires<?').bind(now),
     db.prepare('DELETE FROM weekly_plays WHERE week<?').bind(monday(now, 52)),
     db.prepare('DELETE FROM weekly_downloads WHERE week<?').bind(monday(now, 52)),
@@ -127,8 +151,10 @@ export async function weekly(request, db, now = Date.now()) {
       row.downloads += downloads;
       combined.set(key, row);
     }
-    const downloads = [...combined.values()].filter(row => row.downloads >= 20)
-      .map(row => ({ ...row, downloads: row.downloads - row.downloads % 10 }));
-    return analyticsResponse(request, { rows, downloads, expiresAt: now + 60000 }, now);
+    const downloads = [...combined.values()].filter(row => row.downloads > 0);
+    const weeklyResponse = analyticsResponse(request, { rows, downloads, expiresAt: now + 60000 }, now);
+    if (!weeklyResponse.ok || request.method === 'HEAD' || !new URL(request.url).pathname.endsWith('/metrics')) return weeklyResponse;
+    const allTime = allTimeMetrics(await snapshot(db, 'all', now));
+    return new Response(allTime + await weeklyResponse.text(), { headers: weeklyResponse.headers });
   } catch { return new Response(null, { status: 503, headers: { 'Cache-Control': 'no-store' } }); }
 }

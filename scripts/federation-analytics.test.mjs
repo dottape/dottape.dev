@@ -19,16 +19,19 @@ test('aggregate across active replicas, count each author once and withhold unli
     if (node === 'private' || position === 3) return null;
     return position === 2 ? { authors: [] } : known();
   }, now);
-  assert.deepEqual(rows, [row('author', 'mira', 30), row('edition', edition, 40), row('track', edition + '/A/1', 30)]);
+  assert.deepEqual(rows, [row('author', 'mira', 39), row('edition', edition, 48), row('track', edition + '/A/1', 39), row('track', edition + '/A/2', 9)]);
   assert.deepEqual(openAnalytics(reports, () => null, now), []);
   assert.throws(() => openAnalytics(reports, () => true, now));
 });
 
-test('each view has its own weekly cutoff across tracks, sides, editions and roles', () => {
+test('first plays count across tracks, sides, editions and roles', () => {
   const reports = [{ ...report, listens: 10 }, { ...report, side: 'B', listens: 10 },
     { ...report, edition: 'b'.repeat(64), listens: 19 }, { ...report, week: '2026-11-30', listens: 19 }];
-  assert.deepEqual(aggregate(reports), [row('author', 'mira', 30), row('edition', edition)]);
-  assert.deepEqual(aggregate(reports.reverse()), [row('author', 'mira', 30), row('edition', edition)]);
+  const result = aggregate(reports);
+  assert.deepEqual(result.filter(r => r.kind === 'author').map(r => r.listens), [19,39]);
+  assert.deepEqual(result.filter(r => r.kind === 'edition').map(r => r.listens), [19,20,19]);
+  assert.deepEqual(result.filter(r => r.kind === 'track').map(r => r.listens), [19,10,10,19]);
+  assert.deepEqual(aggregate(reports.reverse()), result);
 });
 
 test('a grant for one reporting week cannot authorize another week', () => {
@@ -55,16 +58,16 @@ test('accept only closed UTC weeks and strictly shaped track counts, never event
   }
 });
 
-test('OpenMetrics exports the three public views only and rejects extra or unsafe labels and raw counts', () => {
+test('OpenMetrics exports the three public views only and rejects extra or unsafe labels and invalid counts', () => {
   const rows = aggregate([report]);
   const output = openMetrics(rows);
   assert.match(output, /^# TYPE dottape_weekly_listens gauge\n/);
-  assert.ok(output.includes('dottape_weekly_listens{kind="author",id="mira",week="2026-12-07"} 20\n'));
+  assert.ok(output.includes('dottape_weekly_listens{kind="author",id="mira",week="2026-12-07"} 27\n'));
   assert.equal(output.match(/^dottape_weekly_listens\{/gm).length, 3);
-  assert.doesNotMatch(output, /first|revision|node=| 27\n/);
+  assert.doesNotMatch(output, /first|revision|node=/);
   assert.ok(output.endsWith('# EOF\n') && openMetrics([]).endsWith('# EOF\n'));
   assert.throws(() => openMetrics([rows[0], rows[0]]));
-  for (const change of [{ id: 'mira"\n' }, { listens: 19 }, { listens: 27 }, { node: 'first' }, { kind: 'node' }]) {
+  for (const change of [{ id: 'mira"\n' }, { listens: 0 }, { listens: 1.5 }, { node: 'first' }, { kind: 'node' }]) {
     assert.throws(() => openMetrics([{ ...rows[0], ...change }]));
   }
 });

@@ -178,7 +178,7 @@ test('analytics require a cleared period, public track and separately linked aut
   db.linkProfile(edition, 'm', 'mira');
   assert.equal(db.lookup({ author: 'mira', recording: 'a' }).length, 1);
   assert.equal(db.details(edition).tracks[0].credits.length, 2);
-  assert.equal(stats().find(r => r.kind === 'author').listens, 20);
+  assert.equal(stats().find(r => r.kind === 'author').listens, 27);
   assert.deepEqual(openAnalytics([{ ...report, position: 2 }], db.eligible, state.now), []);
   db.withdraw(unstream.id, grant.archive);
   assert.deepEqual(stats(), []);
@@ -195,7 +195,7 @@ test('public endpoints expose only reviewed, unexpired aggregates in JSON and Op
   assert.match(result.headers.get('Content-Type'), /application\/openmetrics-text/);
   assert.match(await result.text(), /kind="author",id="mira".* 20\n# EOF\n/);
   assert.equal((await get('weekly', { ...valid, rows: [{ ...rows[0], private: true }] })).status, 503);
-  assert.equal((await get('metrics', { ...valid, rows: [{ ...rows[0], listens: 19 }] })).status, 503);
+  assert.equal((await get('metrics', { ...valid, rows: [{ ...rows[0], listens: -1 }] })).status, 503);
   assert.equal((await get('weekly', { ...valid, expiresAt: 1 })).headers.get('X-DotTape-Analytics'), 'expired');
   assert.equal(await (await get('metrics', valid, 'HEAD')).text(), '');
   assert.equal((await get('weekly', valid, 'POST')).status, 405);

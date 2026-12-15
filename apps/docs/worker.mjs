@@ -1,3 +1,4 @@
+import { live } from './registry/live.mjs';
 import { collect, prune, weekly } from './registry/counts.mjs';
 import { codes, language, localPath, markdownPath } from './src/i18n/languages.ts';
 import { summary, syncFinance } from './finance/sync.mjs';
@@ -88,6 +89,7 @@ export default {
     if (url.pathname === '/api/analytics/play' || url.pathname === '/api/analytics/delivery') {
       return collect(request, env);
     }
+    if (url.pathname === '/api/analytics/live') return live(request, env.REGISTRY);
     if (url.pathname === '/api/analytics/weekly' || url.pathname === '/api/analytics/metrics') {
       return env.REGISTRY ? weekly(request, env.REGISTRY) : analyticsResponse(request, env.ANALYTICS_SNAPSHOT);
     }
