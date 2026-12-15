@@ -18,6 +18,20 @@ Este aviso cubre el sitio y la [comunidad de DotTape](/community/). Los responsa
 - **Archivos y reproductor.** La comprobación se realiza en tu dispositivo. Al cargar el reproductor integrado Unstream, el navegador contacta con unstream.app y comunica datos de conexión. Solo si eliges abrir tu archivo en ese reproductor, el navegador le pasa una copia completa, incluidos los metadatos internos, sin el nombre del archivo ni su fecha de modificación. El archivo queda fuera de las conversaciones.
 - **Borradores.** Puedes copiar el texto al portapapeles de tu dispositivo. Si lo pegas en otro servicio, también se aplican sus reglas.
 
+## Recuento opcional de escuchas y descargas públicas
+
+**El recuento de escuchas está desactivado por defecto.** Puedes activarlo en los ajustes del reproductor Unstream, independiente o integrado. La elección se aplica al casete actual de esa pestaña y se reinicia al cambiar de archivo o recargar la página. Desactívalo en cualquier momento para detener futuros envíos. Puedes escuchar en ambos casos.
+
+Solo se admiten las demos públicas aprobadas. Cuando abres un archivo local o lo pasas a Unstream, el reproductor compara en tu dispositivo el SHA-256 del archivo completo con la lista aprobada y el catálogo público. Nunca envía el archivo, su nombre ni una huella desconocida para las estadísticas. Se excluyen las copias privadas y las vistas previas de Studio y del Playground.
+
+Con tu consentimiento y una coincidencia exacta con la demo pública, Unstream envía a dottape.dev solo la huella del archivo, la cara y la posición del tema, una vez por escucha válida. El recuento no utiliza cookies ni identificadores de oyentes. Cloudflare recibe datos de conexión para la entrega y la seguridad. DotTape actualiza de inmediato los totales semanales UTC sin guardar informes individuales ni historiales de escucha.
+
+Los dos [nodos públicos](/rfc/0002/) cuentan por separado las respuestas que sirven un archivo público completo, por edición, al margen de los ajustes del reproductor. Se excluyen las solicitudes HEAD, los intervalos de bytes y las comprobaciones técnicas. La entrega no demuestra que alguien guardara el archivo o lo escuchara. Una descarga repetida puede volver a contar.
+
+La semana empieza el lunes a las 00:00 UTC. Conservamos los recuentos de la semana actual y hasta 52 semanas completas. Al cerrar cada semana sumamos los datos de ambos nodos, omitimos cada total inferior a 20 y redondeamos los demás hacia abajo a la decena. Los datos no miden oyentes únicos ni casetes escuchados por completo. Excluimos de los totales por autor los créditos sin verificar o atribuidos solo a la edición. Estas precauciones no garantizan el anonimato.
+
+[Ver los gráficos semanales](https://stats.dottape.dev/es/)
+
 ## Si decides participar
 
 Lo siguiente se aplica cuando la función está disponible en una RFC. El formulario indica si el comentario se publicará también en GitHub.

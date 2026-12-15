@@ -18,6 +18,20 @@ Questa informativa riguarda il sito e la [community di DotTape](/community/). Ch
 - **File e lettore.** Il controllo del file avviene sul dispositivo. Quando si carica il lettore incorporato, il browser contatta unstream.app e gli comunica dati di connessione. Solo se scegli di aprire il tuo file nel lettore, il browser gli passa una copia completa, inclusi i metadati interni, senza nome del file o data di modifica. Il file non viene allegato alle discussioni.
 - **Bozze.** Puoi copiare il testo negli appunti del dispositivo. Se lo incolli in un altro servizio, si applicano anche le regole di quel servizio.
 
+## Ascolti facoltativi e download pubblici
+
+**Il conteggio degli ascolti è disattivato per impostazione predefinita.** Puoi attivarlo nelle impostazioni del lettore Unstream, anche quando è incorporato. La scelta vale per la cassetta corrente in quella scheda e si azzera quando cambi file o ricarichi la pagina. Disattiva il conteggio in qualsiasi momento per interrompere gli invii futuri. Puoi ascoltare in entrambi i casi.
+
+Sono ammesse solo le demo pubbliche approvate. Quando apri un file locale o lo passi a Unstream, il lettore confronta sul dispositivo lo SHA-256 dell’intero file con l’elenco approvato e il catalogo pubblico. Per le statistiche non invia mai il file, il nome o un’impronta sconosciuta. Sono escluse le copie private e le anteprime di Studio e Playground.
+
+Con il tuo consenso e una corrispondenza esatta con la demo pubblica, Unstream invia a dottape.dev solo l’impronta dell’archivio, il lato e la posizione del brano, una volta per ascolto valido. Il conteggio non usa cookie o ID degli ascoltatori. Cloudflare riceve i dati di connessione per la consegna e la sicurezza. DotTape aggiorna subito i totali settimanali UTC senza conservare singole segnalazioni o cronologie di ascolto.
+
+I due [nodi pubblici](/rfc/0002/) contano separatamente le risposte che servono un archivio pubblico completo, per edizione, indipendentemente dalle impostazioni del lettore. Sono escluse le richieste HEAD, gli intervalli di byte e i controlli tecnici. La consegna non dimostra che qualcuno abbia salvato il file o ascoltato la cassetta. Un nuovo download può contare di nuovo.
+
+La settimana inizia il lunedì alle 00:00 UTC. Conserviamo i conteggi della settimana corrente e di un massimo di 52 settimane complete. A settimana chiusa sommiamo i dati dei due nodi, omettiamo ogni totale inferiore a 20 e arrotondiamo gli altri per difetto alle decine. I dati non misurano gli ascoltatori unici o le cassette ascoltate per intero. Escludiamo dai conteggi per autore i crediti non verificati o riferiti alla sola edizione. Queste precauzioni non garantiscono l’anonimato.
+
+[Vedi i grafici settimanali](https://stats.dottape.dev/it/)
+
 ## Se scegli di partecipare
 
 Le funzioni seguenti si applicano quando disponibili sulla singola RFC. Il modulo indica se il commento sarà pubblicato anche su GitHub.

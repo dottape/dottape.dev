@@ -17,6 +17,7 @@ const url = (path: string) => localPath(path, lang);
     <a href={url('/spec/v0.1/')}>{t('Specification')}</a>
     <a href={url('/playground/')} aria-current={Astro.url.pathname === url('/playground/') ? "page" : undefined}>Playground</a>
     <a href={url('/roadmap/')}>{t('Roadmap')}</a>
+    <a href={`https://network.dottape.dev${url('/')}`}>Network</a>
     <a class="community" href={url('/community/')}>{t('Community')} <span aria-hidden="true">→</span></a>
   </nav>
   <div class="preferences">

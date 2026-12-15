@@ -1,0 +1,19 @@
+{
+  "$schema": "../node_modules/wrangler/config-schema.json",
+  "name": "dottape-portals",
+  "main": "./worker.mjs",
+  "workers_dev": false,
+  "preview_urls": false,
+  "compatibility_date": "2026-12-14",
+  "routes": [
+    { "pattern": "network.dottape.dev", "custom_domain": true },
+    { "pattern": "registry.dottape.dev", "custom_domain": true },
+    { "pattern": "stats.dottape.dev", "custom_domain": true }
+  ],
+  "assets": {
+    "directory": "./dist",
+    "binding": "ASSETS",
+    "run_worker_first": true,
+    "html_handling": "force-trailing-slash"
+  }
+}

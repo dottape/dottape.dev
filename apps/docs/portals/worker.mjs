@@ -1,0 +1,82 @@
+import { renderNetwork } from './network.mjs';
+import { renderRegistry } from './registry.mjs';
+import { renderStats } from './stats.mjs';
+import { demos } from '../registry/pins.mjs';
+
+const portals = { network: renderNetwork, registry: renderRegistry, stats: renderStats };
+const catalog = '/api/registry/v1/catalog';
+const weekly = '/api/analytics/weekly';
+const origin = 'https://dottape.dev';
+const paths = ['/', '/it/', '/fr/', '/es/'];
+const responseHeaders = {
+  'Content-Security-Policy': "default-src 'none'; script-src 'self'; frame-src 'self'; connect-src 'self'; style-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'self'; frame-ancestors 'none'",
+  'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store',
+  'Content-Signal': 'ai-train=yes, search=yes, ai-input=yes',
+  'Referrer-Policy': 'no-referrer', 'X-Content-Type-Options': 'nosniff',
+};
+const read = (path, base = origin) => fetch(base + path, { redirect: 'manual', credentials: 'omit', signal: AbortSignal.timeout(8000) });
+async function json(path, base) {
+  const result = await read(path, base);
+  if (!result.ok) throw new Error('Public API unavailable');
+  return result.json();
+}
+
+export default {
+  async fetch(request, env) {
+    const { method } = request;
+    if (!['GET', 'HEAD'].includes(method)) return new Response(null, { status: 405, headers: { Allow: 'GET, HEAD' } });
+    const url = new URL(request.url);
+    const local = ['127.0.0.1','localhost'].includes(url.hostname);
+    const base = local ? 'http://127.0.0.1:8816' : origin;
+    const portal = local ? url.pathname.split('/')[1] : url.hostname.split('.')[0];
+    const asset = path => env.ASSETS.fetch(new Request(url.origin + path, { method: 'GET' }));
+    if (['/portal.css','/favicon.svg','/refresh.js'].includes(url.pathname)) return env.ASSETS.fetch(request);
+    if (!Object.hasOwn(portals, portal) || (!local && url.hostname !== portal + '.dottape.dev')) return new Response(null, { status: 404 });
+    const path = local ? url.pathname.slice(portal.length + 1) : url.pathname;
+    const site = 'https://' + portal + '.dottape.dev';
+    const send = (body, type) => new Response(method === 'HEAD' ? null : body, { headers: { 'Content-Type': type + '; charset=utf-8' } });
+    if (path === '/robots.txt') return send('User-agent: *\nAllow: /\nSitemap: ' + site + '/sitemap.xml\n', 'text/plain');
+    if (path === '/sitemap.xml') return send('<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' +
+      paths.map(p => '<url><loc>' + site + p + '</loc></url>').join('') + '</urlset>', 'application/xml');
+    if (paths.includes(path + '/')) return Response.redirect(url.origin + url.pathname + '/' + url.search, 308);
+    try {
+      if ((portal === 'registry' && [catalog, '/v1/catalog'].includes(path)) ||
+          (portal === 'stats' && [weekly, '/api/analytics/metrics'].includes(path))) {
+        const upstream = await read(portal === 'registry' ? catalog + url.search : path, base);
+        return new Response(method === 'HEAD' ? null : upstream.body, { status: upstream.status, headers: upstream.headers });
+      }
+      if (!paths.includes(path)) return new Response(null, { status: 404 });
+      const lang = path.split('/')[1] || 'en';
+      const edition = url.searchParams.get('edition');
+      const detail = portal === 'registry' && demos.some(pin => pin.edition === edition);
+      const [shell, directory, stats] = await Promise.all([
+        asset('/' + portal + '/' + lang + '/'), json(catalog + (detail ? '?edition=' + edition : ''), base),
+        portal === 'stats' ? json(weekly, base) : null,
+      ]);
+      if (!shell.ok) throw new Error('Missing shell');
+      const page = await shell.text();
+      if (stats?.rows?.length && ['author','track'].includes(url.searchParams.get('view') ?? 'author')) {
+        // Summaries omit track names. Fetch only the public details needed by published rows.
+        await Promise.all(directory.editions.map(async (entry, index) => {
+          if (!demos.some(d => d.edition === entry.digest)) return;
+          const result = await json(catalog + '?edition=' + entry.digest, base);
+          if (result.editions[0]) directory.editions[index] = result.editions[0];
+        }));
+      }
+      const content = portals[portal]({ lang, catalog: directory, url, snapshot: stats, detail: detail && directory.editions[0] });
+      const headers = new Headers(responseHeaders);
+      // Cloudflare reuses the response nonce for its same-origin JS detection.
+      const nonce = btoa(String.fromCharCode(...crypto.getRandomValues(new Uint8Array(18))));
+      headers.set('Content-Security-Policy', headers.get('Content-Security-Policy')
+        .replace("script-src 'self'", "script-src 'self' 'nonce-" + nonce + "'"));
+      if (url.search) headers.set('X-Robots-Tag', 'noindex, follow');
+      const html = page.replace('__PORTAL_CONTENT__', () => content);
+      return new Response(method === 'HEAD' ? null : html, { headers });
+    } catch (error) {
+      if (local) console.error(error.message);
+      return new Response(method === 'HEAD' ? null : 'DotTape · Temporarily unavailable', {
+        status: 503, headers: { 'Retry-After': '60', 'Cache-Control': 'no-store' },
+      });
+    }
+  },
+};

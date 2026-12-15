@@ -1,0 +1,88 @@
+---
+export function getStaticPaths() {
+  return ['network', 'registry', 'stats'].flatMap(portal =>
+    ['en', 'it', 'fr', 'es'].map(lang => ({ params: { portal, lang } })));
+}
+
+const locales = { en: 'English', it: 'Italiano', fr: 'Français', es: 'Español' };
+const portals = ['registry', 'network', 'stats'] as const;
+const labels = {
+  en: {
+    registry: ['Catalog', 'Browse public DotTape editions, explore both sides and download a verified .tape archive.'],
+    network: ['Network', 'Check the availability of public DotTape nodes and their copies of each edition.'],
+    stats: ['Statistics', 'Explore weekly plays and downloads of public tapes and learn how DotTape counts them.'],
+    skip: 'Skip to content', language: 'Language', docs: 'Documentation', privacy: 'Privacy', footer: 'Resources',
+  },
+  it: {
+    registry: ['Catalogo', 'Esplora le edizioni pubbliche di DotTape, scopri entrambi i lati e scarica un archivio .tape verificato.'],
+    network: ['Rete', 'Controlla la disponibilità dei nodi pubblici di DotTape e delle copie di ciascuna edizione.'],
+    stats: ['Statistiche', 'Esplora gli ascolti e i download settimanali delle cassette pubbliche e scopri come li conta DotTape.'],
+    skip: 'Vai al contenuto', language: 'Lingua', docs: 'Documentazione', privacy: 'Privacy', footer: 'Risorse',
+  },
+  fr: {
+    registry: ['Catalogue', 'Explorez les éditions publiques de DotTape, découvrez les deux faces et téléchargez une archive .tape vérifiée.'],
+    network: ['Réseau', 'Vérifiez la disponibilité des nœuds publics de DotTape et de leurs copies de chaque édition.'],
+    stats: ['Statistiques', 'Consultez les écoutes et téléchargements hebdomadaires des cassettes publiques et découvrez la méthode de comptage de DotTape.'],
+    skip: 'Aller au contenu', language: 'Langue', docs: 'Documentation', privacy: 'Confidentialité', footer: 'Ressources',
+  },
+  es: {
+    registry: ['Catálogo', 'Explora las ediciones públicas de DotTape, descubre ambas caras y descarga un archivo .tape verificado.'],
+    network: ['Red', 'Consulta la disponibilidad de los nodos públicos de DotTape y de sus copias de cada edición.'],
+    stats: ['Estadísticas', 'Explora las escuchas y descargas semanales de los casetes públicos y descubre cómo las cuenta DotTape.'],
+    skip: 'Ir al contenido', language: 'Idioma', docs: 'Documentación', privacy: 'Privacidad', footer: 'Recursos',
+  },
+};
+const portal = Astro.params.portal as typeof portals[number];
+const lang = Astro.params.lang as keyof typeof locales;
+const t = labels[lang];
+const localized = (code: string) => code === 'en' ? '/' : '/' + code + '/';
+const home = (site: string, code: string) => 'https://' + site + '.dottape.dev' + localized(code);
+const docs = 'https://dottape.dev' + localized(lang);
+const title = t[portal][0] + ' · DotTape';
+const canonical = home(portal, lang);
+---
+<!doctype html>
+<html lang={lang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <title>{title}</title>
+    <meta name="description" content={t[portal][1]} />
+    <link rel="canonical" href={canonical} />
+    {Object.keys(locales).map(code => <link rel="alternate" hreflang={code} href={home(portal, code)} />)}
+    <link rel="alternate" hreflang="x-default" href={home(portal, 'en')} />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="DotTape" />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={t[portal][1]} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="stylesheet" href="/portal.css" />
+    {portal === 'network' && <script is:inline defer src="/refresh.js"></script>}
+  </head>
+  <body>
+    <a class="portal-skip" href="#content">{t.skip}</a>
+    <header class="portal-header">
+      <a class="portal-brand" href={docs} aria-label=".tape"><span>.</span>tape</a>
+      <nav class="portal-tabs" aria-label="DotTape">
+        {portals.map(site => <a href={home(site, lang)} aria-current={portal === site ? 'page' : undefined}>{t[site][0]}</a>)}
+      </nav>
+      <nav class="portal-lang" aria-label={t.language}>
+        {Object.entries(locales).map(([code, name]) =>
+          <a lang={code} hreflang={code} aria-label={name} title={name} href={home(portal, code)}
+            aria-current={lang === code ? 'true' : undefined}>{code.toUpperCase()}</a>)}
+      </nav>
+    </header>
+    <main id="content">__PORTAL_CONTENT__</main>
+    <footer class="portal-footer">
+      <a class="portal-brand" href={docs} aria-label=".tape"><span>.</span>tape</a>
+      <nav aria-label={t.footer}>
+        <a href={docs}>{t.docs}</a>
+        <a href={home('studio', lang)}>Studio</a>
+        <a href={docs + 'open-analytics/'}>Open Analytics</a>
+        <a href={docs + 'privacy/'}>{t.privacy}</a>
+      </nav>
+    </footer>
+  </body>
+</html>

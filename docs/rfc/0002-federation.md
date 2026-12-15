@@ -10,7 +10,9 @@ DotTape keeps the federation registry. Independent nodes participate in publicat
 
 **Public demo pilot.** The persistent registry covers three v0.1 files only. They are *Harbour Lights*, its illustrated version and *On the way home*. Check `GET /api/registry/v1/catalog` on `dottape.dev` for current replica status.
 
-The two nodes use separate Cloudflare R2 buckets on shared infrastructure. This pilot cannot demonstrate independent federation. It accepts no artist uploads or private tapes, collects no listening data, and provides no peer-to-peer delivery, payments or rights attestations. The wider protocol below remains a proposal.
+The two nodes use separate Cloudflare R2 buckets on shared infrastructure. This pilot cannot demonstrate independent federation. It accepts no artist uploads or private tapes, and provides no peer-to-peer delivery, payments or rights attestations. The wider protocol below remains a proposal.
+
+[Network](https://network.dottape.dev/) shows automatic lease renewal after a fresh domain challenge and full file checks. The [catalog](https://registry.dottape.dev/) lists the approved replicas. [Open Analytics](/open-analytics/) separates complete deliveries and opt-in plays. Only exact public files qualify, including local copies recognized on the device.
 
 ## What the registry would hold
 

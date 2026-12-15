@@ -1,12 +1,18 @@
 # Open Analytics · Escuchas semanales
 
-**Propuesta en debate.** Open Analytics no recopila datos de escucha ni muestra estadísticas en directo. La prueba abarcaría solo los [nodos gestionados por los operadores participantes](/rfc/0002/). Los dispositivos del público no participarían en ninguna red entre pares. Las copias privadas y las escuchas locales quedarían excluidas.
+[Ver los gráficos semanales](https://stats.dottape.dev/es/)
+
+**El recuento de escuchas está desactivado por defecto.** Puedes activarlo en los ajustes del reproductor Unstream, independiente o integrado. La elección se aplica al casete actual de esa pestaña y se reinicia al cambiar de archivo o recargar la página. Desactívalo en cualquier momento para detener futuros envíos. Puedes escuchar en ambos casos.
+
+Solo se admiten las demos públicas aprobadas. Cuando abres un archivo local o lo pasas a Unstream, el reproductor compara en tu dispositivo el SHA-256 del archivo completo con la lista aprobada y el catálogo público. Nunca envía el archivo, su nombre ni una huella desconocida para las estadísticas. Se excluyen las copias privadas y las vistas previas de Studio y del Playground.
 
 ## ¿Cuándo se cuenta una escucha?
 
 Para un casete publicado, accesible al público y autorizado para el recuento, cada reproducción de un tema cuenta una vez tras **30 segundos de reproducción efectiva**. Para temas de menos de 30 segundos se exige el **90 %** de la duración. Un tema de 20 segundos cuenta tras 18 segundos. Las descargas, las solicitudes de intervalos de bytes y los reintentos nunca cuentan.
 
-Solo el operador en el que comenzó la reproducción la declararía, aunque una réplica hubiera servido el audio. La semana comienza el lunes a las 00:00 UTC. Los datos se agregan una vez cerrada la semana. Las escuchas no miden cuántas personas distintas escucharon ni cuántos casetes se reprodujeron hasta el final.
+Con tu consentimiento y una coincidencia exacta con la demo pública, Unstream envía a dottape.dev solo la huella del archivo, la cara y la posición del tema, una vez por escucha válida. El recuento no utiliza cookies ni identificadores de oyentes. Cloudflare recibe datos de conexión para la entrega y la seguridad. DotTape actualiza de inmediato los totales semanales UTC sin guardar informes individuales ni historiales de escucha.
+
+Los dos [nodos públicos](/rfc/0002/) cuentan por separado las respuestas que sirven un archivo público completo, por edición, al margen de los ajustes del reproductor. Se excluyen las solicitudes HEAD, los intervalos de bytes y las comprobaciones técnicas. La entrega no demuestra que alguien guardara el archivo o lo escuchara. Una descarga repetida puede volver a contar.
 
 ## Dos temas en una semana
 
@@ -25,10 +31,12 @@ flowchart TD
 
 Cada tema se identifica por edición, cara y posición. Supongamos que Mira escribió la letra y la música de A1 con Leo y que ninguno participó en B1. Tras revisar y aprobar ambos créditos públicos, cada autor recibe 27 escuchas y se muestran 20 para cada uno. Cada autor cuenta una vez por escucha aunque tenga varios roles. Sumar los totales de los coautores duplicaría las mismas escuchas. Los créditos de una edición v0.1 no permiten deducir los de cada tema.
 
-## ¿Qué se compartiría?
+## ¿Qué datos publicamos?
 
-Las exportaciones sin conexión en **JSON** y **OpenMetrics 1.0** contendrían datos semanales agregados sin desglose por nodo, etiquetas sin procesar, direcciones IP ni trazas técnicas. El redondeo y las omisiones no garantizan el anonimato. Antes de publicar o corregir los datos se revisan de nuevo los permisos y los créditos. Una corrección sustituye la semana afectada sin volver a sumarla. [Comunica un problema](/privacy/) sin publicar tu historial de escucha.
+La semana empieza el lunes a las 00:00 UTC. Conservamos los recuentos de la semana actual y hasta 52 semanas completas. Al cerrar cada semana sumamos los datos de ambos nodos, omitimos cada total inferior a 20 y redondeamos los demás hacia abajo a la decena. Los datos no miden oyentes únicos ni casetes escuchados por completo. Excluimos de los totales por autor los créditos sin verificar o atribuidos solo a la edición. Estas precauciones no garantizan el anonimato.
 
-El prototipo local reserva `GET /api/analytics/weekly` para JSON y `GET /api/analytics/metrics` para OpenMetrics. El resumen permanece desactivado y no devuelve datos hasta que haya lotes aprobados.
+Las exportaciones semanales **JSON** y **OpenMetrics 1.0** ofrecen datos agregados sin desglose por nodo ni por oyente. Consulta el [aviso de privacidad](/privacy/) para contactar con nosotros.
+
+`GET /api/analytics/weekly` · `GET /api/analytics/metrics`
 
 Los operadores comprobarían el funcionamiento del servicio en `/healthz`, la disponibilidad para recibir solicitudes en `/readyz` y las métricas operativas en `/metrics` (Prometheus 0.0.4, legible por un colector OpenTelemetry con receptor Prometheus). Estas comprobaciones no demuestran que alguien haya escuchado un tema.

@@ -18,6 +18,20 @@ This notice covers the website and [DotTape community](/community/). Operators o
 - **Files and player.** File inspection runs on your device. Loading the embedded Unstream player connects your browser to unstream.app and shares connection information. Only when you choose to open your file in that player does the browser pass it a complete copy, including embedded metadata, without its filename or modification date. The file stays out of discussions.
 - **Drafts.** You can copy text to your device clipboard. If you paste it into another service, that service’s rules also apply.
 
+## Optional play counts and public downloads
+
+**Play counts are off by default.** You can turn them on in the settings of the standalone or embedded Unstream player. Your choice applies to the current tape in that tab and resets when you change files or reload the page. Turn it off at any time to stop future reports. Listening works either way.
+
+Only approved public demos qualify. When you open a local file or pass it to Unstream, the player compares its complete SHA-256 on your device with the approved list and public catalog. It never sends your file, its name or an unknown hash for analytics. Private copies and Studio or Playground previews are excluded.
+
+With your consent and an exact public match, Unstream sends only the archive digest, side and track position to dottape.dev once per qualifying play. The counter uses no cookies or listener IDs. Cloudflare sees connection details for delivery and security. DotTape immediately adds plays to weekly UTC totals without storing individual play reports or listening histories.
+
+The two [public nodes](/rfc/0002/) separately count complete public archive responses by edition, independently of the player setting. HEAD requests, byte ranges and technical checks are excluded. A delivery does not establish that someone saved the file or listened. Repeat downloads can count again.
+
+Weeks start on Monday at 00:00 UTC. We retain the current week and up to 52 complete weeks of counts. For each closed week we combine both nodes, omit each total below 20 and round the rest down to tens. Published totals cannot identify unique listeners or measure completed tapes. We exclude unverified and edition-only credits from author counts. Rounding and suppression cannot guarantee anonymity.
+
+[View weekly charts](https://stats.dottape.dev/)
+
 ## If you participate
 
 The following applies when the feature is available on an RFC. The form tells you whether a comment will also be published on GitHub.
