@@ -5,6 +5,7 @@ import { readFile, writeFile } from 'node:fs/promises';
 import { encodeWav } from '../apps/studio/src/archive.ts';
 import { checkModel, readRecord, sha } from './v02/model.mjs';
 import { readArchive } from '../apps/docs/src/tape/archive.ts';
+import { inspectPortable } from '../apps/docs/src/tape/portable-view.ts';
 import { validateTape } from '../apps/docs/src/tape/manifest.ts';
 
 const automation = await import(process.env.PLAYWRIGHT_MODULE ?? 'playwright');
@@ -85,6 +86,69 @@ try {
   assert.equal(second.manifest.sideCapacityMs, 2700000);
   assert.equal(second.audio.readUInt16LE(22), 1);
   assert.equal(second.audio.readUInt32LE(24), 22050);
+  // Compose once, then compare the complete design in both archive profiles.
+  await page.click('#generate');
+  await page.waitForSelector('#editor:enabled', { timeout: 30000 });
+  assert.equal(await page.textContent('#image-error'), '');
+  await page.waitForSelector('[data-role=cover] img:visible');
+  const cover = page.locator('[data-role=cover]');
+  const original = await cover.locator('img').getAttribute('src');
+  await upload(cover, {name:'bad.png', mimeType:'image/png', buffer:Buffer.from('bad')});
+  await page.waitForSelector('#image-error:not(:empty)');
+  assert.equal(await cover.locator('img').getAttribute('src'), original);
+  const png = {name:'panel.png', mimeType:'image/png', buffer:await readFile('examples/tidal-hours/art/cover.png')};
+  const back = page.locator('[data-role=back]');
+  await upload(back, png);
+  await back.locator('.alt').waitFor();
+  assert.ok(await save.isDisabled());
+  await back.locator('.alt').fill('Retro personalizzato');
+  await page.locator('[data-role=label-A] .face input').check();
+  await page.click('#add-page');
+  const pages = page.locator('.book-page');
+  assert.ok(await save.isDisabled());
+  const notes = 'Prima riga\n<em>Seconda riga</em>';
+  await pages.first().locator('.page-title').fill('In viaggio');
+  await pages.first().locator('textarea').fill(notes);
+  await pages.first().locator('.kind').selectOption('lyrics');
+  await pages.first().locator('.track').selectOption({index:1});
+  await upload(pages.first(), png);
+  await pages.first().locator('.alt').fill('Il mare');
+  await page.click('#add-page');
+  await pages.last().locator('.page-title').fill('Grazie');
+  await pages.last().locator('textarea').fill('Alla band');
+  await pages.last().locator('.kind').selectOption('thanks');
+  await pages.last().locator('.up').click();
+  await a.getByTitle('Sposta sul lato B').click();
+  await b.locator('li').first().getByTitle('Sposta sul lato A').click();
+  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+  if (process.env.SHOTS) await page.locator('#design').screenshot({path:process.env.SHOTS + 'booklet.png'});
+  const illustrated = await download();
+  const design = illustrated.manifest.design;
+  assert.equal(illustrated.manifest.profile, 'illustrated');
+  assert.equal(design.images[design.back].alt, 'Retro personalizzato');
+  assert.deepEqual(design.faceTypes, {A:'full', B:'label'});
+  assert.equal(design.pages[0].kind, 'thanks');
+  assert.deepEqual(design.pages[1].track, {side:'B',index:0});
+  assert.equal(design.pages[1].text, notes);
+  await page.waitForSelector('option[value="48000"]:enabled', { state:'attached' });
+  await page.selectOption('#quality', '48000');
+  const illustratedDownload = page.waitForEvent('download');
+  await save.click();
+  const alpha2 = await readFile(await (await illustratedDownload).path());
+  const checkedDesign = await inspectPortable(readArchive(alpha2));
+  assert.equal(checkedDesign.original.profile, 'portable-alpha2');
+  assert.deepEqual(checkedDesign.original.editorial.design, design);
+  assert.equal(checkedDesign.images.size, 6);
+  if (process.env.STUDIO_ILLUSTRATED) await writeFile(process.env.STUDIO_ILLUSTRATED, alpha2);
+  await b.getByTitle('Rimuovi').click();
+  await upload(b, song('Replacement'));
+  await b.locator('li').waitFor();
+  assert.ok(await save.isDisabled(), 'A removed track must not silently relink to its replacement');
+  await pages.last().locator('.track').selectOption('');
+  assert.ok(await save.isEnabled());
+  for (let i = 0; i < 2; i++) await pages.first().locator('.remove').click();
+  for (const remove of await page.locator('.panels .remove-image').all()) await remove.click();
+  await page.selectOption('#quality', '22050');
   for (const panel of [a,b]) await panel.getByTitle('Rimuovi').click();
   await page.waitForSelector('option[value="48000"]:enabled', { state:'attached' });
   await page.selectOption('#quality', '48000');
@@ -120,6 +184,16 @@ try {
     await page.waitForFunction(text => !document.querySelector('#report').hidden &&
       document.querySelector('#profile').textContent.includes(text), expected);
   };
+  for (const [data, profile] of [[illustrated.data, 'illustrated'], [alpha2, 'portable-alpha2']]) {
+    await loadTape(data, profile);
+    await page.locator('#booklet').waitFor();
+    assert.equal(await page.textContent('#book-page h3'), 'Grazie');
+    await page.click('#next-page');
+    assert.equal(await page.textContent('#book-page p'), notes);
+    assert.equal(await page.locator('#book-page em').count(), 0);
+    assert.match(await page.textContent('#book-page small'), /B01 · Two/);
+    assert.equal(await page.getAttribute('#book-page img', 'alt'), 'Il mare');
+  }
   await loadTape(bytes, 'portable-alpha1');
   assert.match(await page.textContent('#signatures'), /Incompleta/);
   assert.match(await page.textContent('#json'), /"version": "0.2"/);
@@ -139,7 +213,7 @@ try {
   await page.waitForSelector('#play:enabled');
   assert.ok(await page.locator('#reverse').isEnabled());
   assert.deepEqual(failures, []);
-  console.log(engine, mp3 ? 'WAV + MP3' : 'WAV', 'OK: four locales, mobile, audio preview, edit, stereo/mono/Opus export, no network during editing, Playground validation.');
+  console.log(engine, mp3 ? 'WAV + MP3' : 'WAV', 'OK: four locales, mobile, audio preview, edit, stereo/mono/Opus export, illustrated WAV/Opus parity, no network during editing, Playground validation.');
 } finally {
   await browser.close();
 }

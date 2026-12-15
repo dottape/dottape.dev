@@ -1,4 +1,4 @@
-// Local authoring and inspection harness for the portable-alpha1 experiment.
+// Local authoring and inspection harness for portable v0.2 experiments.
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
@@ -6,8 +6,8 @@ import { createReadStream, mkdirSync, mkdtempSync, readFileSync, rmSync, statSyn
 import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { canonical, checkPng } from '../../apps/docs/src/tape/manifest.ts';
-import { checkDelivery, checkModel, demoKey, digest, readRecord, sha, statement } from './model.mjs';
+import { canonical } from '../../apps/docs/src/tape/manifest.ts';
+import { checkArtwork, checkDelivery, checkModel, demoKey, digest, readRecord, sha, statement } from './model.mjs';
 
 // The lab uses an externally supplied Ajv 8 installation. No site or player import.
 const require = createRequire(import.meta.url);
@@ -37,18 +37,19 @@ async function inspect(path) {
     const assets = JSON.parse(archive('inspect', path, dir));
     const manifest = read(dir, 'manifest.json'), proofs = read(dir, 'proofs.json');
     assert.equal(manifest?.version, '0.2', 'Unsupported version');
-    assert.equal(manifest.profile, 'portable-alpha1', 'Unsupported profile');
+    assert.ok(['portable-alpha1', 'portable-alpha2'].includes(manifest.profile), 'Unsupported profile');
     assert.ok(['opus','flac'].includes(manifest.representation?.codec), 'Unsupported codec');
     for (const [name, data] of Object.entries({manifest, proofs})) {
       if (!shapes[name](data)) throw new Error(name + ': ' + ajv.errorsText(shapes[name].errors));
     }
-    for (const name of Object.keys(assets).filter(s => s.startsWith('art/'))) {
-      const input = readFileSync(join(dir, name));
-      checkPng(input, name);
+    const result = checkModel(manifest, proofs, assets);
+    const images = new Map(Object.keys(assets).filter(name => name.endsWith('.png'))
+      .map(name => [name, readFileSync(join(dir, name))]));
+    await checkArtwork(manifest, images);
+    for (const input of images.values()) {
       execFileSync('ffmpeg', ['-nostdin', '-v', 'error', '-xerror', '-protocol_whitelist', 'pipe',
         '-f', 'png_pipe', '-i', 'pipe:0', '-f', 'null', '-'], { input });
     }
-    const result = checkModel(manifest, proofs, assets);
     const external = path + '.delivery.json';
     const record = await delivery(path, manifest.representation);
     let status = 'absent';

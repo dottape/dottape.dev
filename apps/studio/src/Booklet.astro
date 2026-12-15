@@ -1,0 +1,58 @@
+---
+import { copy, type Language } from './copy';
+import Illustration from './Illustration.astro';
+const { lang } = Astro.props as { lang: Language };
+const t = copy(lang);
+const kinds = ['notes','lyrics','credits','thanks','artwork'] as const;
+---
+<section id="design" aria-labelledby="design-heading">
+  <h2 id="design-heading" class="dt-section-title"><span class="dt-index">03</span>{t.design}</h2>
+  <div class="print-bar">
+    <p class="small">{t.designIntro}</p>
+    <label>{t.ink} <input id="ink" type="color" value="#eb582f" /></label>
+    <button id="generate" type="button">{t.generate}</button>
+  </div>
+  <div class="panels">
+    <Illustration lang={lang} role="cover" caption={t.cover} />
+    <Illustration lang={lang} role="spine" caption={t.spine} />
+    <Illustration lang={lang} role="back" caption={t.back} />
+    <Illustration lang={lang} role="label-A" caption={t.labelA} />
+    <Illustration lang={lang} role="label-B" caption={t.labelB} />
+  </div>
+  <p class="small">{t.coverGuide}</p>
+  <p class="small">{t.designLimits}</p>
+  <p id="image-error" role="alert"></p>
+  <div class="book-head">
+    <h3>{t.booklet} <span id="page-count" class="dt-kicker"></span></h3>
+    <button id="add-page" type="button">＋ {t.addPage}</button>
+  </div>
+  <p class="small">{t.bookletGuide}</p>
+  <div id="pages"></div>
+  <template id="page-template">
+    <section class="book-page">
+      <div class="page-head">
+        <h4></h4>
+        <button type="button" class="up" title={t.up}>↑</button>
+        <button type="button" class="down" title={t.down}>↓</button>
+        <button type="button" class="remove" title={t.remove}>×</button>
+      </div>
+      <div class="page-body">
+        <div class="page-fields">
+          <label>{t.pageKind}<select class="kind dt-select">
+            {kinds.map(kind => <option value={kind}>{t[kind]}</option>)}
+          </select></label>
+          <label>{t.linkTrack}<select class="track dt-select"></select></label>
+          <label>{t.pageTitle}<input class="page-title" required maxlength="160" /></label>
+          <label>{t.pageText}<textarea rows="6" required maxlength="16000"></textarea></label>
+        </div>
+        <aside class="proof" aria-label={t.preview}>
+          <Illustration lang={lang} caption={t.pageImage} />
+          <strong></strong>
+          <p></p>
+        </aside>
+      </div>
+    </section>
+  </template>
+  <p id="design-problem" role="status"></p>
+  <p id="design-opus" class="small" hidden>{t.designOpus}</p>
+</section>

@@ -99,3 +99,53 @@ footer span { margin-right: auto; }
   .save { display: grid; }
   .size { margin: 0; display: flex; justify-content: space-between; }
 }
+
+/* The insert and booklet share the editor's grid and type scale. */
+.print-bar, .print-bar label, .book-head, .page-head, .face { display: flex; align-items: center; gap: .75rem; }
+.print-bar, .book-head { margin: 1.25rem 0; flex-wrap: wrap; }
+.print-bar p { flex: 1 1 24rem; max-width: 68ch; margin: 0 auto 0 0; }
+.print-bar input { width: 3.25rem; height: 2.75rem; padding: .18rem; cursor: pointer; }
+#design button { padding: .5rem .85rem; font-size: .92rem; }
+#generate { font-weight: bold; border-color: var(--ink); }
+.panels { display: grid; grid-template-columns: repeat(5, minmax(0,1fr)); gap: 1rem; }
+.picture { min-width: 0; }
+.picture > strong { display: block; font-size: .95rem; margin-bottom: .45rem; }
+#design .pick { display: grid; place-items: center; width: 100%; gap: .5rem; border: 1px dashed var(--rule); padding: .6rem; min-height: 8rem; }
+.pick:has(img:not([hidden])) { background: var(--subtle); }
+.pick img { width: 100%; height: 12rem; object-fit: contain; }
+.pick span, #design .remove-image { font: .81rem/1.35 var(--mono); }
+.picture-fields { margin-top: .75rem; }
+.picture-fields label { font-size: .85rem; }
+#design .remove-image { border: 0; text-decoration: underline; text-underline-offset: .2em; padding-inline: 0; }
+.face { margin-top: .65rem; gap: .5rem; }
+.face input { width: 1.1rem; height: 1.1rem; flex: none; }
+.book-head { justify-content: space-between; border-top: 1px solid var(--rule); padding-top: 1.2rem; margin-bottom: .5rem; }
+#page-count { margin-left: .55rem; color: var(--soft); }
+.book-page { margin-top: 1.35rem; padding: 1rem 0; border-top: 1px solid var(--rule); }
+.page-head h4 { margin: 0 auto 0 0; font-size: 1.15rem; }
+.page-head button { width: 2.75rem; }
+.page-head button:disabled { opacity: .4; cursor: default; }
+.page-body, .page-fields { display: grid; gap: 1rem; min-width: 0; }
+.page-body { grid-template-columns: minmax(0,3fr) minmax(0,2fr); gap: var(--column-gap); margin-top: 1rem; align-items: start; }
+.page-fields { grid-template-columns: repeat(2, minmax(0,1fr)); }
+.page-fields label:nth-child(n+3) { grid-column: 1/-1; }
+.page-fields :is(input,textarea,select), .picture-fields .alt { display: block; margin-top: .4rem; }
+textarea { width: 100%; resize: vertical; font: 1rem/1.5 var(--sans); color: inherit; background: transparent; padding: .75rem; border: 1px solid var(--rule); }
+.proof { border: 1px solid var(--rule); padding: 1.25rem; overflow-wrap: anywhere; }
+.proof > strong:not(:empty) { display: block; margin-top: 1rem; font-size: 1.5rem; letter-spacing: -.04em; }
+.proof > p { white-space: pre-wrap; margin: .5rem 0 0; }
+#design-problem, #image-error { color: var(--error); font-weight: bold; }
+#design-problem:empty, #image-error:empty { display: none; }
+@media (max-width: 900px) {
+  .panels { grid-template-columns: repeat(3,minmax(0,1fr)); }
+  .page-body { grid-template-columns: minmax(0,1fr); gap: 1rem; }
+}
+@media (max-width: 620px) {
+  .panels { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .panels [data-role="cover"] { grid-column: 1/-1; }
+  .page-fields { grid-template-columns: minmax(0,1fr); }
+  .print-bar { justify-content: space-between; }
+  .page-head { gap: .35rem; }
+  #design .pick { min-height: 5rem; }
+  .pick img { height: 9rem; }
+}

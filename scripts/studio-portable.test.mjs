@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { readFileSync } from 'node:fs';
 import { encodeWav } from '../apps/studio/src/archive.ts';
 import { readArchive } from '../apps/docs/src/tape/archive.ts';
 import { createPortableTape, directMaster, remainingMs, stereoMaster } from '../apps/studio/src/portable.ts';
@@ -27,7 +28,15 @@ test('Studio v0.2 accounts for individual frames across tracks and sides before 
 });
 
 test('Studio v0.2 seals the representation without claiming verified authors or distribution rights', async () => {
-  const blob = await createPortableTape(demo());
+  const cover = { bytes: readFileSync(new URL('../examples/tidal-hours/art/cover.png', import.meta.url)), alt: 'Tidal Hours' };
+  const page = { kind: 'lyrics', title: 'Wind', text: 'North\nSouth', track: { side: 'A', index: 1 } };
+  const artwork = {
+    cover, back: cover, spine: cover, 'label-A': cover, 'label-B': cover,
+    pages: [{ ...page, image: cover }, { kind: 'credits', title: 'Thanks', text: 'Mira' }],
+  };
+  artwork.faceTypes = { A: 'full', B: 'label' };
+  artwork.spindles = { A: { leftX: 50, rightX: 100, y: 30, radius: 5 } };
+  const blob = await createPortableTape({ ...demo(), artwork });
   const files = readArchive(new Uint8Array(await blob.arrayBuffer()));
   const read = name => readRecord(files.get(name), name);
   const manifest = read('manifest.json'), proofs = read('proofs.json');
@@ -36,6 +45,20 @@ test('Studio v0.2 seals the representation without claiming verified authors or 
     const name = 'audio/' + recordingId + '.opus';
     assets[name] = { frames, digest: sha(files.get(name)) };
   }
+  assert.equal(manifest.profile, 'portable-alpha2');
+  const { design } = manifest.editorial;
+  assert.deepEqual(design.faceTypes, artwork.faceTypes);
+  assert.deepEqual(design.spindles, artwork.spindles);
+  assert.deepEqual(design.pages, [{ ...page, image: 'page-1' }, artwork.pages[1]]);
+  assert.deepEqual(design.labels, { A: 'label-A', B: 'label-B' });
+  assert.equal(design.back, 'back');
+  assert.equal(design.spine, 'spine');
+  for (const { path, sha256, alt } of Object.values(design.images)) {
+    assert.deepEqual(files.get(path), new Uint8Array(cover.bytes));
+    assert.equal(alt, cover.alt);
+    assert.equal(sha256, sha(cover.bytes));
+    assets[path] = { digest: sha(cover.bytes) };
+  }
   const check = () => checkModel(manifest, proofs, assets);
   const result = check();
   assert.equal(result.complete, false);
@@ -43,6 +66,9 @@ test('Studio v0.2 seals the representation without claiming verified authors or 
   assert.deepEqual(proofs.authorship, []);
   assert.equal(manifest.editorial.parties[0].name, 'Mira');
   assert.equal(manifest.representation.codec, 'opus');
+  design.images.cover.alt = 'Changed';
+  assert.throws(check, /Wrong edition/);
+  design.images.cover.alt = artwork.cover.alt;
   proofs.edition = proofs.representation;
   assert.throws(check, /Invalid edition proof/);
 });
@@ -64,4 +90,25 @@ test('Studio v0.2 preserves canonical stereo master bytes without a decoder conv
   assert.equal(directMaster(encodeWav({...full, sampleRate:44100}).buffer), undefined);
   wav[0] = 0;
   assert.equal(directMaster(wav.buffer), undefined);
+});
+
+test('Studio v0.2 rejects incomplete artwork, invalid PNGs and missing track references', async () => {
+  const save = artwork => createPortableTape({ ...demo(), artwork });
+  const cover = { bytes: readFileSync(new URL('../examples/tidal-hours/art/cover.png', import.meta.url)), alt: 'Test' };
+  await assert.rejects(save({ back: cover }), /cover/);
+  await assert.rejects(save({ cover, 'label-A': cover }), /labels/);
+  await assert.rejects(save({ cover: { ...cover, bytes: new Uint8Array(4) } }), /PNG/);
+  await assert.rejects(save({ cover: { ...cover, alt: ' ' } }), /alt/);
+  await assert.rejects(save({ cover: { ...cover, bytes: new Uint8Array(8 * 1024 ** 2 + 1) } }), /too large/);
+  const page = { kind: 'notes', title: 'A', text: 'B', track: { side: 'A', index: 3 } };
+  await assert.rejects(save({ cover, pages: [page] }), /must reference/);
+});
+
+test('Studio v0.2 preserves the audio-only profile when artwork is empty', async () => {
+  const blob = await createPortableTape({ ...demo(), artwork: { pages: [] } });
+  const files = readArchive(new Uint8Array(await blob.arrayBuffer()));
+  const manifest = readRecord(files.get('manifest.json'), 'manifest.json');
+  assert.equal(manifest.profile, 'portable-alpha1');
+  assert.deepEqual(manifest.editorial.design, []);
+  assert.equal(files.size, 5);
 });

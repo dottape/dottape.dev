@@ -54,7 +54,7 @@ export async function markdown(site: URL, slug: typeof routes[number], lang: Lan
     const t = playgroundText(lang);
     return [
       '# Playground', studio,
-      t('Open a local .tape file. Inspect v0.1 WAV and v0.2 portable-alpha1 Opus or FLAC audio, side durations, hashes and signatures.'),
+      t('Open a local .tape file. Inspect v0.1 WAV and v0.2 Opus or FLAC audio, side durations, hashes and signatures.'),
       t('Drop a file anywhere · Local only · 256 MiB max'), t('Enable JavaScript to inspect files in this browser.'),
       link(t('Base example'), '/playground/'), link(t('Illustrated example'), '/playground/?example=illustrated'),
       link(t('v0.1 specification'), '/spec/v0.1/'), link('v0.2 (Opus / FLAC)', '/spec/v0.2/'),

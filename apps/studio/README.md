@@ -9,12 +9,22 @@ A C30 gives each side fifteen minutes. In this example a four-minute track fits 
 ```mermaid
 flowchart LR
   A["01 · Name the edition"] --> B["02 · Arrange sides A and B"]
-  B --> C["Check both clocks and file size"]
-  C -->|Fits| D["03 · Download .tape"]
+  B --> E["03 · Artwork and booklet (optional)"]
+  E --> C["Check both clocks and file size"]
+  C -->|Fits| D["04 · Download .tape"]
   C -->|Over limit| B
 ```
 
 Open the saved file in [Playground](https://dottape.dev/playground/) to inspect it. Studio does not publish to the catalog. Studio and Playground previews never count as public plays. See the [DotTape overview](../../README.md) and [listening privacy](../../docs/privacy.md).
+
+## Artwork and booklet
+
+For example, enter *Estate* and *Mira*, choose an ink colour and generate a cover, spine and two labels. Generate again after renaming the edition to refresh the printed words. Uploaded panels take precedence. You can also start with your own PNGs. Describe each picture, including any printed words. The file includes the images and their descriptions. Check the original files for private metadata before sharing.
+
+- **Music and Mono** use the [illustrated profile](../../spec/v0.1/index.md#file-profile--illustrated-v01) when you add a design. Include a cover and either both labels or neither. The back and spine are optional. Write up to 32 ordered pages of notes, lyrics, credits, thanks or artwork with a title and body. Each page can include a picture and follow a recording when you move it. Without a design, exports stay self-contained.
+- **Opus** uses the same design in `portable-alpha2`. Switching between WAV and Opus preserves the booklet, track links, images and descriptions. Use Playground to inspect illustrated Opus files. Players supporting only alpha1 cannot read alpha2.
+
+Use static, non-interlaced, 8-bit RGB or RGBA PNGs up to 4,096 pixels per axis and 8 megapixels. Each image must fit within 8 MiB, all images within 32 MiB. An illustrated tape holds at most 32 images including page illustrations. Each image takes one archive entry and shares the 256 MiB budget with audio and metadata.
 
 ## Blueprint interface
 
@@ -26,7 +36,7 @@ Drop WAV, MP3 or any files the browser can decode on either side. Studio convert
 
 - **Music** writes v0.1 self-contained, unsigned PCM WAV at 44.1 kHz, retaining one or two channels. Stereo allows about 25 minutes total under the v0.1 archive limit.
 - **Mono** averages stereo channels and uses 22.05 kHz. A C90 fits at reduced fidelity. Always keep the originals.
-- **Stereo Opus** is an experimental [v0.2 portable-alpha1](../../spec/v0.2/index.md) test. It needs browser support for Opus encoding and preview, 48 kHz stereo PCM and Ed25519. The encoder targets 160 kbit/s. A new temporary key signs the edition and representation on each export. No private key leaves the browser. There is one self-declared publisher credit per track, local test playback only, no verified artist or author attestations and no external delivery proof. Open exports locally in the Playground or the standalone Unstream web player. Older v0.1-only readers cannot open these files.
+- **Stereo Opus** is an experimental [v0.2 portable](../../spec/v0.2/index.md) test. It needs browser support for Opus encoding and preview, 48 kHz stereo PCM and Ed25519. The encoder targets 160 kbit/s. A new temporary key signs the edition and representation on each export. No private key leaves the browser. There is one self-declared publisher credit per track, local test playback only, no verified artist or author attestations and no external delivery proof. Open exports locally in the Playground. The standalone Unstream web player supports alpha1. Older v0.1-only readers cannot open these files.
 
 Canonical PCM WAV with a 44-byte header at 48 kHz, stereo, 16 bits supplies the exact source samples for v0.2. Other inputs pass through the browser decoder. The digest covers the normalized PCM, which may differ across decoders even for FLAC.
 

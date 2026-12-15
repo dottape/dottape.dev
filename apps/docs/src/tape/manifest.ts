@@ -223,7 +223,8 @@ function checkSpindles(value: unknown, field: string, { width, height }: ReturnT
     rightX - leftX > 2 * radius, `${field} requires two separate circles inside the PNG, ordered left to right.`);
 }
 
-async function checkDesign(entries: Map<string, Uint8Array>, design: unknown, sides: Manifest['sides']) {
+export async function checkDesign(entries: Map<string, Uint8Array>, design: unknown,
+  sides: { label: string; items: { kind: string }[] }[]) {
   object(design, 'design', ['images', 'cover', 'back', 'spine', 'labels', 'faceTypes', 'spindles', 'pages']);
   object(design.images, 'design.images');
   const images = Object.entries(design.images);

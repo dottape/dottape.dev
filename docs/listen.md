@@ -16,6 +16,8 @@ Choose **Open .tape** in Unstream or try a [sample cassette](/examples/). The [P
 
 Both players open v0.1 files and experimental v0.2 `portable-alpha1` tapes. For v0.2, every contribution must allow local playback and your browser must support the tape’s codec (Opus or FLAC). Fast forward and rewind are silent on these tapes.
 
+Open illustrated v0.2 `portable-alpha2` files in [Playground](/playground/). Check support in other players before sharing.
+
 Checking a file keeps it on your device. Only when you choose to listen in Unstream does the Playground pass a copy in memory to the embedded player. Confirm inside the player to let it inspect the tape, then press **Play**. Nothing is uploaded. If you decline, the Playground keeps your file and results. To listen in a separate tab, select the file again.
 
 ## Embed the player

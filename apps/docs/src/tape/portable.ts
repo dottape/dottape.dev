@@ -1,4 +1,4 @@
-import { canonical, checkPng, readJson } from './manifest.ts';
+import { canonical, checkDesign, checkPng, readJson, type Design } from './manifest.ts';
 
 type Use = 'local-play' | 'stream' | 'download';
 type Credit = { contributionId: string; partyId: string; role: string; workId: string; uses: Use[] };
@@ -10,7 +10,7 @@ export interface Editorial {
   sideCapacitySeconds: 900 | 1800 | 2700;
   publisherKey: string;
   parties: { partyId: string; name: string; publicKey: string }[];
-  design: { role: 'cover' | 'spine' | 'label-A' | 'label-B' | 'booklet'; alt: string; digest: string }[];
+  design: Design | { role: 'cover' | 'spine' | 'label-A' | 'label-B' | 'booklet'; alt: string; digest: string }[];
   sides: { side: 'A' | 'B'; tracks: PortableTrack[] }[];
 }
 export interface Representation {
@@ -35,7 +35,7 @@ function record(entries: Map<string, Uint8Array>, name: string) {
   return value;
 }
 
-// Every property of both alpha1 schemas is required and additional properties are forbidden.
+// Require an exact set of keys for records without optional properties.
 function fields(value: unknown, names: string): asserts value is Record<string, unknown> {
   const keys = names.split(' ');
   check(value && typeof value === 'object' && !Array.isArray(value) &&
@@ -71,7 +71,7 @@ function base64(value: unknown, size: 32 | 64) {
   return Uint8Array.from(raw, c => c.charCodeAt(0));
 }
 
-function checkEditorial(value: unknown): asserts value is Editorial {
+function checkEditorial(value: unknown, profile: 'portable-alpha1' | 'portable-alpha2'): asserts value is Editorial {
   fields(value, 'title sideCapacitySeconds publisherKey parties sides design terms');
   text(value.title);
   text(value.terms);
@@ -84,12 +84,15 @@ function checkEditorial(value: unknown): asserts value is Editorial {
     text(party.name);
     base64(party.publicKey, 32);
   }
-  list(value.design, 0, 5);
-  for (const image of value.design) {
-    fields(image, 'role alt digest');
-    check(['cover', 'spine', 'label-A', 'label-B', 'booklet'].some(role => role === image.role), 'Invalid design role.');
-    text(image.alt);
-    digest(image.digest);
+  check(Array.isArray(value.design) === (profile === 'portable-alpha1'), 'Wrong design profile.');
+  if (Array.isArray(value.design)) {
+    list(value.design, 0, 5);
+    for (const image of value.design) {
+      fields(image, 'role alt digest');
+      check(['cover', 'spine', 'label-A', 'label-B', 'booklet'].some(role => role === image.role), 'Invalid design role.');
+      text(image.alt);
+      digest(image.digest);
+    }
   }
   list(value.sides, 2, 2);
   for (const [index, side] of value.sides.entries()) {
@@ -187,9 +190,10 @@ export async function validatePortable(entries: Map<string, Uint8Array>) {
   check(entries.size <= 256, 'Too many files.');
   const manifest = record(entries, 'manifest.json');
   fields(manifest, 'version profile editorial representation');
-  check(manifest.version === '0.2' && manifest.profile === 'portable-alpha1', 'Unsupported version or profile.');
-  const { editorial, representation } = manifest;
-  checkEditorial(editorial);
+  const { version, profile, editorial, representation } = manifest;
+  check(version === '0.2' && (profile === 'portable-alpha1' || profile === 'portable-alpha2'),
+    'Unsupported version or profile.');
+  checkEditorial(editorial, profile);
   checkRepresentation(representation);
   const proofs = record(entries, 'proofs.json');
   fields(proofs, 'edition representation authorship');
@@ -205,16 +209,24 @@ export async function validatePortable(entries: Map<string, Uint8Array>) {
   const contributions = new Set<string>();
   const byParty = new Map<string, string[]>();
   const files = new Set(['manifest.json', 'proofs.json']);
-  let imageBytes = 0;
-  for (const image of editorial.design) {
-    const path = 'art/' + image.role + '.png';
-    const bytes = entries.get(path);
-    check(bytes && !files.has(path), 'Missing or duplicate artwork: ' + path);
-    files.add(path);
-    imageBytes += bytes.length;
-    check(bytes.length <= 8 * 1024 ** 2 && imageBytes <= 32 * 1024 ** 2, 'Artwork exceeds size limits.');
-    checkPng(bytes, path);
-    check((await hash(bytes)).hex === image.digest, 'Wrong artwork: ' + path);
+  if (Array.isArray(editorial.design)) {
+    let imageBytes = 0;
+    for (const image of editorial.design) {
+      const path = 'art/' + image.role + '.png';
+      const bytes = entries.get(path);
+      check(bytes && !files.has(path), 'Missing or duplicate artwork: ' + path);
+      files.add(path);
+      imageBytes += bytes.length;
+      check(bytes.length <= 8 * 1024 ** 2 && imageBytes <= 32 * 1024 ** 2, 'Artwork exceeds size limits.');
+      checkPng(bytes, path);
+      check((await hash(bytes)).hex === image.digest, 'Wrong artwork: ' + path);
+    }
+  } else {
+    // A page targets an occurrence, even when two tracks share their recording ID.
+    await checkDesign(entries, editorial.design, editorial.sides.map(({ side, tracks }) => ({
+      label: side, items: tracks.map(() => ({ kind: 'track' })),
+    })));
+    for (const image of Object.values(editorial.design.images)) files.add(image.path);
   }
 
   const recordings = new Map<string, string>();
@@ -265,6 +277,7 @@ export async function validatePortable(entries: Map<string, Uint8Array>) {
     signed.add(partyId);
   }
   return {
+    original: { version, profile, editorial, representation },
     editorial, representation, editionDigest: edition.hex, representationDigest: encoded.hex,
     signatureCount: signed.size, complete: signed.size === parties.size, localPlay,
   };

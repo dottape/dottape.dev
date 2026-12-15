@@ -28,25 +28,30 @@ export async function inspectPortable(entries: Map<string, Uint8Array>) {
       return { kind: 'track', asset: id, title: track.title, durationMs: track.frames / 48 };
     }),
   }));
-  const art: Design['images'] = {};
-  for (const { role, digest, alt } of editorial.design) {
-    const path = 'art/' + role + '.png';
-    const bytes = entries.get(path)!;
-    images.set(role, bytes);
-    art[role] = { path, sha256: digest, mediaType: 'image/png', byteLength: bytes.length, alt };
-  }
   const manifest: Manifest = {
-    version:'0.1', profile: art.cover ? 'illustrated' : 'self-contained',
+    version:'0.1', profile:'self-contained',
     editionId: editionDigest, title: editorial.title, publisher: [...publishers].join(', ') || '—',
     sideCapacityMs: editorial.sideCapacitySeconds * 1000, assets: {}, sides, credits,
   };
-  if (art.cover) {
-    const design: Design = { cover:'cover', images:art };
-    if (art.spine) design.spine = 'spine';
-    if (art['label-A'] && art['label-B']) design.labels = { A:'label-A', B:'label-B' };
-    if (art.booklet) design.pages = [{ kind:'artwork', title:editorial.title, text:art.booklet.alt, image:'booklet' }];
-    manifest.design = design;
+  if (Array.isArray(editorial.design)) {
+    const art: Design['images'] = {};
+    for (const { role, digest, alt } of editorial.design) {
+      const path = 'art/' + role + '.png';
+      const bytes = entries.get(path)!;
+      images.set(role, bytes);
+      art[role] = { path, sha256: digest, mediaType: 'image/png', byteLength: bytes.length, alt };
+    }
+    if (art.cover) {
+      const design: Design = { cover:'cover', images:art };
+      if (art.spine) design.spine = 'spine';
+      if (art['label-A'] && art['label-B']) design.labels = { A:'label-A', B:'label-B' };
+      if (art.booklet) design.pages = [{ kind:'artwork', title:editorial.title, text:art.booklet.alt, image:'booklet' }];
+      manifest.design = design;
+    }
+  } else {
+    manifest.design = editorial.design;
+    for (const [id, image] of Object.entries(editorial.design.images)) images.set(id, entries.get(image.path)!);
   }
-  const original = { version:'0.2', profile:'portable-alpha1', editorial, representation };
-  return { ...result, manifest, original, audio, images, codec };
+  if (manifest.design) manifest.profile = 'illustrated';
+  return { ...result, manifest, audio, images, codec };
 }

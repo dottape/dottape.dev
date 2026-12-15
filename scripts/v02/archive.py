@@ -1,4 +1,4 @@
-"""Bounded ZIP32 STORE packer and independent media check for portable-alpha1."""
+"""Bounded ZIP32 STORE packer and independent media check for portable v0.2."""
 from hashlib import sha256
 import json
 from pathlib import Path
@@ -12,6 +12,7 @@ from zipfile import ZIP_STORED, ZipFile
 
 MIB = 1024 * 1024
 AUDIO = re.compile(r'audio/[a-z][a-z0-9-]{0,47}\.(flac|opus)')
+ILLUSTRATION = re.compile(r'artwork/[A-Za-z0-9._-]{1,188}\.png')
 ART = re.compile(r'art/(cover|spine|label-A|label-B|booklet)\.png')
 
 
@@ -26,10 +27,17 @@ def pack(output, media, metadata):
     with ZipFile(output, 'w', compression=ZIP_STORED, allowZip64=False) as archive:
         for name in ['manifest.json', 'proofs.json']:
             archive.write(metadata / name, name)
-        for image in manifest['editorial']['design']:
-            path = 'art/' + image['role'] + '.png'
-            require(ART.fullmatch(path), path)
-            archive.write(Path('examples/tidal-hours') / path, path)
+        design = manifest['editorial']['design']
+        if manifest['profile'] == 'portable-alpha2':
+            for image in design['images'].values():
+                path = image['path']
+                require(ILLUSTRATION.fullmatch(path), path)
+                archive.write(metadata / path, path)
+        else:
+            for image in design:
+                path = 'art/' + image['role'] + '.png'
+                require(ART.fullmatch(path), path)
+                archive.write(Path('examples/tidal-hours') / path, path)
         for recording in dict.fromkeys(t['recordingId'] for t in manifest['representation']['tracks']):
             name = recording + '.' + codec
             require(AUDIO.fullmatch('audio/' + name), name)
@@ -69,7 +77,7 @@ def inspect(path, staging):
         raw.seek(-22, 2)
         marker, disk, start, here, count, size, offset, comment = struct.unpack('<I4H2IH', raw.read(22))
         require(marker == 0x06054B50 and disk == start == comment == 0 and
-                1 <= here == count <= 256 and size <= 256 * (46 + 64) and
+                1 <= here == count <= 256 and size <= 256 * (46 + 200) and
                 offset + size + 22 == total, 'central directory')
         with ZipFile(path) as archive:
             require(len(archive.infolist()) == count, 'entry count')
@@ -77,7 +85,7 @@ def inspect(path, staging):
             for z in sorted(archive.infolist(), key=lambda entry: entry.header_offset):
                 name = z.orig_filename
                 audio = AUDIO.fullmatch(name)
-                image = ART.fullmatch(name)
+                image = ART.fullmatch(name) or ILLUSTRATION.fullmatch(name)
                 require(name in ('manifest.json', 'proofs.json') or audio or image, 'unexpected path')
                 require(name not in entries and z.header_offset == cursor and not z.extra and not z.comment
                         and z.flag_bits in (0, 2048) and z.compress_type == ZIP_STORED

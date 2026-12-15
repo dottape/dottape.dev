@@ -1,3 +1,4 @@
+import { illustratedDesign, type Artwork } from './artwork.ts';
 import { crc32, MAX_ARCHIVE_BYTES } from '../../docs/src/tape/archive.ts';
 import { type Manifest, validateTape, hash } from '../../docs/src/tape/manifest.ts';
 
@@ -38,6 +39,7 @@ export function encodeWav(audio: Pick<AudioBuffer, 'sampleRate' | 'numberOfChann
 
 // ZIP32 STORE. Keep the recordings as separate Blob parts to avoid a second full-size JS buffer.
 export function pack(files: Map<string, Uint8Array<ArrayBuffer>>) {
+  if (files.size > 256) throw new RangeError('At most 256 archive entries.');
   const parts: BlobPart[] = [];
   const directory: Uint8Array<ArrayBuffer>[] = [];
   let offset = 0;
@@ -80,6 +82,7 @@ export async function createTape(input: {
   publisher: string;
   sideCapacityMs: number;
   sides: [Recording[], Recording[]];
+  artwork?: Artwork;
 }): Promise<Blob> {
   const { title, publisher, sideCapacityMs, sides } = input;
   const tracks = sides.flat();
@@ -92,6 +95,11 @@ export async function createTape(input: {
     title, publisher, sideCapacityMs, sides: [], assets: {},
   };
   const files = new Map<string, Uint8Array<ArrayBuffer>>();
+  const design = await illustratedDesign(files, input.artwork ?? {});
+  if (design) {
+    manifest.profile = 'illustrated';
+    manifest.design = design;
+  }
   for (const [index, recordings] of sides.entries()) {
     const label = index === 0 ? 'A' : 'B';
     const side: Manifest['sides'][number] = { label, items: [] };

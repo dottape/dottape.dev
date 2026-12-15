@@ -1,4 +1,5 @@
-import { canonical, hash, wavDuration } from '../../docs/src/tape/manifest.ts';
+import { illustratedDesign, type Artwork } from './artwork.ts';
+import { canonical, checkDesign, hash, wavDuration } from '../../docs/src/tape/manifest.ts';
 import { pack, type Recording } from './archive.ts';
 
 export interface PortableRecording {
@@ -52,7 +53,7 @@ export function remainingMs(side: Track[], capacityMs: number) {
 }
 
 export async function createPortableTape(input: {
-  title: string; publisher: string; sideCapacityMs: number; sides: Sides;
+  title: string; publisher: string; sideCapacityMs: number; sides: Sides; artwork?: Artwork;
 }): Promise<Blob> {
   const { title, publisher, sides, sideCapacityMs } = input;
   if (!title.trim() || !publisher.trim() || ![900000,1800000,2700000].includes(sideCapacityMs) ||
@@ -64,6 +65,7 @@ export async function createPortableTape(input: {
   const key = await crypto.subtle.generateKey('Ed25519', false, ['sign', 'verify']) as CryptoKeyPair;
   const publisherKey = base64(await crypto.subtle.exportKey('raw', key.publicKey));
   const files = new Map<string, Uint8Array<ArrayBuffer>>();
+  const design = await illustratedDesign(files, input.artwork ?? {});
   const editorial = {
     title, sideCapacitySeconds: sideCapacityMs / 1000, publisherKey,
     parties: [{ partyId: 'publisher', name: publisher, publicKey: publisherKey }],
@@ -83,9 +85,14 @@ export async function createPortableTape(input: {
         };
       }),
     })),
-    design: [],
+    design: design ?? [],
     terms: 'Local Studio experiment. Temporary integrity key. Unverified credits. No distribution rights granted.',
   };
+  if (design) {
+    await checkDesign(files, design, editorial.sides.map(({ side, tracks }) => ({
+      label: side, items: tracks.map(() => ({ kind: 'track' })),
+    })));
+  }
   const edition = await hash(json(editorial));
   const tracks = [];
   for (const { recordingId, frames, sampleRate } of editorial.sides.flatMap(side => side.tracks)) {
@@ -100,7 +107,9 @@ export async function createPortableTape(input: {
     message.set(digest, prefix.length);
     return base64(await crypto.subtle.sign('Ed25519', key.privateKey, message));
   }
-  files.set('manifest.json', json({ version: '0.2', profile: 'portable-alpha1', editorial, representation }));
+  const manifest = json({ version: '0.2', profile: design ? 'portable-alpha2' : 'portable-alpha1', editorial, representation });
+  if (manifest.length > 1024 ** 2) throw new RangeError('Manifest exceeds 1 MiB.');
+  files.set('manifest.json', manifest);
   files.set('proofs.json', json({
     edition: await sign('edition', edition.raw),
     representation: await sign('representation', (await hash(json(representation))).raw),

@@ -16,6 +16,8 @@ Scegli **Apri .tape** in Unstream oppure prova una [cassetta di esempio](/exampl
 
 Entrambi i lettori aprono i file v0.1 e le cassette sperimentali v0.2 `portable-alpha1`. Per la v0.2, ogni contributo deve consentire l’ascolto locale e il browser deve supportare il codec della cassetta (Opus o FLAC). Su queste cassette l’avanzamento rapido e il riavvolgimento sono silenziosi.
 
+Apri i file illustrati v0.2 `portable-alpha2` nel [Playground](/playground/). Verifica il supporto negli altri lettori prima di condividerli.
+
 Durante la verifica il file resta sul tuo dispositivo. Solo quando scegli di ascoltarlo con Unstream, il Playground passa al lettore incorporato una copia in memoria. Conferma nel lettore per consentire la verifica della cassetta, poi premi **Riproduci**. Nessun file viene caricato sul server. Se annulli, ritrovi file e risultati nel Playground. Per ascoltare in una scheda separata, seleziona di nuovo il file.
 
 ## Integrare il lettore

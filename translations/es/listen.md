@@ -16,6 +16,8 @@ Elige **Abrir .tape** en Unstream o prueba un [casete de ejemplo](/examples/). E
 
 Ambos reproductores abren archivos v0.1 y casetes experimentales v0.2 `portable-alpha1`. Para la v0.2, cada contribución debe permitir la escucha local y el navegador debe admitir el códec del casete (Opus o FLAC). En estos casetes, el avance rápido y el rebobinado son silenciosos.
 
+Abre los archivos ilustrados v0.2 `portable-alpha2` en [Playground](/playground/). Comprueba la compatibilidad con otros reproductores antes de compartirlos.
+
 La verificación se realiza en tu dispositivo. Solo cuando eliges escuchar la cinta en Unstream, el entorno de pruebas pasa una copia en memoria al reproductor integrado. Confirma la operación en el reproductor para que compruebe la cinta y pulsa **Reproducir**. No se sube ningún archivo al servidor. Si cancelas, el archivo y los resultados siguen en el entorno de pruebas. Para escuchar en otra pestaña, vuelve a seleccionar el archivo.
 
 ## Integrar el reproductor

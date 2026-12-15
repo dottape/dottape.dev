@@ -1,7 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { checkDelivery, checkModel, readRecord, sha } from './v02/model.mjs';
+import { readArchive } from '../apps/docs/src/tape/archive.ts';
+import { checkArtwork, checkDelivery, checkModel, demoKey, digest, readRecord, sha } from './v02/model.mjs';
 
 // Signed snapshots from the full local decode. The lab command separately
 // computes hashes and frame counts from the large media, outside routine CI.
@@ -69,4 +70,58 @@ test('portable-alpha1 · canonical JSON rejects ambiguous and non-canonical reco
   for (const text of ['{"a":1,"a":2}', '{"z":2,"a":1}', '{"a":1}\n', '{"a":9007199254740992}']) {
     assert.throws(() => readRecord(Buffer.from(text), 'manifest.json'));
   }
+});
+
+// Reuse the complete v0.1 design verbatim, including full faces, spindle
+// openings, both track links, and a page illustration distinct from the cover.
+function illustratedSnapshot(codec) {
+  const {manifest, assets} = snapshot(codec);
+  const original = readArchive(readFileSync('examples/harbour-lights-illustrated/harbour-lights-illustrated.tape'));
+  const {design} = JSON.parse(Buffer.from(original.get('manifest.json')).toString());
+  const images = new Map();
+  for (const name of Object.keys(assets)) if (name.startsWith('art/')) delete assets[name];
+  for (const {path} of Object.values(design.images)) {
+    images.set(path, original.get(path));
+    assets[path] = {digest: sha(original.get(path))};
+  }
+  const key = demoKey();
+  manifest.profile = 'portable-alpha2';
+  manifest.editorial.design = design;
+  manifest.editorial.publisherKey = key.publicKey;
+  manifest.representation.editionDigest = digest(manifest.editorial);
+  const proofs = {edition: key.sign('edition', manifest.editorial),
+    representation: key.sign('representation', manifest.representation), authorship: []};
+  return {manifest, proofs, assets, images};
+}
+
+test('portable-alpha2 · the complete illustrated design belongs to the signed edition', async () => {
+  for (const codec of ['opus', 'flac']) {
+    const {manifest, proofs, assets, images} = illustratedSnapshot(codec);
+    await checkArtwork(manifest, images);
+    assert.equal(checkModel(manifest, proofs, assets).complete, false);
+    const cover = assets['artwork/cover.png'];
+    cover.digest = '0'.repeat(64);
+    assert.throws(() => checkModel(manifest, proofs, assets), /Wrong artwork/);
+    cover.digest = sha(images.get('artwork/cover.png'));
+    manifest.editorial.design.pages.reverse();
+    assert.throws(() => checkModel(manifest, proofs, assets), /Wrong edition/);
+    manifest.representation.editionDigest = digest(manifest.editorial);
+    assert.throws(() => checkModel(manifest, proofs, assets), /Invalid edition proof/);
+  }
+});
+
+test('portable-alpha2 · reject invalid page links, missing artwork and mismatched profiles', async () => {
+  const {manifest, images, proofs, assets} = illustratedSnapshot('opus');
+  const page = manifest.editorial.design.pages.find(p => p.track);
+  page.track.index = manifest.editorial.sides[0].tracks.length;
+  await assert.rejects(checkArtwork(manifest, images), /must reference a track/);
+  page.track.index--;
+  await checkArtwork(manifest, images);
+  images.delete('artwork/back.png');
+  await assert.rejects(checkArtwork(manifest, images), /Missing image/);
+  manifest.profile = 'portable-alpha1';
+  assert.throws(() => checkModel(manifest, proofs, assets), /Wrong design profile/);
+  const legacy = snapshot('opus');
+  legacy.manifest.profile = 'portable-alpha2';
+  assert.throws(() => checkModel(legacy.manifest, legacy.proofs, legacy.assets), /Wrong design profile/);
 });

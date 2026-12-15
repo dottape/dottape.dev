@@ -1,3 +1,4 @@
+import { setupBooklet } from './booklet';
 import { createTape, encodeWav, type Recording } from './archive';
 import { MAX_ARCHIVE_BYTES } from '../../docs/src/tape/archive';
 import { hash } from '../../docs/src/tape/manifest';
@@ -17,12 +18,18 @@ const errors = document.querySelector('#errors')!;
 const panels = Array.from(document.querySelectorAll<HTMLElement>('.side'));
 const sides: Sides = [[], []];
 const labels = ['A', 'B'];
-const sources = new WeakMap<Track, File>();
+const sources = new WeakMap<Track, { file: File; id: string }>();
+const booklet = setupBooklet(t, editor, title, artist, update);
+function syncLinks() {
+  booklet.setLinks(sides.flatMap((tracks, i) => tracks.map((track, index) => ({
+    id: sources.get(track)!.id, title: track.title, side: i === 0 ? 'A' as const : 'B' as const, index,
+  }))));
+}
 let selection = 'auto';
 let outputRate = 44100;
 const portable = () => outputRate === 48000;
 const media = (track: Track) => 'opus' in track ? track.opus : track.wav;
-const bytes = () => sides.flat().reduce((sum, track) => sum + media(track).byteLength, 0);
+const bytes = () => sides.flat().reduce((sum, track) => sum + media(track).byteLength, booklet.bytes());
 const capacity = () => Number(lengthSelect.value);
 let stopPreview = () => {};
 
@@ -38,11 +45,14 @@ function preventLoss(event: BeforeUnloadEvent) {
 
 function update() {
   const tracks = sides.flat();
-  if (tracks.length) window.addEventListener('beforeunload', preventLoss);
-  else window.removeEventListener('beforeunload', preventLoss);
   if (!tracks.length && selection === 'auto') outputRate = 44100;
+  const design = booklet.read(portable());
+  if (tracks.length || design.active) window.addEventListener('beforeunload', preventLoss);
+  else window.removeEventListener('beforeunload', preventLoss);
   document.querySelector<HTMLElement>('#compatibility')!.hidden = !portable();
-  document.querySelector('#output-mode')!.textContent = portable() ? 'Opus v0.2 · test' : outputRate === 22050 ? 'Mono v0.1' : 'WAV v0.1';
+  document.querySelector('#output-mode')!.textContent = portable()
+    ? (design.active ? 'Opus v0.2 · portable-alpha2' : 'Opus v0.2 · test')
+    : (outputRate === 22050 ? 'Mono v0.1' : 'WAV v0.1') + (design.active ? ' · illustrated' : '');
   document.querySelector<HTMLElement>('#portable-note')!.hidden = !portable();
   document.querySelector<HTMLElement>('#standard-note')!.hidden = portable();
   document.querySelector('#tape-title')!.textContent = title.value.trim() || t.untitled;
@@ -61,7 +71,8 @@ function update() {
   const problem = sides.some(side => remainingMs(side, capacity()) < 0) ? t.time
     : sides.some(side => !side.length) ? t.need
     : !title.value.trim() || !artist.value.trim() || tracks.some(track => !track.title.trim()) ? t.titles
-    : '';
+    : tracks.length + design.count > (portable() ? 254 : 255) || bytes() >= MAX_ARCHIVE_BYTES ? t.limit
+    : design.problem;
   status.textContent = problem || t.ready;
   save.disabled = Boolean(problem);
 }
@@ -91,6 +102,7 @@ function preview(track: Track, button: HTMLButtonElement) {
 
 function render() {
   stopPreview();
+  syncLinks();
   panels.forEach((panel, i) => {
     const list = panel.querySelector('ol')!;
     list.replaceChildren();
@@ -102,7 +114,7 @@ function render() {
       input.maxLength = 120;
       input.required = true;
       input.setAttribute('aria-label', t.track + ' ' + id);
-      input.addEventListener('input', () => { track.title = input.value.trim(); update(); });
+      input.addEventListener('input', () => { track.title = input.value.trim(); syncLinks(); update(); });
       const timing = document.createElement('span');
       timing.textContent = clock(track.durationMs);
       row.append(input, timing);
@@ -175,17 +187,17 @@ async function decode(file: File, remaining: number, rate: number): Promise<Trac
 async function convert(rate: number, extra?: { file: File; index: number }) {
   if (sides.flat().length + Number(Boolean(extra)) > (rate === 48000 ? 254 : 255)) throw new RangeError();
   const next: Sides = [[], []];
-  let remaining = MAX_ARCHIVE_BYTES;
+  let remaining = MAX_ARCHIVE_BYTES - booklet.bytes();
   async function append(file: File, i: number, original?: Track) {
     status.textContent = t.working + ' ' + file.name;
     const track = await decode(file, remaining, rate);
     if (original) track.title = original.title;
-    sources.set(track, file);
+    sources.set(track, original ? sources.get(original)! : { file, id: crypto.randomUUID() });
     next[i].push(track);
     remaining -= media(track).byteLength;
   }
   for (const [i, side] of sides.entries()) {
-    for (const track of side) await append(sources.get(track)!, i, track);
+    for (const track of side) await append(sources.get(track)!.file, i, track);
   }
   if (extra) await append(extra.file, extra.index);
   outputRate = rate;
@@ -233,7 +245,7 @@ async function add(files: File[], index: number) {
     try {
       try {
         const track = await decode(file, MAX_ARCHIVE_BYTES - bytes(), outputRate);
-        sources.set(track, file);
+        sources.set(track, { file, id: crypto.randomUUID() });
         sides[index].push(track);
       } catch (error) {
         if (!(error instanceof RangeError) || portable() || selection !== 'auto' || !await opusAvailable) throw error;
@@ -272,7 +284,7 @@ save.onclick = async () => {
   status.textContent = t.working;
   stopPreview();
   try {
-    const meta = { title: title.value.trim(), publisher: artist.value.trim(), sideCapacityMs: capacity() };
+    const meta = { title: title.value.trim(), publisher: artist.value.trim(), sideCapacityMs: capacity(), artwork: booklet.read(portable()).artwork };
     const blob = portable()
       ? await createPortableTape({ ...meta, sides })
       : await createTape({ ...meta, sides: sides as [Recording[], Recording[]] });

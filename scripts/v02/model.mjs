@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { createHash, createPublicKey, generateKeyPairSync, sign, verify } from 'node:crypto';
-import { canonical, readJson } from '../../apps/docs/src/tape/manifest.ts';
+import { canonical, checkDesign, checkPng, readJson } from '../../apps/docs/src/tape/manifest.ts';
 
 export const sha = bytes => createHash('sha256').update(bytes).digest('hex');
 export const digest = object => sha(canonical(object));
@@ -42,8 +42,23 @@ export function statement(editorial, partyId) {
   return { editionDigest: digest(editorial), partyId, contributionIds };
 }
 
+// Raw PNGs are checked before independent decoding. The signed model below
+// also accepts digest-only snapshots from an earlier media inspection.
+export async function checkArtwork({ profile, editorial }, entries) {
+  if (profile === 'portable-alpha2') {
+    const sides = editorial.sides.map(({ side, tracks }) => ({
+      label: side, items: tracks.map(() => ({ kind: 'track' })),
+    }));
+    return checkDesign(entries, editorial.design, sides);
+  }
+  assert.equal(profile, 'portable-alpha1', 'Unsupported profile');
+  for (const [name, bytes] of entries) checkPng(bytes, name);
+}
+
 // Run after structural schema validation. This is a local example, never legal clearance.
-export function checkModel({ editorial, representation }, proofs, assets) {
+export function checkModel({ profile, editorial, representation }, proofs, assets) {
+  assert.ok(['portable-alpha1', 'portable-alpha2'].includes(profile), 'Unsupported profile');
+  assert.equal(Array.isArray(editorial.design), profile === 'portable-alpha1', 'Wrong design profile');
   assert.deepEqual(editorial.sides.map(s => s.side), ['A', 'B']);
   for (const side of editorial.sides) {
     const total = side.tracks.reduce((n, track) => n + track.frames, 0);
@@ -60,11 +75,13 @@ export function checkModel({ editorial, representation }, proofs, assets) {
     decode(party.publicKey, 32);
     parties.set(party.partyId, party.publicKey);
   }
-  for (const image of editorial.design) {
-    const file = 'art/' + image.role + '.png';
+  const images = profile === 'portable-alpha1'
+    ? editorial.design.map(image => ({path: 'art/' + image.role + '.png', sha256: image.digest}))
+    : Object.values(editorial.design.images);
+  for (const {path: file, sha256} of images) {
     assert.ok(!expected.has(file), 'Duplicate design role');
     expected.add(file);
-    assert.equal(assets[file]?.digest, image.digest, 'Wrong artwork ' + file);
+    assert.equal(assets[file]?.digest, sha256, 'Wrong artwork ' + file);
   }
   for (const [i, source] of originals.entries()) {
     const encoded = representation.tracks[i];

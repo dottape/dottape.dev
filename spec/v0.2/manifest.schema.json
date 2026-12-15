@@ -1,7 +1,7 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
   "$id": "https://dottape.dev/schemas/v0.2/manifest.schema.json",
-  "title": "DotTape portable-alpha1 manifest",
+  "title": "DotTape v0.2 portable manifest",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -15,7 +15,10 @@
       "const": "0.2"
     },
     "profile": {
-      "const": "portable-alpha1"
+      "enum": [
+        "portable-alpha1",
+        "portable-alpha2"
+      ]
     },
     "editorial": {
       "$ref": "#/definitions/editorial"
@@ -24,6 +27,43 @@
       "$ref": "#/definitions/representation"
     }
   },
+  "oneOf": [
+    {
+      "properties": {
+        "profile": {
+          "const": "portable-alpha1"
+        },
+        "editorial": {
+          "type": "object",
+          "properties": {
+            "design": {
+              "type": "array",
+              "minItems": 0,
+              "maxItems": 5,
+              "items": {
+                "$ref": "#/definitions/image"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "properties": {
+        "profile": {
+          "const": "portable-alpha2"
+        },
+        "editorial": {
+          "type": "object",
+          "properties": {
+            "design": {
+              "$ref": "#/definitions/design"
+            }
+          }
+        }
+      }
+    }
+  ],
   "definitions": {
     "id": {
       "type": "string",
@@ -106,14 +146,7 @@
             "$ref": "#/definitions/side"
           }
         },
-        "design": {
-          "type": "array",
-          "minItems": 0,
-          "maxItems": 5,
-          "items": {
-            "$ref": "#/definitions/image"
-          }
-        },
+        "design": {},
         "terms": {
           "$ref": "#/definitions/text"
         }
@@ -291,6 +324,220 @@
             }
           }
         }
+      }
+    },
+    "imageId": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_-]{1,64}$"
+    },
+    "nonblank": {
+      "type": "string",
+      "pattern": "\\S"
+    },
+    "picture": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "path",
+        "mediaType",
+        "byteLength",
+        "sha256",
+        "alt"
+      ],
+      "properties": {
+        "path": {
+          "type": "string",
+          "pattern": "^artwork/[A-Za-z0-9._-]+\\.png$"
+        },
+        "mediaType": {
+          "const": "image/png"
+        },
+        "byteLength": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 8388608
+        },
+        "sha256": {
+          "$ref": "#/definitions/hash"
+        },
+        "alt": {
+          "$ref": "#/definitions/nonblank"
+        }
+      }
+    },
+    "page": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "title",
+        "text"
+      ],
+      "properties": {
+        "kind": {
+          "enum": [
+            "notes",
+            "lyrics",
+            "credits",
+            "thanks",
+            "artwork"
+          ]
+        },
+        "title": {
+          "$ref": "#/definitions/nonblank"
+        },
+        "text": {
+          "$ref": "#/definitions/nonblank"
+        },
+        "image": {
+          "$ref": "#/definitions/imageId"
+        },
+        "track": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "side",
+            "index"
+          ],
+          "properties": {
+            "side": {
+              "enum": [
+                "A",
+                "B"
+              ]
+            },
+            "index": {
+              "type": "integer",
+              "minimum": 0
+            }
+          }
+        }
+      }
+    },
+    "holes": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "leftX",
+        "rightX",
+        "y",
+        "radius"
+      ],
+      "properties": {
+        "leftX": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "rightX": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "y": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "radius": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    },
+    "design": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "images",
+        "cover"
+      ],
+      "properties": {
+        "images": {
+          "type": "object",
+          "minProperties": 1,
+          "maxProperties": 32,
+          "propertyNames": {
+            "$ref": "#/definitions/imageId"
+          },
+          "additionalProperties": {
+            "$ref": "#/definitions/picture"
+          }
+        },
+        "cover": {
+          "$ref": "#/definitions/imageId"
+        },
+        "back": {
+          "$ref": "#/definitions/imageId"
+        },
+        "spine": {
+          "$ref": "#/definitions/imageId"
+        },
+        "labels": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "A",
+            "B"
+          ],
+          "properties": {
+            "A": {
+              "$ref": "#/definitions/imageId"
+            },
+            "B": {
+              "$ref": "#/definitions/imageId"
+            }
+          }
+        },
+        "faceTypes": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "A",
+            "B"
+          ],
+          "properties": {
+            "A": {
+              "enum": [
+                "label",
+                "full"
+              ]
+            },
+            "B": {
+              "enum": [
+                "label",
+                "full"
+              ]
+            }
+          }
+        },
+        "spindles": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [],
+          "properties": {
+            "A": {
+              "$ref": "#/definitions/holes"
+            },
+            "B": {
+              "$ref": "#/definitions/holes"
+            }
+          },
+          "minProperties": 1
+        },
+        "pages": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 32,
+          "items": {
+            "$ref": "#/definitions/page"
+          }
+        }
+      },
+      "dependencies": {
+        "faceTypes": [
+          "labels"
+        ],
+        "spindles": [
+          "faceTypes"
+        ]
       }
     }
   }

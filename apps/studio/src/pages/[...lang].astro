@@ -1,5 +1,6 @@
 ---
 import BlueprintTheme from '../../../docs/src/components/BlueprintTheme.astro';
+import Booklet from '../Booklet.astro';
 import Cassette from '../Cassette.astro';
 import { codes, copy, languages, path, type Language } from '../copy';
 import '../studio.css';
@@ -96,7 +97,8 @@ const main = 'https://dottape.dev' + path(lang);
         </div>
         <p class="small">{t.source}</p>
         <p id="compatibility" role="status" hidden>{t.portableHint}</p>
-        <h2 class="dt-section-title"><span class="dt-index">03</span>{t.export}</h2>
+        <Booklet lang={lang} />
+        <h2 class="dt-section-title"><span class="dt-index">04</span>{t.export}</h2>
         <div class="save">
           <div>
             <span class="local dt-kicker">{t.local}</span>

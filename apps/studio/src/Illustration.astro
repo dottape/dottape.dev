@@ -1,0 +1,18 @@
+---
+import { copy, type Language } from './copy';
+const { lang, caption, role } = Astro.props as { lang: Language; caption: string; role?: string };
+const t = copy(lang);
+---
+<div class="picture" data-role={role}>
+  <strong>{caption}</strong>
+  <input hidden type="file" accept="image/png,.png" aria-label={caption} />
+  <button type="button" class="pick" aria-label={t.addImage + ' · ' + caption}>
+    <img hidden alt="" />
+    <span>＋ {t.addImage}</span>
+  </button>
+  <div class="picture-fields" hidden>
+    <label>{t.alt}<input class="alt" maxlength="512" required /></label>
+    {role?.startsWith('label-') && <label class="face"><input type="checkbox" /> {t.fullFace}</label>}
+    <button class="remove-image" type="button" aria-label={t.removeImage + ' · ' + caption}>{t.removeImage}</button>
+  </div>
+</div>

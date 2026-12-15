@@ -105,7 +105,7 @@ function show(result: Inspection, sample: boolean) {
     document.createElement('wbr'), result.editionDigest.slice(32));
   get('verdict').textContent = portable ? t('Integrity checked') : t('✓ Valid file');
   if (portable) {
-    get('profile').textContent = 'v0.2 · portable-alpha1';
+    get('profile').textContent = 'v0.2 · ' + portable.original.profile;
     get('audio').textContent = audio.size + ' · ' + portable.codec.toUpperCase() + ' · SHA-256';
     get('signatures').textContent = '2 Ed25519 · ' + t('Author signatures') + ' ' + signatureCount +
       (portable.complete ? '' : ' · ' + t('Incomplete'));

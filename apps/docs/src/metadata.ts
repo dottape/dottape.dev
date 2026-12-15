@@ -20,7 +20,7 @@ export function metadata(path: string, site: URL, overrides: Overrides = {}) {
   const spec = slug === 'spec/v0.1';
   const title = overrides.title ?? (home ? copy.title : 'Playground — ' + copy.title);
   const description = overrides.description ?? (home ? copy.definition : playgroundText(lang)(
-    'Open a local .tape file. Inspect v0.1 WAV and v0.2 portable-alpha1 Opus or FLAC audio, side durations, hashes and signatures.'));
+    'Open a local .tape file. Inspect v0.1 WAV and v0.2 Opus or FLAC audio, side durations, hashes and signatures.'));
   const url = new URL(path, site).href;
   const image = new URL(overrides.image ?? '/social.png', site).href;
   const id = (path: string) => ({ '@id': new URL(path, site).href });
