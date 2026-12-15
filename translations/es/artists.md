@@ -4,6 +4,8 @@
 
 Imagina que estás grabando *Harbour Lights*. Al final de la cara A, una guitarra esboza una melodía a bordo del ferry que zarpa. Dejas espacio para la sirena. Al darle la vuelta a la cinta, se oye una voz en el muelle que le pone letra a esa melodía. Ahora sabemos lo que no pudo decir al despedirse.
 
+[Crea tu primera cinta en Studio](https://studio.dottape.dev/es/). Añade canciones WAV, MP3 u otros formatos compatibles a las dos caras. Studio las convierte en tu dispositivo. Descarga el archivo. Escucha las cintas WAV v0.1 y Opus o FLAC v0.2 en [Playground](/playground/). No necesitas una cuenta.
+
 ![Un micrófono de estudio y dos ondas separadas por dos segundos de silencio.](figures/artist.svg "Fig. 10 · El espacio entre dos sonidos")
 
 ## Mantener el álbum intacto

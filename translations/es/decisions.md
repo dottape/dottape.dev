@@ -28,6 +28,7 @@ Estado de M1 y M2 a 14 de diciembre de 2026. **Aprobado** indica que el responsa
 
 El alcance aprobado cubre una prueba de concepto local. Estas decisiones quedan sujetas a revisión antes de una versión estable.
 
+- **DotTape Studio.** Crea archivos v0.1 sin firma en tu dispositivo con [studio.dottape.dev](https://studio.dottape.dev/es/). La creación es independiente de la publicación y de los perfiles de artistas. La decisión que figura más abajo también cubre la exportación experimental en Opus.
 - **ADR 0002** elige un ZIP32 STORE autónomo con manifiesto JSON y grabaciones PCM WAV. Los contenidos por referencia siguen siendo una propuesta.
 - **Edición ilustrada** añade el perfil experimental `illustrated` junto al existente `self-contained`. La portada y los elementos opcionales (lomo, contraportada, etiquetas y libreto) usan imágenes locales y texto legible. La codificación exacta sigue siendo experimental.
 - **Caras del casete**. Con `design.faceTypes`, cada artista puede elegir una ilustración completa o una etiqueta superior para cada cara. Los identificadores de imagen y la J-card conservan sus funciones. Los lectores anteriores que rechazan campos desconocidos necesitan una actualización para abrir las ediciones que declaran estos tipos.
@@ -49,7 +50,9 @@ Una RFC solicita revisar un cambio concreto. Un ADR documenta una elección, su 
 
 ## Revisión de la v0.2
 
-**15 de diciembre de 2026 · Experimento.** El [perfil de audio v0.2](/spec/v0.2/) introduce dos esquemas y una prueba local con una C90. Las dos codificaciones de *Tidal Hours* dieron 45 minutos por cara al decodificarlas. La [consulta](/governance/) es orientativa. No ha habido una votación sobre el lanzamiento.
+**15 de diciembre de 2026 · Aprobado por el responsable del proyecto para prototipos.** Adoptar el [núcleo de portable-alpha1](/spec/v0.2/) con recuento exacto de tramas estéreo a 48 kHz, ZIP32 STORE y una correspondencia por cada aparición de una pista en FLAC u Ogg Opus. Calcular huellas SHA-256 distintas para la edición, la representación y el archivo entregado. Mantener las firmas Ed25519 y la prueba de entrega opcional por separado. Así dos codificaciones pueden compartir una edición y un archivo dañado no supera la verificación. La reproducción v0.1 se mantiene sin cambios.
+
+**Pruebas y límites.** Una decodificación local por separado con FFmpeg dio 45 minutos por cara para cada codificación de *Tidal Hours*. Las pruebas rechazan un exceso de una sola trama, pistas reordenadas, ilustraciones alteradas y firmas no válidas. En Chromium, Studio exportó una C90 de 109.111.857 bytes a partir de seis originales WAV canónicos, incluidos el audio Ogg Opus y los metadatos. Coinciden las seis huellas y se verificó la decodificación independiente. Falta probar otros reproductores. La [consulta](/governance/) es orientativa. No ha habido una votación sobre el lanzamiento ni se presupone consenso externo.
 
 La propuesta distingue edición, codificación, ZIP y copia. El tiempo sigue las tramas originales. Una persona puede acreditar varias funciones. Cada uso exige permisos específicos. Siguen abiertos el límite experimental de 2 GiB, las correcciones y el cuórum de recuperación. El Playground guarda la posición en el navegador. El modo invitado la olvida al recargar.
 

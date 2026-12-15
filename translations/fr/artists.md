@@ -4,6 +4,8 @@
 
 Imaginez que vous enregistrez *Harbour Lights*. À la fin de la face A, une guitare esquisse une mélodie à bord du ferry qui s’éloigne. Vous laissez un peu de place à la sirène. Quand on retourne la cassette, une voix sur le quai reprend cet air en chantant. On découvre les mots qui lui ont manqué au moment du départ.
 
+[Créez votre première cassette dans Studio](https://studio.dottape.dev/fr/). Ajoutez vos morceaux WAV, MP3 ou autres formats compatibles sur les deux faces. Studio les convertit sur votre appareil. Téléchargez le fichier. Écoutez les cassettes WAV v0.1 et Opus ou FLAC v0.2 dans le [Playground](/playground/). Aucun compte requis.
+
 ![Un micro de studio et deux formes d’onde séparées par deux secondes de silence.](figures/artist.svg "Fig. 10 · L’espace entre deux sons")
 
 ## Garder l’album intact

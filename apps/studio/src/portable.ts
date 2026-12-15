@@ -1,0 +1,110 @@
+import { canonical, hash, wavDuration } from '../../docs/src/tape/manifest.ts';
+import { pack, type Recording } from './archive.ts';
+
+export interface PortableRecording {
+  title: string;
+  durationMs: number;
+  frames: number;
+  masterDigest: string;
+  opus: Uint8Array<ArrayBuffer>;
+}
+export type Track = Recording | PortableRecording;
+export type Sides = [Track[], Track[]];
+
+const encoder = new TextEncoder();
+const json = (object: unknown) => encoder.encode(canonical(object));
+const base64 = (bytes: ArrayBuffer) => btoa(String.fromCharCode(...new Uint8Array(bytes)));
+
+// Preserve sample bytes from canonical 48 kHz stereo WAV masters. Native float
+// decoders can disagree by a quantization step even for lossless inputs.
+export function directMaster(buffer: ArrayBuffer) {
+  if (buffer.byteLength <= 44) return;
+  const header = new DataView(buffer);
+  if (header.getUint16(22, true) !== 2 || header.getUint32(24, true) !== 48000) return;
+  try {
+    wavDuration(new Uint8Array(buffer), 'master');
+  } catch {
+    return;
+  }
+  return new Int16Array(buffer, 44);
+}
+
+export function stereoMaster(audio: Pick<AudioBuffer, 'numberOfChannels' | 'length' | 'sampleRate' | 'getChannelData'>) {
+  if (audio.sampleRate !== 48000 || ![1, 2].includes(audio.numberOfChannels) ||
+      !Number.isSafeInteger(audio.length) || audio.length <= 0 || audio.length > 2700 * 48000) {
+    throw new RangeError('Outside portable-alpha1 limits');
+  }
+  const left = audio.getChannelData(0);
+  const right = audio.numberOfChannels === 1 ? left : audio.getChannelData(1);
+  const pcm = new Int16Array(audio.length * 2);
+  const sample = (value: number) => Math.min(32767, Math.max(-32768, Math.round(value * 32768)));
+  for (let i = 0; i < audio.length; i++) {
+    pcm[i * 2] = sample(left[i]);
+    pcm[i * 2 + 1] = sample(right[i]);
+  }
+  return pcm;
+}
+
+export function remainingMs(side: Track[], capacityMs: number) {
+  // At 48 kHz one millisecond is exactly 48 frames. Round only for display.
+  return (capacityMs * 48 - side.reduce((n, track) =>
+    n + ('frames' in track ? track.frames : track.durationMs * 48), 0)) / 48;
+}
+
+export async function createPortableTape(input: {
+  title: string; publisher: string; sideCapacityMs: number; sides: Sides;
+}): Promise<Blob> {
+  const { title, publisher, sides, sideCapacityMs } = input;
+  if (!title.trim() || !publisher.trim() || ![900000,1800000,2700000].includes(sideCapacityMs) ||
+      sides.length !== 2 || sides.flat().length > 254 ||
+      sides.some(side => !side.length || remainingMs(side, sideCapacityMs) < 0)) {
+    throw new RangeError('Invalid portable edition');
+  }
+  // An ephemeral key seals this export. It is never a verified identity or an artist signature.
+  const key = await crypto.subtle.generateKey('Ed25519', false, ['sign', 'verify']) as CryptoKeyPair;
+  const publisherKey = base64(await crypto.subtle.exportKey('raw', key.publicKey));
+  const files = new Map<string, Uint8Array<ArrayBuffer>>();
+  const editorial = {
+    title, sideCapacitySeconds: sideCapacityMs / 1000, publisherKey,
+    parties: [{ partyId: 'publisher', name: publisher, publicKey: publisherKey }],
+    sides: sides.map((side, i) => ({
+      side: i === 0 ? 'A' : 'B',
+      tracks: side.map((track, j) => {
+        if (!('opus' in track) || !track.title.trim() || !Number.isSafeInteger(track.frames) ||
+            track.frames < 1 || !/^[0-9a-f]{64}$/.test(track.masterDigest) || !track.opus.length) {
+          throw new Error('Invalid portable track');
+        }
+        const recordingId = (i === 0 ? 'a' : 'b') + (j + 1);
+        files.set('audio/' + recordingId + '.opus', track.opus);
+        return {
+          recordingId, title: track.title, frames: track.frames, sampleRate: 48000, masterDigest: track.masterDigest,
+          credits: [{ contributionId: recordingId + '-publisher', partyId: 'publisher',
+            role: 'publisher', workId: 'work-' + recordingId, uses: ['local-play'] }],
+        };
+      }),
+    })),
+    design: [],
+    terms: 'Local Studio experiment. Temporary integrity key. Unverified credits. No distribution rights granted.',
+  };
+  const edition = await hash(json(editorial));
+  const tracks = [];
+  for (const { recordingId, frames, sampleRate } of editorial.sides.flatMap(side => side.tracks)) {
+    const { hex: audioDigest } = await hash(files.get('audio/' + recordingId + '.opus')!);
+    tracks.push({ recordingId, frames, sampleRate, audioDigest });
+  }
+  const representation = { editionDigest: edition.hex, codec: 'opus', tracks };
+  async function sign(purpose: 'edition' | 'representation', digest: Uint8Array) {
+    const prefix = encoder.encode('DotTape/' + purpose + '/v0.2\n');
+    const message = new Uint8Array(prefix.length + digest.length);
+    message.set(prefix);
+    message.set(digest, prefix.length);
+    return base64(await crypto.subtle.sign('Ed25519', key.privateKey, message));
+  }
+  files.set('manifest.json', json({ version: '0.2', profile: 'portable-alpha1', editorial, representation }));
+  files.set('proofs.json', json({
+    edition: await sign('edition', edition.raw),
+    representation: await sign('representation', (await hash(json(representation))).raw),
+    authorship: [],
+  }));
+  return pack(files);
+}

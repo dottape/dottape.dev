@@ -3,6 +3,7 @@ import ThemeProvider from '@astrojs/starlight/components/ThemeProvider.astro';
 import '../styles/theme.css';
 import LanguageHead from '../components/LanguageHead.astro';
 import { language, localPath } from '../i18n/languages';
+import { siteText } from '../i18n/site';
 import { playgroundText } from '../i18n/playground';
 import SiteHeader from '../components/SiteHeader.astro';
 import SiteFooter from '../components/SiteFooter.astro';
@@ -31,7 +32,8 @@ const url = (path: string) => localPath(path, lang);
       <div class="intro">
         <div>
           <h1>Playground</h1>
-          <p>{t('Inspect a')} <strong>.tape</strong> {t('file against the')} <a href={url('/spec/v0.1/')}>{t('v0.1 specification')}</a>.</p>
+          <p>{t('Inspect a')} <strong>.tape</strong> {t('file against the')} <a href={url('/spec/v0.1/')}>{t('v0.1 specification')}</a> · <a href={url('/spec/v0.2/')}>v0.2 (Opus / FLAC)</a>.</p>
+          <a href={'https://studio.dottape.dev' + url('/')}>{siteText(lang)('Create a tape')} · Studio ↗</a>
         </div>
         <div class="tools">
           <input type="file" id="file" accept=".tape" hidden />
@@ -117,7 +119,7 @@ const url = (path: string) => localPath(path, lang);
             </details>
           </section>
           <section aria-labelledby="validation">
-            <h2 id="validation"><span>02</span>{t('Validation')} <b>{t('✓ Valid file')}</b></h2>
+            <h2 id="validation"><span>02</span>{t('Validation')} <b id="verdict">{t('✓ Valid file')}</b></h2>
             <dl class="checks">
               <dt>{t('Archive')}</dt><dd id="archive"></dd>
               <dt>{t('Manifest')}</dt><dd id="profile"></dd>

@@ -2,7 +2,14 @@ import type { Language } from './languages';
 
 // Each row contains Italian, French and Spanish. The source phrase is the English fallback.
 const messages = {
-  "Open a .tape file locally. Check its structure, side durations, audio hashes and signatures against the experimental v0.1 profile.": ["Apri un file .tape in locale. Verifica struttura, durata dei lati, hash audio e firme rispetto al profilo sperimentale v0.1.", "Ouvrez un fichier .tape en local. Vérifiez la structure, la durée des faces, les empreintes audio et les signatures selon le profil expérimental v0.1.", "Abre un archivo .tape en local. Comprueba la estructura, la duración de las caras, los hashes de audio y las firmas según el perfil experimental v0.1."],
+  "Open a local .tape file. Inspect v0.1 WAV and v0.2 portable-alpha1 Opus or FLAC audio, side durations, hashes and signatures.": ["Apri un file .tape locale. Esamina audio WAV v0.1 e Opus o FLAC v0.2 portable-alpha1, durata dei lati, impronte e firme.", "Ouvrez un fichier .tape local. Examinez le son WAV v0.1 et Opus ou FLAC v0.2 portable-alpha1, la durée des faces, les empreintes et les signatures.", "Abre un archivo .tape local. Revisa audio WAV v0.1 y Opus o FLAC v0.2 portable-alpha1, duración de las caras, huellas y firmas."],
+  "Integrity checked": ["Integrità verificata", "Intégrité vérifiée", "Integridad comprobada"],
+  "Author signatures": ["Firme degli autori", "Signatures des auteurs", "Firmas de los autores"],
+  "Incomplete": ["Incompleta", "Incomplète", "Incompleta"],
+  "Declared terms": ["Condizioni dichiarate", "Conditions déclarées", "Condiciones declaradas"],
+  "Embedded keys and file hashes checked. Artist identity, rights and decoded audio are unverified.": ["Verificate le chiavi incluse e le impronte dei file. Identità, diritti e audio decodificato restano da verificare.", "Les clés incluses et les empreintes ont été vérifiées. L’identité, les droits et l’audio décodé restent à vérifier.", "Claves incluidas y huellas verificadas. Falta verificar la identidad, los derechos y el audio decodificado."],
+  "Local preview uses your browser decoder. Reverse audio is unavailable.": ["L’anteprima locale usa il decodificatore del browser. L’ascolto al contrario non è disponibile.", "L’écoute locale utilise le décodeur du navigateur. La lecture inversée est indisponible.", "La escucha local usa el decodificador del navegador. La reproducción inversa no está disponible."],
+  "Local playback is not permitted for every track.": ["Manca il permesso di ascolto locale per almeno un brano.", "Il manque une autorisation de lecture locale pour au moins un morceau.", "Falta el permiso de reproducción local para al menos una canción."],
   "Inspect a": ["Verifica un file", "Vérifiez un fichier", "Comprueba un archivo"],
   "file against the": ["rispetto alla", "selon la", "según la"],
   "v0.1 specification": ["specifica v0.1", "spécification v0.1", "especificación v0.1"],

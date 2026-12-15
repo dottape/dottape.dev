@@ -21,6 +21,7 @@ export function documents() {
 
 export async function markdown(site: URL, slug: typeof routes[number], lang: Language) {
   const link = (label: string, path: string) => `[${label}](${new URL(localPath(path, lang), site)})`;
+  const studio = `[${siteText(lang)('Create a tape')} · Studio](https://studio.dottape.dev${localPath('/', lang)})`;
   const player = unstreamText(lang);
   if (slug === 'examples') return examplesMarkdown(site, lang);
   if (slug === 'index') {
@@ -28,7 +29,7 @@ export async function markdown(site: URL, slug: typeof routes[number], lang: Lan
     const copy = home[lang];
     return [
       '# DotTape', format[lang].definition, format[lang].status,
-      copy.summary, copy.motivation,
+      copy.summary, copy.motivation, studio,
       '## ' + t('Community'),
       link(t('How to participate'), '/community/'),
       'RFC 0006 · ' + t('One beat is cleared for streaming only. What should the buyer see before paying for the tape?'),
@@ -52,11 +53,11 @@ export async function markdown(site: URL, slug: typeof routes[number], lang: Lan
   if (slug === 'playground') {
     const t = playgroundText(lang);
     return [
-      '# Playground',
-      t('Open a .tape file locally. Check its structure, side durations, audio hashes and signatures against the experimental v0.1 profile.'),
+      '# Playground', studio,
+      t('Open a local .tape file. Inspect v0.1 WAV and v0.2 portable-alpha1 Opus or FLAC audio, side durations, hashes and signatures.'),
       t('Drop a file anywhere · Local only · 256 MiB max'), t('Enable JavaScript to inspect files in this browser.'),
       link(t('Base example'), '/playground/'), link(t('Illustrated example'), '/playground/?example=illustrated'),
-      link(t('v0.1 specification'), '/spec/v0.1/'),
+      link(t('v0.1 specification'), '/spec/v0.1/'), link('v0.2 (Opus / FLAC)', '/spec/v0.2/'),
       '## ' + t('Audio preview'), t('Only preview material you have permission to play.'),
       t('Each side starts with a one-second tone. After a flip, rewind to zero to hear it.'),
       t('Position is saved locally. Turning the tape keeps the head in place.'),

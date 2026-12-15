@@ -12,6 +12,7 @@ Cette notice concerne le site et la [communauté DotTape](/community/). Les resp
 
 ## Lors de votre visite
 
+- **[DotTape Studio](https://studio.dottape.dev/fr/).** Votre navigateur traite le son et les titres sur votre appareil. Studio ne transmet pas les enregistrements au serveur et ne conserve pas de brouillons. Le fichier téléchargé inclut le son, les titres et le nom indiqué pour la publication.
 - **Connexion et sécurité.** Cloudflare distribue les pages et peut traiter l’adresse IP, l’heure, le chemin demandé, les informations du navigateur et des signaux de sécurité. Des cookies techniques peuvent servir à vérifier la connexion. Nous avons un intérêt légitime à préserver la disponibilité du site et à prévenir les abus.
 - **Préférences.** Votre navigateur peut mémoriser la langue. En mode personnel, le [Playground](/playground/) enregistre sur votre appareil la face, la position et le sens de lecture associés à l’empreinte de l’édition. En mode invité, la position reste en mémoire. Effacez les données du site dans le navigateur pour supprimer les préférences.
 - **Fichiers et lecteur.** La vérification se fait sur votre appareil. Au chargement du lecteur intégré Unstream, le navigateur contacte unstream.app et lui communique des données de connexion. Si vous choisissez d’y ouvrir un fichier, le navigateur transmet au lecteur une copie intégrale, métadonnées incluses, sans nom de fichier ni date de modification. Le fichier reste en dehors des discussions.

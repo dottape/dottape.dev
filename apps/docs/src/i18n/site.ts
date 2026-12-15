@@ -3,6 +3,7 @@ import type { Language } from './languages';
 export const rightsDiscussion = 'https://github.com/dottape/dottape.dev/discussions/2';
 
 const labels = {
+  'Create a tape': ['Crea una cassetta', 'Créer une cassette', 'Crear una cinta'],
   'Main': ['Principale', 'Navigation principale', 'Principal'],
   'Community': ['Community', 'Communauté', 'Comunidad'],
   'Privacy notice': ['Informativa privacy', 'Politique de confidentialité', 'Aviso de privacidad'],

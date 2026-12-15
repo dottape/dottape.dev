@@ -39,6 +39,7 @@ function element(tag: string, value: string) {
 }
 
 function time(ms: number) {
+  ms = Math.round(ms);
   const seconds = String(Math.floor(ms / 1000) % 60).padStart(2, '0');
   return Math.floor(ms / 60000) + ':' + seconds + (ms % 1000 ? '.' + String(ms % 1000).padStart(3, '0') : '');
 }
@@ -81,7 +82,7 @@ function metadata({ publisher, editionId, credits, policy, certification }: Mani
 }
 
 function show(result: Inspection, sample: boolean) {
-  const { manifest, audio, signatureCount } = result;
+  const { manifest, audio, signatureCount, portable } = result;
   current = result;
   get('size').textContent = result.size.toLocaleString(locale) + t(' bytes');
   get('title').textContent = manifest.title;
@@ -100,13 +101,30 @@ function show(result: Inspection, sample: boolean) {
     : t('This file is unsigned. Its internal checks cannot establish who created it.');
   get('digest').replaceChildren(result.editionDigest.slice(0, 32),
     document.createElement('wbr'), result.editionDigest.slice(32));
-  get('json').textContent = JSON.stringify(manifest, null, 2);
+  get('verdict').textContent = portable ? t('Integrity checked') : t('✓ Valid file');
+  if (portable) {
+    get('profile').textContent = 'v0.2 · portable-alpha1';
+    get('audio').textContent = audio.size + ' · ' + portable.codec.toUpperCase() + ' · SHA-256';
+    get('signatures').textContent = '2 Ed25519 · ' + t('Author signatures') + ' ' + signatureCount +
+      (portable.complete ? '' : ' · ' + t('Incomplete'));
+    get('trust').textContent = t('Embedded keys and file hashes checked. Artist identity, rights and decoded audio are unverified.');
+  }
+  get('json').textContent = JSON.stringify(portable?.original ?? manifest, null, 2);
   get('hint').textContent = sample
     ? t('Each side starts with a one-second tone. After a flip, rewind to zero to hear it.')
     : t('Only preview material you have permission to play.');
+  if (portable) {
+    get('hint').textContent = portable.localPlay
+      ? t('Local preview uses your browser decoder. Reverse audio is unavailable.')
+      : t('Local playback is not permitted for every track.');
+  }
   sequence(manifest);
   metadata(manifest);
-  status.textContent = t('Valid .tape file. ') + manifest.title;
+  if (portable) {
+    get('metadata').append(element('dt', t('Declared terms')), element('dd', portable.original.editorial.terms),
+      element('dt', 'SHA-256 · ' + portable.codec.toUpperCase()), element('dd', portable.representationDigest));
+  }
+  status.textContent = (portable ? t('Integrity checked') + ' · ' : t('Valid .tape file. ')) + manifest.title;
   status.className = 'sr-only';
   report.hidden = false;
 }
@@ -148,7 +166,7 @@ async function inspect(file?: File, illustrated = false) {
       if ('error' in data) fail(diagnostic(data.error, locale));
       else {
         show(data, !file);
-        unstream.select(source);
+        if (!data.portable) unstream.select(source);
       }
     };
     job.onerror = () => {
@@ -168,6 +186,10 @@ preview.ontoggle = async () => {
   const result = current;
   if (!result || controls) return;
   get('play-error').textContent = '';
+  if (result.portable && !result.portable.localPlay) {
+    get('play-error').textContent = t('Local playback is not permitted for every track.');
+    return;
+  }
   try {
     const { attachPreview } = await import('./preview');
     if (preview.open && result === current && !controls) controls = attachPreview(result, time, positions);

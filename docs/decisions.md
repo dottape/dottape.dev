@@ -28,6 +28,7 @@ Snapshot for M1 and M2, 14 December 2026. **Approved** means the project owner s
 
 The approved scope covers a local proof of concept. These choices remain subject to review before a stable release.
 
+- **DotTape Studio.** Create unsigned v0.1 files locally at [studio.dottape.dev](https://studio.dottape.dev/). Creation stays separate from publication and artist profiles. The experimental Opus export is covered by the decision below.
 - **ADR 0002** selects a self-contained ZIP32 STORE archive with a JSON manifest and PCM WAV recordings. Referenced media remain a proposal.
 - **Illustrated edition** adds an experimental `illustrated` profile alongside the existing `self-contained` profile. A cover, optional spine, back, side labels and booklet use local artwork and readable text. The precise encoding remains experimental.
 - **Cassette faces** use `design.faceTypes` so artists can choose a complete face or an upper label independently on each side. Existing image IDs and the J-card keep their roles. Earlier readers that reject unknown fields need an update to open editions that declare these types.
@@ -49,7 +50,9 @@ An RFC asks for review of a specific change. An ADR records a choice, its status
 
 ## Review of v0.2
 
-**15 December 2026 · Experiment.** [Portable audio v0.2](/spec/v0.2/) introduces two schemas and a local C90 trial. Both encodings of *Tidal Hours* decoded to 45 minutes per side. The [community poll](/governance/) is advisory. No release vote has occurred.
+**15 December 2026 · Approved for prototypes by the project owner.** Implement the [portable-alpha1 core](/spec/v0.2/) with exact 48 kHz stereo frame counts, ZIP32 STORE and one mapping per track occurrence in FLAC or Ogg Opus. Use separate SHA-256 digests for the edition, representation and delivered archive. Keep the Ed25519 proofs and optional detached delivery record. This lets two encodings share an edition while a damaged file fails verification. Current v0.1 playback stays unchanged.
+
+**Evidence and limits.** A separate local FFmpeg decode of each *Tidal Hours* encoding yielded 45 minutes per side. Tests reject a one-frame overrun, reordered media, altered artwork and invalid signatures. A Chromium Studio export from six canonical WAV masters produced 109,111,857 bytes of Ogg Opus and metadata. All six source digests matched and the archive passed the independent decode. Other players still need testing. The [community poll](/governance/) is advisory. No release vote or external consensus is claimed.
 
 The working proposal separates edition, encoding, ZIP and copy. Time follows the source frames. One author can attest to several roles. Permissions are checked per use. The 2 GiB trial limit, correction rules and recovery quorum remain open. The Playground keeps local progress in the browser by default. Guest mode forgets it on reload.
 

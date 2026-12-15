@@ -1,0 +1,12 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "dottape-studio",
+  "workers_dev": false,
+  "preview_urls": false,
+  "routes": [{ "pattern": "studio.dottape.dev", "custom_domain": true }],
+  "compatibility_date": "2026-12-14",
+  "assets": {
+    "directory": "./dist",
+    "html_handling": "force-trailing-slash"
+  }
+}

@@ -1,6 +1,12 @@
 # DotTape v0.2 · Portable audio experiment
 
-**Working draft for interoperability tests.** This profile is intentionally narrow. The published schema and the test harness are for this experimental profile only. Keep using [v0.1](/spec/v0.1/) for the current Playground. A v0.1 reader must report an unsupported version when it encounters a v0.2 manifest. It may reject a larger archive at its size boundary first.
+**Working draft for interoperability tests.** This profile is intentionally narrow. The published schema and the test harness are for this experimental profile only. The [Playground](/playground/) opens local [v0.1](/spec/v0.1/) WAV and v0.2 Opus or FLAC archives up to 256 MiB. It checks structure, encoded hashes, timing declarations and embedded signatures. Playback requires local permission and native codec support. A full decode and source comparison remain separate lab checks. A v0.1 reader must report an unsupported version when it encounters a v0.2 manifest. It may reject a larger archive at its size boundary first.
+
+**[Technical decision](/decisions/) · 15 December 2026.** The project owner approved the core of `portable-alpha1` for prototype implementation. The draft remains open for review. There has been no release vote or external consensus.
+
+## Local export from Studio
+
+The experimental [Studio](https://studio.dottape.dev/) export uses Ogg Opus where the browser supports it. FLAC export remains a lab test. For a sample-exact source, use 48 kHz stereo 16-bit PCM WAV with the [v0.1 header](/spec/v0.1/). For other inputs the digest covers the normalized PCM produced by the browser. Rounding can vary by decoder. A temporary publisher key signs the edition and representation. Each track has one publisher credit with only `local-play` for testing. There are no author attestations, so authorship remains **incomplete**. The signatures check integrity without establishing anyone’s identity or rights. Studio neither distributes the recording nor issues tokens. For older players, choose the unsigned v0.1 export.
 
 ## Read the file
 
@@ -24,7 +30,7 @@ The [proof schema](https://dottape.dev/schemas/v0.2/proofs.schema.json) defines 
 
 ## Use and review
 
-The alpha records fictional permissions for local tests. Each credit has a unique ID, a party, role, work and permitted uses. Check every credit for each intended use. An empty or incomplete permission blocks that use for the entire download. A complete inventory, image rights, scope and evidence still require independent review under [RFC 0006](/rfc/0006/). Embedded keys alone cannot establish identity or legal authority.
+Permissions in these local tests are illustrative. Each credit has a unique ID, a party, role, work and permitted uses. Check every credit for each intended use. An empty or incomplete permission blocks that use for the entire download. A complete inventory, image rights, scope and evidence still require independent review under [RFC 0006](/rfc/0006/). Embedded keys alone cannot establish identity or legal authority.
 
 **Tidal Hours** has three 15-minute movements on each side. The two archives share one edition and five illustrations. Compare the reconstructed hashes and verify both representations. Swapping the final tracks, truncating a frame or changing the cover must fail. A one-frame overrun fails even when the display reads 45:00.
 

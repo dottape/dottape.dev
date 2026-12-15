@@ -12,6 +12,7 @@ Questa informativa riguarda il sito e la [community di DotTape](/community/). Ch
 
 ## Quando visiti il sito
 
+- **[DotTape Studio](https://studio.dottape.dev/it/).** Il browser elabora audio e titoli sul dispositivo. Studio non carica le registrazioni sul server e non salva bozze. Il file scaricato contiene l’audio, i titoli dei brani e il nome indicato per la pubblicazione.
 - **Connessione e sicurezza.** Cloudflare distribuisce le pagine e può trattare indirizzo IP, orario, percorso richiesto, dati del browser e segnali di sicurezza. Può usare cookie tecnici per verificare la connessione. Il nostro interesse legittimo è mantenere il sito disponibile e prevenire abusi.
 - **Preferenze.** Il browser può ricordare la lingua scelta. Nel [Playground](/playground/) la modalità personale salva sul dispositivo lato, posizione e direzione associati all’impronta dell’edizione. In modalità ospite la posizione resta in memoria. Puoi eliminare le preferenze cancellando i dati del sito nel browser.
 - **File e lettore.** Il controllo del file avviene sul dispositivo. Quando si carica il lettore incorporato, il browser contatta unstream.app e gli comunica dati di connessione. Solo se scegli di aprire il tuo file nel lettore, il browser gli passa una copia completa, inclusi i metadati interni, senza nome del file o data di modifica. Il file non viene allegato alle discussioni.

@@ -1,0 +1,10 @@
+/*
+  Content-Signal: ai-train=yes, search=yes, ai-input=yes
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: no-referrer
+  X-Frame-Options: DENY
+  Permissions-Policy: microphone=(), camera=(), geolocation=()
+  Content-Security-Policy: default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; media-src blob:; connect-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'
+
+/markdown/*
+  Content-Type: text/markdown; charset=utf-8

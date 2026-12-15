@@ -1,11 +1,12 @@
 import { t } from '../i18n/current';
 import type { Inspection } from './inspect.worker';
 import { TapeTransport, type PlaybackState } from './transport';
+import { PortableTransport } from './portable-transport';
 import type { PositionStore } from './position';
 import { showCassetteSide } from './design';
 
 export function attachPreview(
-  { manifest, audio, editionDigest }: Inspection,
+  { manifest, audio, editionDigest, portable }: Inspection,
   time: (ms: number) => string,
   { readPosition, savePosition }: PositionStore,
 ) {
@@ -69,9 +70,14 @@ export function attachPreview(
     if (playing.textContent !== message) playing.textContent = message;
   }
 
-  const transport = new TapeTransport(manifest.sides, audio, render, () => {
+  const failed = () => {
     error.textContent = t('Audio playback failed. Check your browser’s audio settings and try again.');
-  }, manifest.sideCapacityMs, readPosition(editionDigest, manifest.sideCapacityMs));
+  };
+  reverse.disabled = Boolean(portable);
+  const initial = readPosition(editionDigest, manifest.sideCapacityMs);
+  const transport = portable
+    ? new PortableTransport(manifest.sides, audio, render, failed, manifest.sideCapacityMs, initial, portable.codec)
+    : new TapeTransport(manifest.sides, audio, render, failed, manifest.sideCapacityMs, initial);
   transport.setVolume(0.45);
 
   function pause() {
@@ -136,6 +142,7 @@ export function attachPreview(
       playing.textContent = clock.textContent = error.textContent = '';
       position.value = 0;
       position.removeAttribute('aria-valuetext');
+      reverse.disabled = false;
       reverse.checked = autoReverse.checked = false;
     },
   };

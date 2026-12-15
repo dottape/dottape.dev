@@ -18,6 +18,16 @@ flowchart TD
   d --> focus
 ```
 
+## What if Mira moves her profile to another node?
+
+**Proposal for discussion.** Mira keeps the same `partyId` and signs a change of address. A listener opening copy 17 can still check her original credits. Signing in to the new node proves neither authorship nor control of her signing key.
+
+Start with a trusted link between Mira’s `partyId` and her public key. Keep a signed history of addresses, keys and revocations, each update referencing the previous record’s digest. For a planned key change, require both keys to sign. If a key is lost, follow a [previously signed recovery rule](/rfc/0011/). Reject new signatures from revoked keys. If histories conflict or the signing date relative to a revocation is uncertain, keep the credits visible and mark the affected evidence as disputed.
+
+**Optional NFT.** Mira signs her contributions. The authorized issuer separately signs a [copy certificate](/rfc/0004/) binding the edition digest, serial, authorized representations, hashes of the author statements and `(chainId, contract, tokenId)`. Check all three values against the approved collection and its record for that copy. [Buying the token](/rfc/0003/) transfers no copyright.
+
+**Who should vouch for Mira’s first key?** We suggest showing who checked it and how, and labelling a self-declared profile as such. What evidence should another node accept from an independent artist?
+
 ## Can this edition be downloaded?
 
 Build the inventory independently of grants. For each requested action, territory, time and encoding, check every applicable master, work, performance, beat, sample, image and text under [RFC 0006](/rfc/0006/). Keep contracts and evidence private. A missing or contradictory permission puts the use on hold. A streaming-only beat blocks both complete downloads. Check streaming separately. A verified signature alone grants no permission.

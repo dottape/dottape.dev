@@ -12,6 +12,7 @@ This notice covers the website and [DotTape community](/community/). Operators o
 
 ## When you visit
 
+- **[DotTape Studio](https://studio.dottape.dev/).** Your browser processes audio and titles locally. Studio does not upload your recordings or save drafts. The downloaded file includes the audio, track titles and publisher name you entered.
 - **Connection and security.** Cloudflare delivers the pages and may process your IP address, time, requested path, browser information and security signals. It can set technical cookies to check the connection. We have a legitimate interest in keeping the site available and preventing abuse.
 - **Preferences.** Your browser can remember your language. In personal mode, the [Playground](/playground/) saves the side, position and direction on your device against an edition fingerprint. Guest mode keeps position in memory. Clear site data in your browser to remove saved preferences.
 - **Files and player.** File inspection runs on your device. Loading the embedded Unstream player connects your browser to unstream.app and shares connection information. Only when you choose to open your file in that player does the browser pass it a complete copy, including embedded metadata, without its filename or modification date. The file stays out of discussions.

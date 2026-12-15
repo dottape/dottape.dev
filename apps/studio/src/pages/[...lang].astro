@@ -1,0 +1,108 @@
+---
+import Cassette from '../Cassette.astro';
+import { codes, copy, languages, path, type Language } from '../copy';
+import '../studio.css';
+export function getStaticPaths() {
+  return codes.map(lang => ({ params: { lang: lang === 'en' ? undefined : lang }, props: { lang } }));
+}
+const lang: Language = Astro.props.lang;
+const t = copy(lang);
+const main = 'https://dottape.dev' + path(lang);
+---
+<!doctype html>
+<html lang={lang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{t.heading} · DotTape Studio</title>
+    <meta name="description" content={t.intro} />
+    <meta property="og:title" content={t.heading + ' · DotTape Studio'} />
+    <meta property="og:description" content={t.intro} />
+    <meta property="og:url" content={new URL(path(lang), Astro.site)} />
+    <meta property="og:image" content="https://dottape.dev/social.png" />
+    <meta property="og:type" content="website" />
+    <link rel="alternate" type="text/markdown" href={'/markdown' + path(lang) + 'index.md'} />
+    <script type="application/ld+json" is:inline set:html={JSON.stringify({
+      '@context': 'https://schema.org', '@type': 'WebApplication', name: 'DotTape Studio',
+      url: new URL(path(lang), Astro.site), inLanguage: lang, applicationCategory: 'MultimediaApplication',
+      operatingSystem: 'Web', description: t.intro,
+    })} />
+    <link rel="icon" href="/favicon.svg" />
+    <link rel="canonical" href={new URL(path(lang), Astro.site)} />
+    {codes.map(code => <link rel="alternate" hreflang={code} href={new URL(path(code), Astro.site)} />)}
+    <link rel="alternate" hreflang="x-default" href={Astro.site} />
+  </head>
+  <body>
+    <header>
+      <a class="brand" href={main} aria-label="DotTape"><span>.</span>tape</a>
+      <span class="product">Studio</span>
+      <nav aria-label="Language">
+        {codes.map(code => <a lang={code} href={path(code)} title={languages[code]} aria-label={languages[code]} aria-current={lang === code ? 'page' : undefined}>{code}</a>)}
+      </nav>
+    </header>
+    <main>
+      <noscript>{t.noscript}</noscript>
+      <fieldset id="editor" disabled>
+        <section class="layout">
+          <div class="settings">
+            <h1>{t.heading}</h1>
+            <p class="intro">{t.intro}</p>
+            <div class="fields">
+              <label>{t.title}<input id="title" placeholder={t.untitled} maxlength="120" required /></label>
+              <label>{t.artist}<input id="publisher" placeholder={t.name} maxlength="120" required /></label>
+              <label>{t.length}
+                <select id="length">
+                  {[15,30,45].map(minutes => <option value={minutes*60000}>C{minutes*2} · {minutes} {t.perSide}</option>)}
+                </select>
+              </label>
+            </div>
+            <p class="small">{t.automatic}</p>
+            <details>
+              <summary>{t.settings}</summary>
+              <label>{t.audio}
+                <select id="quality" aria-describedby="hint">
+                  <option value="auto">{t.auto}</option>
+                  <option value="44100">{t.stereo}</option>
+                  <option value="22050">{t.mono}</option>
+                  <option value="48000" disabled>{t.portable}</option>
+                </select>
+              </label>
+              <p class="small" id="hint">{t.quality}</p>
+              <p class="small" id="unavailable" hidden>{t.unavailable}</p>
+            </details>
+          </div>
+          <Cassette title={t.untitled} artist={t.name} />
+        </section>
+        <div class="sides">
+          {['A','B'].map(side => <section class="side" data-side={side}>
+            <div class="side-head">
+              <h2><b aria-hidden="true">{side}</b> {t.side} {side}</h2>
+              <span class="clock"></span>
+            </div>
+            <progress aria-label={t.side + ' ' + side} max="900000" value="0"></progress>
+            <ol></ol>
+            <input type="file" accept="audio/*,.wav,.mp3,.m4a,.flac,.ogg" multiple hidden />
+            <button type="button" class="add" aria-label={t.add + ' · ' + t.side + ' ' + side}>
+              <strong>＋ {t.add}</strong> <span>{t.drop}</span>
+            </button>
+          </section>)}
+        </div>
+        <p class="small">{t.source}</p>
+        <p id="compatibility" role="status" hidden>{t.portableHint}</p>
+        <div class="save">
+          <div>
+            <span class="local">{t.local}</span>
+            <p id="status" role="status">{t.need}</p>
+          </div>
+          <div class="size"><span id="output-mode">WAV v0.1</span><span id="size" title={t.size}>0 / 256 MiB</span></div>
+          <button id="save" type="button" disabled>{t.download} <span aria-hidden="true">↓</span></button>
+        </div>
+        <p id="errors" role="alert"></p>
+        <p class="small" id="portable-note" hidden>{t.portableNote} <a target="_blank" rel="noopener" href={main + 'playground/'}>Playground ↗</a> · <a target="_blank" rel="noopener" href={main + 'spec/v0.2/'}>v0.2 ↗</a></p>
+        <p class="small" id="standard-note">{t.note} <a target="_blank" rel="noopener" href={main + 'playground/'}>Playground ↗</a></p>
+      </fieldset>
+    </main>
+    <footer><span>DotTape Studio</span><a href={main + 'privacy/'}>{t.privacy}</a><a href={main}>dottape.dev ↗</a></footer>
+    <script src="../editor.ts"></script>
+  </body>
+</html>

@@ -49,7 +49,8 @@ const chapters = [
           <p class="summary">{copy.summary}</p>
           <p class="detail">{copy.motivation}</p>
           <div class="actions">
-            <a class="button" href={url('/manifesto/')}>{t('Read the manifesto')} <span aria-hidden="true">→</span></a>
+            <a class="button" href={'https://studio.dottape.dev' + url('/')}>{t('Create a tape')} <span aria-hidden="true">↗</span></a>
+            <a href={url('/manifesto/')}>{t('Read the manifesto')} <span aria-hidden="true">→</span></a>
             <a href={url('/spec/v0.1/')}>{t('Explore the draft')}</a>
           </div>
         </div>

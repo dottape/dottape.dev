@@ -4,6 +4,8 @@
 
 Immagina di registrare *Harbour Lights*. Alla fine del lato A una chitarra accenna una melodia a bordo di un traghetto in partenza. Lasci spazio alla sirena. Quando chi ascolta gira la cassetta, una voce sul molo canta le parole di quella melodia. Ora sappiamo cosa non è riuscita a dire al momento del saluto.
 
+[Crea la tua prima cassetta in Studio](https://studio.dottape.dev/it/). Aggiungi WAV, MP3 o altri brani supportati sui due lati. Studio li converte sul tuo dispositivo. Scarica il file. Puoi ascoltare le cassette WAV v0.1 e Opus o FLAC v0.2 nel [Playground](/playground/). Non serve un account.
+
 ![Un microfono da studio e due forme d’onda separate da due secondi di silenzio.](figures/artist.svg "Fig. 10 · Lo spazio tra due suoni")
 
 ## Tenere insieme l’album

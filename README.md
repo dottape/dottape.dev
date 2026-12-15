@@ -14,6 +14,8 @@ The public site is available in English, Italian, French and Spanish. The langua
 
 ## Listen to a tape
 
+[DotTape Studio](https://studio.dottape.dev/) creates unsigned v0.1 files locally and offers an experimental [v0.2 Opus](spec/v0.2/index.md) export on supported browsers. Add audio to both sides, preview and reorder the tracks, then save the file. [Studio development and release notes](apps/studio/README.md).
+
 [Unstream](https://unstream.app/?tape=demo) is the first official app for listening to `.tape` files. Play *On the way home* and turn the tape after twenty seconds to hear the reply. The [listening guide](docs/listen.md) explains how to open a local file and how the embedded player works. Anyone can build another compatible player, editor or validator from the [independent draft](spec/v0.1/index.md).
 
 The website uses the hosted [Unstream Embed v1](https://unstream.app/developers/embed/) in a separate frame. The wordmark is a raster capture of the public Unstream masthead. The player implementation stays on unstream.app. The Playground can still validate a file, inspect it and preview its audio locally if the frame is blocked. Sending a validated tape to the player takes a separate click, followed by confirmation inside the frame. The Playground and player exchange no local paths or listening history.
