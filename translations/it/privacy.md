@@ -20,7 +20,9 @@ Questa informativa riguarda il sito e la [community di DotTape](/community/). Ch
 
 ## Ascolti facoltativi e download pubblici
 
-**Il conteggio degli ascolti è disattivato per impostazione predefinita.** Puoi attivarlo nelle impostazioni del lettore Unstream, anche quando è incorporato. La scelta vale per la cassetta corrente in quella scheda e si azzera quando cambi file o ricarichi la pagina. Disattiva il conteggio in qualsiasi momento per interrompere gli invii futuri. Puoi ascoltare in entrambi i casi.
+**Il conteggio degli ascolti è disattivato per impostazione predefinita.** Su unstream.app scegli se contare gli ascolti quando inserisci la prima cassetta pubblica riconosciuta. Il browser salva su questo dispositivo sia il sì sia il no. Se accetti, il conteggio è automatico per le cassette pubbliche verificate, comprese le copie locali. Puoi cambiare scelta in Opzioni in qualsiasi momento per interrompere gli invii futuri. Se cancelli i dati del sito, la scelta si azzera. Se il salvataggio è bloccato, vale solo per la pagina aperta.
+
+Nei lettori incorporati la scelta si fa separatamente in Opzioni per ogni cassetta caricata. Questi lettori non usano la preferenza salvata. Puoi ascoltare in entrambi i casi.
 
 Sono ammesse solo le demo pubbliche approvate. Quando apri un file locale o lo passi a Unstream, il lettore confronta sul dispositivo lo SHA-256 dell’intero file con l’elenco approvato e il catalogo pubblico. Per le statistiche non invia mai il file, il nome o un’impronta sconosciuta. Sono escluse le copie private e le anteprime di Studio e Playground.
 

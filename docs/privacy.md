@@ -20,7 +20,9 @@ This notice covers the website and [DotTape community](/community/). Operators o
 
 ## Optional play counts and public downloads
 
-**Play counts are off by default.** You can turn them on in the settings of the standalone or embedded Unstream player. Your choice applies to the current tape in that tab and resets when you change files or reload the page. Turn it off at any time to stop future reports. Listening works either way.
+**Play counts are off by default.** On unstream.app, choose whether to count plays when you first insert a recognized public tape. This browser saves your yes or no on this device. If you agree, counting starts automatically for verified public tapes, including local copies. Change your choice in Options at any time to stop future reports. Clearing site data resets the choice. If storage is blocked, it lasts only in the open page.
+
+Embedded players ask separately in Options for each loaded tape. They never inherit the saved preference. You can listen either way.
 
 Only approved public demos qualify. When you open a local file or pass it to Unstream, the player compares its complete SHA-256 on your device with the approved list and public catalog. It never sends your file, its name or an unknown hash for analytics. Private copies and Studio or Playground previews are excluded.
 

@@ -20,7 +20,9 @@ Este aviso cubre el sitio y la [comunidad de DotTape](/community/). Los responsa
 
 ## Recuento opcional de escuchas y descargas públicas
 
-**El recuento de escuchas está desactivado por defecto.** Puedes activarlo en los ajustes del reproductor Unstream, independiente o integrado. La elección se aplica al casete actual de esa pestaña y se reinicia al cambiar de archivo o recargar la página. Desactívalo en cualquier momento para detener futuros envíos. Puedes escuchar en ambos casos.
+**El recuento de escuchas está desactivado por defecto.** En unstream.app eliges si quieres contar tus escuchas al insertar la primera cinta pública reconocida. Este navegador guarda tu respuesta en el dispositivo, incluso si rechazas el recuento. Si aceptas, el recuento es automático para las cintas públicas verificadas, incluidas las copias locales. Puedes desactivarlo en Opciones en cualquier momento para detener futuros envíos. Al borrar los datos del sitio se restablece la elección. Si el almacenamiento está bloqueado, solo se aplica a la página abierta.
+
+Los reproductores integrados ofrecen una elección independiente en Opciones para cada cinta que se carga. No usan la preferencia guardada. Puedes escuchar en ambos casos.
 
 Solo se admiten las demos públicas aprobadas. Cuando abres un archivo local o lo pasas a Unstream, el reproductor compara en tu dispositivo el SHA-256 del archivo completo con la lista aprobada y el catálogo público. Nunca envía el archivo, su nombre ni una huella desconocida para las estadísticas. Se excluyen las copias privadas y las vistas previas de Studio y del Playground.
 

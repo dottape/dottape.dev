@@ -20,7 +20,9 @@ Cette notice concerne le site et la [communauté DotTape](/community/). Les resp
 
 ## Comptage facultatif des écoutes et téléchargements publics
 
-**Le comptage des écoutes est désactivé par défaut.** Vous pouvez l’activer dans les réglages du lecteur Unstream, autonome ou intégré. Votre choix vaut pour la cassette en cours dans cet onglet et se réinitialise si vous changez de fichier ou rechargez la page. Désactivez-le à tout moment pour arrêter les prochains envois. L’écoute reste possible dans les deux cas.
+**Le comptage des écoutes est désactivé par défaut.** Sur unstream.app, choisissez de compter ou non vos écoutes lors de la première insertion d’une cassette publique reconnue. Ce navigateur mémorise votre réponse sur cet appareil, même en cas de refus. Si vous acceptez, le comptage est automatique pour les cassettes publiques vérifiées, y compris les copies locales. Vous pouvez le désactiver à tout moment dans Options pour arrêter les prochains envois. Effacer les données du site réinitialise votre choix. Si le stockage est bloqué, il ne vaut que pour la page ouverte.
+
+Les lecteurs intégrés proposent un choix distinct dans Options à chaque chargement de cassette. Ils ne reprennent pas la préférence enregistrée. L’écoute reste possible dans les deux cas.
 
 Seules les démos publiques approuvées sont admissibles. Quand vous ouvrez un fichier local ou le transmettez à Unstream, le lecteur compare sur votre appareil le SHA-256 du fichier entier avec la liste approuvée et le catalogue public. Il ne transmet jamais le fichier, son nom ou une empreinte inconnue à des fins statistiques. Les copies privées et les aperçus de Studio et du Playground sont exclus.
 
