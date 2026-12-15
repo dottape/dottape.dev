@@ -1,27 +1,8 @@
 ---
 import { language, localPath } from '../i18n/languages';
 ---
-<a class="site-title" href={localPath("/", language(Astro.url.pathname))} aria-label=".tape"><span>.</span>tape</a>
+<a class="site-title dt-brand" href={localPath("/", language(Astro.url.pathname))} aria-label=".tape"><span>.</span>tape</a>
 
 <style>
-  .site-title {
-    display: inline-block;
-    white-space: nowrap;
-    margin-right: auto;
-    color: var(--sl-color-white, #181a1b);
-    font: 700 1.65rem/1 'SFMono-Regular', Menlo, Consolas, monospace;
-    letter-spacing: -.055em;
-    text-decoration: none;
-  }
-  .site-title span {
-    display: inline-block;
-    width: .5em;
-    height: .5em;
-    vertical-align: -2px;
-    margin-right: -1px;
-    overflow: hidden;
-    text-indent: -2em;
-    background: currentColor;
-    mask: url('/favicon.svg') center / contain no-repeat;
-  }
+  .site-title { margin-right: auto; }
 </style>

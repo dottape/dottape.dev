@@ -1,0 +1,22 @@
+---
+const labels = {
+  en: ['Theme', 'Auto', 'Light', 'Dark'],
+  it: ['Tema', 'Auto', 'Chiaro', 'Scuro'],
+  fr: ['Thème', 'Auto', 'Clair', 'Sombre'],
+  es: ['Tema', 'Auto', 'Claro', 'Oscuro'],
+};
+const { lang } = Astro.props as { lang: keyof typeof labels };
+const [label, auto, light, dark] = labels[lang];
+---
+<label class="dt-theme" hidden>
+  <svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" aria-hidden="true">
+    <circle cx="10" cy="10" r="8" stroke-width="1.5"/>
+    <path d="M10 2a8 8 0 0 1 0 16Z" fill="currentColor"/>
+  </svg>
+  <select data-dt-theme aria-label={label}>
+    <option value="auto">{auto}</option>
+    <option value="light">{light}</option>
+    <option value="dark">{dark}</option>
+  </select>
+</label>
+<script is:inline src="/blueprint-theme.js"></script>

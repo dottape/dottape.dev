@@ -26,10 +26,10 @@ const url = (path: string) => localPath(path, lang);
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
   </head>
-  <body>
+  <body class="dt-frame">
     <SiteHeader />
     <main id="main" tabindex="-1">
-      <div class="intro">
+      <div class="intro dt-workbench">
         <div>
           <h1>Playground</h1>
           <p>{t('Inspect a')} <strong>.tape</strong> {t('file against the')} <a href={url('/spec/v0.1/')}>{t('v0.1 specification')}</a> · <a href={url('/spec/v0.2/')}>v0.2 (Opus / FLAC)</a>.</p>
@@ -39,7 +39,7 @@ const url = (path: string) => localPath(path, lang);
           <input type="file" id="file" accept=".tape" hidden />
           <button type="button" class="link" id="example">{t('Base example')}</button>
           <button type="button" class="link" id="illustrated">{t('Illustrated example')}</button>
-          <button type="button" class="primary" id="open">
+          <button type="button" class="primary dt-action" id="open">
             <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
               <path d="M1 15V3h6l2 2h7v10H1Z"/><path d="M1 8h15"/>
             </svg>{t('Open .tape')}
@@ -85,7 +85,7 @@ const url = (path: string) => localPath(path, lang);
         </dialog>
         <div class="columns">
           <section aria-labelledby="edition">
-            <h2 id="edition"><span>01</span>{t('Edition')} <b id="format"></b></h2>
+            <h2 class="dt-section-title" id="edition"><span class="dt-index">01</span>{t('Edition')} <b id="format"></b></h2>
             <div class="plate">
               <div><h3 id="title" dir="auto"></h3><span id="publisher" dir="auto"></span></div>
               <EditionCassette />
@@ -106,7 +106,7 @@ const url = (path: string) => localPath(path, lang);
                 <div id="playing" aria-live="polite"></div>
                 <div class="deck">
                   <button id="rewind" aria-pressed="false">{t('Rewind')}</button>
-                  <button class="primary" id="play" disabled>{t('Play')}</button>
+                  <button class="primary dt-action" id="play" disabled>{t('Play')}</button>
                   <button id="forward" aria-pressed="false">{t('Fast forward')}</button>
                 </div>
                 <div class="modes">
@@ -119,7 +119,7 @@ const url = (path: string) => localPath(path, lang);
             </details>
           </section>
           <section aria-labelledby="validation">
-            <h2 id="validation"><span>02</span>{t('Validation')} <b id="verdict">{t('✓ Valid file')}</b></h2>
+            <h2 class="dt-section-title" id="validation"><span class="dt-index">02</span>{t('Validation')} <b id="verdict">{t('✓ Valid file')}</b></h2>
             <dl class="checks">
               <dt>{t('Archive')}</dt><dd id="archive"></dd>
               <dt>{t('Manifest')}</dt><dd id="profile"></dd>

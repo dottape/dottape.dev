@@ -1,8 +1,7 @@
 /* Keep the paper outside the image so only the linework changes theme. */
 .dt-sheet {
   border: 1px solid;
-  background-image: radial-gradient(circle, color-mix(in srgb, currentColor 20%, transparent) .8px, transparent 1px);
-  background-size: 12px 12px;
+  background: var(--paper);
 }
 
 .dt-sheet img {

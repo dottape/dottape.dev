@@ -1,27 +1,8 @@
+@import './blueprint.css';
+
 :root {
-  color-scheme: light;
-  --ink: #181a1b;
-  --paper: #fbfbf8;
-  --rule: #a7aaa6;
-  --soft: #474a48;
-  --subtle: #eeefeb;
-  --divider: #d5d7d2;
-  --hover: #383b3b;
-  --error: #962614;
-  --mono: SFMono-Regular, Menlo, Consolas, monospace;
   --sl-color-gray-2: var(--ink);
   --sl-color-gray-1: var(--ink);
   --sl-color-white: var(--ink);
   --sl-color-bg-nav: var(--paper);
-}
-:root[data-theme="dark"] {
-  color-scheme: dark;
-  --ink: #f3f3ee;
-  --paper: #181a1b;
-  --rule: #616562;
-  --soft: #c4c7c3;
-  --subtle: #242625;
-  --divider: #414443;
-  --hover: #d9dcd7;
-  --error: #ffa694;
 }

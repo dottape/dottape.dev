@@ -3,6 +3,7 @@ import { demos, nodes } from '../registry/pins.mjs';
 
 const copy = {
   en: {
+    strap: 'Public editions',
     title: 'Tape catalog', intro: 'Explore public editions, read the credits and choose where to download your copy.',
     search: 'Title, credit, author ID or node', filter: 'Download node', all: 'All nodes', find: 'Search', reset: 'Clear filters',
     empty: 'No editions match these filters.', unavailable: 'No editions are available right now.',
@@ -15,6 +16,7 @@ const copy = {
     composer: 'Music', lyricist: 'Lyrics', designer: 'Design', segments: 'Each movement combines 40 audio segments.',
   },
   it: {
+    strap: 'Edizioni pubbliche',
     title: 'Catalogo cassette', intro: 'Esplora le edizioni pubbliche, leggi i crediti e scegli da dove scaricare la tua copia.',
     search: 'Titolo, credito, ID autore o nodo', filter: 'Nodo di download', all: 'Tutti i nodi', find: 'Cerca', reset: 'Azzera filtri',
     empty: 'Nessuna edizione corrisponde ai filtri.', unavailable: 'Al momento non ci sono edizioni disponibili.',
@@ -27,6 +29,7 @@ const copy = {
     composer: 'Musica', lyricist: 'Testo', designer: 'Grafica', segments: 'Ogni movimento riunisce 40 segmenti audio.',
   },
   fr: {
+    strap: 'Éditions publiques',
     title: 'Catalogue des cassettes', intro: 'Découvrez les éditions publiques, consultez les crédits et choisissez où télécharger votre exemplaire.',
     search: 'Titre, crédit, ID d’auteur ou nœud', filter: 'Nœud de téléchargement', all: 'Tous les nœuds', find: 'Rechercher', reset: 'Effacer les filtres',
     empty: 'Aucune édition ne correspond à ces filtres.', unavailable: 'Aucune édition disponible pour le moment.',
@@ -39,6 +42,7 @@ const copy = {
     composer: 'Musique', lyricist: 'Paroles', designer: 'Graphisme', segments: 'Chaque mouvement réunit 40 segments audio.',
   },
   es: {
+    strap: 'Ediciones públicas',
     title: 'Catálogo de casetes', intro: 'Explora las ediciones públicas, consulta los créditos y elige dónde descargar tu copia.',
     search: 'Título, crédito, ID de autor o nodo', filter: 'Nodo de descarga', all: 'Todos los nodos', find: 'Buscar', reset: 'Borrar filtros',
     empty: 'Ninguna edición coincide con estos filtros.', unavailable: 'No hay ediciones disponibles por el momento.',
@@ -85,19 +89,19 @@ function editionView(t, lang, pin, entry, replicas, url) {
     return `<section><h3>${t.side} ${side}</h3><ol>${tracks}</ol></section>`;
   }).join('');
   return `<a class="registry-back" href="?">← ${t.back}</a>
-    <div class="registry-detail">
-      ${gallery(pin, lang, url)}
-      <div><p class="eyebrow">${profile(t, entry)} · WAV · ${size(lang, pin.bytes)}</p>
+    <div class="registry-detail dt-spread">
+      <div><p class="dt-kicker dt-hatched">${profile(t, entry)} · WAV · ${size(lang, pin.bytes)}</p>
       <h1>${html(entry.title)}</h1>
-      <h2>${t.credits}</h2>
+      <h2 class="dt-section-title"><span class="dt-index">01</span>${t.credits}</h2>
       <div class="registry-credits">${entry.editionCredits.length ? creditLinks(t, entry.editionCredits) : t.none}</div>
       ${entry.editionCredits.length ? `<p class="registry-note">${t.note}</p>` : ''}</div>
+      ${gallery(pin, lang, url)}
     </div>
     <div class="registry-sections">
-      <section><h2>${t.track} · ${html(entry.trackCount)}</h2>
+      <section><h2 class="dt-section-title"><span class="dt-index">02</span>${t.track}<b>${html(entry.trackCount)}</b></h2>
         ${pin.segmentsPerTrack ? `<p class="registry-note">${t.segments}</p>` : ''}
         <div class="registry-sides">${sides}</div></section>
-      <section><h2>${t.download}</h2><p class="registry-note">${t.choose}</p>
+      <section><h2 class="dt-section-title"><span class="dt-index">03</span>${t.download}</h2><p class="registry-note">${t.choose}</p>
         <ul class="registry-links">${links}</ul>
         <p class="registry-note">${t.hash}</p>
         <dl class="registry-hash"><dt>${t.file} · SHA-256</dt><dd><code>${pin.archive}</code></dd>
@@ -118,7 +122,7 @@ function verified(pin, entry, now) {
 export function renderRegistry({ lang, catalog, url, detail, now = Date.now() }) {
   const t = copy[lang];
   const params = url.searchParams;
-  const intro = `<h1>${t.title}</h1><p class="registry-intro">${t.intro}</p>`;
+  const intro = `<div><p class="dt-kicker dt-hatched">${t.strap}</p><h1>${t.title}</h1><p class="portal-lead">${t.intro}</p></div>`;
   const message = (text, link) => `<p class="registry-empty">${text} <a href="?">${link}</a></p>`;
   if (!catalog) return intro + message(t.failed, t.retry);
   if (params.has('edition')) {
@@ -134,9 +138,10 @@ export function renderRegistry({ lang, catalog, url, detail, now = Date.now() })
   const node = params.get('node') || '';
   const options = nodes.map(n => `<option value="${n.id}"${n.id === node ? ' selected' : ''}>${nodeLabel(n.id)}</option>`).join('');
   const form = `<form class="registry-search" method="get" role="search">
-    <input type="search" name="q" maxlength="256" aria-label="${t.search}" placeholder="${t.search}" value="${html(query)}">
+    <label for="query" class="dt-kicker">${t.search}</label>
+    <input id="query" type="search" name="q" maxlength="256" value="${html(query)}">
     <select name="node" aria-label="${t.filter}"><option value="">${t.all}</option>${options}</select>
-    <button>${t.find} ↗</button>${query || node ? `<a href="?">${t.reset}</a>` : ''}
+    <button class="dt-action">${t.find} ↗</button>${query || node ? `<a href="?">${t.reset}</a>` : ''}
   </form>`;
   const fold = value => String(value).normalize('NFD').replace(/\p{M}/gu, '').toLocaleLowerCase(lang);
   const words = fold(query).split(/\s+/);
@@ -161,19 +166,20 @@ export function renderRegistry({ lang, catalog, url, detail, now = Date.now() })
       <p class="registry-meta"><span>${t.track} · ${html(entry.trackCount)}</span><span>${names.join(' / ')}</span></p>
     </a></li>`);
   }
-  return intro + form + (items.length ? `<ul class="registry-grid">${items.join('')}</ul>` :
+  return `<div class="dt-spread portal-hero registry-hero">${intro}${form}</div>` + (items.length ? `<ul class="registry-grid">${items.join('')}</ul>` :
     message(query || node ? t.empty : t.unavailable, query || node ? t.reset : t.retry));
 }
 
 export const registryCSS = `
-.registry-intro,.registry-empty{max-width:42em;font-size:clamp(1.05rem,2vw,1.3rem);line-height:1.45;text-wrap:pretty}
-.registry-search,.registry-meta,.registry-links li{display:flex;align-items:center;gap:.8rem;flex-wrap:wrap}
-.registry-search{margin:2.5rem 0 0;padding:1.25rem 0;border-block:1px solid var(--ink)}
-.registry-search :is(input,select,button){border:1px solid var(--ink);background:var(--paper);color:var(--ink);font:inherit;border-radius:0;padding:.75rem 1rem;min-height:3rem;min-width:0}
-.registry-search input{flex:1 1 16rem}
-.registry-search input::placeholder{color:var(--soft);opacity:1}
-.registry-search button{font-weight:bold;background:var(--ink);color:var(--paper);cursor:pointer}
-.registry-search button:hover{background:var(--accent);border-color:var(--accent)}
+.registry-empty{max-width:42em;font-size:1.15rem;line-height:1.45;text-wrap:pretty;margin-top:2rem}
+.registry-hero{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.registry-hero h1{font-size:clamp(2.8rem,5.6vw,5.6rem)}
+.registry-meta,.registry-links li{display:flex;align-items:center;gap:.8rem;flex-wrap:wrap}
+.registry-search{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.75rem}
+.registry-search label,.registry-search input,.registry-search a{grid-column:1/-1}
+.registry-search :is(input,select){border:var(--plate-rule);background:var(--paper);color:var(--ink);border-radius:0;padding:.65rem .85rem;min-height:var(--field-height);width:100%;min-width:0}
+.registry-search label{font-size:.77rem}
+.registry-search a{justify-self:end}
 .registry-search a,.registry-back,.registry-links a{font-size:.95rem;font-weight:bold}
 .registry-grid,.registry-links,.registry-sides ol{list-style:none;padding:0;margin:0}
 .registry-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(1rem,3vw,2.4rem);margin-top:2rem}
@@ -184,7 +190,7 @@ export const registryCSS = `
 .registry-item .eyebrow span:first-child{padding-right:.7em;border-right:1px solid var(--rule)}
 .registry-item .eyebrow span:last-child{margin-left:auto}
 .registry-item .registry-visual{margin-bottom:1.35rem}
-.registry-item h2,.registry-sections h2,.registry-detail h2{margin:0;font-size:clamp(1.5rem,2.5vw,2.1rem);letter-spacing:-.05em;line-height:1.12}
+.registry-item h2{margin:0;font-size:clamp(1.5rem,2.5vw,2.1rem);letter-spacing:-.05em;line-height:1.12}
 .registry-item h2{display:flex;justify-content:space-between;gap:.5rem}
 .registry-item h2 span{font-weight:400;color:var(--accent)}
 .registry-item:is(:hover,:focus-visible) h2{text-decoration:underline;text-underline-offset:.15em}
@@ -192,13 +198,14 @@ export const registryCSS = `
 .registry-byline{margin:.65rem 0 1.75rem}
 .registry-meta,.registry-links li{border-top:1px solid var(--divider);justify-content:space-between;padding:1rem 0}
 .registry-meta{font-family:var(--mono);font-size:.8rem;margin:auto 0 0;gap:.5rem}
-.registry-detail,.registry-sections{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(2rem,6vw,5rem);margin:2rem 0 0;overflow-wrap:anywhere}
+.registry-detail,.registry-sections{margin-top:2rem;overflow-wrap:anywhere}
+.registry-sections{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--column-gap)}
 .registry-detail{align-items:center}
 .registry-detail h1{font-size:clamp(2.4rem,5vw,4.7rem);margin:.5rem 0 2rem;line-height:1.02}
-.registry-detail h2,.registry-sides h3{font-size:1.25rem;letter-spacing:-.03em}
+.registry-sides h3{font-size:1.25rem;letter-spacing:-.03em}
 .registry-credits,.registry-sides small{display:flex;gap:.4rem 1rem;flex-wrap:wrap;margin:.65rem 0}
 .registry-note{font-size:.98rem;margin:.75rem 0 1.4rem}
-.registry-sections{border-top:1px solid var(--ink);padding-top:2rem;margin-top:3rem}
+.registry-sections{margin-top:var(--block-space)}
 .registry-sides h3{margin:1.5rem 0 .6rem}
 .registry-sides li{display:flex;gap:1rem;padding:.7rem 0;border-top:1px solid var(--divider);align-items:baseline}
 .registry-number,.registry-hash code,.registry-hash dt{font-family:var(--mono);font-size:.85rem}
@@ -210,13 +217,10 @@ export const registryCSS = `
 .registry-hash code{user-select:all;white-space:normal;overflow-wrap:anywhere}
 @media(max-width:900px){
   .registry-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .registry-detail,.registry-sections{grid-template-columns:minmax(0,1fr)}
+  .registry-detail,.registry-sections,.registry-hero{grid-template-columns:minmax(0,1fr)}
   .registry-detail .registry-visual{max-width:32rem}
 }
 @media(max-width:610px){
   .registry-grid{grid-template-columns:minmax(0,1fr);gap:2rem}
-  .registry-search input{flex-basis:100%}
-  .registry-search select{flex:1 1 auto}
-  .registry-search a{flex-basis:100%}
 }
 `;

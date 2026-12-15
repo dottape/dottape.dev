@@ -34,7 +34,7 @@ export default {
     if (/^\/(?:cassette-(?:en|it|fr|es)\.svg|art\/[a-f0-9]{64}\.png)$/.test(url.pathname)) {
       return env.ASSETS.fetch(request);
     }
-    if (['/portal.css','/favicon.svg','/refresh.js','/live.js'].includes(url.pathname)) return env.ASSETS.fetch(request);
+    if (['/portal.css','/blueprint-theme.js','/favicon.svg','/refresh.js','/live.js'].includes(url.pathname)) return env.ASSETS.fetch(request);
     if (!Object.hasOwn(portals, portal) || (!local && url.hostname !== portal + '.dottape.dev')) return new Response(null, { status: 404 });
     const path = local ? url.pathname.slice(portal.length + 1) : url.pathname;
     const site = 'https://' + portal + '.dottape.dev';

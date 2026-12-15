@@ -52,6 +52,7 @@ function update() {
   panels.forEach((panel, i) => {
     const remaining = remainingMs(sides[i], capacity());
     const bar = panel.querySelector('progress')!;
+    document.getElementById('time-' + labels[i])!.textContent = clock(capacity() - remaining);
     bar.max = capacity();
     bar.value = capacity() - remaining;
     panel.classList.toggle('over', remaining < 0);

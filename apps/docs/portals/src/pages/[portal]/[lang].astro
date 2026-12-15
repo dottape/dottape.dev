@@ -1,4 +1,5 @@
 ---
+import BlueprintTheme from '../../../../src/components/BlueprintTheme.astro';
 export function getStaticPaths() {
   return ['network', 'registry', 'stats'].flatMap(portal =>
     ['en', 'it', 'fr', 'es'].map(lang => ({ params: { portal, lang } })));
@@ -62,22 +63,26 @@ const canonical = home(portal, lang);
     {portal === 'stats' && <script is:inline defer src="/live.js"></script>}
     {portal === 'network' && <script is:inline defer src="/refresh.js"></script>}
   </head>
-  <body>
+  <body class="dt-frame">
     <a class="portal-skip" href="#content">{t.skip}</a>
     <header class="portal-header">
-      <a class="portal-brand" href={docs} aria-label=".tape"><span>.</span>tape</a>
-      <nav class="portal-tabs" aria-label="DotTape">
+      <a class="dt-brand" href={docs} aria-label=".tape"><span>.</span>tape</a>
+      <nav class="portal-tabs dt-kicker" aria-label="DotTape">
         {portals.map(site => <a href={home(site, lang)} aria-current={portal === site ? 'page' : undefined}>{t[site][0]}</a>)}
+        <a href={home('studio', lang)}>Studio <span aria-hidden="true">↗</span></a>
       </nav>
-      <nav class="portal-lang" aria-label={t.language}>
-        {Object.entries(locales).map(([code, name]) =>
-          <a lang={code} hreflang={code} aria-label={name} title={name} href={home(portal, code)}
-            aria-current={lang === code ? 'true' : undefined}>{code.toUpperCase()}</a>)}
-      </nav>
+      <div class="portal-preferences">
+        <BlueprintTheme lang={lang} />
+        <nav class="dt-languages" aria-label={t.language}>
+          {Object.entries(locales).map(([code, name]) =>
+            <a lang={code} hreflang={code} aria-label={name} title={name} href={home(portal, code)}
+              aria-current={lang === code ? 'true' : undefined}>{code.toUpperCase()}</a>)}
+        </nav>
+      </div>
     </header>
     <main id="content">__PORTAL_CONTENT__</main>
     <footer class="portal-footer">
-      <a class="portal-brand" href={docs} aria-label=".tape"><span>.</span>tape</a>
+      <span class="portal-signature" lang="en">Made with love for music</span>
       <nav aria-label={t.footer}>
         <a href={docs}>{t.docs}</a>
         <a href={home('studio', lang)}>Studio</a>

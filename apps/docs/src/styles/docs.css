@@ -1,8 +1,9 @@
+@import './blueprint.css';
 @import './drawings.css';
 
 :root {
-  --sl-font: 'Helvetica Neue', Arial, sans-serif;
-  --sl-font-mono: SFMono-Regular, Menlo, Consolas, monospace;
+  --sl-font: var(--sans);
+  --sl-font-mono: var(--mono);
   --sl-color-white: #f3f3ee;
   --sl-color-black: #181a1b;
   --sl-color-gray-1: #ebebe6;
@@ -36,11 +37,6 @@
 .header { border-bottom-color: var(--sl-color-white); }
 h1, h2, h3 { letter-spacing: -0.035em; }
 
-/* Keep the drafting grid on the title strip, clear of the reading area. */
-.content-panel:has(h1) {
-  background-image: radial-gradient(var(--sl-color-gray-5) .7px, transparent .9px);
-  background-size: 15px 15px;
-}
 .content-panel h1 {
   margin-block: .5rem;
   font-weight: 700;

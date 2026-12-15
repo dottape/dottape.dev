@@ -4,6 +4,10 @@ export const codes = Object.keys(languages) as Language[];
 export const path = (lang: Language) => lang === 'en' ? '/' : '/' + lang + '/';
 
 const phrases = {
+  edition: ['Edition', 'Edizione', 'Édition', 'Edición'],
+  sequence: ['Track order', 'Ordine dei brani', 'Ordre des pistes', 'Orden de pistas'],
+  export: ['Export', 'Esportazione', 'Exportation', 'Exportación'],
+  language: ['Language', 'Lingua', 'Langue', 'Idioma'],
   heading: ['Make a tape.', 'Crea una cassetta.', 'Créez une cassette.', 'Crea una cinta.'],
   intro: [
     'Give it a name, arrange your songs on two sides and download a .tape file.',

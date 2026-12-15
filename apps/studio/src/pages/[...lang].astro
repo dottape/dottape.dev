@@ -1,4 +1,5 @@
 ---
+import BlueprintTheme from '../../../docs/src/components/BlueprintTheme.astro';
 import Cassette from '../Cassette.astro';
 import { codes, copy, languages, path, type Language } from '../copy';
 import '../studio.css';
@@ -32,21 +33,26 @@ const main = 'https://dottape.dev' + path(lang);
     {codes.map(code => <link rel="alternate" hreflang={code} href={new URL(path(code), Astro.site)} />)}
     <link rel="alternate" hreflang="x-default" href={Astro.site} />
   </head>
-  <body>
+  <body class="dt-frame">
     <header>
-      <a class="brand" href={main} aria-label="DotTape"><span>.</span>tape</a>
-      <span class="product">Studio</span>
-      <nav aria-label="Language">
+      <a class="dt-brand" href={main} aria-label="DotTape"><span>.</span>tape</a>
+      <span class="product dt-kicker">Studio</span>
+      <a class="playground" href={main + 'playground/'} target="_blank" rel="noopener">Playground ↗</a>
+      <BlueprintTheme lang={lang} />
+      <nav class="dt-languages" aria-label={t.language}>
         {codes.map(code => <a lang={code} href={path(code)} title={languages[code]} aria-label={languages[code]} aria-current={lang === code ? 'page' : undefined}>{code}</a>)}
       </nav>
     </header>
     <main>
       <noscript>{t.noscript}</noscript>
       <fieldset id="editor" disabled>
+        <div class="intro dt-workbench">
+          <h1>{t.heading}</h1>
+          <p>{t.intro}</p>
+        </div>
+        <h2 class="dt-section-title"><span class="dt-index">01</span>{t.edition}</h2>
         <section class="layout">
           <div class="settings">
-            <h1>{t.heading}</h1>
-            <p class="intro">{t.intro}</p>
             <div class="fields">
               <label>{t.title}<input id="title" placeholder={t.untitled} maxlength="120" required /></label>
               <label>{t.artist}<input id="publisher" placeholder={t.name} maxlength="120" required /></label>
@@ -73,29 +79,31 @@ const main = 'https://dottape.dev' + path(lang);
           </div>
           <Cassette title={t.untitled} artist={t.name} />
         </section>
+        <h2 class="dt-section-title"><span class="dt-index">02</span>{t.sequence}</h2>
         <div class="sides">
           {['A','B'].map(side => <section class="side" data-side={side}>
             <div class="side-head">
-              <h2><b aria-hidden="true">{side}</b> {t.side} {side}</h2>
+              <h3>{t.side} {side}</h3>
               <span class="clock"></span>
             </div>
-            <progress aria-label={t.side + ' ' + side} max="900000" value="0"></progress>
+            <div class="scale"><progress aria-label={t.side + ' ' + side} max="900000" value="0"></progress></div>
             <ol></ol>
             <input type="file" accept="audio/*,.wav,.mp3,.m4a,.flac,.ogg" multiple hidden />
             <button type="button" class="add" aria-label={t.add + ' · ' + t.side + ' ' + side}>
-              <strong>＋ {t.add}</strong> <span>{t.drop}</span>
+              <strong><span aria-hidden="true">＋</span> {t.add}</strong> <span>{t.drop}</span>
             </button>
           </section>)}
         </div>
         <p class="small">{t.source}</p>
         <p id="compatibility" role="status" hidden>{t.portableHint}</p>
+        <h2 class="dt-section-title"><span class="dt-index">03</span>{t.export}</h2>
         <div class="save">
           <div>
-            <span class="local">{t.local}</span>
+            <span class="local dt-kicker">{t.local}</span>
             <p id="status" role="status">{t.need}</p>
           </div>
           <div class="size"><span id="output-mode">WAV v0.1</span><span id="size" title={t.size}>0 / 256 MiB</span></div>
-          <button id="save" type="button" disabled>{t.download} <span aria-hidden="true">↓</span></button>
+          <button class="dt-action" id="save" type="button" disabled>{t.download} <span aria-hidden="true">↓</span></button>
         </div>
         <p id="errors" role="alert"></p>
         <p class="small" id="portable-note" hidden>{t.portableNote} <a target="_blank" rel="noopener" href={main + 'playground/'}>Playground ↗</a> · <a target="_blank" rel="noopener" href={main + 'spec/v0.2/'}>v0.2 ↗</a></p>

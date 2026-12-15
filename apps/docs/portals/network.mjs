@@ -3,6 +3,7 @@ import { demos, nodes } from '../registry/pins.mjs';
 
 const copy = {
   en: {
+    strap: 'Federation',
     intro: 'See which nodes can deliver each public demo tape. DotTape and Unstream use separate storage on the same Cloudflare infrastructure.',
     drawing: 'The two demo nodes and the public tape they replicate', caption: 'Public demo network',
     nodes: 'Ready nodes', tapes: 'Available tapes', replicas: 'Verified replicas',
@@ -14,6 +15,7 @@ const copy = {
     freshness: 'Health checks expire after 15 minutes. A file check lasts up to two hours. Both checks and the node authorization must be current.',
   },
   it: {
+    strap: 'Federazione',
     intro: 'Scopri quali nodi possono distribuire ogni cassetta dimostrativa pubblica. DotTape e Unstream usano archivi separati sulla stessa infrastruttura Cloudflare.',
     drawing: 'I due nodi dimostrativi e la cassetta pubblica che replicano', caption: 'Rete delle demo pubbliche',
     nodes: 'Nodi pronti', tapes: 'Cassette disponibili', replicas: 'Repliche verificate',
@@ -25,6 +27,7 @@ const copy = {
     freshness: 'I controlli del servizio scadono dopo 15 minuti. La verifica del file vale fino a due ore. Servono entrambi i controlli e un’autorizzazione del nodo validi.',
   },
   fr: {
+    strap: 'Fédération',
     intro: 'Découvrez quels nœuds peuvent distribuer chaque cassette de démonstration publique. DotTape et Unstream utilisent des espaces de stockage distincts sur la même infrastructure Cloudflare.',
     drawing: 'Les deux nœuds de démonstration et la cassette publique qu’ils répliquent', caption: 'Réseau de démonstration public',
     nodes: 'Nœuds prêts', tapes: 'Cassettes disponibles', replicas: 'Répliques vérifiées',
@@ -36,6 +39,7 @@ const copy = {
     freshness: 'Les contrôles du service expirent après 15 minutes. La vérification du fichier reste valable deux heures au maximum. Les deux contrôles et l’autorisation du nœud doivent être valides.',
   },
   es: {
+    strap: 'Federación',
     intro: 'Descubre qué nodos pueden entregar cada casete de demostración público. DotTape y Unstream usan almacenes separados en la misma infraestructura de Cloudflare.',
     drawing: 'Los dos nodos de demostración y el casete público que replican', caption: 'Red de demostración pública',
     nodes: 'Nodos listos', tapes: 'Casetes disponibles', replicas: 'Réplicas verificadas',
@@ -162,14 +166,22 @@ export function renderNetwork({ lang, catalog, now = Date.now() }) {
     return `<time datetime="${iso}" title="${dates.format(ms)} UTC">${short ? iso.slice(11, 16) : dates.format(ms)}</time>`;
   };
   return `<div class="network-page">
-    <h1>${title}</h1>
-    <p class="network-intro">${t.intro}</p>
+    <div class="dt-spread portal-hero">
+      <div>
+        <p class="dt-kicker dt-hatched">${t.strap}</p>
+        <h1>${title}</h1>
+        <p class="portal-lead">${t.intro}</p>
+      </div>
+      ${blueprint(t, services, lang)}
+    </div>
     ${!data ? `<p class="network-error">${t.failed} <a href="?">${t.retry}</a></p>` : ''}
-    ${blueprint(t, services, lang)}
     <dl class="network-totals">${counts.map(([label, count]) =>
       `<div><dt>${label}</dt><dd>${data ? count : '—'}</dd></div>`).join('')}</dl>
     <section class="network-matrix">
-      <h2>${t.matrix}</h2><p>${t.note}</p>
+      <div class="network-heading">
+        <h2 class="dt-section-title"><span class="dt-index">01</span>${t.matrix}<b>UTC</b></h2>
+        <p>${t.note}</p>
+      </div>
       <table aria-label="${t.matrix}"><thead><tr><th scope="col">${t.tape}</th>
       ${services.map(service => `<th scope="col">${service.name}</th>`).join('')}</tr></thead>
       <tbody>${rows.map(({ pin, checks }) => `<tr>
@@ -180,7 +192,10 @@ export function renderNetwork({ lang, catalog, now = Date.now() }) {
       </tr>`).join('')}</tbody></table>
     </section>
     <section class="network-operators">
-      <h2>${t.operators} · UTC</h2><p>${t.freshness}</p>
+      <div class="network-heading">
+        <h2 class="dt-section-title"><span class="dt-index">02</span>${t.operators}<b>UTC</b></h2>
+        <p>${t.freshness}</p>
+      </div>
       <div class="network-services">${services.map(service => `<article>
         <div class="network-identity"><h3>${service.name}</h3>
         <span>${led(service)}${t[service.status]}</span></div>
@@ -197,26 +212,29 @@ export const networkCSS = `
 .network-edition{display:flex;align-items:center;gap:1rem}
 @media(max-width:720px){.network-edition{flex-direction:column;align-items:flex-start;gap:.45rem}}
 .network-page h1{margin-bottom:1rem}
-.network-page p{line-height:1.55;max-width:70ch;color:var(--soft);margin:.65rem 0 1.6rem}
-.network-page .network-intro{font-size:clamp(1rem,1.8vw,1.32rem);letter-spacing:-.02em;max-width:64ch}
+.network-heading p,.network-error{line-height:1.55;max-width:70ch;color:var(--soft);margin:.65rem 0 1.6rem}
+.network-page .portal-hero{grid-template-columns:minmax(0,34fr) minmax(0,63fr)}
+.network-page .portal-lead{font-size:clamp(1.02rem,1.42vw,1.2rem)}
 .network-page .network-error{border-left:3px solid var(--accent);padding-left:1rem;color:var(--ink)}
-.network-schematic{margin:2rem 0 0;border-block:1px solid var(--ink)}
-.network-schematic>svg{display:block;width:100%;height:auto;color:var(--ink)}
+.network-schematic{border:var(--plate-rule);min-width:0}
+.network-schematic>svg{display:block;width:100%;height:auto;color:var(--ink);margin:3.5% 0}
 .network-schematic figcaption,.network-totals{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));text-align:center}
 .network-schematic figcaption{grid-template-columns:26.4% 1fr 26.4%}
-.network-schematic figcaption{font:500 clamp(.68rem,1.15vw,.85rem) var(--mono);letter-spacing:.04em;align-items:center;padding:.7rem 0 1.15rem}
+.network-schematic figcaption{font:500 clamp(.65rem,1vw,.8rem)/1.4 var(--mono);letter-spacing:.02em;border-top:var(--plate-rule)}
 .network-schematic figcaption span,.network-identity span,.network-matrix a{display:inline-flex;align-items:center;justify-content:center;gap:.55rem}
-.network-schematic figcaption span:nth-child(2){color:var(--soft)}
+.network-schematic figcaption span{padding:.68rem .2rem}
+.network-schematic figcaption span:nth-child(2){color:var(--soft);border-inline:var(--plate-rule)}
 .network-led{display:inline-block;background:var(--paper);width:.64rem;height:.64rem;border:1px solid var(--ink);border-radius:50%;flex:none}
 .network-led[data-state="ready"]{background:var(--accent);border-color:var(--accent)}
 .network-led[data-state="degraded"]{background:var(--ink)}
-.network-totals{margin:0;border-bottom:1px solid var(--ink);padding:1.4rem 0}
+.network-totals{margin:0;border-block:var(--plate-rule);padding:1.4rem 0}
 .network-totals div{display:flex;flex-direction:column-reverse;justify-content:flex-end;align-items:center;gap:.55rem;padding:0 .35rem}
 .network-totals div+div{border-left:1px solid var(--divider)}
 .network-totals dd{margin:0;font:700 clamp(2.4rem,5vw,4.2rem)/1 var(--mono);letter-spacing:-.06em}
 .network-totals dt{font:500 clamp(.69rem,1.25vw,.87rem)/1.35 var(--mono);color:var(--soft);overflow-wrap:anywhere}
-.network-page section{margin-top:clamp(2.6rem,6vw,5rem)}
-.network-page h2{margin:0;line-height:1.13;font-size:clamp(1.7rem,3.8vw,2.7rem);letter-spacing:-.055em;overflow-wrap:anywhere}
+.network-page section{display:grid;grid-template-columns:minmax(0,27fr) minmax(0,70fr);gap:var(--column-gap);margin-top:var(--block-space);align-items:start}
+.network-heading p{font-size:1rem;margin-top:1.1rem;text-wrap:pretty}
+.network-heading h2{overflow-wrap:anywhere}
 .network-matrix table{border-collapse:collapse;width:100%;table-layout:fixed;border-top:1px solid var(--ink)}
 .network-matrix tr{border-bottom:1px solid var(--divider)}
 .network-matrix :is(td,th){padding:1.15rem .25rem;text-align:center;overflow-wrap:anywhere}
@@ -226,7 +244,7 @@ export const networkCSS = `
 .network-matrix small{display:block;color:var(--soft);font-size:.77rem;letter-spacing:0;margin-top:.38rem}
 .network-matrix a{color:inherit;min-height:44px;text-decoration:none}
 .network-matrix a:hover time{text-decoration:underline}
-.network-services{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(2rem,5vw,5rem)}
+.network-services{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(1.5rem,3vw,3rem)}
 .network-services article{border-top:1px solid var(--ink);padding-top:1.35rem}
 .network-identity,.network-services dl div{display:flex;align-items:baseline;gap:.6rem;flex-wrap:wrap;justify-content:space-between}
 .network-identity h3{margin:0;font-size:1.55rem;letter-spacing:-.045em}
@@ -236,6 +254,15 @@ export const networkCSS = `
 .network-services dl div{border-top:1px solid var(--divider);padding:.85rem 0}
 .network-services dt{font-size:.92rem;color:var(--soft)}
 .network-services dd{margin:0}
+@media(max-width:66rem){
+ .network-page section{grid-template-columns:1fr;gap:0}
+ .network-heading p{max-width:75ch}
+ .network-page .portal-hero{grid-template-columns:minmax(0,36fr) minmax(0,60fr)}
+}
+@media(max-width:53rem){
+ .network-page .portal-hero{grid-template-columns:minmax(0,1fr)}
+ .network-page .portal-lead{max-width:60ch}
+}
 @media(max-width:50rem){
  .network-services{grid-template-columns:1fr}
  .network-matrix thead th,.network-matrix td{font-size:clamp(.72rem,2.7vw,.85rem)}
@@ -248,7 +275,8 @@ export const networkCSS = `
 }
 @media(max-width:30rem){
  .network-schematic figcaption{grid-template-columns:1fr 1fr}
- .network-schematic figcaption span:nth-child(2){grid-column:1/-1;grid-row:2;margin-top:.7rem}
+ .network-schematic figcaption span:nth-child(2){grid-column:1/-1;grid-row:2;border-inline:0;border-top:1px solid var(--rule)}
+ .network-schematic figcaption span:last-child{border-left:var(--plate-rule)}
  .network-matrix a span{display:none}
 }
 `;

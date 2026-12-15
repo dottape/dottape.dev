@@ -1,0 +1,168 @@
+/* Shared by the documentation, Studio and the three read-only portals.
+   No page selectors here. The portals serve this file in their static CSS bundle. */
+:root {
+  color-scheme: light;
+  --ink: #181a1b;
+  --paper: #fbfbf8;
+  --rule: #a7aaa6;
+  --soft: #474a48;
+  --subtle: #eeefeb;
+  --divider: #d5d7d2;
+  --hover: #383b3b;
+  --error: #962614;
+  --accent: #b63812;
+  --mono: SFMono-Regular, Menlo, Consolas, monospace;
+  --sans: 'Helvetica Neue', Arial, sans-serif;
+  --display-tracking: -.065em;
+  --label-tracking: .045em;
+  --block-space: clamp(2.4rem, 5.2vw, 5rem);
+  --column-gap: clamp(1.5rem, 4vw, 4rem);
+  --field-height: 2.85rem;
+  --plate-rule: 1px solid var(--ink);
+  --hatching: repeating-linear-gradient(-55deg, currentColor 0 1px, transparent 1px 4px);
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --ink: #f3f3ee;
+  --paper: #181a1b;
+  --rule: #616562;
+  --soft: #c4c7c3;
+  --subtle: #242625;
+  --divider: #414443;
+  --hover: #d9dcd7;
+  --error: #ffa694;
+  --accent: #ff9167;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) {
+    color-scheme: dark;
+    --ink: #f3f3ee;
+    --paper: #181a1b;
+    --rule: #616562;
+    --soft: #c4c7c3;
+    --subtle: #242625;
+    --divider: #414443;
+    --hover: #d9dcd7;
+    --error: #ffa694;
+    --accent: #ff9167;
+  }
+}
+.dt-frame {
+  margin: 0 auto;
+  padding-inline: clamp(1.25rem, 5vw, 5rem);
+  max-width: 1540px;
+}
+.dt-workbench {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 1.5rem;
+  margin: clamp(2rem,4vw,3.8rem) 0 2rem;
+}
+.dt-workbench h1 {
+  font-size: clamp(2.5rem,5.25vw,5rem);
+  letter-spacing: var(--display-tracking);
+  line-height: 1;
+  text-wrap: balance;
+}
+.dt-brand {
+  display: inline-block;
+  flex: none;
+  white-space: nowrap;
+  font: 700 1.65rem/1 var(--mono);
+  color: var(--ink);
+  letter-spacing: -.055em;
+  text-decoration: none;
+}
+.dt-brand span {
+  display: inline-block;
+  width: .5em;
+  height: .5em;
+  vertical-align: -2px;
+  margin-right: -1px;
+  overflow: hidden;
+  text-indent: -2em;
+  background: currentColor;
+  mask: url('/favicon.svg') center / contain no-repeat;
+}
+.dt-kicker, .dt-languages, .dt-theme, .dt-index {
+  font: 500 .81rem/1.4 var(--mono);
+  text-transform: uppercase;
+  letter-spacing: var(--label-tracking);
+}
+.dt-hatched { display: flex; align-items: center; gap: .8rem; }
+.dt-hatched::before { content: ''; flex: none; width: 2.5rem; height: .85rem; background: var(--hatching); }
+.dt-languages { display: flex; align-items: center; gap: .1rem; }
+.dt-languages a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.35rem;
+  padding-inline: .5rem;
+  text-decoration: none;
+  color: var(--soft);
+}
+.dt-languages a[aria-current], .dt-languages a:hover {
+  color: var(--ink);
+  text-decoration: underline;
+  text-underline-offset: .32em;
+  text-decoration-thickness: 2px;
+}
+.dt-theme:not([hidden]) { display: inline-flex; gap: .4rem; align-items: center; }
+.dt-theme select {
+  font: inherit;
+  color: inherit;
+  background-color: var(--paper);
+  min-height: 2.35rem;
+  padding: 0;
+  border: 0;
+  cursor: pointer;
+}
+.dt-action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .85rem;
+  font: 500 .9rem/1.35 var(--mono);
+  min-height: var(--field-height);
+  padding: .8rem 1rem;
+  background: var(--ink);
+  border: var(--plate-rule);
+  border-radius: 0;
+  color: var(--paper);
+  text-decoration: none;
+  cursor: pointer;
+}
+.dt-action:enabled:hover, a.dt-action:hover { background: var(--hover); border-color: var(--hover); }
+.dt-action:disabled { opacity: .52; cursor: not-allowed; }
+.dt-action:focus-visible { outline: 2px solid var(--ink); outline-offset: 4px; }
+.dt-section-title {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: start;
+  gap: .7rem;
+  overflow-wrap: anywhere;
+  margin: 0;
+  padding-block: 0 .85rem;
+  border-bottom: var(--plate-rule);
+  font: 600 .9rem/1.4 var(--mono);
+  text-transform: uppercase;
+  letter-spacing: var(--label-tracking);
+}
+.dt-section-title:has(> b) { grid-template-columns: auto minmax(0, 1fr) auto; }
+.dt-index { color: var(--soft); border-right: 1px solid var(--rule); padding-right: .8rem; }
+.dt-section-title b {
+  background: var(--ink);
+  color: var(--paper);
+  font-size: .75rem;
+  padding: .22rem .55rem;
+}
+.dt-spread {
+  display: grid;
+  grid-template-columns: minmax(0,39fr) minmax(0,56fr);
+  align-items: center;
+  gap: var(--column-gap);
+}
+@media (max-width: 48rem) {
+  .dt-spread { grid-template-columns: minmax(0,1fr); }
+  .dt-languages a { padding-inline: .4rem; }
+}

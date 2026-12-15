@@ -39,17 +39,17 @@ const chapters = [
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
   </head>
-  <body>
+  <body class="dt-frame">
     <SiteHeader />
     <main id="main" tabindex="-1">
-      <section class="hero" aria-labelledby="headline">
-        <div class="intro">
-          <p class="label"><span class="hatch"></span>{t('Open music format')}</p>
+      <section class="hero dt-spread" aria-labelledby="headline">
+        <div class="intro dt-workbench">
+          <p class="label dt-kicker dt-hatched">{t('Open music format')}</p>
           <h1 id="headline">{t('The art of')}<br />{t('choosing.')}</h1>
           <p class="summary">{copy.summary}</p>
           <p class="detail">{copy.motivation}</p>
           <div class="actions">
-            <a class="button" href={'https://studio.dottape.dev' + url('/')}>{t('Create a tape')} <span aria-hidden="true">↗</span></a>
+            <a class="button dt-action" href={'https://studio.dottape.dev' + url('/')}>{t('Create a tape')} <span aria-hidden="true">↗</span></a>
             <a href={url('/manifesto/')}>{t('Read the manifesto')} <span aria-hidden="true">→</span></a>
             <a href={url('/spec/v0.1/')}>{t('Explore the draft')}</a>
           </div>
@@ -61,7 +61,7 @@ const chapters = [
           </figcaption>
         </figure>
       </section>
-      <section id="community" class="spread community" aria-labelledby="community-title">
+      <section id="community" class="spread dt-spread community" aria-labelledby="community-title">
         <div>
           <h2 id="community-title">{t('Community')}</h2>
           <a class="guide" href={url('/community/')}>{t('How to participate')} <span aria-hidden="true">→</span></a>
@@ -70,10 +70,10 @@ const chapters = [
           </div>
         </div>
         <div>
-          <p class="label"><span class="hatch"></span>{t('Open discussion')} · RFC 0006</p>
+          <p class="label dt-kicker dt-hatched">{t('Open discussion')} · RFC 0006</p>
           <p class="question">{t('One beat is cleared for streaming only. What should the buyer see before paying for the tape?')}</p>
           <div class="actions">
-            <a class="button" href={url('/rfc/0006/#discussion')}>{t('Vote or comment on DotTape')} <span aria-hidden="true">→</span></a>
+            <a class="button dt-action" href={url('/rfc/0006/#discussion')}>{t('Vote or comment on DotTape')} <span aria-hidden="true">→</span></a>
             <a href={rightsDiscussion}>{t('Comment on GitHub')} <span aria-hidden="true">↗</span></a>
           </div>
         </div>
@@ -86,7 +86,7 @@ const chapters = [
           {app.open} <span aria-hidden="true">↗</span>
         </a>
       </aside>
-      <section class="spread audience" aria-labelledby="audience-title">
+      <section class="spread dt-spread audience" aria-labelledby="audience-title">
         <h2 id="audience-title">{copy.audience}</h2>
         <p>{copy.purpose}</p>
         <div class="roles">
@@ -103,7 +103,7 @@ const chapters = [
           ))}
         </div>
       </section>
-      <section class="spread story" aria-labelledby="story-title">
+      <section class="spread dt-spread story" aria-labelledby="story-title">
         <div>
           <h2 id="story-title">{t('One story.')} {t('Two sides.')}</h2>
           <p>{copy.sides}</p>
@@ -120,7 +120,7 @@ const chapters = [
         </div>
       </section>
       <Listen />
-      <section class="spread independence" aria-labelledby="independence-title">
+      <section class="spread dt-spread independence" aria-labelledby="independence-title">
         <h2 id="independence-title">{copy.independence}</h2>
         <p>{copy.portability}</p>
       </section>
@@ -148,12 +148,9 @@ const chapters = [
 <style>
   :global(*) { box-sizing: border-box; }
   body {
-    margin: auto;
-    padding: 0 clamp(1.25rem, 5vw, 5rem);
-    max-width: 1540px;
     background: var(--paper);
     color: var(--ink);
-    font: 16px/1.48 'Helvetica Neue', Arial, sans-serif;
+    font: 16px/1.48 var(--sans);
   }
   a { color: inherit; text-decoration: none; }
   a:focus-visible { outline: 2px solid currentColor; outline-offset: 4px; }
@@ -185,26 +182,14 @@ const chapters = [
     letter-spacing: .045em;
   }
   .chapters a:hover h3 { text-decoration: underline; text-underline-offset: .23em; }
-  .hero {
-    display: grid;
-    grid-template-columns: 39fr 56fr;
-    align-items: center;
-    gap: 5%;
-    padding: clamp(3rem, 5.2vw, 5rem) 0;
-  }
-  .hatch {
-    width: 2.5rem;
-    height: .85rem;
-    background: repeating-linear-gradient(-55deg, var(--ink) 0 1px, transparent 1px 4px);
-    margin-right: .8rem;
-  }
+  .hero { padding: var(--block-space) 0; }
   h1 { font-size: clamp(4rem, 6.75vw, 6.5rem); line-height: .96; letter-spacing: -.045em; margin: 1.65rem 0; }
   :global(html:not([lang="en"])) h1 { font-size: clamp(3rem, 5.85vw, 5.65rem); }
   p, figure, h2 { margin: 0; }
   .summary { font-size: clamp(1.15rem, 1.55vw, 1.42rem); line-height: 1.38; letter-spacing: -.02em; max-width: 23em; }
   .detail { max-width: 29rem; margin-top: 1rem; color: var(--soft); }
   .summary, .detail, .spread p { text-wrap: pretty; }
-  .spread { display: grid; grid-template-columns: 39fr 56fr; gap: 5%; border-top: 1px solid; padding: 1.65rem 0 2.8rem; }
+  .spread { align-items: start; border-top: var(--plate-rule); padding: 1.65rem 0 2.8rem; }
   .spread h2 { font-size: clamp(1.5rem, 2.2vw, 2rem); line-height: 1.1; letter-spacing: -.04em; }
   .spread p { color: var(--soft); }
   .spread :is(h2,h3) + p { margin-top: .75rem; }
@@ -239,7 +224,7 @@ const chapters = [
   .community .actions { margin-top: 1.25rem; }
   .actions a:last-child { text-decoration: underline; text-underline-offset: .35em; }
   .actions a:last-child:hover { text-decoration-thickness: 2px; }
-  .button { background: var(--ink); color: var(--paper); padding: .85rem 1rem; gap: 1rem; }
+  .button { color: var(--paper); }
   .button span, .chapters .label span { font: 1.3rem/1 Arial, sans-serif; }
   .button:hover { background: var(--hover); }
   .button:focus-visible { outline-color: var(--ink); }

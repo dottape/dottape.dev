@@ -2,6 +2,10 @@
 
 [Create a tape](https://studio.dottape.dev/) in a separate static Astro app. Audio stays in the browser. The editor uses no account, API, persistent draft storage, blockchain or cloud encoder. Download before leaving the page. Artist names and titles are part of the exported file. Check permissions before sharing.
 
+## Blueprint interface
+
+Studio uses the shared DotTape typography, controls and theme. The theme selector stores only the display choice on this origin. The numbered sections keep edition details, track order and export in reading order. Studio serves the official cassette drawing on its own origin and references only the front shell and mechanism. The preview updates the label, capacity and elapsed duration of each side. The preview is not embedded as artwork in the exported tape.
+
 ## Formats
 
 Drop WAV, MP3 or any files the browser can decode on either side. Studio converts them locally as you work. Automatic mode starts with Music. If a recording would exceed the available audio space, Studio tries stereo Opus when supported and warns about player compatibility before download. Mono is always an explicit choice. Export options can be changed after importing audio. Each conversion starts from the original files and keeps the previous draft if it fails.
