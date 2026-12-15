@@ -229,7 +229,8 @@ for (const lang of ['en', 'it', 'fr', 'es']) {
     const footer = page.match(/<footer class="site-footer"[^>]*>([\s\S]*?)<\/footer>/)?.[1];
     assert.ok(footer, 'Missing footer in ' + file);
     for (const token of ['Made with love for music', `href="/${prefix}contributors/"`,
-      `href="/${prefix}governance/"`, `href="/${prefix}privacy/"`, 'href="https://github.com/dottape/dottape.dev"']) {
+      `href="/${prefix}governance/"`, `href="/${prefix}privacy/"`, 'href="https://github.com/dottape/dottape.dev"',
+      'href="https://www.facebook.com/dottapedev/"', 'aria-label="Facebook"']) {
       assert.ok(footer.includes(token), `${file} footer missing ${token}`);
     }
     const path = `markdown/${prefix}${slug || 'index'}.md`;

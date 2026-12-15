@@ -18,10 +18,11 @@ const labels = {
 // Add a profile URL only after verifying ownership. Starlight provides the SVGs.
 const icons = {
   GitHub: 'github', Instagram: 'instagram', X: 'x.com', Bluesky: 'blueSky',
-  TikTok: 'tiktok', Mastodon: 'mastodon', Facebook: 'facebook',
+  Mastodon: 'mastodon', Facebook: 'facebook',
 } as const;
 const profiles: [keyof typeof icons, string][] = [
   ['GitHub', 'https://github.com/dottape/dottape.dev'],
+  ['Facebook', 'https://www.facebook.com/dottapedev/'],
 ];
 ---
 <footer class="site-footer">
@@ -54,7 +55,6 @@ const profiles: [keyof typeof icons, string][] = [
         <li>
           <a href={href} aria-label={name} title={name} rel="me">
             <Icon name={icons[name]} size="1.25rem" />
-            {name === 'GitHub' && name}
           </a>
         </li>
       ))}
