@@ -15,9 +15,19 @@ export function next(time, grain) {
 }
 
 function upsert(db, source, property, grain, start, collected, published, rows) {
+  // The two daily endpoints can fail independently. Retain the successful
+  // sibling when GitHub corrects one series or a ranking arrives later.
+  const payload = source === 'github-traffic' && grain === 'day' ? `(
+    SELECT json_group_array(json(item)) FROM (
+      SELECT value AS item FROM json_each(excluded.payload)
+      UNION ALL
+      SELECT value FROM json_each(obs_buckets.payload)
+        WHERE json_extract(value,'$.metric') NOT IN
+          (SELECT json_extract(value,'$.metric') FROM json_each(excluded.payload))
+    ))` : 'excluded.payload';
   return db.prepare(`INSERT INTO obs_buckets VALUES(?,?,?,?,?,?,?,?)
     ON CONFLICT(source,property,grain,start) DO UPDATE SET collected=excluded.collected,
-      published=excluded.published,payload=excluded.payload,dirty=excluded.dirty
+      published=excluded.published,payload=${payload},dirty=excluded.dirty
     WHERE excluded.collected>=obs_buckets.collected AND excluded.payload<>obs_buckets.payload`)
     .bind(source,property,grain,start,collected,published,JSON.stringify(rows),Number(grain !== 'month'));
 }
@@ -28,11 +38,12 @@ export function statements(db, source, property, result, definitions, now, thres
   for (const row of rows) {
     // Daily traffic is re-read and corrected in place. Rolling rankings are
     // published once per non-overlapping 14-day window.
-    const daily = source === 'github-traffic' && row.end-row.start === day;
+    const traffic = source === 'github-traffic';
+    const daily = traffic && row.end-row.start === day;
     const size = daily ? day : intervals[source] * 1000;
     if (source === 'github-traffic' && !daily && Math.floor(now / size) % 56 !== 0) continue;
     const start = Math.floor((daily || source.startsWith('cloudflare-') ? row.start : now) / size) * size;
-    const key = (daily ? 'day' : 'raw') + ':' + start;
+    const key = traffic ? 'day:' + floor(start,'day') : 'raw:' + start;
     if (!groups.has(key)) groups.set(key,[]);
     groups.get(key).push(row);
   }

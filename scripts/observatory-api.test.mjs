@@ -99,8 +99,11 @@ test('complete daily traffic windows are replaced on replay and uniques never su
     metric,start:start-day*n,end:start-day*(n-1),value:n*10,
   })))});
   for (const time of [now-7*hour,now]) await execute(env,'github-traffic',byProperty.get('standard'),time,run);
+  await execute(env,'github-traffic',byProperty.get('standard'),now+7*hour,async()=>({
+    partial:true,observations:[{metric:'github_views',value:15,start:start-day,end:start}],
+  }));
   await rollup(env.REGISTRY,definitions,now);
   const data = await (await get('github?period=all')).json();
-  assert.equal(data.rows.find(r=>r.metric==='github_views').value,30);
+  assert.equal(data.rows.find(r=>r.metric==='github_views').value,35);
   assert.equal(data.rows.find(r=>r.metric==='github_unique_visitors').value,10);
 });
