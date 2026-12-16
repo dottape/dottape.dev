@@ -2,6 +2,7 @@ export const languages = { en: 'English', it: 'Italiano', fr: 'Français', es: '
 export type Language = keyof typeof languages;
 export const codes = Object.keys(languages) as Language[];
 export const path = (lang: Language) => lang === 'en' ? '/' : '/' + lang + '/';
+export const playerUrl = (lang: Language) => 'https://unstream.app' + (lang === 'en' ? '/?lang=en' : path(lang));
 
 const phrases = {
   edition: ['Edition', 'Edizione', 'Édition', 'Edición'],
@@ -113,6 +114,13 @@ const phrases = {
     'Solo para pruebas locales. Una clave temporal firma el archivo. No verifica al artista ni concede derechos de distribución.'
   ],
   portableDone: ['Experimental file created.', 'File sperimentale creato.', 'Fichier expérimental créé.', 'Archivo experimental creado.'],
+  playInUnstream: ['Play in Unstream', 'Ascolta su Unstream', 'Écouter sur Unstream', 'Escuchar en Unstream'],
+  listenSteps: [
+    'In Unstream, choose “Open .tape” and select the file you just downloaded. Press “Insert tape”, then “Play”.',
+    'Su Unstream scegli “Apri .tape” e seleziona il file appena scaricato. Premi “Inserisci” e poi “Riproduci”.',
+    'Dans Unstream, choisissez « Ouvrir .tape » et sélectionnez le fichier téléchargé. Appuyez sur « Insérer », puis sur « Lecture ».',
+    'En Unstream, elige «Abrir .tape» y selecciona el archivo que acabas de descargar. Pulsa «Insertar» y luego «Reproducir».',
+  ],
   unavailable: [
     'Opus is unavailable in this browser. Studio will use FLAC.',
     'Opus non è disponibile in questo browser. Studio userà FLAC.',
@@ -156,6 +164,12 @@ const phrases = {
   move: ['Move to side', 'Sposta sul lato', 'Déplacer vers la face', 'Mover a la cara'],
   remove: ['Remove', 'Rimuovi', 'Retirer', 'Quitar'],
   download: ['Download .tape', 'Scarica .tape', 'Télécharger le .tape', 'Descargar .tape'],
+  feedback: [
+    'How was Studio? Tell us on Product Hunt',
+    'Che ne pensi di Studio? Raccontacelo su Product Hunt',
+    'Votre avis sur Studio ? Dites-le sur Product Hunt',
+    '¿Qué te ha parecido Studio? Cuéntanoslo en Product Hunt',
+  ],
   need: [
     'Add at least one track to each side.',
     'Aggiungi almeno un brano per lato.',

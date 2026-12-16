@@ -1,5 +1,6 @@
 ---
 import ClaimIdentity from '../components/ClaimIdentity.astro';
+import LaunchPrompt from '../components/LaunchPrompt.astro';
 import { launchText } from '../i18n/launch';
 import Openheard from '../components/Openheard.astro';
 import SiteHeader from '../components/SiteHeader.astro';
@@ -56,6 +57,7 @@ const chapters = [
             <a href={url('/manifesto/')}>{t('Read the manifesto')} <span aria-hidden="true">→</span></a>
             <a href="#claim">{launchText(lang).claim} <span aria-hidden="true">↓</span></a>
           </div>
+          <LaunchPrompt lang={lang} placement="home" />
         </div>
         <figure class="drawing dt-sheet">
           <img src={drawing} width="800" height="500" alt={t('Harbour Lights, front and side views. Side A follows the one who leaves. Side B follows the one who stays.')} />

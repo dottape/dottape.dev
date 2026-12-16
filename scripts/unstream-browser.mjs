@@ -116,7 +116,9 @@ async function check(engine) {
     const compact = await open('/fr/examples/', 'fr');
     assert.equal(compact.searchParams.get('layout'), 'compact');
     assert.ok(!compact.searchParams.has('tape'));
-    const archive = name => page.locator(`a[download="${name}.tape"]`).evaluate(a => a.href);
+    // The Worker can route downloads to a replica while the player uses the bundled preview.
+    const archive = name => page.locator(`a[download="${name}.tape"]`)
+      .evaluate(a => new URL(a.dataset.preview || a.href, a.baseURI).href);
     const illustrated = await archive('harbour-lights-illustrated');
     const base = await archive('harbour-lights');
     assert.equal(compact.searchParams.get('src'), illustrated);
@@ -171,7 +173,10 @@ async function check(engine) {
     await page.locator('#design').waitFor({ state: 'hidden' });
     await ready();
     assert.deepEqual(await transfers(), [], 'selection transferred a file');
+    const feedback = page.locator('#playground-feedback');
+    assert.equal(await feedback.evaluate(el => el.hidden), true, 'selection or turning exposed feedback');
     await localPlay();
+    assert.equal(await feedback.evaluate(el => el.hidden), false, 'local playback did not unlock feedback');
     await send.press('Enter');
     await deck.locator('#transfer[open]').waitFor();
     await page.evaluate(() => {

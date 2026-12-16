@@ -4,6 +4,13 @@ The localized `/ph/` pages link to the public DotTape product page on Product Hu
 Keep the link in HTML and Markdown. Render the badge locally without a vote count,
 third-party scripts or remote images. Never use an editor or maker invitation URL.
 
+The Community footer links to the same discussion outside `/ph/`. During the
+16 December 2026 launch day (Pacific time), the home page shows a small badge
+below the main actions and Playground offers feedback after playback starts.
+Each replaces the footer link while visible. Studio offers feedback after a
+successful export. The temporary invitations expire at 08:00 UTC on 17 December.
+Keep playback and exports uninterrupted and do not request votes or load trackers.
+
 Engineering notes for [DotTape](../../README.md). These files stay outside the published site and its public Markdown collection. Do not include private configuration or identifying event details here.
 
 The crawler checks target the main documentation site. For the other origins, use the [Studio checks](../../apps/studio/README.md), [portal checks](../../scripts/federation/production.md#open-analytics-live-and-public-portals) and [Blueprint layout checks](blueprint.md).

@@ -4,6 +4,7 @@
     "documentation": [
       { "env": "DOTTAPE_PREVIEW" },
       "{projectRoot}/**/*",
+      "{workspaceRoot}/apps/shared/**/*",
       "!{projectRoot}/dist/**/*",
       "!{projectRoot}/.astro/**/*",
       "!{projectRoot}/.wrangler/**/*",

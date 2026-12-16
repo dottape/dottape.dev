@@ -1,5 +1,5 @@
 import type { APIRoute } from 'astro';
-import { codes, copy, path, type Language } from '../../copy';
+import { codes, copy, path, playerUrl, type Language } from '../../copy';
 
 export function getStaticPaths() {
   return codes.map(lang => ({ params: { document: path(lang).slice(1) + 'index' }, props: { lang } }));
@@ -15,6 +15,7 @@ export const GET: APIRoute = ({ props }) => {
     '### ' + t.booklet, t.bookletGuide,
     '## DotTape v0.2 · Opus / FLAC', t.quality, t.portableHint, t.designPortable, t.portableNote,
     '[Playground](' + docs + 'playground/)', '[v0.2](' + docs + 'spec/v0.2/)',
+    '[' + t.playInUnstream + '](' + playerUrl(lang) + ')', t.listenSteps,
     '[' + t.privacy + '](' + docs + 'privacy/)',
   ].join('\n\n') + '\n', { headers: { 'Content-Type': 'text/markdown; charset=utf-8' } });
 };

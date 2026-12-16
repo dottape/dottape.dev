@@ -1,0 +1,39 @@
+---
+import type { Language } from '../i18n/languages';
+import { launchText, productHuntUrl } from '../i18n/launch';
+import ProductHuntMark from './ProductHuntMark.astro';
+
+interface Props { lang: Language; placement: 'home' | 'playground' }
+const { lang, placement } = Astro.props;
+const t = launchText(lang);
+---
+<a class="launch-prompt" data-placement={placement} hidden
+  href={productHuntUrl} target="_blank" rel="noopener noreferrer">
+  {placement === 'home' && <ProductHuntMark size={22} />}
+  {placement === 'home' ? t.homePrompt : t.playgroundPrompt}
+  <span aria-hidden="true">↗</span>
+</a>
+<script>
+  import { isLaunchDay, launchEndsAt } from '../../../shared/product-hunt';
+
+  const prompt = document.querySelector<HTMLAnchorElement>('.launch-prompt');
+  if (prompt && isLaunchDay()) {
+    prompt.hidden = false;
+    setTimeout(() => { prompt.hidden = true; }, launchEndsAt - Date.now());
+  }
+</script>
+<style>
+  .launch-prompt:not([hidden]) {
+    display: flex;
+    align-items: center;
+    gap: .55rem;
+    min-height: 44px;
+    width: fit-content;
+    color: var(--soft);
+    font: 500 .94rem/1.4 var(--sans);
+    text-decoration: none;
+  }
+  .launch-prompt[data-placement="home"] { margin-top: .75rem; }
+  .launch-prompt:hover { text-decoration: underline; text-underline-offset: .2em; }
+  .launch-prompt:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+</style>

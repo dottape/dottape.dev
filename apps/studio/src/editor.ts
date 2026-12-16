@@ -5,6 +5,7 @@ import { hash } from '../../docs/src/tape/manifest';
 import { createPortableTape, directMaster, stereoMaster, remainingMs, type Codec, type Track, type Sides } from './portable';
 import { encodeOpus, supportsOpus } from './opus';
 import { copy, type Language } from './copy';
+import { isLaunchDay, launchEndsAt, productHuntUrl } from '../../shared/product-hunt';
 
 const t = copy(document.documentElement.lang as Language);
 const editor = document.querySelector<HTMLFieldSetElement>('#editor')!;
@@ -13,6 +14,7 @@ const artist = document.querySelector<HTMLInputElement>('#publisher')!;
 const lengthSelect = document.querySelector<HTMLSelectElement>('#length')!;
 const quality = document.querySelector<HTMLSelectElement>('#quality')!;
 const save = document.querySelector<HTMLButtonElement>('#save')!;
+const listen = document.querySelector<HTMLElement>('#listen')!;
 const status = document.querySelector('#status')!;
 const errors = document.querySelector('#errors')!;
 const panels = Array.from(document.querySelectorAll<HTMLElement>('.side'));
@@ -41,6 +43,7 @@ function preventLoss(event: BeforeUnloadEvent) {
 }
 
 function update() {
+  listen.hidden = true;
   const tracks = sides.flat();
   const design = booklet.read();
   if (tracks.length || design.active) window.addEventListener('beforeunload', preventLoss);
@@ -229,8 +232,10 @@ panels.forEach((panel, i) => {
 for (const name of ['dragover', 'drop']) window.addEventListener(name, event => event.preventDefault());
 for (const control of [title, artist, lengthSelect]) control.addEventListener('input', update);
 
+let firstExport = true;
 save.onclick = async () => {
   editor.disabled = true;
+  listen.hidden = true;
   errors.textContent = '';
   status.textContent = t.working;
   stopPreview();
@@ -249,6 +254,19 @@ save.onclick = async () => {
     link.remove();
     window.setTimeout(() => URL.revokeObjectURL(url), 60000);
     status.textContent = t.portableDone;
+    if (firstExport && isLaunchDay()) {
+      const feedback = document.createElement('a');
+      feedback.className = 'small';
+      feedback.href = productHuntUrl;
+      feedback.target = '_blank';
+      feedback.rel = 'noopener noreferrer';
+      feedback.textContent = t.feedback + ' ↗';
+      status.append(' ', feedback);
+      window.setTimeout(() => feedback.remove(), launchEndsAt - Date.now());
+    }
+    firstExport = false;
+    listen.hidden = false;
+    listen.scrollIntoView({ block: 'nearest' });
   } catch (error) {
     update();
     errors.textContent = error instanceof RangeError ? t.limit : t.failed;

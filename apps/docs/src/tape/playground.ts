@@ -31,7 +31,13 @@ let worker: Worker | undefined;
 let request: AbortController | undefined;
 let current: Inspection | undefined;
 let controls: { destroy(): void; pause(): void } | undefined;
-const unstream = connectPlayer(document.querySelector<HTMLIFrameElement>('iframe[data-unstream]')!, () => controls?.pause());
+function showFeedback() {
+  get('playground-feedback').hidden = false;
+}
+const unstream = connectPlayer(document.querySelector<HTMLIFrameElement>('iframe[data-unstream]')!, reason => {
+  controls?.pause();
+  if (reason === 'play') showFeedback();
+});
 get('play').addEventListener('click', unstream.pause);
 
 function element(tag: string, value: string) {
@@ -203,7 +209,7 @@ preview.ontoggle = async () => {
   }
   try {
     const { attachPreview } = await import('./preview');
-    if (preview.open && result === current && !controls) controls = attachPreview(result, time, positions);
+    if (preview.open && result === current && !controls) controls = attachPreview(result, time, positions, showFeedback);
   } catch {
     get('play-error').textContent = t('Preview unavailable. File inspection is still available.');
   }

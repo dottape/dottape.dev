@@ -4,7 +4,7 @@ import { unstreamText } from './i18n/unstream';
 type Command = 'hello' | 'setTheme' | 'loadFile' | 'pause';
 type Pending = { command: Command; timer: number };
 
-export function connectPlayer(frame: HTMLIFrameElement, pauseLocal?: () => void) {
+export function connectPlayer(frame: HTMLIFrameElement, pauseLocal?: (reason: 'play' | 'transfer') => void) {
   const text = unstreamText(language(location.pathname));
   const send = document.querySelector<HTMLButtonElement>('#unstream-send');
   const status = document.querySelector('#unstream-status');
@@ -75,7 +75,7 @@ export function connectPlayer(frame: HTMLIFrameElement, pauseLocal?: () => void)
     const { type, requestId, state, code } = data;
     if (requestId === undefined) {
       if (!connected) return;
-      if (type === 'play') pauseLocal?.();
+      if (type === 'play') pauseLocal?.('play');
       if (type === 'loading') {
         loaded = false;
         update();
@@ -130,7 +130,7 @@ export function connectPlayer(frame: HTMLIFrameElement, pauseLocal?: () => void)
   if (retry) retry.onclick = reconnect;
   if (send) send.onclick = event => {
     if (!event.isTrusted || send.disabled || !source || !connected || !loaded || transferring) return;
-    pauseLocal?.();
+    pauseLocal?.('transfer');
     transferring = true;
     update(text.confirm);
     frame.scrollIntoView({ block: 'nearest', behavior: 'instant' });

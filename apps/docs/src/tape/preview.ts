@@ -9,6 +9,7 @@ export function attachPreview(
   { manifest, audio, editionDigest, portable }: Inspection,
   time: (ms: number) => string,
   { readPosition, savePosition }: PositionStore,
+  onPlayback: () => void,
 ) {
   const button = (id: string) => document.getElementById(id) as HTMLButtonElement;
   const play = button('play');
@@ -24,6 +25,7 @@ export function attachPreview(
   const controller = new AbortController();
   const { signal } = controller;
   let state: PlaybackState;
+  let heard = false;
   let lastSave = 0;
   let winding = 0;
   let timer: ReturnType<typeof setInterval> | undefined;
@@ -48,6 +50,10 @@ export function attachPreview(
     const { label, items } = manifest.sides[side];
     const changed = state && (side !== state.side || next.reverse !== state.reverse);
     const first = !state;
+    if (!heard && state?.playing && !changed && state.positionMs !== positionMs) {
+      heard = true;
+      onPlayback();
+    }
     state = next;
     if ((winding < 0 && positionMs === 0) || (winding > 0 && positionMs === durationMs)) stopWinding();
     if (!first && (changed || (!next.playing && !winding) || performance.now() - lastSave > 1000)) checkpoint();

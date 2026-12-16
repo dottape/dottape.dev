@@ -67,6 +67,22 @@ for (const [engine,width,scheme] of [[chromium,1340,'light'],[webkit,375,'dark']
     if (!live) await page.route('**/*',route=>new URL(route.request().url()).origin===origin ? route.continue() : route.abort());
     const step = name => page.waitForSelector('#claim[data-step="'+name+'"]');
     const fits = async () => assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),page.url());
+    if (!live) {
+      const link = 'a[href="https://www.producthunt.com/products/dottape"]';
+      for (const [at, placement] of [
+        ['2026-12-16T07:59:59Z', 'footer'],
+        ['2026-12-16T08:00:00Z', '.hero'],
+        ['2026-12-17T08:00:00Z', 'footer'],
+      ]) {
+        await page.clock.setFixedTime(new Date(at));
+        for (const prefix of ['', 'it/', 'fr/', 'es/']) {
+          await page.goto(origin+'/'+prefix);
+          await page.locator(placement+' '+link).waitFor({state:'visible'});
+          assert.equal(await page.locator(link+':visible').count(),1);
+          await fits();
+        }
+      }
+    }
     for (const prefix of ['', 'it/', 'fr/', 'es/']) {
       const response = await page.goto(origin+'/'+prefix+'ph/');
       assert.equal(response.status(),200);

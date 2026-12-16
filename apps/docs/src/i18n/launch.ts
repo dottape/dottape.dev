@@ -1,6 +1,6 @@
 import type { Language } from './languages';
 
-export const productHuntUrl = 'https://www.producthunt.com/products/dottape';
+export { productHuntUrl } from '../../../shared/product-hunt.ts';
 
 const copy = {
   en: {
@@ -11,6 +11,8 @@ const copy = {
     make: 'Make a tape', listen: 'Play the demo',
     claim: 'Claim your .tape identity', join: 'Help shape DotTape',
     productHunt: 'DotTape on Product Hunt',
+    homePrompt: 'Join the discussion on Product Hunt',
+    playgroundPrompt: 'How did the tape sound? Tell us on Product Hunt',
     invitation: 'What should happen when you flip a tape halfway through a song? Bring a listening story, share an experiment or help test a proposal.',
     discussion: 'Discuss the RFCs', roadmap: 'Follow the roadmap', ideas: 'Suggest an idea',
     showcase: 'Share a creation', openFormat: 'Read the v0.2 draft', developers: 'Compare implementations',
@@ -23,6 +25,8 @@ const copy = {
     make: 'Crea una cassetta', listen: 'Ascolta la demo',
     claim: 'Scegli la tua identità .tape', join: 'Contribuisci a DotTape',
     productHunt: 'DotTape su Product Hunt',
+    homePrompt: 'Parliamone su Product Hunt',
+    playgroundPrompt: 'Com’è andato l’ascolto? Raccontacelo su Product Hunt',
     invitation: 'Cosa dovrebbe succedere quando giri la cassetta a metà di un brano? Racconta un’esperienza di ascolto, condividi un esperimento o prova una delle proposte.',
     discussion: 'Discuti le RFC', roadmap: 'Segui la roadmap', ideas: 'Proponi un’idea',
     showcase: 'Condividi una creazione', openFormat: 'Leggi la bozza v0.2', developers: 'Confronta le implementazioni',
@@ -35,6 +39,8 @@ const copy = {
     make: 'Créer une cassette', listen: 'Écouter la démo',
     claim: 'Choisissez votre identité .tape', join: 'Participez à DotTape',
     productHunt: 'DotTape sur Product Hunt',
+    homePrompt: 'Parlons-en sur Product Hunt',
+    playgroundPrompt: 'Comment s’est passée l’écoute ? Dites-le-nous sur Product Hunt',
     invitation: 'Que devrait-il se passer si vous retournez la cassette au milieu d’un morceau ? Racontez une écoute, partagez une expérience ou testez une proposition.',
     discussion: 'Discuter des RFC', roadmap: 'Suivre la feuille de route', ideas: 'Proposer une idée',
     showcase: 'Partager une création', openFormat: 'Lire la version préliminaire v0.2', developers: 'Comparer les implémentations',
@@ -47,6 +53,8 @@ const copy = {
     make: 'Crear una cinta', listen: 'Escuchar la demo',
     claim: 'Elige tu identidad .tape', join: 'Participa en DotTape',
     productHunt: 'DotTape en Product Hunt',
+    homePrompt: 'Hablemos en Product Hunt',
+    playgroundPrompt: '¿Qué te ha parecido la escucha? Cuéntanoslo en Product Hunt',
     invitation: '¿Qué debería pasar si das la vuelta a la cinta en mitad de una canción? Cuéntanos tu experiencia, comparte un experimento o prueba una propuesta.',
     discussion: 'Debatir las RFC', roadmap: 'Seguir la hoja de ruta', ideas: 'Proponer una idea',
     showcase: 'Compartir una creación', openFormat: 'Leer el borrador v0.2', developers: 'Comparar implementaciones',

@@ -1,5 +1,9 @@
 # DotTape Studio
 
+After each successful export, **Play in Unstream** opens the optional player in a new tab. Choose **Open .tape**, select the downloaded file, then press **Insert tape** and **Play**. Studio passes neither the file nor its name to the player. Editing the tape hides these instructions until the next export.
+
+On DotTape’s Product Hunt launch day, the first successful export on a page offers a feedback link beside the download confirmation. Editing again clears it. Studio sends no tape data or tracking events to Product Hunt.
+
 [Create a tape](https://studio.dottape.dev/) in a separate static Astro app. Audio stays in the browser. The editor uses no account, API, persistent draft storage, blockchain or cloud encoder. Download before leaving the page. Artist names and titles are part of the exported file. Check permissions before sharing.
 
 ![A C30 with three minutes left on Side A and six on Side B](side-plan.svg)

@@ -228,6 +228,9 @@ for (const lang of ['en', 'it', 'fr', 'es']) {
     assert.ok(sitemap.includes(`<loc>${origin}/${file.replace(/index\.html$/, '')}</loc>`), file);
     const footer = page.match(/<footer class="site-footer"[^>]*>([\s\S]*?)<\/footer>/)?.[1];
     assert.ok(footer, 'Missing footer in ' + file);
+    const phUrl = 'https://www.producthunt.com/products/dottape';
+    assert.equal(footer.includes(`href="${phUrl}"`), slug !== 'ph', file + ' Product Hunt footer');
+    assert.doesNotMatch(page, /api\.producthunt\.com|maker-invite/);
     for (const token of ['Made with love for music', `href="/${prefix}contributors/"`,
       `href="/${prefix}governance/"`, `href="/${prefix}privacy/"`, 'href="https://github.com/dottape/dottape.dev"',
       'href="https://www.facebook.com/dottapedev/"', 'aria-label="Facebook"',
@@ -239,6 +242,9 @@ for (const lang of ['en', 'it', 'fr', 'es']) {
     const path = `markdown/${prefix}${slug || 'index'}.md`;
     assert.ok(page.includes(`type="text/markdown" href="/${path}"`), file);
     const markdown = read(join(dist, path));
+    if (slug === '' || slug === 'playground' || slug === 'ph') {
+      assert.ok(markdown.includes(`[${launchText(lang).productHunt}](${phUrl})`), path);
+    }
     if (slug.startsWith('rfc/')) {
       assert.ok(markdown.includes(`(https://community.dottape.dev/p/${Number(slug.slice(4))})`), path + ' Openheard thread');
     }
@@ -264,8 +270,6 @@ for (const lang of ['en', 'it', 'fr', 'es']) {
       assert.equal(node('WebPage').mainEntity['@id'], origin + '/#format');
       assert.ok(markdown.startsWith('# ' + t.headline + '\n\n' + t.intro), path);
       assert.ok(info.ids.has('claim') && markdown.includes('](' + origin + route + '#claim)'), path);
-      assert.ok(markdown.includes(`[${t.productHunt}](https://www.producthunt.com/products/dottape)`), path);
-      assert.doesNotMatch(page, /api\.producthunt\.com|maker-invite/);
       for (const href of [
         'https://www.producthunt.com/products/dottape',
         `https://studio.dottape.dev/${prefix}`, `https://unstream.app/?tape=demo`,

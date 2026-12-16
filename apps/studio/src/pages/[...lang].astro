@@ -2,7 +2,7 @@
 import BlueprintTheme from '../../../docs/src/components/BlueprintTheme.astro';
 import Booklet from '../Booklet.astro';
 import Cassette from '../Cassette.astro';
-import { codes, copy, languages, path, type Language } from '../copy';
+import { codes, copy, languages, path, playerUrl, type Language } from '../copy';
 import '../studio.css';
 export function getStaticPaths() {
   return codes.map(lang => ({ params: { lang: lang === 'en' ? undefined : lang }, props: { lang } }));
@@ -101,6 +101,10 @@ const main = 'https://dottape.dev' + path(lang);
           </div>
           <div class="size"><span id="output-mode">DotTape v0.2</span><span id="size" title={t.size}>0 / 256 MiB</span></div>
           <button class="dt-action" id="save" type="button" disabled>{t.download} <span aria-hidden="true">↓</span></button>
+        </div>
+        <div id="listen" hidden>
+          <p id="listen-steps">{t.listenSteps}</p>
+          <a class="dt-action" href={playerUrl(lang)} target="_blank" rel="noopener noreferrer" aria-describedby="listen-steps">{t.playInUnstream} <span aria-hidden="true">↗</span></a>
         </div>
         <p id="errors" role="alert"></p>
         <p class="small" id="portable-note">{t.portableNote} <a target="_blank" rel="noopener" href={main + 'playground/'}>Playground ↗</a> · <a target="_blank" rel="noopener" href={main + 'spec/v0.2/'}>v0.2 ↗</a></p>

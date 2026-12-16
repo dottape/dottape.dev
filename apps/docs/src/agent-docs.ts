@@ -48,6 +48,7 @@ export async function markdown(site: URL, slug: typeof routes[number], lang: Lan
       '## ' + t('Community'),
       link(t('How to participate'), '/community/'),
       link(launchText(lang).claim, '/#claim'),
+      `[${launchText(lang).productHunt}](${productHuntUrl})`,
       'RFC 0006 · ' + t('One beat is cleared for streaming only. What should the buyer see before paying for the tape?'),
       link(t('Read RFC 0006'), '/rfc/0006/') + ' · [' + t('Discuss on Openheard') + '](' + rfcDiscussion('0006') + ')',
     ].join('\n\n') + '\n';
@@ -82,6 +83,7 @@ export async function markdown(site: URL, slug: typeof routes[number], lang: Lan
       t('Position is saved locally. Turning the tape keeps the head in place.'),
       t('Guest mode') + ' · ' + t('On a shared device, keep playback positions only until reload. Switching modes closes the tape.'),
       '## ' + player.player, player.choice, link(player.guide, '/listen/'),
+      `[${launchText(lang).productHunt}](${productHuntUrl})`,
     ].join('\n\n') + '\n';
   }
   let text = publicSource(slug, lang);

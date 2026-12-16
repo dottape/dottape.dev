@@ -24,6 +24,9 @@ const mp3 = process.env.STUDIO_MP3 ? {
 const failures = [];
 try {
   const page = await browser.newPage({ acceptDownloads: true });
+  await page.clock.setFixedTime(new Date('2026-12-16T12:00:00Z'));
+  const feedback = page.locator('a[href="https://www.producthunt.com/products/dottape"]');
+  const player = page.locator('#listen a');
   page.setDefaultTimeout(9000);
   page.on('pageerror', error => failures.push(error.message));
   for (const [lang, width] of [['fr', 375], ['es', 768], ['en', 1280], ['it', 375]]) {
@@ -37,6 +40,13 @@ try {
     const markdown = await page.request.get(studio + '/markdown' + path + 'index.md');
     assert.ok(markdown.ok());
     assert.match(await markdown.text(), /DotTape v0\.2 · Opus \/ FLAC/);
+    const playerUrl = 'https://unstream.app' + (lang === 'en' ? '/?lang=en' : path);
+    assert.ok(await player.isHidden());
+    assert.equal(await player.getAttribute('href'), playerUrl);
+    assert.equal(await player.getAttribute('target'), '_blank');
+    assert.equal(await player.getAttribute('rel'), 'noopener noreferrer');
+    assert.ok((await markdown.text()).includes('](' + playerUrl + ')'));
+    assert.ok((await markdown.text()).includes(await page.textContent('#listen-steps')));
     assert.doesNotMatch(await page.locator('main').innerText(), /v0\.1/);
     if (process.env.SHOTS) await page.screenshot({path: process.env.SHOTS + lang + '.png',fullPage:true});
   }
@@ -75,6 +85,7 @@ try {
     const download = page.waitForEvent('download');
     await save.click();
     const file = await download;
+    assert.ok(await player.isVisible());
     assert.equal(file.suggestedFilename(), 'Estate-' + codec + '-v0.2.tape');
     const data = await readFile(await file.path());
     const files = readArchive(data);
@@ -97,12 +108,20 @@ try {
     }
     return { data, editorial:original.editorial, images, codec };
   }
+  assert.equal(await feedback.count(), 0);
   const first = await download(preferred, 'portable-alpha1');
+  assert.match(await player.innerText(), /Ascolta su Unstream/i);
+  assert.ok(await feedback.isVisible());
+  assert.match(await feedback.innerText(), /Raccontacelo su Product Hunt/);
+  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
   assert.deepEqual(first.editorial.sides.map(s => s.tracks[0].title), ['Two', 'Finale']);
   assert.ok(first.editorial.sides[1].tracks[0].frames >= 1900 * 48);
   await page.selectOption('#length', '2700000');
+  assert.ok(await player.isHidden());
+  assert.equal(await feedback.count(), 0);
   if (opus) await page.selectOption('#quality', 'flac');
   const second = await download('flac', 'portable-alpha1');
+  assert.equal(await feedback.count(), 0);
   assert.deepEqual(second.editorial.sides, first.editorial.sides);
   assert.equal(second.editorial.sideCapacitySeconds, 2700);
   // Compose once, then compare the complete design in both encodings.
@@ -224,6 +243,7 @@ try {
   await page.locator('#error:visible').waitFor();
   assert.ok(await page.locator('#report').isHidden());
   // A browser without an Opus encoder must still export a signed portable tape.
+  await page.clock.setFixedTime(new Date('2026-12-17T08:00:00Z'));
   await page.addInitScript(() => Object.defineProperty(window, 'AudioEncoder', { value:undefined }));
   await page.goto(studio + '/it/');
   await page.waitForSelector('#editor:enabled');
@@ -237,6 +257,7 @@ try {
     await panel.locator('li').waitFor();
   }
   await download('flac', 'portable-alpha1');
+  assert.equal(await feedback.count(), 0);
   // Missing signing support must never downgrade a tape to an unsigned format.
   await page.addInitScript(() => Object.defineProperty(crypto.subtle, 'generateKey', {
     value: async () => { throw new Error('Unsupported key'); },
