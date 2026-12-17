@@ -98,6 +98,12 @@ const descriptions = {
     'Découvrez le créateur de DotTape et comment une traduction, une note d’écoute ou un cas de test peuvent aider à améliorer le projet de spécification.',
     'Conoce al creador de DotTape y descubre cómo una traducción, una nota de escucha o un caso de prueba pueden mejorar el borrador.',
   ],
+  'founding-contributors': [
+    'Meet DotTape’s Founding Contributors. Adana’s question about playing a tape led to a new button in Studio after each download.',
+    'Scopri i Founding Contributors di DotTape. Una domanda di Adana su come ascoltare una cassetta ha portato a un nuovo pulsante in Studio dopo il download.',
+    'Découvrez les Founding Contributors de DotTape. Une question d’Adana sur l’écoute d’une cassette a donné lieu à un nouveau bouton dans Studio après le téléchargement.',
+    'Conoce a los Founding Contributors de DotTape. Una pregunta de Adana sobre cómo escuchar una cinta dio lugar a un nuevo botón en Studio tras la descarga.',
+  ],
   roadmap: [
     'Track DotTape milestones for the experimental file and validator, proposed playback reviews and the steps toward an interoperable release.',
     'Segui le tappe di DotTape per il file e il validatore sperimentali, i test di riproduzione proposti e il percorso verso una versione interoperabile.',

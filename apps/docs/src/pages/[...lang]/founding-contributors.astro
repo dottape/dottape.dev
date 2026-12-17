@@ -1,0 +1,157 @@
+---
+import { createMarkdownProcessor } from '@astrojs/markdown-remark';
+import ThemeProvider from '@astrojs/starlight/components/ThemeProvider.astro';
+import { foundingContributors } from '../../../content.mjs';
+import SiteHeader from '../../components/SiteHeader.astro';
+import SiteFooter from '../../components/SiteFooter.astro';
+import LanguageHead from '../../components/LanguageHead.astro';
+import { language, localPath, translatedPaths } from '../../i18n/languages';
+import { docDescription } from '../../i18n/descriptions';
+import { siteText } from '../../i18n/site';
+import '../../styles/theme.css';
+
+export function getStaticPaths() {
+  return [{ params: { lang: undefined } }, ...translatedPaths()];
+}
+const lang = language(Astro.url.pathname);
+const credit = foundingContributors(lang);
+const close = { en: 'Close', it: 'Chiudi', fr: 'Fermer', es: 'Cerrar' }[lang];
+const markdown = await createMarkdownProcessor();
+const portraits = await Promise.all(credit.entries.map(async entry => ({
+  ...entry, id: 'credit-' + entry.number, photo: '/avatars/' + entry.number + '.jpg',
+  html: (await markdown.render(entry.story)).code,
+})));
+---
+<!doctype html>
+<html lang={lang}>
+  <head>
+    <meta charset="utf-8" />
+    <LanguageHead title={credit.title + ' | DotTape'} description={docDescription('founding-contributors', lang)} />
+    <ThemeProvider />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  </head>
+  <body class="dt-frame">
+    <SiteHeader />
+    <main id="main" tabindex="-1">
+      <div class="masthead">
+        <div>
+          <a class="dt-kicker" href={localPath('/contributors/', lang)}>← {siteText(lang)('Contributors')}</a>
+          <h1>Founding<br /> Contributors</h1>
+          <p>{credit.intro}</p>
+        </div>
+        <svg class="tape" viewBox="0 48 790 375" fill="none" aria-hidden="true">
+          <path d="M398 321C297 474 72 271 142 169C218 62 341 235 194 299C110 335 59 256 6 280"
+            stroke="currentColor" stroke-width="8" />
+          <g transform="translate(222 28) rotate(-8 350 220) scale(.8)" color="#181a1b">
+            <use href="/cassette.svg#shell" />
+            <use href="/cassette.svg#lower-shell" />
+            <use href="/cassette.svg#label-frame" />
+            <path fill="#f46235" d="M119 186h462v108H119z"/>
+            <path stroke="#181a1b" stroke-width="3" d="M119 194h462m-462 93h462"/>
+            <use href="/cassette.svg#transport" />
+            <use href="/cassette.svg#reels" />
+            <text x="135" y="169" fill="currentColor" style="font: bold 34px Arial">Founding Contributors</text>
+            <text x="136" y="318" fill="currentColor" style="font: bold 18px monospace">A  /  DOTTAPE</text>
+            <path d="M484 310h78l-8-6m8 6-8 6" stroke="currentColor" stroke-width="2"/>
+          </g>
+        </svg>
+      </div>
+      <div class="gallery">
+        {portraits.map(person => (
+          <button type="button" class="portrait" popovertarget={person.id}>
+            <span class="photo">
+              <img src={person.photo} alt="" width="480" height="480" />
+              <span class="serial">{person.number}</span>
+            </span>
+            <span class="name">{person.name} <span aria-hidden="true">↗</span></span>
+            <span class="badge">{person.badge}</span>
+          </button>
+        ))}
+        <a class="portrait invite" href={localPath('/community/', lang)}>
+          <span class="photo" aria-hidden="true">+</span>
+          <span class="name">{credit.join}</span>
+        </a>
+      </div>
+      {portraits.map(person => (
+        <article popover="auto" id={person.id} aria-labelledby={person.id + '-name'}>
+          <button class="close" type="button" popovertarget={person.id} popovertargetaction="hide" aria-label={close}>×</button>
+          <div class="identity">
+            <img src={person.photo} alt="" width="88" height="88" />
+            <div>
+              <span class="dt-kicker">№ {person.number}</span>
+              <h2 id={person.id + '-name'}>{person.name}</h2>
+            </div>
+          </div>
+          <span class="badge">{person.badge}</span>
+          <div class="story" set:html={person.html} />
+        </article>
+      ))}
+      <details>
+        <summary>{credit.how}</summary>
+        {credit.notes.map(note => <p>{note}</p>)}
+      </details>
+    </main>
+    <SiteFooter />
+  </body>
+</html>
+
+<style>
+  :global(*) { box-sizing: border-box; }
+  body { background:var(--paper); color:var(--ink); font:1rem/1.5 var(--sans); }
+  h1, h2, p { margin:0; }
+  main :global(a) { color:inherit; text-underline-offset:.2em; }
+  main :focus-visible { outline:2px solid var(--accent); outline-offset:5px; }
+  .masthead { display:grid; grid-template-columns:1fr 1fr; align-items:center; padding:clamp(1.6rem,2.4vw,2.5rem) 0; }
+  .masthead a { text-decoration:none; }
+  .masthead a:hover { text-decoration:underline; }
+  h1 { font-size:clamp(3rem,7vw,6.8rem); line-height:.94; letter-spacing:-.055em; margin:.18em 0; }
+  .masthead p { font-size:clamp(1rem,1.4vw,1.3rem); max-width:42ch; text-wrap:pretty; }
+  .tape { width:100%; }
+  .gallery {
+    display:flex; flex-wrap:wrap; justify-content:center; align-items:start;
+    gap:2.5rem 2vw; padding:clamp(2rem,3vw,3rem) 0;
+    border-block:var(--plate-rule);
+    background:radial-gradient(var(--divider) .85px, transparent 1px) center / 16px 16px;
+  }
+  button, summary { cursor:pointer; }
+  .portrait {
+    display:flex; flex-direction:column; align-items:center; width:min(48%,12rem);
+    font:inherit; color:inherit; text-align:center; text-decoration:none; padding:0; border:0; background:none;
+  }
+  .photo {
+    display:grid; place-items:center; width:clamp(5.5rem,10vw,7.5rem); aspect-ratio:1; position:relative;
+    background:var(--paper); border-radius:50%; border:var(--plate-rule); padding:3px;
+  }
+  img { border-radius:50%; display:block; }
+  .photo img { width:100%; height:auto; }
+  .serial { position:absolute; bottom:-.2rem; padding:.1rem .5rem; font:700 .75rem/1.4 var(--mono); color:var(--paper); background:var(--ink); }
+  .invite .photo { border-style:dashed; color:var(--soft); font:300 clamp(2.25rem,4vw,3rem)/1 var(--sans); }
+  .portrait:hover .photo, .portrait:focus-visible .photo { color:var(--accent); outline:2px solid var(--accent); outline-offset:3px; }
+  .name { font-weight:700; font-size:clamp(1.15rem,1.6vw,1.45rem); letter-spacing:-.04em; margin:.6rem 0 .28rem; }
+  .name span { color:var(--accent); font-size:.75em; }
+  .badge { display:inline-block; padding:.35em .65em; color:var(--accent); border:1px solid; background:var(--paper);
+    font:700 .77rem/1.4 var(--mono); letter-spacing:.03em; text-transform:uppercase; text-wrap:balance; }
+  article {
+    inset:0; margin:auto;
+    width:min(34rem, 92vw); max-height:88dvh; padding:clamp(1.25rem,4vw,2.25rem); color:var(--ink);
+    background:var(--paper); border:var(--plate-rule); border-top:6px solid var(--accent); overscroll-behavior:contain;
+  }
+  article::backdrop { background:rgb(10 12 13 / .65); }
+  .identity { display:flex; align-items:center; gap:1rem; margin-bottom:1rem; }
+  .identity h2 { font-size:clamp(2rem,5vw,3rem); line-height:1; letter-spacing:-.05em; }
+  .close { position:absolute; top:.6rem; right:.6rem; width:44px; height:44px; font-size:2rem; background:none; border:none; color:inherit; }
+  .story :global(p) { margin:1.1rem 0 0; }
+  .story :global(p:last-child) { border-top:1px solid var(--divider); padding-top:1rem; font:600 .85rem/1.5 var(--mono); }
+  details { margin:1.4rem 0 3rem; }
+  summary { font-weight:600; }
+  details p { margin-top:.75rem; max-width:68ch; }
+  @media(max-width:48rem) {
+    .masthead { display:block; position:relative; }
+    .tape { position:absolute; top:.5rem; right:0; width:32%; }
+    h1 { font-size:clamp(2.9rem,13vw,5rem); margin:.4em 0 .25em; }
+    .badge { font-size:.7rem; }
+    .identity img { width:64px; height:64px; }
+  }
+  @media(max-width:30rem) { .tape { width:26%; } }
+</style>

@@ -67,7 +67,10 @@ export default defineConfig({
           { slug: 'examples', ...label('Example & fixtures', 'Esempio e dati di prova', 'Exemple et jeux de test', 'Ejemplo y datos de prueba') },
           'domain-model', 'glossary',
         ] },
-        { ...label('The project', 'Il progetto', 'Le projet', 'El proyecto'), items: ['principles', 'governance', { slug: 'open-finance', label: 'Open Finance' }, { slug: 'open-analytics', label: 'Open Analytics' }, 'contributors', 'roadmap', 'privacy'] },
+        { ...label('The project', 'Il progetto', 'Le projet', 'El proyecto'), items: [
+          'principles', 'governance', { slug: 'open-finance', label: 'Open Finance' }, { slug: 'open-analytics', label: 'Open Analytics' },
+          'contributors', { link: '/founding-contributors/', label: 'Founding Contributors' }, 'roadmap', 'privacy',
+        ] },
         { ...label('Design review', 'Revisione del progetto', 'Revue de conception', 'Revisión del diseño'), items: [
           'decisions', 'open-questions',
           { slug: 'adr/0001', ...label('ADR 0001 · Documentation', 'ADR 0001 · Documentazione', 'ADR 0001 · Documentation', 'ADR 0001 · Documentación') },

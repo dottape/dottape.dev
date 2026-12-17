@@ -20,6 +20,4 @@ Read [how DotTape reviews proposals](/governance/) to see how an idea can become
 
 ## Founding Contributors
 
-We propose recognising the first 100 people whose contributions help improve DotTape. A documented edge case, an accessibility fix, a translation or a test can qualify. For example, show how a player loses the listening position when switching from FLAC to Opus.
-
-Start with [one review question](/community/). The proposal calls for a public credit only with permission, under a name or alias you choose. You can contribute privately through the person who invited you. Recognition gives no extra voting weight or financial entitlement. The list is not open yet.
+Adana gave DotTape its first external feedback. [Meet the Founding Contributors](/founding-contributors/) and see how her question made it easier to play a tape after downloading it.

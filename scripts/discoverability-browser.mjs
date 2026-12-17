@@ -12,7 +12,7 @@ if (base.href !== base.origin + '/' || (base.origin !== site &&
     !(base.protocol === 'http:' && ['127.0.0.1', 'localhost', '[::1]'].includes(base.hostname)))) {
   throw new Error('Use a loopback HTTP origin or https://dottape.dev');
 }
-const paths = ['/', draft, '/spec/v0.1/', '/playground/', '/glossary/', '/examples/', '/it' + draft, '/fr/glossary/', '/es/'];
+const paths = ['/', draft, '/spec/v0.1/', '/playground/', '/glossary/', '/examples/', '/founding-contributors/', '/it' + draft, '/fr/glossary/', '/es/'];
 const report = {
   timestamp: new Date().toISOString(), origin: base.origin, blockedRequests: 0,
   checks: [], lab: [], errors: [],
@@ -72,6 +72,15 @@ async function accessibility(engine, browser) {
       images: !result.missingAlt, frames: !result.unnamedFrames, motion: result.reducedMotion,
       keyboard: !!result.focus && !!result.focusName && result.focusOutline, reflow: result.width320 <= 320 && result.width640 <= 640,
     };
+    if (path === '/founding-contributors/') {
+      const portrait = page.locator('button[popovertarget="credit-001"]').first();
+      const detail = page.locator('#credit-001');
+      await portrait.focus({ timeout: 5000 });
+      await page.keyboard.press('Enter');
+      await detail.waitFor({ state: 'visible', timeout: 5000 });
+      await page.keyboard.press('Escape');
+      await detail.waitFor({ state: 'hidden', timeout: 5000 });
+    }
     const failed = Object.keys(checks).filter(key => !checks[key]);
     report.checks.push({ engine, path, ...result, status: response.status(), failed });
     if (failed.length) report.errors.push(`${engine} ${path} ${failed.join(', ')}`);

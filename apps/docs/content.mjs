@@ -30,6 +30,7 @@ export const pages = {
   'open-finance': 'docs/open-finance.md',
   'open-analytics': 'docs/open-analytics.md',
   contributors: 'docs/contributors.md',
+  'founding-contributors': 'docs/founding-contributors.md',
   community: 'docs/rfc-review.md',
   privacy: 'docs/privacy.md',
   roadmap: 'docs/roadmap.md',
@@ -65,6 +66,22 @@ export function publicSource(slug, lang) {
   if (slug !== 'open-finance') return source;
   return source.replace('<!-- expense-ledger -->', expenseReport(readFileSync(join(root, ledger), 'utf8'), lang))
     .replace('<!-- finance-summary -->', reportLines(lang).join('\n\n'));
+}
+
+// Each numbered H2 pairs with /avatars/NNN.jpg. The last section explains how to participate.
+export function foundingContributors(lang) {
+  const [header, ...sections] = publicSource('founding-contributors', lang).trim().split(/^## /m);
+  const [title, intro] = header.slice(2).trim().split('\n\n');
+  const [how, ...notes] = sections.pop().split('\n\n');
+  const invitation = /^\[(.+)\]\(\/community\/\)$/.exec(notes.pop());
+  if (!invitation) throw new Error('Missing contribution link in ' + lang);
+  const entries = sections.map(section => {
+    const match = /^(\d{3}) · (.+)\n\n\*\*(.+)\*\*\n\n([\s\S]+)$/.exec(section.trim());
+    if (!match) throw new Error('Invalid contributor entry in ' + lang);
+    const [, number, name, badge, story] = match;
+    return { number, name, badge, story };
+  });
+  return { title, intro, entries, how, notes, join: invitation[1] };
 }
 
 function termAnchor(name) {
@@ -134,6 +151,8 @@ export function syncPages() {
       emit('cassette-' + lang + '.svg', localDrawing(cassette, lang));
     }
     for (const slug of Object.keys(pages)) {
+      // The avatar gallery has its own Astro route and shares the public Markdown.
+      if (slug === 'founding-contributors') continue;
       const name = prefix + slug + '.md';
       const target = join(generated, name);
       const page = documentPage(slug, lang);

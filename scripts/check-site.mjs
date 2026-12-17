@@ -5,7 +5,7 @@ import { inspect, metadataIssues, privateMaterial } from './discoverability/insp
 import { sitemap as parseSitemap } from './discoverability/policy.ts';
 import { codes, localPath } from '../apps/docs/src/i18n/languages.ts';
 import { launchText } from '../apps/docs/src/i18n/launch.ts';
-import { documentPage, pages, publicSource } from '../apps/docs/content.mjs';
+import { documentPage, foundingContributors, pages, publicSource } from '../apps/docs/content.mjs';
 import { renderFigures } from '../apps/docs/figures.mjs';
 
 const dist = 'apps/docs/dist';
@@ -64,6 +64,7 @@ const descriptions = new Set();
 const documents = new Map([['llms.txt', agentIndex], ['llms-full.txt', fullText]]);
 
 for (const [slug, source] of Object.entries(pages)) {
+  if (slug === 'founding-contributors') continue; // Standalone gallery checked below.
   const generated = read(`apps/docs/src/content/docs/generated/${slug}.md`);
   const expected = renderFigures(documentPage(slug, 'en'), (name, svg) => {
     assert.equal(read(join(dist, 'drawings', name)), svg, name);
@@ -289,7 +290,13 @@ for (const lang of ['en', 'it', 'fr', 'es']) {
       assert.ok(markdown.includes(`](${origin}/${prefix}spec/v0.2/)`), path);
       if (!slug) assert.ok(markdown.includes(`](${origin}/${prefix}open-questions/)`), path);
     }
-    if (slug && slug !== 'playground' && slug !== 'ph') {
+    if (slug === 'founding-contributors') {
+      for (const { number, name, badge } of foundingContributors(lang).entries) {
+        assert.ok(info.ids.has('credit-' + number) && page.includes(`popovertarget="credit-${number}"`), file);
+        assert.ok(page.includes(name) && page.includes(badge) && markdown.includes(badge), file);
+        assert.ok(page.includes(`src="/avatars/${number}.jpg"`) && existsSync(join(dist, 'avatars', number + '.jpg')), file);
+      }
+    } else if (slug && slug !== 'playground' && slug !== 'ph') {
       const entry = slug === 'examples' ? `apps/docs/src/content/docs/${prefix}examples.mdx`
         : `apps/docs/src/content/docs/generated/${prefix}${slug}.md`;
       assert.ok(existsSync(entry), 'Missing translation: ' + entry);

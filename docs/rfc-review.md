@@ -19,7 +19,7 @@ A mixtape has ten tracks. The beat on track seven is licensed for streaming only
 
 ![A cassette between two speech bubbles. One contains a waveform and the other a check mark.](figures/community.svg "Fig. 21 · One tape, two voices")
 
-See the [Founding Contributors proposal](/contributors/#founding-contributors) for how we plan to recognise early contributions.
+Meet the [Founding Contributors](/founding-contributors/) and see what changed thanks to their feedback.
 
 ## Choose another case
 

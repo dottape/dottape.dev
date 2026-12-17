@@ -19,7 +19,7 @@ Una cinta contiene diez temas. La licencia de la base del séptimo tema solo per
 
 ![Una cinta entre dos bocadillos. Uno contiene una onda de sonido y el otro una marca de verificación.](figures/community.svg "Fig. 21 · Una cinta, dos voces")
 
-Descubre cómo queremos reconocer las primeras contribuciones en la [propuesta Founding Contributors](/contributors/#founding-contributors).
+Conoce a los [Founding Contributors](/founding-contributors/) y descubre qué ha cambiado gracias a sus comentarios.
 
 ## Elige otro caso
 

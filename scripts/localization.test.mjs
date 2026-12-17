@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { pages } from '../apps/docs/content.mjs';
+import { documentPage, foundingContributors, pages } from '../apps/docs/content.mjs';
 import { codes, language, localPath } from '../apps/docs/src/i18n/languages.ts';
 import { siteText } from '../apps/docs/src/i18n/site.ts';
 import { diagnostic } from '../apps/docs/src/i18n/diagnostics.ts';
@@ -36,6 +36,23 @@ test('the contributors link matches the page title and contribution links in eve
     assert.equal(source.split('\n')[0], '# ' + siteText(code)('Contributors'));
     assert.ok(source.includes('(https://github.com/frnwtr)'), code);
     assert.ok(source.includes('(https://github.com/dottape/dottape.dev/issues)'), code);
+  }
+});
+
+test('the original Founding Contributors anchor leads to Adana’s credit in every language', () => {
+  for (const code of codes) {
+    const path = localPath('/founding-contributors/', code);
+    const contributors = documentPage('contributors', code);
+    assert.ok(contributors.split('## Founding Contributors\n')[1]?.includes(`](${path})`), code);
+    assert.ok(documentPage('community', code).includes(`](${path})`), code);
+    const { entries } = foundingContributors(code);
+    assert.deepEqual(entries.map(c => [c.number, c.name]), foundingContributors('en').entries.map(c => [c.number, c.name]));
+    assert.equal(new Set(entries.map(c => c.number)).size, entries.length);
+    const first = entries[0];
+    assert.equal(first.number, '001');
+    assert.equal(first.name, 'Adana');
+    assert.ok(first.story.includes('https://www.producthunt.com/products/dottape?comment=6156842'));
+    if (code === 'en') assert.equal(first.badge, 'First external feedback overall');
   }
 });
 

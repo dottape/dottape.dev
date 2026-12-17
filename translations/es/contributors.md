@@ -20,6 +20,4 @@ Descubre [cómo evaluamos las propuestas](/governance/) y cómo una idea puede l
 
 ## Founding Contributors
 
-Proponemos reconocer a las primeras 100 personas que mejoren DotTape con una aportación concreta. Puede ser un caso límite documentado, una mejora de accesibilidad, una traducción o una prueba. Por ejemplo, muestra cómo un reproductor pierde la posición al pasar de FLAC a Opus.
-
-Empieza por [una pregunta de la comunidad](/community/). La propuesta prevé un reconocimiento público solo con tu permiso, con el nombre o seudónimo que elijas. Puedes contribuir en privado a través de quien te invitó. El reconocimiento no otorga votos adicionales ni derechos económicos. La lista aún no está abierta.
+Adana hizo el primer comentario externo sobre DotTape. En la página de [Founding Contributors](/founding-contributors/) contamos cómo su pregunta facilitó la escucha de una cinta después de descargarla.

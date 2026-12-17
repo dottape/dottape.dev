@@ -19,7 +19,7 @@ Una cassetta contiene dieci brani. La licenza del beat della settima traccia con
 
 ![Una cassetta fra due fumetti. Uno contiene una forma d’onda, l’altro un segno di spunta.](figures/community.svg "Fig. 21 · Una cassetta, due voci")
 
-Scopri come vorremmo riconoscere i primi contributi nella [proposta Founding Contributors](/contributors/#founding-contributors).
+Scopri chi sono i [Founding Contributors](/founding-contributors/) e cosa è cambiato grazie ai loro suggerimenti.
 
 ## Scegli un altro caso
 

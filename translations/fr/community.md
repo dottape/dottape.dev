@@ -19,7 +19,7 @@ Une cassette contient dix morceaux. La licence du beat de la septième piste aut
 
 ![Une cassette entre deux bulles. L’une contient une forme d’onde, l’autre une coche.](figures/community.svg "Fig. 21 · Une cassette, deux voix")
 
-Découvrez comment nous envisageons de reconnaître les premières contributions dans la [proposition Founding Contributors](/contributors/#founding-contributors).
+Découvrez les [Founding Contributors](/founding-contributors/) et ce qui a changé grâce à leurs retours.
 
 ## Choisissez un autre cas
 
