@@ -4,6 +4,27 @@ import { emailOTP } from 'better-auth/plugins/email-otp';
 
 export const githubLogin = env => Boolean(env.GITHUB_CLIENT_ID && env.GITHUB_CLIENT_SECRET);
 export const walletLogin = env => env.COMMUNITY_WALLET_LOGIN === 'true';
+export function socialProviders(env) {
+  const providers = {};
+  if (githubLogin(env)) providers.github = {
+    clientId: env.GITHUB_CLIENT_ID, clientSecret: env.GITHUB_CLIENT_SECRET,
+    disableDefaultScope: true, mapProfileToUser: profile => ({ name: profile.login }),
+  };
+  if (env.COMMUNITY_GOOGLE_LOGIN === 'true' && env.GOOGLE_CLIENT_ID && env.GOOGLE_CLIENT_SECRET) {
+    providers.google = {
+      clientId: env.GOOGLE_CLIENT_ID, clientSecret: env.GOOGLE_CLIENT_SECRET, disableSignUp: true,
+      disableDefaultScope: true, scope: ['openid', 'email'], includeGrantedScopes: false,
+    };
+  }
+  if (env.COMMUNITY_APPLE_LOGIN === 'true' && env.APPLE_CLIENT_ID && env.APPLE_CLIENT_SECRET) {
+    providers.apple = {
+      clientId: env.APPLE_CLIENT_ID, clientSecret: env.APPLE_CLIENT_SECRET, disableSignUp: true,
+      disableDefaultScope: true, scope: ['email'],
+    };
+  }
+  return providers;
+}
+
 export function options(env) {
   const baseURL = env.COMMUNITY_ORIGIN || 'https://dottape.dev';
   return {
@@ -28,12 +49,7 @@ export function options(env) {
       encryptOAuthTokens: true,
       accountLinking: { enabled: true, disableImplicitLinking: true, allowDifferentEmails: true },
     },
-    socialProviders: githubLogin(env) ? {
-      github: {
-        clientId: env.GITHUB_CLIENT_ID, clientSecret: env.GITHUB_CLIENT_SECRET,
-        disableDefaultScope: true, mapProfileToUser: profile => ({ name: profile.login }),
-      },
-    } : {},
+    socialProviders: socialProviders(env),
     rateLimit: {
       enabled: true, storage: 'database',
       customRules: {
@@ -107,8 +123,11 @@ function error(status, code) {
 export async function auth(action, request, env, data, rfc) {
   if (action.startsWith('wallet-') && !walletLogin(env)) return error(404, 'not_found');
   const config = options(env);
+  if (action === 'auth/callback/apple' && request.method === 'POST') {
+    config.trustedOrigins.push('https://appleid.apple.com');
+  }
   const instance = betterAuth(config);
-  if (action === 'auth/callback/github') return instance.handler(request);
+  if (action.startsWith('auth/callback/')) return instance.handler(request);
   function call(path, body) {
     const headers = new Headers(request.headers);
     headers.delete('Content-Length');
@@ -119,14 +138,19 @@ export async function auth(action, request, env, data, rfc) {
   }
   if (action.startsWith('wallet-')) return wallet(action, request, env, data, instance, call);
   let path, body;
-  const social = action === 'github' || action === 'link-github';
+  const social = /^(link-)?(github|google|apple)$/.exec(action);
   if (social) {
-    if (action === 'link-github' && !await freshSession(instance, request)) return error(401, 'unauthorized');
-    if (!githubLogin(env)) return error(503, 'unavailable');
+    const [, link, provider] = social;
+    if (!config.socialProviders[provider]) return error(503, 'unavailable');
+    if (link) {
+      const session = await freshSession(instance, request);
+      if (!session || (provider !== 'github' && session.user.emailVerified !== true)) return error(401, 'unauthorized');
+    }
     const prefix = ['it', 'fr', 'es'].includes(data.lang) ? '/' + data.lang : '';
-    path = action === 'github' ? '/sign-in/social' : '/link-social';
-    const destination = action === 'github' && data.returnTo === 'nodes' ? '/nodes/' : '/rfc/' + rfc + '/#discussion';
-    body = { provider: 'github', callbackURL: config.baseURL + prefix + destination, disableRedirect: true };
+    path = link ? '/link-social' : '/sign-in/social';
+    const destination = provider !== 'github' ? '/#claim'
+      : !link && data.returnTo === 'nodes' ? '/nodes/' : '/rfc/' + rfc + '/#discussion';
+    body = { provider, callbackURL: config.baseURL + prefix + destination, disableRedirect: true };
   } else if (action === 'logout') {
     path = '/sign-out';
     body = {};

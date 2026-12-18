@@ -1,5 +1,5 @@
 import { requestedRFC, mirrors } from './topics.mjs';
-import { auth, currentUser, githubLogin, walletLogin } from './auth.mjs';
+import { auth, currentUser, githubLogin, socialProviders, walletLogin } from './auth.mjs';
 import { username } from './usernames.mjs';
 import { screen, syncMirror } from './providers.mjs';
 
@@ -131,15 +131,24 @@ async function handle(request, env) {
       user, githubLogin: githubLogin(env), walletLogin: walletLogin(env), comments: [], queue: [] });
     return thread(env, user, enabled, rfc, mirror, commenting);
   }
-  if (action === 'auth/callback/github' && request.method === 'GET' && enabled && githubLogin(env) &&
-      url.origin === (env.COMMUNITY_ORIGIN || 'https://dottape.dev')) return auth(action, request, env);
+  const callback = /^auth\/callback\/(github|google|apple)$/.exec(action);
+  if (callback && enabled && socialProviders(env)[callback[1]] &&
+      url.origin === (env.COMMUNITY_ORIGIN || 'https://dottape.dev')) {
+    if (request.method === 'GET') return auth(action, request, env);
+    // Apple uses form_post. Better Auth redirects to a first-party GET to validate state.
+    if (callback[1] === 'apple' && request.method === 'POST' && !url.search &&
+        request.headers.get('Origin') === 'https://appleid.apple.com' &&
+        request.headers.get('Content-Type')?.split(';')[0].trim() === 'application/x-www-form-urlencoded') {
+      return auth(action, request, env);
+    }
+  }
   if (request.method !== 'POST') return error(405, 'method');
   const rejected = checkPost(request, env, url);
   if (rejected) return rejected;
   if (!enabled || (!commenting && ['comment', 'review'].includes(action))) return error(503, 'unavailable');
   const data = await readBody(request);
   if (!data) return error(400, 'invalid_request');
-  if (['code', 'verify', 'logout', 'github', 'link-github', 'wallet-challenge', 'wallet-verify'].includes(action)) return auth(action, request, env, data, rfc);
+  if (['code', 'verify', 'logout', 'github', 'link-github', 'google', 'link-google', 'apple', 'link-apple', 'wallet-challenge', 'wallet-verify'].includes(action)) return auth(action, request, env, data, rfc);
   const user = await currentUser(request, env);
   if (!user) return error(401, 'unauthorized');
   const now = Math.floor(Date.now() / 1000);
