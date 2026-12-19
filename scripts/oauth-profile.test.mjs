@@ -122,13 +122,28 @@ test('a concurrent replay of one send keeps both responses usable with the same 
   for (const page of pages) {
     assert.match(page.html, /autocomplete="one-time-code"/);
     assert.ok(page.html.includes(email));
-    assert.doesNotMatch(page.html, /Too many attempts/);
+    assert.doesNotMatch(page.html, /role="alert"/);
+    assert.match(page.html, /Use the latest code/);
   }
-  assert.equal(pages.filter(page => page.html.includes('role="alert"')).length, 1);
   const recovered = await submit(await visit(authorize), 'existing', { email: email.toUpperCase() });
   assert.equal(mail.length, 1);
   const name = await submit(recovered, 'verify', { email, code: mail[0].code });
   assert.match(name.html, /name="alias"/);
+});
+
+test('reopening login within one minute reuses the delivered code without extending the cooldown', async t => {
+  const { visit, authorize, submit, mail, db } = fixture(t);
+  const first = await submit(await visit(authorize), 'send', { email });
+  const clean = html => html.replaceAll(/name="csrf" value="[^"]+"/g, 'csrf');
+  db.exec('UPDATE community_cooldowns SET sent = sent - 30');
+  const reserved = db.prepare('SELECT sent FROM community_cooldowns').get().sent;
+  const again = await submit(await visit(authorize), 'send', { email: email.toUpperCase() });
+  assert.equal(clean(again.html), clean(first.html));
+  assert.equal(mail.length, 1);
+  assert.equal(db.prepare('SELECT sent FROM community_cooldowns').get().sent, reserved);
+  assert.equal(db.prepare("SELECT count FROM rateLimit WHERE id='pilot-mail'").get().count, 1);
+  const next = await submit(again, 'verify', { email, code: mail[0].code });
+  assert.match(next.html, /name="alias"/);
 });
 
 test('direct code entry requires a valid address and neither reserves mail nor discloses an account', async t => {

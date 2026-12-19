@@ -3,6 +3,7 @@ import { languages } from './locale.mjs';
 
 const copy = {
   en: {
+    resendHint: 'Use the latest code. You can request a new one after a minute.',
     haveCode: 'I already have a code', enterCode: 'Enter the six-digit code for',
     sendBlocked: 'We can’t send another code right now. If you already received one, you can use it here.',
     preferences: 'Sync your personal settings and onboarding progress on Unstream. Your preferred hand and theme follow you. Playback controls stay on each device.',
@@ -17,6 +18,7 @@ const copy = {
     revoke: 'Revoke access', logout: 'Sign out', switch: 'Sign out and switch accounts',
   },
   it: {
+    resendHint: 'Usa il codice più recente. Puoi richiederne uno nuovo dopo un minuto.',
     haveCode: 'Ho già un codice', enterCode: 'Inserisci il codice di sei cifre per',
     sendBlocked: 'Al momento non possiamo inviare un altro codice. Se ne hai già ricevuto uno, puoi usarlo qui.',
     preferences: 'Sincronizzare su Unstream la mano preferita, il tema e i progressi della configurazione iniziale del profilo. I comandi di riproduzione restano sul singolo dispositivo.',
@@ -31,6 +33,7 @@ const copy = {
     revoke: 'Revoca accesso', logout: 'Esci', switch: 'Esci e cambia account',
   },
   fr: {
+    resendHint: 'Utilisez le dernier code reçu. Vous pouvez en demander un nouveau après une minute.',
     haveCode: 'J’ai déjà un code', enterCode: 'Saisissez le code à six chiffres pour',
     sendBlocked: 'Impossible d’envoyer un autre code pour le moment. Si vous en avez déjà reçu un, vous pouvez l’utiliser ici.',
     preferences: 'Synchroniser sur Unstream votre main préférée, le thème et la progression de la configuration initiale du profil. Les réglages de lecture restent sur chaque appareil.',
@@ -45,6 +48,7 @@ const copy = {
     revoke: 'Révoquer l’accès', logout: 'Se déconnecter', switch: 'Se déconnecter et changer de compte',
   },
   es: {
+    resendHint: 'Usa el último código recibido. Puedes solicitar otro después de un minuto.',
     haveCode: 'Ya tengo un código', enterCode: 'Introduce el código de seis cifras para',
     sendBlocked: 'Ahora mismo no podemos enviar otro código. Si ya has recibido uno, puedes usarlo aquí.',
     preferences: 'Sincronizar en Unstream tu mano preferida, el tema y el progreso de la configuración inicial del perfil. Los ajustes de reproducción se guardan en cada dispositivo.',
@@ -124,6 +128,7 @@ export function render({ lang, screen, blueprint, csrf, account, client, provide
       content = `<p>${t.enterCode} <strong>${escape(email)}</strong>. ${t.expires}</p>` + form(hidden('email', email) +
         `<label>${t.code}<input name="code" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="one-time-code" required></label>
         ${button('verify', t.next)}`, 'fields') +
+        (error ? '' : `<p>${t.resendHint}</p>`) +
         form(hidden('email', email) + button('change', t.change, 'plain'));
       break;
     case 'alias':

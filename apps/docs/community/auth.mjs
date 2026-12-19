@@ -195,7 +195,9 @@ export async function auth(action, request, env, data, rfc, mobile, federation) 
       await env.DB.prepare('DELETE FROM community_cooldowns WHERE sent <= ?').bind(now - 60).run();
       const reserved = await env.DB.prepare('INSERT OR IGNORE INTO community_cooldowns(hash,sent) VALUES (?,?) RETURNING sent')
         .bind(btoa(String.fromCharCode(...new Uint8Array(hash))), now).first();
-      if (!reserved) return error(429, 'rate_limited');
+      // Only the issuer form distinguishes a repeat from a delivery limit.
+      // Keep the public API identical and never look up the recipient's account.
+      if (!reserved) return error(429, federation ? 'code_pending' : 'rate_limited');
       if (env.COMMUNITY_PILOT_RFC) {
         // Count reservations atomically before delivery. No recipient data in the daily budget.
         const day = Math.floor(now / 86400);
