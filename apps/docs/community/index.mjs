@@ -1,5 +1,5 @@
 import { requestedRFC, mirrors } from './topics.mjs';
-import { auth, currentUser, githubLogin, socialProviders, walletLogin } from './auth.mjs';
+import { auth, currentUser, githubLogin, socialProviders, verifiedIdentity, walletLogin } from './auth.mjs';
 import { username } from './usernames.mjs';
 import { screen, syncMirror } from './providers.mjs';
 
@@ -99,6 +99,13 @@ function checkPost(request, env, url) {
 async function handle(request, env) {
   const url = new URL(request.url);
   const action = url.pathname.slice('/api/community/'.length);
+  if (action === 'identity') {
+    if (request.method !== 'GET') return error(405, 'method');
+    if (url.origin !== (env.COMMUNITY_ORIGIN || 'https://dottape.dev') ||
+        request.headers.get('Origin') !== url.origin) return error(403, 'origin');
+    const identity = await verifiedIdentity(request, env);
+    return identity ? Response.json(identity) : error(401, 'unauthorized');
+  }
   if (action === 'username' || action === 'username/profile') {
     if (action === 'username' && request.method === 'GET') {
       if (url.origin !== (env.COMMUNITY_ORIGIN || 'https://dottape.dev') ||

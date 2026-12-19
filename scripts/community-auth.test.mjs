@@ -28,6 +28,23 @@ function fixture(t) {
   };
 }
 
+test('a verified identity exposes a stable subject only to the same origin and expires on logout', async t => {
+  const { env, send, verify, code } = fixture(t);
+  const identity = (cookie = '', source = origin) => community(new Request(origin + '/api/community/identity', {
+    headers: { cookie, origin: source },
+  }), env);
+  assert.equal((await identity()).status, 401);
+  await send();
+  const cookie = sessionCookie(await verify(code())).split(';')[0];
+  assert.equal((await identity(cookie, 'https://other.example')).status, 403);
+  const response = await identity(cookie);
+  assert.equal(response.headers.get('cache-control'), 'private, no-store');
+  const user = await currentUser(request(cookie), env);
+  assert.deepEqual(await response.json(), { issuer: origin, subject: user.id, alias });
+  await auth('logout', request(cookie), env, {});
+  assert.equal((await identity(cookie)).status, 401);
+});
+
 test('a private login service alone enables the pilot and accepts the code', async t => {
   const { env, send, verify } = fixture(t);
   delete env.MAILER;
