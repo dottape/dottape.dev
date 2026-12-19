@@ -25,7 +25,7 @@ export function socialProviders(env) {
   return providers;
 }
 
-export function options(env) {
+export function options(env, { disableSignUp = false } = {}) {
   const baseURL = env.COMMUNITY_ORIGIN || 'https://dottape.dev';
   return {
     appName: 'DotTape', baseURL, basePath: '/api/community/auth',
@@ -54,11 +54,12 @@ export function options(env) {
       enabled: true, storage: 'database',
       customRules: {
         '/email-otp/send-verification-otp': { window: 60, max: 10 },
+        '/email-otp/check-verification-otp': { window: 60, max: 15 },
         '/sign-in/email-otp': { window: 60, max: 15 },
       },
     },
     plugins: [...(walletLogin(env) ? [walletPlugin(baseURL)] : []), emailOTP({
-      otpLength: 6, expiresIn: 600, allowedAttempts: 5, storeOTP: 'hashed',
+      disableSignUp, otpLength: 6, expiresIn: 600, allowedAttempts: 5, storeOTP: 'hashed',
       async sendVerificationOTP({ email, otp, type }, ctx) {
         try {
           if (env.LOGIN_MAIL !== undefined) {
@@ -130,7 +131,9 @@ function error(status, code) {
 // Only expose fixed operations. Never forward a client-selected OAuth callback, scope or user ID.
 export async function auth(action, request, env, data, rfc, mobile) {
   if (action.startsWith('wallet-') && !walletLogin(env)) return error(404, 'not_found');
-  const config = options(env);
+  // The account could disappear between the code check and sign-in.
+  const existingOnly = action === 'verify' && data.alias === undefined;
+  const config = options(env, { disableSignUp: existingOnly });
   if (action === 'auth/callback/apple' && request.method === 'POST') {
     config.trustedOrigins.push('https://appleid.apple.com');
   }
@@ -197,10 +200,20 @@ export async function auth(action, request, env, data, rfc, mobile) {
       body = { email, type: 'sign-in' };
     } else {
       const name = typeof data.alias === 'string' ? data.alias.trim().normalize('NFC') : '';
-      if (!/^[\p{L}\p{N}][\p{L}\p{N} ._-]{1,31}$/u.test(name)) return error(400, 'invalid_alias');
+      if (!existingOnly && !/^[\p{L}\p{N}][\p{L}\p{N} ._-]{1,31}$/u.test(name)) return error(400, 'invalid_alias');
       if (typeof data.code !== 'string' || !/^\d{6}$/.test(data.code)) return error(400, 'invalid_code');
+      if (existingOnly) {
+        // Better Auth restores the verified OTP with its original expiry. It
+        // reports a missing account only after verifying the code.
+        const check = await call('/email-otp/check-verification-otp', { email, otp: data.code, type: 'sign-in' });
+        if (check.status === 429) return error(429, 'rate_limited');
+        if (check.status >= 500) return error(503, 'unavailable');
+        const result = await check.json();
+        if (check.status === 400 && result.code === 'USER_NOT_FOUND') return Response.json({ needsAlias: true });
+        if (!check.ok || result.success !== true) return error(400, 'invalid_code');
+      }
       path = '/sign-in/email-otp';
-      body = { email, name, otp: data.code };
+      body = { email, name: existingOnly ? undefined : name, otp: data.code };
     }
   }
   const response = await call(path, body);

@@ -1,0 +1,10 @@
+{
+  "name": "dottape-auth",
+  "main": "./worker.mjs",
+  "compatibility_date": "2026-12-14",
+  "workers_dev": false,
+  "preview_urls": false,
+  "routes": [{ "pattern": "auth.dottape.dev", "custom_domain": true }],
+  "services": [{ "binding": "ISSUER", "service": "dottape-docs" }],
+  "rules": [{ "type": "Text", "globs": ["**/*.css", "**/*.svg"], "fallthrough": true }]
+}

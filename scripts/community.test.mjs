@@ -43,8 +43,54 @@ function setup(t) {
     assert.ok(result.cookie);
     return result.cookie;
   }
-  return { db, env, send, login, ai, gh, scenario };
+  return { db, env, send, login, ai, gh, scenario, otp: () => code };
 }
+
+test('email sign-in asks only new users with a verified code for a name', async t => {
+  const { db, send, otp } = setup(t);
+  const email = 'reader@example.test';
+  await send('code', { email });
+  const code = otp();
+  const wrong = code === '000000' ? '111111' : '000000';
+  const failure = { status: 400, cookie: undefined, error: 'invalid_code' };
+  assert.deepEqual(await send('verify', { email, code: wrong }), failure);
+  assert.deepEqual(await send('verify', { email, code }), { status: 200, cookie: undefined, needsAlias: true });
+  assert.equal(db.prepare('SELECT count(*) AS n FROM user').get().n, 0);
+  assert.equal(db.prepare('SELECT count(*) AS n FROM session').get().n, 0);
+  assert.equal((await send('verify', { email, code, alias: '' })).error, 'invalid_alias');
+  const first = await send('verify', { email, code, alias: 'Reader' });
+  assert.ok(first.cookie);
+  assert.deepEqual(await send('verify', { email, code }), failure);
+  const account = db.prepare('SELECT id, name FROM user').get();
+  assert.equal(account.name, 'Reader');
+
+  db.exec('DELETE FROM community_cooldowns');
+  await send('code', { email });
+  const next = otp();
+  assert.deepEqual(await send('verify', { email, code: next === '000000' ? '111111' : '000000' }), failure);
+  const login = await send('verify', { email, code: next });
+  assert.ok(login.cookie);
+  assert.equal(login.needsAlias, undefined);
+  assert.deepEqual(db.prepare('SELECT id, name FROM user').all(), [account]);
+  assert.deepEqual(await send('verify', { email, code: next }), failure);
+});
+
+test('missing names cannot bypass code expiry or the shared attempt limit', async t => {
+  const { db, send, otp } = setup(t);
+  const email = 'new@example.test';
+  await send('code', { email });
+  const code = otp();
+  for (let i = 0; i < 5; i++) {
+    const wrong = code === '000000' ? '111111' : '000000';
+    assert.equal((await send('verify', { email, code: wrong })).error, 'invalid_code');
+  }
+  assert.equal((await send('verify', { email, code, alias: 'Reader' })).error, 'invalid_code');
+  const other = 'other@example.test';
+  await send('code', { email: other });
+  db.exec('UPDATE verification SET expiresAt = 0');
+  assert.equal((await send('verify', { email: other, code: otp() })).error, 'invalid_code');
+  assert.equal(db.prepare('SELECT count(*) AS n FROM user').get().n, 0);
+});
 
 test('RFC discussion · no external services until configured, same-origin authenticated writes only', async t => {
   const { env, send, login, ai, gh } = setup(t);
