@@ -1,3 +1,4 @@
+import { passkeyRequest } from './passkeys.mjs';
 import { oauthPage } from './oauth.mjs';
 import { requestedRFC, mirrors } from './topics.mjs';
 import { auth, currentUser, githubLogin, socialProviders, verifiedIdentity, walletLogin } from './auth.mjs';
@@ -101,6 +102,7 @@ function checkPost(request, env, url) {
 async function handle(request, env) {
   const url = new URL(request.url);
   const action = url.pathname.slice('/api/community/'.length);
+  if (action.startsWith('passkey/')) return passkeyRequest(request, env);
   if (action.startsWith('oauth/')) return oauthPage(request, env);
   if (action.startsWith('mobile/')) return mobile(action, request, env);
   if (action === 'identity') {

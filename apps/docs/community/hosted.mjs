@@ -22,9 +22,20 @@ export async function hostedVerify(env, input) {
   try {
     const response = await auth('verify', request('verify'), env, { email, code, alias });
     if (!response.ok) return { error: response.status === 429 ? 429 : response.status >= 500 ? 503 : 400 };
-    const cookie = response.headers.getSetCookie().map(value => value.split(';')[0]).join('; ');
-    if (!cookie) return (await response.json()).needsAlias === true ? { needsAlias: true } : { error: 503 };
-    headers.set('cookie', cookie);
+    if (!response.headers.has('set-cookie')) return (await response.json()).needsAlias === true ? { needsAlias: true } : { error: 503 };
+    return await hostedSessionGrant(env, response, challenge, ip);
+  } catch {
+    return { error: 503 };
+  }
+}
+
+export async function hostedSessionGrant(env, response, challenge, ip) {
+  if (!key(challenge) || !validIP(ip)) return { error: 400 };
+  const cookie = response.headers.getSetCookie().map(value => value.split(';')[0]).join('; ');
+  if (!cookie) return { error: 503 };
+  const headers = new Headers({ origin: issuer, 'cf-connecting-ip': ip, cookie });
+  const request = action => new Request(issuer + '/api/community/' + action, { method: 'POST', headers });
+  try {
     let account;
     try {
       account = await verifiedIdentity(request('identity'), env);
