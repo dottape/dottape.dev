@@ -1,6 +1,6 @@
 import { betterAuth } from 'better-auth';
 import { getOAuthProviderApi, oauthProvider } from '@better-auth/oauth-provider';
-import { auth, options, verifiedIdentity } from './auth.mjs';
+import { auth, loginEmail, options, verifiedIdentity } from './auth.mjs';
 import { preferredLanguage, languages } from './locale.mjs';
 import { providers, profile } from './mobile.mjs';
 import { render } from './oauth-view.mjs';
@@ -247,13 +247,18 @@ async function dispatch(request, env) {
   if (!identity) {
     if (route === 'consent') return redirect(resume);
     if (!action || action === 'language') return page('login');
-    const { email, alias, code } = form;
-    if (!['send','verify','register'].includes(action) || !email || (action === 'register' && !alias)) return fail();
+    const { alias, code } = form;
+    if (!['send','existing','change','verify','register'].includes(action) || (action === 'register' && !alias)) return fail();
+    const email = loginEmail(form.email);
+    if (!email) return page('login', { error: 'invalid' });
+    // Show the same form regardless of whether a code or an account exists.
+    if (action === 'existing') return page('otp', { email });
+    if (action === 'change') return page('login', { email });
     const result = await auth(action === 'send' ? 'code' : 'verify', request, env, {
       email, code, alias: action === 'register' ? alias : undefined,
     });
-    if (result.status === 429) return page('login', { error: 'wait' });
-    if (result.status >= 500) return page('login', { error: 'error' });
+    if (result.status === 429) return page('otp', { email, error: action === 'send' ? 'sendBlocked' : 'wait' });
+    if (result.status >= 500) return page(action === 'send' ? 'login' : 'otp', { email, error: 'error' });
     if (action === 'send') return result.ok ? page('otp', { email }) : page('login', { error: 'invalid' });
     const body = await result.json();
     if (body.needsAlias || body.error === 'invalid_alias') {

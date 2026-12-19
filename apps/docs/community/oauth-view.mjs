@@ -3,6 +3,8 @@ import { languages } from './locale.mjs';
 
 const copy = {
   en: {
+    haveCode: 'I already have a code', enterCode: 'Enter the six-digit code for',
+    sendBlocked: 'We can’t send another code right now. If you already received one, you can use it here.',
     preferences: 'Sync your personal settings and onboarding progress on Unstream. Your preferred hand and theme follow you. Playback controls stay on each device.',
     interrupted: 'Sign-in was interrupted. If you already have a .tape account, sign in with your usual method and link the new one in your profile.',
     login: 'Sign in with', signup: 'Sign up with', link: 'Connect', linked: 'Connected',
@@ -15,6 +17,8 @@ const copy = {
     revoke: 'Revoke access', logout: 'Sign out', switch: 'Sign out and switch accounts',
   },
   it: {
+    haveCode: 'Ho già un codice', enterCode: 'Inserisci il codice di sei cifre per',
+    sendBlocked: 'Al momento non possiamo inviare un altro codice. Se ne hai già ricevuto uno, puoi usarlo qui.',
     preferences: 'Sincronizzare su Unstream la mano preferita, il tema e i progressi della configurazione iniziale del profilo. I comandi di riproduzione restano sul singolo dispositivo.',
     interrupted: 'Accesso interrotto. Se hai già un account .tape, accedi come al solito e collega il nuovo metodo dal profilo.',
     login: 'Accedi con', signup: 'Registrati con', link: 'Collega', linked: 'Collegato',
@@ -27,6 +31,8 @@ const copy = {
     revoke: 'Revoca accesso', logout: 'Esci', switch: 'Esci e cambia account',
   },
   fr: {
+    haveCode: 'J’ai déjà un code', enterCode: 'Saisissez le code à six chiffres pour',
+    sendBlocked: 'Impossible d’envoyer un autre code pour le moment. Si vous en avez déjà reçu un, vous pouvez l’utiliser ici.',
     preferences: 'Synchroniser sur Unstream votre main préférée, le thème et la progression de la configuration initiale du profil. Les réglages de lecture restent sur chaque appareil.',
     interrupted: 'Connexion interrompue. Si vous avez déjà un compte .tape, connectez-vous comme d’habitude et associez la nouvelle méthode dans votre profil.',
     login: 'Se connecter avec', signup: 'S’inscrire avec', link: 'Associer', linked: 'Associé',
@@ -39,6 +45,8 @@ const copy = {
     revoke: 'Révoquer l’accès', logout: 'Se déconnecter', switch: 'Se déconnecter et changer de compte',
   },
   es: {
+    haveCode: 'Ya tengo un código', enterCode: 'Introduce el código de seis cifras para',
+    sendBlocked: 'Ahora mismo no podemos enviar otro código. Si ya has recibido uno, puedes usarlo aquí.',
     preferences: 'Sincronizar en Unstream tu mano preferida, el tema y el progreso de la configuración inicial del perfil. Los ajustes de reproducción se guardan en cada dispositivo.',
     interrupted: 'Se interrumpió el acceso. Si ya tienes una cuenta .tape, inicia sesión como de costumbre y vincula el nuevo método en tu perfil.',
     login: 'Iniciar sesión con', signup: 'Registrarse con', link: 'Vincular', linked: 'Vinculado',
@@ -107,14 +115,16 @@ export function render({ lang, screen, blueprint, csrf, account, client, provide
     case 'login':
       title = signup ? t.new : t.title;
       content = `<p>${t.intro}</p>` + form(`<label>${t.email}<input type="email" name="email" maxlength="254"
-        autocomplete="email" autocapitalize="none" required></label>${button('send', t.send)}`, 'fields');
+        value="${escape(email)}" autocomplete="email" autocapitalize="none" required></label>
+        ${button('send', t.send)}${button('existing', t.haveCode, 'dt-action secondary')}`, 'fields');
       if (methods.length) content += buttons('login') + `<details${signup ? ' open' : ''}><summary>${t.new}</summary><p>${t.existing}</p>${buttons('signup')}</details>`;
       break;
     case 'otp':
       title = t.verify;
-      content = `<p>${t.sent} <strong>${escape(email)}</strong>. ${t.expires}</p>` + form(hidden('email', email) +
+      content = `<p>${t.enterCode} <strong>${escape(email)}</strong>. ${t.expires}</p>` + form(hidden('email', email) +
         `<label>${t.code}<input name="code" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="one-time-code" required></label>
-        ${button('verify', t.next)}`, 'fields');
+        ${button('verify', t.next)}`, 'fields') +
+        form(hidden('email', email) + button('change', t.change, 'plain'));
       break;
     case 'alias':
       title = t.new;

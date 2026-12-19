@@ -128,6 +128,11 @@ function error(status, code) {
   return Response.json({ error: code }, { status });
 }
 
+export function loginEmail(value) {
+  const email = typeof value === 'string' ? value.trim().toLowerCase() : '';
+  return email.length <= 254 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) ? email : null;
+}
+
 // Only expose fixed operations. Never forward a client-selected OAuth callback, scope or user ID.
 export async function auth(action, request, env, data, rfc, mobile, federation) {
   if (action.startsWith('wallet-') && !walletLogin(env)) return error(404, 'not_found');
@@ -182,8 +187,8 @@ export async function auth(action, request, env, data, rfc, mobile, federation) 
     path = '/sign-out';
     body = {};
   } else {
-    const email = typeof data.email === 'string' ? data.email.trim().toLowerCase() : '';
-    if (email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return error(400, 'invalid_email');
+    const email = loginEmail(data.email);
+    if (!email) return error(400, 'invalid_email');
     if (action === 'code') {
       const now = Math.floor(Date.now() / 1000);
       const hash = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(env.BETTER_AUTH_SECRET + '\n' + email));
