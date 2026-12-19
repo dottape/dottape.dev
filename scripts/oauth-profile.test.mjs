@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { createHash, generateKeyPairSync, randomBytes, sign } from 'node:crypto';
 import { communityDB } from './helpers/community-db.mjs';
-import { oauthExchange, introspect } from '../apps/docs/community/oauth.mjs';
+import { oauthExchange, introspect, introspectPreferences } from '../apps/docs/community/oauth.mjs';
 import worker from '../apps/docs/worker.mjs';
 
 const origin = 'https://dottape.dev';
@@ -14,9 +14,11 @@ const ip = '192.0.2.31';
 const scope = 'profile community:read community:write';
 const random = () => randomBytes(32).toString('base64url');
 
-function fixture(t, platform = 'ios') {
+const preferences = 'https://api.unstream.app';
+const extended = scope + ' unstream:preferences';
+function fixture(t, platform = 'ios', requested = scope) {
   const { db, DB } = communityDB(t);
-  for (const migration of ['oauth-provider', 'usernames']) {
+  for (const migration of ['oauth-provider', 'oauth-preferences', 'usernames']) {
     db.exec(readFileSync(new URL('../apps/docs/community/' + migration + '.sql', import.meta.url), 'utf8'));
   }
   const mail = [];
@@ -29,7 +31,7 @@ function fixture(t, platform = 'ios') {
   const redirect_uri = 'app.unstream.player.' + platform + '://oauth/callback';
   const state = random(), code_verifier = random();
   const query = new URLSearchParams({
-    response_type: 'code', client_id, redirect_uri, scope, state,
+    response_type: 'code', client_id, redirect_uri, scope: requested, state,
     code_challenge_method: 'S256', code_challenge: createHash('sha256').update(code_verifier).digest('base64url'),
   });
   const authorize = base + '/authorize?' + query;
@@ -172,7 +174,8 @@ test('a different verifier cannot redeem an approved grant', async t => {
 test('invalid clients, redirects, scopes, PKCE and cross-site form requests fail before sending mail', async t => {
   const { visit, submit, authorize, mail } = fixture(t);
   for (const patch of [{ client_id: 'unknown' }, { redirect_uri: 'https://other.invalid/' },
-    { scope: 'offline_access' }, { code_challenge_method: 'plain' }]) {
+    { scope: 'offline_access' }, { scope: 'unstream:preferences' }, { scope: extended + ' unstream:preferences' },
+    { resource: preferences }, { code_challenge_method: 'plain' }]) {
     const url = new URL(authorize);
     for (const [k, v] of Object.entries(patch)) url.searchParams.set(k, v);
     const result = await visit(url.href);
@@ -277,4 +280,100 @@ test('linking from a stale profile requires reauthentication before leaving for 
   assert.equal(login.status, 200);
   assert.match(login.html, /value="send"/);
   assert.equal(db.prepare('SELECT count(*) n FROM account').get().n, 0);
+});
+
+test('preferences require explicit consent and return only the service-specific claims', async t => {
+  const { db, env, client_id, signup, approve, exchange, visit, submit } = fixture(t, 'android', extended);
+  const consent = await signup();
+  assert.match(consent.html, /settings and onboarding progress/);
+  const token = await exchange({ ...await approve(consent), resource: preferences });
+  const community = await introspect(env, token);
+  assert.equal(community.scope, scope);
+  assert.equal(community.audience, 'https://community.dottape.dev');
+  assert.deepEqual(await introspectPreferences(env, token), {
+    active: true, issuer: 'https://auth.dottape.dev', subject: community.subject, audience: preferences,
+    client_id, scope: 'unstream:preferences', expires_at: community.expires_at,
+  });
+  assert.equal(db.prepare('SELECT count(*) n FROM oauthConsent').get().n, 1);
+  await submit(await visit(base + '/profile'), 'revoke', { client_id });
+  assert.equal(await introspectPreferences(env, token), null);
+  assert.equal(await introspect(env, token), null);
+});
+
+test('older sign-ins never gain preferences, and replacing consent cannot revive prior grants', async t => {
+  const { db, env, authorize, visit, approve, exchange, signup } = fixture(t);
+  const first = await signup();
+  assert.doesNotMatch(first.html, /settings and onboarding progress/);
+  const legacy = await exchange(await approve(first));
+  assert.equal(await introspectPreferences(env, legacy), null);
+  const migration = readFileSync(new URL('../apps/docs/community/oauth-preferences.sql', import.meta.url), 'utf8');
+  const previous = db.prepare('SELECT * FROM oauthConsent').all();
+  db.exec(migration);
+  assert.deepEqual(db.prepare('SELECT * FROM oauthConsent').all(), previous);
+  assert.equal(db.prepare('SELECT count(*) n FROM oauthClientResource').get().n, 4);
+  const newer = new URL(authorize);
+  newer.searchParams.set('scope', extended);
+  const upgrade = async () => exchange({ ...await approve(await visit(newer.href)), resource: preferences });
+  const token = await upgrade();
+  assert.ok(await introspectPreferences(env, token));
+  assert.equal(await introspectPreferences(env, legacy), null);
+  assert.ok(await introspect(env, legacy));
+  const downgrade = await visit(authorize);
+  assert.doesNotMatch(downgrade.html, /settings and onboarding progress/);
+  const oldApp = await exchange(await approve(downgrade));
+  assert.ok(await introspect(env, oldApp));
+  assert.equal(await introspectPreferences(env, oldApp), null);
+  assert.equal(await introspectPreferences(env, token), null);
+  assert.ok(await introspectPreferences(env, await upgrade()));
+  assert.equal(await introspectPreferences(env, token), null);
+});
+
+test('the token endpoint refuses resource substitutions and cannot upgrade a legacy grant', async t => {
+  const { env, approve } = fixture(t);
+  const grant = await approve();
+  for (const resource of ['https://other.invalid', '', [preferences], preferences]) {
+    const result = await oauthExchange(env, 'token', { ...grant, resource }, ip);
+    assert.equal(result.status, 400);
+    assert.ok(!result.body.access_token);
+  }
+});
+
+test('an extended code requires an explicit preferences resource at exchange', async t => {
+  const { db, env, approve } = fixture(t, 'ios', extended);
+  const result = await oauthExchange(env, 'token', await approve(), ip);
+  assert.equal(result.status, 400);
+  assert.ok(!result.body.access_token);
+  assert.equal(db.prepare('SELECT count(*) n FROM oauthAccessToken').get().n, 0);
+});
+
+test('preferences consent is localized and the client can revoke access to both services', async t => {
+  const { env, client_id, signup, submit, approve, exchange } = fixture(t, 'ios', extended);
+  let page = await signup();
+  for (const [lang, text] of [['it', 'configurazione iniziale'], ['fr', 'configuration initiale'],
+    ['es', 'configuración inicial'], ['en', 'onboarding progress']]) {
+    page = await submit(page, 'language', { lang });
+    assert.ok(page.html.includes(text));
+  }
+  const token = await exchange({ ...await approve(page), resource: preferences });
+  assert.equal((await oauthExchange(env, 'revoke', { client_id, token }, ip)).status, 200);
+  assert.equal(await introspectPreferences(env, token), null);
+  assert.equal(await introspect(env, token), null);
+});
+
+test('preferences require both audiences on the token and a matching live consent', async t => {
+  const { db, env, approve, exchange } = fixture(t, 'ios', extended);
+  const token = await exchange({ ...await approve(), resource: preferences });
+  assert.ok(await introspectPreferences(env, token));
+  for (const table of ['oauthConsent', 'oauthAccessToken']) {
+    const { resources } = db.prepare('SELECT resources FROM ' + table).get();
+    const update = db.prepare('UPDATE ' + table + ' SET resources = ?');
+    for (const audience of JSON.parse(resources)) {
+      update.run(JSON.stringify([audience]));
+      assert.equal(await introspectPreferences(env, token), null);
+    }
+    update.run(resources);
+    assert.ok(await introspectPreferences(env, token));
+  }
+  db.exec('UPDATE user SET emailVerified = 0');
+  assert.equal(await introspectPreferences(env, token), null);
 });

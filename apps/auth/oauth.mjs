@@ -31,7 +31,7 @@ export async function oauthGateway(request, env) {
       revocation_endpoint: issuer + '/oauth/revoke', response_types_supported: ['code'],
       grant_types_supported: ['authorization_code'], code_challenge_methods_supported: ['S256'],
       token_endpoint_auth_methods_supported: ['none'], revocation_endpoint_auth_methods_supported: ['none'],
-      scopes_supported: ['profile', 'community:read', 'community:write'],
+      scopes_supported: ['profile', 'community:read', 'community:write', 'unstream:preferences'],
     }, { headers });
   }
   if (pathname === '/profile' || pathname === '/oauth/authorize') {

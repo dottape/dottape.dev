@@ -10,6 +10,10 @@ const site = 'https://dottape.dev';
 const pages = site + '/api/community/oauth/';
 const resource = 'https://community.dottape.dev';
 const scopes = ['profile', 'community:read', 'community:write'];
+const preferences = 'https://api.unstream.app';
+const preferenceScope = 'unstream:preferences';
+const extendedScopes = [...scopes, preferenceScope];
+const resources = [resource, preferences];
 const clients = new Map(['ios', 'android'].map(os => ['unstream-' + os, {
   name: os === 'ios' ? 'Unstream iOS' : 'Unstream Android',
   redirect: 'app.unstream.player.' + os + '://oauth/callback',
@@ -30,7 +34,7 @@ function server(env) {
   const provider = oauthProvider({
     loginPage: pages + 'login', consentPage: pages + 'consent',
     disableJwtPlugin: true, grantTypes: ['authorization_code'], allowDynamicClientRegistration: false,
-    scopes, resources: [resource], enforcePerClientResources: true,
+    scopes: extendedScopes, resources, enforcePerClientResources: true,
     prefix: { opaqueAccessToken: 'dt_' }, generateOpaqueAccessToken: opaque,
     storeTokens: 'hashed', accessTokenExpiresIn: 7 * 86400, codeExpiresIn: 600,
   });
@@ -39,26 +43,48 @@ function server(env) {
   return { instance, provider };
 }
 
-function validScopes(value) {
-  return typeof value === 'string' && value.split(' ').length === scopes.length && scopes.every(s => value.split(' ').includes(s));
+function matches(values, expected) {
+  return Array.isArray(values) && values.length === expected.length && expected.every(s => values.includes(s));
 }
 
-// This RPC is private to the Community resource server. No profile session or
-// provider credential crosses this boundary. Check the live grant on each call.
-export async function introspect(env, token) {
+function grantScopes(value) {
+  const values = typeof value === 'string' ? value.split(' ') : [];
+  return [scopes, extendedScopes].find(expected => matches(values, expected));
+}
+
+// Verify the actual token and the current consent on every private RPC call.
+// Neither a later consent upgrade nor a different client's grant can elevate it.
+async function activeGrant(env, token, requirePreferences) {
   if (typeof token !== 'string' || !tokenPattern.test(token)) return null;
   const { instance, provider } = server(env);
   const context = await instance.$context;
   const api = getOAuthProviderApi({ context }, provider.options);
   const proof = await api.requireActiveAccessToken(token).catch(() => null);
-  if (!proof?.active || proof.iss !== issuer || !clients.has(proof.client_id) || !validScopes(proof.scope) ||
-      ![proof.aud].flat().includes(resource) || !proof.sub || !(proof.exp > Date.now() / 1000)) return null;
+  const granted = grantScopes(proof?.scope);
+  if (!proof?.active || proof.iss !== issuer || !clients.has(proof.client_id) || !granted ||
+      !matches([proof.aud].flat(), granted === extendedScopes ? resources : [resource]) ||
+      (requirePreferences && granted !== extendedScopes) || !proof.sub || !(proof.exp > Date.now() / 1000)) return null;
   const consent = await context.adapter.findOne({ model: 'oauthConsent', where: [
     { field: 'userId', value: proof.sub }, { field: 'clientId', value: proof.client_id },
   ] });
-  if (!consent || !scopes.every(s => consent.scopes.includes(s)) || !consent.resources?.includes(resource)) return null;
+  if (!consent || !granted.every(s => consent.scopes.includes(s)) || !consent.resources?.includes(resource) ||
+      (granted === extendedScopes && (!matches(consent.resources, resources) || !matches(consent.scopes, extendedScopes)))) return null;
   const member = await context.internalAdapter.findUserById(proof.sub);
-  if (!member?.emailVerified) return null;
+  return member?.emailVerified ? { proof, member } : null;
+}
+
+export async function introspectPreferences(env, token) {
+  const grant = await activeGrant(env, token, true);
+  if (!grant) return null;
+  const { proof } = grant;
+  return { active: true, issuer, subject: proof.sub, audience: preferences,
+    client_id: proof.client_id, scope: preferenceScope, expires_at: proof.exp };
+}
+
+export async function introspect(env, token) {
+  const grant = await activeGrant(env, token, false);
+  if (!grant) return null;
+  const { proof, member } = grant;
   return { active: true, issuer: site, subject: member.id, email: member.email, alias: member.name || 'Listener',
     audience: resource, client_id: proof.client_id, scope: scopes.join(' '), expires_at: proof.exp };
 }
@@ -67,10 +93,12 @@ export async function oauthExchange(env, action, fields, ip) {
   const invalid = { status: 400, body: { error: 'invalid_request' } };
   if (!clients.has(fields?.client_id)) return invalid;
   const body = { ...fields };
+  const extended = body.resource === preferences;
   if (action === 'token') {
     if (body.grant_type !== 'authorization_code' || body.redirect_uri !== clients.get(body.client_id).redirect ||
         !body.code || !/^[A-Za-z0-9._~-]{43,128}$/.test(body.code_verifier ?? '') ||
-        Object.keys(body).some(k => !['grant_type', 'client_id', 'redirect_uri', 'code', 'code_verifier'].includes(k))) return invalid;
+        Object.keys(body).some(k => !['grant_type', 'client_id', 'redirect_uri', 'code', 'code_verifier', 'resource'].includes(k))) return invalid;
+    if ('resource' in body && !extended) return invalid;
     body.resource = resource;
   } else if (action === 'revoke') {
     if (!body.token || Object.keys(body).some(k => !['client_id', 'token', 'token_type_hint'].includes(k))) return invalid;
@@ -78,9 +106,11 @@ export async function oauthExchange(env, action, fields, ip) {
     body.token_type_hint = 'access_token';
   } else return invalid;
   const { instance } = server(env);
+  const form = new URLSearchParams(body);
+  if (extended) form.append('resource', preferences);
   const result = await instance.handler(new Request(issuer + '/oauth2/' + action, {
     method: 'POST', headers: { 'cf-connecting-ip': ip, 'content-type': 'application/x-www-form-urlencoded' },
-    body: new URLSearchParams(body),
+    body: form,
   }));
   const payload = await result.json().catch(() => null);
   // RFC 7009 treats revoking an already inactive credential as success.
@@ -89,7 +119,14 @@ export async function oauthExchange(env, action, fields, ip) {
   }
   if (!result.ok) return { status: result.status, body: { error: payload?.error ?? 'invalid_grant' } };
   if (action === 'revoke') return { status: 200, body: null };
-  if (!tokenPattern.test(payload?.access_token ?? '') || !validScopes(payload.scope)) return { status: 503, body: { error: 'server_error' } };
+  if (!tokenPattern.test(payload?.access_token ?? '')) return { status: 503, body: { error: 'server_error' } };
+  // RFC 8707 permits narrowing a grant. This client contract instead requires
+  // an exact pair, so discard any credential with a partial binding.
+  if (grantScopes(payload.scope) !== (extended ? extendedScopes : scopes) ||
+      !await activeGrant(env, payload.access_token, extended)) {
+    await oauthExchange(env, 'revoke', { client_id: body.client_id, token: payload.access_token }, ip);
+    return { status: 400, body: { error: 'invalid_grant' } };
+  }
   const { access_token, token_type, expires_in, scope } = payload;
   return { status: 200, body: { access_token, token_type, expires_in, scope } };
 }
@@ -99,7 +136,7 @@ function authorization(params) {
   if (keys.some(key => params.getAll(key).length !== 1)) return null;
   const query = Object.fromEntries(keys.map(key => [key, params.get(key)]));
   const client = clients.get(query.client_id);
-  if (!client || client.redirect !== query.redirect_uri || query.response_type !== 'code' || !validScopes(query.scope) ||
+  if (!client || client.redirect !== query.redirect_uri || query.response_type !== 'code' || !grantScopes(query.scope) ||
       query.code_challenge_method !== 'S256' || !/^[A-Za-z0-9_-]{43}$/.test(query.code_challenge) ||
       !/^[A-Za-z0-9._~-]{22,128}$/.test(query.state)) return null;
   return query;
@@ -167,7 +204,7 @@ async function dispatch(request, env) {
     if ((!interrupted && request.method !== 'GET') || [...url.searchParams.keys()].some(k => !keys.includes(k) && k !== 'screen_hint') ||
         (url.searchParams.has('screen_hint') && (url.searchParams.get('screen_hint') !== 'signup' || url.searchParams.getAll('screen_hint').length !== 1))) return fail();
     if (!interrupted) {
-      const result = await instance.api.oauth2Authorize({ query: { ...query, resource, prompt: 'consent' }, headers, asResponse: true });
+      const result = await instance.api.oauth2Authorize({ query: { ...query, resource: grantScopes(query.scope) === extendedScopes ? resources : resource, prompt: 'consent' }, headers, asResponse: true });
       const target = result.headers.get('location') ?? (await result.json()).url;
       const response = approvedRedirect(target, query);
       if (url.searchParams.get('screen_hint') === 'signup' && response.headers.get('location')?.startsWith(pages + 'login?')) {
@@ -238,12 +275,19 @@ async function dispatch(request, env) {
     const grants = [...new Set(consents.map(c => c.clientId))].filter(id => clients.has(id)).map(clientId => ({ clientId, name: clients.get(clientId).name }));
     return page('profile', { account, grants, linked: member.linkedProviders });
   }
-  if (!action || action === 'language') return page('consent', { account });
+  if (!action || action === 'language') return page('consent', { account, preferences: grantScopes(query.scope) === extendedScopes });
   if (!['allow', 'deny'].includes(action)) return fail();
   headers.set('origin', site);
   const result = await instance.api.oauth2Consent({ body: { accept: action === 'allow', oauth_query: url.search.slice(1) }, headers, asResponse: true });
   const target = result.headers.get('location') ?? (await result.json()).url;
   const approved = approvedRedirect(target, query);
+  // A later upgrade must never reactivate tokens whose consent was narrowed.
+  if (action === 'allow' && grantScopes(query.scope) === scopes && approved.status === 303 &&
+      new URL(approved.headers.get('location')).searchParams.has('code')) {
+    await env.DB.prepare(`DELETE FROM oauthAccessToken WHERE userId = ? AND clientId = ?
+      AND EXISTS (SELECT 1 FROM json_each(oauthAccessToken.scopes) WHERE value = ?)`)
+      .bind(identity.subject, query.client_id, preferenceScope).run();
+  }
   approved.headers.append('set-cookie', secureCookie(nonceName, '', 0));
   return approved;
 }

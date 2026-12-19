@@ -17,6 +17,7 @@ test('OAuth public surface only redirects to owned pages', async () => {
   for (const path of ['/oauth/introspect','/oauth/register','/oauth2/authorize','/login']) assert.equal(await handle(path), null);
   const metadata = await (await handle('/.well-known/oauth-authorization-server')).json();
   assert.equal(metadata.issuer, origin);
+  assert.deepEqual(metadata.scopes_supported, ['profile', 'community:read', 'community:write', 'unstream:preferences']);
   assert.deepEqual(metadata.code_challenge_methods_supported, ['S256']);
 });
 test('native form exchange is limited and never forwards cookies or client credentials', async () => {

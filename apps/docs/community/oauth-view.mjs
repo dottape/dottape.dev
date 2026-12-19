@@ -3,6 +3,7 @@ import { languages } from './locale.mjs';
 
 const copy = {
   en: {
+    preferences: 'Sync your settings and onboarding progress on Unstream.',
     interrupted: 'Sign-in was interrupted. If you already have a .tape account, sign in with your usual method and link the new one in your profile.',
     login: 'Sign in with', signup: 'Sign up with', link: 'Connect', linked: 'Connected',
     existing: 'Already have a .tape account? Sign in to it first, then connect a new sign-in method in your profile.',
@@ -14,6 +15,7 @@ const copy = {
     revoke: 'Revoke access', logout: 'Sign out', switch: 'Sign out and switch accounts',
   },
   it: {
+    preferences: 'Sincronizzare le tue impostazioni e i progressi della configurazione iniziale su Unstream.',
     interrupted: 'Accesso interrotto. Se hai già un account .tape, accedi come al solito e collega il nuovo metodo dal profilo.',
     login: 'Accedi con', signup: 'Registrati con', link: 'Collega', linked: 'Collegato',
     existing: 'Hai già un account .tape? Accedi prima a quell’account, poi collega il nuovo metodo di accesso dal profilo.',
@@ -25,6 +27,7 @@ const copy = {
     revoke: 'Revoca accesso', logout: 'Esci', switch: 'Esci e cambia account',
   },
   fr: {
+    preferences: 'Synchroniser vos paramètres et votre progression dans la configuration initiale sur Unstream.',
     interrupted: 'Connexion interrompue. Si vous avez déjà un compte .tape, connectez-vous comme d’habitude et associez la nouvelle méthode dans votre profil.',
     login: 'Se connecter avec', signup: 'S’inscrire avec', link: 'Associer', linked: 'Associé',
     existing: 'Vous avez déjà un compte .tape ? Connectez-vous d’abord à ce compte, puis associez un autre mode de connexion dans votre profil.',
@@ -36,6 +39,7 @@ const copy = {
     revoke: 'Révoquer l’accès', logout: 'Se déconnecter', switch: 'Se déconnecter et changer de compte',
   },
   es: {
+    preferences: 'Sincronizar tus ajustes y el progreso de la configuración inicial en Unstream.',
     interrupted: 'Se interrumpió el acceso. Si ya tienes una cuenta .tape, inicia sesión como de costumbre y vincula el nuevo método en tu perfil.',
     login: 'Iniciar sesión con', signup: 'Registrarse con', link: 'Vincular', linked: 'Vinculado',
     existing: '¿Ya tienes una cuenta .tape? Inicia sesión en esa cuenta y vincula el nuevo método de acceso desde tu perfil.',
@@ -83,7 +87,7 @@ const escape = value => String(value ?? '').replaceAll('&', '&amp;').replaceAll(
 const hidden = (name, value) => `<input type="hidden" name="${name}" value="${escape(value)}">`;
 const providersByName = { google: 'Google', apple: 'Apple' };
 
-export function render({ lang, screen, blueprint, csrf, account, client, providers = [], linked = [], grants = [], email, code, error, signup }) {
+export function render({ lang, screen, blueprint, csrf, account, client, providers = [], linked = [], grants = [], email, code, error, signup, preferences }) {
   if (!Object.hasOwn(languages, lang)) lang = 'en';
   const t = { ...translations[lang], ...copy[lang] };
   const form = (body, style = '') => `<form method="post" class="${style}">${hidden('csrf', csrf)}${body}</form>`;
@@ -120,7 +124,7 @@ export function render({ lang, screen, blueprint, csrf, account, client, provide
       break;
     case 'consent':
       title = t.consent + ' ' + escape(client);
-      content = identity + `<ul><li>${t.read}</li><li>${t.write}</li></ul><p>${t.duration}</p>` +
+      content = identity + `<ul><li>${t.read}</li><li>${t.write}</li>${preferences ? '<li>' + t.preferences + '</li>' : ''}</ul><p>${t.duration}</p>` +
         form(button('allow', t.allow) + button('deny', t.deny, 'dt-action secondary'), 'actions') +
         form(button('logout', t.switch, 'plain'));
       break;

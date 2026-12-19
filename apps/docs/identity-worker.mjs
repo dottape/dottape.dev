@@ -1,4 +1,4 @@
-import { introspect, oauthExchange } from './community/oauth.mjs';
+import { introspect, introspectPreferences, oauthExchange } from './community/oauth.mjs';
 import blueprint from './src/styles/blueprint.css';
 import { WorkerEntrypoint } from 'cloudflare:workers';
 import site from './worker.mjs';
@@ -8,6 +8,7 @@ import { providers, profile, start, redeem } from './community/mobile.mjs';
 // A private service binding keeps grant creation and redemption off the public HTTP router.
 export default class MobileIdentity extends WorkerEntrypoint {
   async introspect(token) { return introspect(this.env, token); }
+  async introspectPreferences(token) { return introspectPreferences(this.env, token); }
   async oauthExchange(action, input, ip) { return oauthExchange(this.env, action, input, ip); }
   async hostedVerify(input) { return hostedVerify(this.env, input); }
   async hostedRedeem(input) { return hostedRedeem(this.env, input); }
