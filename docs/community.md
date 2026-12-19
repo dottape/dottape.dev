@@ -118,3 +118,13 @@ Keep Apple and Google disabled until the corresponding OAuth web client and retu
 The public entry point at `auth.dottape.dev` uses the site Blueprint and the same verified identities. The dedicated Worker has only a private binding to the issuer. The existing email sender, original identity origin, provider callbacks and username reservations stay unchanged. Do not copy identity cookies or provider keys to the login host.
 
 Before deploying the issuer, apply `apps/docs/community/hosted.sql` once to the account database. The issuer consumes a one-time grant matching the client S256 challenge within 90 seconds and deletes expired grants on its existing schedule. Publish the issuer with the generated configuration, then the separate login Worker using `../auth/wrangler.jsonc` from the docs project, then enable the Community client. Test both a web session and the short-lived mobile approval with an isolated mail sink. Mobile access requires explicit consent and never grants administrative permissions. Roll back the client first if the login service is unavailable.
+
+## Authorizing mobile clients
+
+Build 10 uses the Better Auth OAuth Provider plugin. Apply `apps/docs/community/oauth-provider.sql` to the account database after the existing auth and hosted migrations. It adds the provider tables and registers two public native clients for one Community resource. Verify the client IDs, exact platform callbacks and resource grants before deploying the issuer, the auth Worker and finally the Community resource server. Older clients keep using their existing routes.
+
+The system browser opens `https://auth.dottape.dev/oauth/authorize`. Account verification and consent run on the existing DotTape origin so its session and provider callbacks remain first party. New registrations require an explicit action. Sign in to the existing profile before linking a provider. The apps receive a one-use code with the original state and exchange it through `/oauth/token` using S256 PKCE. Provider credentials and DotTape session cookies remain outside the apps.
+
+The opaque token lasts up to seven days and grants only profile access and Community reads and writes. The private Community binding checks the token, audience, active consent and verified subject on each request. Signing out of an app revokes that token at `/oauth/revoke`. At [Connected apps](https://auth.dottape.dev/profile), revoking a client removes its consent and tokens across devices for that platform. It leaves the account, linked providers and offline library intact.
+
+Run `node --test apps/auth/*.test.mjs scripts/oauth*.test.mjs` to check the gateway, migrations, signup, linking, consent, replay and revocation without contacting providers or sending mail.

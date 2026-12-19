@@ -129,7 +129,7 @@ function error(status, code) {
 }
 
 // Only expose fixed operations. Never forward a client-selected OAuth callback, scope or user ID.
-export async function auth(action, request, env, data, rfc, mobile) {
+export async function auth(action, request, env, data, rfc, mobile, federation) {
   if (action.startsWith('wallet-') && !walletLogin(env)) return error(404, 'not_found');
   // The account could disappear between the code check and sign-in.
   const existingOnly = action === 'verify' && data.alias === undefined;
@@ -168,6 +168,11 @@ export async function auth(action, request, env, data, rfc, mobile) {
     const destination = provider !== 'github' ? '/#claim'
       : !link && data.returnTo === 'nodes' ? '/nodes/' : '/rfc/' + rfc + '/#discussion';
     body = { provider, callbackURL: config.baseURL + prefix + destination, disableRedirect: true };
+    if (federation) {
+      body.callbackURL = federation.resume;
+      body.errorCallbackURL = federation.resume;
+      if (!link) body.requestSignUp = federation.intent === 'signup';
+    }
     if (mobile) {
       body.callbackURL = config.baseURL + '/api/community/mobile/finish?ticket=' + mobile.ticket;
       body.errorCallbackURL = config.baseURL + '/api/community/mobile/cancel?ticket=' + mobile.cancel;

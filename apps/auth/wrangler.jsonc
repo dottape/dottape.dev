@@ -6,5 +6,6 @@
   "preview_urls": false,
   "routes": [{ "pattern": "auth.dottape.dev", "custom_domain": true }],
   "services": [{ "binding": "ISSUER", "service": "dottape-docs" }],
+  "ratelimits": [{ "name": "OAUTH_LIMIT", "namespace_id": "19767", "simple": { "limit": 60, "period": 60 } }],
   "rules": [{ "type": "Text", "globs": ["**/*.css", "**/*.svg"], "fallthrough": true }]
 }
