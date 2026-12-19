@@ -1,5 +1,6 @@
 import { requestedRFC, mirrors } from './topics.mjs';
 import { auth, currentUser, githubLogin, socialProviders, verifiedIdentity, walletLogin } from './auth.mjs';
+import { finish, mobile } from './mobile.mjs';
 import { username } from './usernames.mjs';
 import { screen, syncMirror } from './providers.mjs';
 
@@ -99,6 +100,7 @@ function checkPost(request, env, url) {
 async function handle(request, env) {
   const url = new URL(request.url);
   const action = url.pathname.slice('/api/community/'.length);
+  if (action.startsWith('mobile/')) return mobile(action, request, env);
   if (action === 'identity') {
     if (request.method !== 'GET') return error(405, 'method');
     if (url.origin !== (env.COMMUNITY_ORIGIN || 'https://dottape.dev') ||
@@ -141,7 +143,7 @@ async function handle(request, env) {
   const callback = /^auth\/callback\/(github|google|apple)$/.exec(action);
   if (callback && enabled && socialProviders(env)[callback[1]] &&
       url.origin === (env.COMMUNITY_ORIGIN || 'https://dottape.dev')) {
-    if (request.method === 'GET') return auth(action, request, env);
+    if (request.method === 'GET') return finish(await auth(action, request, env), request, env, callback[1]);
     // Apple uses form_post. Better Auth redirects to a first-party GET to validate state.
     if (callback[1] === 'apple' && request.method === 'POST' && !url.search &&
         request.headers.get('Origin') === 'https://appleid.apple.com' &&

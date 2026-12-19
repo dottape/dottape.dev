@@ -104,3 +104,9 @@ When a mutation has an unknown outcome, the local record remains marked `uncerta
 ### Delegated identity
 
 The Community binding may request `GET /api/community/identity` with its short-lived session cookie and the configured issuer origin. Only verified accounts return an issuer, stable subject and display alias. No email, username claim, staff permissions or session token is forwarded to a client. Community must verify the issuer and retire this temporary session after exchange. This endpoint is independent of the public tape format.
+
+### Mobile social identity
+
+The production entry module keeps the existing site and schedule and exposes a separate named Worker entrypoint, `MobileIdentity`, only to the Community service. Apply `apps/docs/community/mobile.sql` once to the account database before deploying. It adds expiring authorization transactions. Run the existing schedule to remove expired rows.
+
+Keep Apple and Google disabled until the corresponding OAuth web client and return URL are registered. Use `/api/community/auth/callback/apple` and `/api/community/auth/callback/google` on the canonical issuer. Store provider credentials in Worker secrets. Configure each login flag independently and rotate the Apple client secret before expiry. The mobile app uses the system authentication surface. It never receives provider secrets or a browser session. Registration is explicit. Linking requires a fresh proof for the same verified account and does not transfer a username, votes or posts from another user.
