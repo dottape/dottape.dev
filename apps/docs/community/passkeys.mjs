@@ -27,13 +27,19 @@ async function readInput(request) {
 
 // The Community service binding can only exchange an assertion for a one-time grant.
 // Its own host-only challenge cookie never carries an issuer session.
-async function handle(request, env, hosted) {
-  const origin = hosted ? 'https://auth.dottape.dev' : 'https://dottape.dev';
+async function handle(request, env, hosted, pageOrigin) {
+  const origin = pageOrigin ?? (hosted ? 'https://auth.dottape.dev' : 'https://dottape.dev');
   const prefix = hosted ? '/api/passkey/' : '/api/community/passkey/';
   const url = new URL(request.url);
   const action = url.pathname.slice(prefix.length);
   const endpoint = operations.get(action);
   const signIn = action === 'authenticate' || action === 'authenticate-options';
+  if (pageOrigin) {
+    const allowed = pageOrigin === 'https://auth.dottape.dev'
+      ? signIn || ['list', 'register-options', 'register'].includes(action)
+      : pageOrigin === 'https://account.dottape.dev' && !signIn;
+    if (hosted || !allowed) return problem(403);
+  }
   if (!url.pathname.startsWith(prefix) || url.search || !endpoint || (hosted && !signIn)) return problem(404);
   if (request.method !== 'POST') return problem(405);
   if (url.origin !== origin || request.headers.get('origin') !== origin) return problem(403);
@@ -102,8 +108,8 @@ async function handle(request, env, hosted) {
   return Response.json({ ok: true });
 }
 
-export async function passkeyRequest(request, env, hosted = false) {
-  const response = await handle(request, env, hosted).catch(() => problem(503));
+export async function passkeyRequest(request, env, hosted = false, pageOrigin) {
+  const response = await handle(request, env, hosted, pageOrigin).catch(() => problem(503));
   response.headers.set('cache-control', 'private, no-store');
   response.headers.set('x-content-type-options', 'nosniff');
   return response;

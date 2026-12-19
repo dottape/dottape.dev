@@ -11,17 +11,31 @@ const state = 'a'.repeat(43), challenge = 'c'.repeat(43), grant = 'b'.repeat(43)
 const login = origin + '/login?state=' + state + '&challenge=' + challenge;
 const email = 'reader@example.test';
 const ip = '192.0.2.1';
-const post = (body, headers = {}, url = login) => new Request(url, {
-  method: 'POST', headers: { origin, 'cf-connecting-ip': ip, cookie: 'private=never-forward', ...headers },
-  body: new URLSearchParams(body),
-});
+const clean = origin + '/community';
 const run = (request, service = {}) => handle(request, service, css, hub);
+const cookieOf = response => response.headers.get('set-cookie').split(';')[0];
+async function begin(url = login, accept = 'en') {
+  const redirect = await run(new Request(url, { headers: { 'accept-language': accept } }));
+  assert.equal(redirect.status, 303);
+  assert.equal(redirect.headers.get('location'), '/community');
+  assert.match(redirect.headers.get('set-cookie'), /^__Host-dottape-community=[^;]+; Path=\/; Max-Age=(600|599); Secure; HttpOnly; SameSite=Lax$/);
+  const cookie = cookieOf(redirect);
+  const page = await run(new Request(clean, { headers: { cookie } }));
+  assert.equal(page.status, 200);
+  const html = await page.text();
+  assert.ok(!html.includes('/login?'));
+  const flow = html.match(/name="flow" value="([\w-]{43})"/)?.[1];
+  assert.ok(flow);
+  const post = (body, headers = {}, url = clean) => new Request(url, {
+    method: 'POST', headers: { origin, 'cf-connecting-ip': ip, cookie: 'private=never-forward; ' + cookie, ...headers },
+    body: new URLSearchParams([['flow', flow], ...new URLSearchParams(body)]),
+  });
+  return { page, html, flow, cookie, post };
+}
 
 test('the official site theme and four languages load without revealing account state', async () => {
   for (const lang of ['en', 'fr', 'it', 'es']) {
-    const response = await run(new Request(login, { headers: { 'accept-language': lang + '-XX,en;q=0.5' } }));
-    const html = await response.text();
-    assert.equal(response.status, 200);
+    const { page: response, html } = await begin(login, lang + '-XX,en;q=0.5');
     assert.ok(html.includes('<html lang="' + lang + '">'));
     assert.ok(html.includes(css));
     assert.match(html, /name="email"/);
@@ -35,6 +49,7 @@ test('the official site theme and four languages load without revealing account 
 });
 
 test('only the issuer receives the normalized email, never the browser cookie or arbitrary headers', async () => {
+  const { post } = await begin();
   let request;
   const response = await run(post({ email: '  READER@example.test ' }), {
     fetch: async req => { request = req; return Response.json({ ok: true }, { headers: { 'set-cookie': 'issuer=private' } }); },
@@ -51,6 +66,7 @@ test('only the issuer receives the normalized email, never the browser cookie or
 });
 
 test('a verified new account gets a name prompt before a one-time POST, returning members skip it', async () => {
+  const { post } = await begin();
   const code = '123456';
   const received = [];
   const service = { hostedVerify: async input => {
@@ -73,6 +89,7 @@ test('a verified new account gets a name prompt before a one-time POST, returnin
 });
 
 test('invalid input, cross-origin submissions and oversized forms fail closed before delivery', async () => {
+  const { post } = await begin();
   let calls = 0;
   const service = { fetch() { calls++; }, hostedVerify() { calls++; } };
   for (const request of [
@@ -85,6 +102,7 @@ test('invalid input, cross-origin submissions and oversized forms fail closed be
 });
 
 test('failed and rate-limited actions do not request names or leak codes', async () => {
+  const { post } = await begin();
   for (const error of [400, 429, 503]) {
     const response = await run(post({ email, code: '123456' }), { hostedVerify: async () => ({ error }) });
     assert.equal(response.status, error);
@@ -95,14 +113,16 @@ test('failed and rate-limited actions do not request names or leak codes', async
 });
 
 test('language choice keeps the flow intact across verification, naming, retry and handoff', async () => {
-  const preferred = await run(new Request(login, { headers: { 'accept-language': 'it;q=0,es-MX;q=0.3,fr-CA;q=0.9' } }));
-  assert.equal(preferred.headers.get('content-language'), 'fr');
-  const html = await preferred.text();
+  const { page, html, post } = await begin(login, 'it;q=0,es-MX;q=0.3,fr-CA;q=0.9');
+  assert.equal(page.headers.get('content-language'), 'fr');
   const service = { fetch: async () => Response.json({ ok: true }), hostedVerify: async ({ alias }) => alias ? { code: grant } : { needsAlias: true } };
   for (const lang of ['en', 'it', 'fr', 'es']) {
-    const url = login + '&lang=' + lang;
-    assert.ok(html.includes('href="' + url.slice(origin.length).replaceAll('&', '&amp;') + '"'));
-    const headers = { 'accept-language': 'de-DE,en' };
+    assert.ok(html.includes('name="lang" value="' + lang + '"'));
+    const switched = await run(post({ lang }));
+    assert.equal(switched.status, 303);
+    assert.equal(switched.headers.get('location'), '/community');
+    const headers = { 'accept-language': 'de-DE,en', cookie: cookieOf(switched) };
+    const url = clean;
     const code = '123456';
     for (const [request, expected] of [
       [new Request(url, { headers }), 'name="email"'],
@@ -117,10 +137,57 @@ test('language choice keeps the flow intact across verification, naming, retry a
       assert.ok(page.includes(expected));
       if (expected.startsWith('action=')) assert.ok(page.includes('name="lang" value="' + lang + '"'));
       assert.ok(page.includes('<html lang="' + lang + '">'));
-      if (expected.startsWith('name=') && expected !== 'name="email"') assert.ok(page.includes('&amp;lang=' + lang + '"'));
+      if (expected.startsWith('name=') && expected !== 'name="email"') assert.ok(page.includes('href="/community"'));
     }
   }
   for (const suffix of ['&lang=de', '&lang=en&lang=it', '&extra=fr']) {
     assert.equal((await run(new Request(login + suffix))).status, 400);
   }
+});
+
+test('the entry callback never accepts forms and stale tabs cannot use a different Community flow', async () => {
+  const first = await begin(login + '&lang=it');
+  const second = await begin();
+  assert.notEqual(first.flow, second.flow);
+  assert.equal(first.page.headers.get('content-language'), 'it');
+  let calls = 0;
+  const service = { fetch() { calls++; }, hostedVerify() { calls++; } };
+  for (const request of [
+    first.post({ email }, {}, login),
+    first.post({ email }, { cookie: second.cookie }),
+    first.post({ email, code: '123456' }, { cookie: second.cookie }),
+    first.post({ lang: 'fr' }, { cookie: second.cookie }),
+    first.post({ email, flow: first.flow }),
+    first.post({ email, lang: 'it' }),
+    first.post({ email }, { cookie: first.cookie + '; ' + second.cookie }),
+    first.post({ email }, { cookie: first.cookie.replace(/\.\d+$/, '.1000000000') }),
+    first.post({ email }, { cookie: '' }),
+    first.post({ email }, {}, clean + '?lang=it'),
+    new Request(clean),
+  ]) assert.equal((await run(request, service)).ok, false);
+  assert.equal(calls, 0);
+});
+
+test('hosted passkeys use only the current tab challenge and scoped challenge cookie', async () => {
+  const first = await begin();
+  const second = await begin();
+  const proof = '__Secure-dottape.community-passkey-' + challenge + '=scoped';
+  const received = [];
+  const service = { async hostedPasskey(request) {
+    received.push([request.headers.get('cookie'), await request.json()]);
+    return Response.json({ ok: true });
+  } };
+  const submit = (body, source = origin, action = 'authenticate') => run(new Request(origin + '/api/passkey/' + action, {
+    method: 'POST', body: JSON.stringify(body), headers: { origin: source, 'content-type': 'application/json',
+      cookie: second.cookie + '; session=private; ' + proof, 'cf-connecting-ip': ip },
+  }), service);
+  const payload = { challenge, flow: second.flow };
+  for (const invalid of [{ challenge }, { ...payload, flow: first.flow }, { ...payload, challenge: grant }]) {
+    assert.equal((await submit(invalid)).status, 403);
+  }
+  assert.equal((await submit(payload, 'https://other.invalid')).status, 403);
+  assert.equal(received.length, 0);
+  assert.equal((await submit(payload, origin, 'authenticate-options')).status, 200);
+  assert.equal((await submit({ ...payload, response: { id: 'key' } })).status, 200);
+  assert.deepEqual(received, [[proof, { challenge }], [proof, { challenge, response: { id: 'key' } }]]);
 });

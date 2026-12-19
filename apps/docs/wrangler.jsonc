@@ -16,7 +16,7 @@
   "assets": {
     "directory": "./dist",
     "binding": "ASSETS",
-    "run_worker_first": ["/", "/*/", "/api/community/*", "/api/finance/*", "/api/analytics/*", "/api/registry/*", "/markdown/open-finance.md", "/markdown/it/open-finance.md", "/markdown/fr/open-finance.md", "/markdown/es/open-finance.md"],
+    "run_worker_first": ["/", "/*/", "/sign-in", "/api/community/*", "/api/finance/*", "/api/analytics/*", "/api/registry/*", "/markdown/open-finance.md", "/markdown/it/open-finance.md", "/markdown/fr/open-finance.md", "/markdown/es/open-finance.md"],
     "html_handling": "force-trailing-slash",
     "not_found_handling": "404-page"
   }

@@ -1,5 +1,5 @@
 const issuer = 'https://auth.dottape.dev';
-const pages = 'https://dottape.dev/api/community/oauth';
+const account = 'https://account.dottape.dev';
 const headers = {
   'Cache-Control': 'private, no-store', 'Referrer-Policy': 'no-referrer',
   'X-Content-Type-Options': 'nosniff', 'X-Robots-Tag': 'noindex',
@@ -23,7 +23,26 @@ async function readForm(request) {
 // Keep OAuth management, client registration and introspection off the public Worker.
 export async function oauthGateway(request, env) {
   const { origin, pathname, search } = new URL(request.url);
-  if (origin !== issuer) return error(400);
+  if (origin !== issuer && origin !== account) return error(400);
+  const shared = pathname.startsWith('/api/community/passkey/') || ['/return/google','/return/apple'].includes(pathname);
+  if (origin === account || shared || ['/profile','/oauth/authorize','/sign-in','/account','/continue','/consent','/resume','/profile-ticket'].includes(pathname)) {
+    if (origin === account && !shared && !['/', '/open'].includes(pathname)) return error(404);
+    if (['/profile', '/oauth/authorize'].includes(pathname) && request.method !== 'GET') return error(405);
+    if (search.length > 4096 || (pathname === '/profile' && search)) return error(400);
+    try {
+      if (pathname === '/profile-ticket') {
+        if (request.method !== 'POST') return error(405);
+        const key = request.headers.get('cf-connecting-ip') || 'unknown';
+        if (!(await env.OAUTH_LIMIT.limit({ key })).success) return error(429, 'temporarily_unavailable');
+        const headers = new Headers();
+        for (const name of ['authorization', 'content-type', 'cf-connecting-ip']) {
+          if (request.headers.has(name)) headers.set(name, request.headers.get(name));
+        }
+        return await env.ISSUER.identityPage(new Request(request, { headers }));
+      }
+      return await env.ISSUER.identityPage(request);
+    } catch { return error(503, 'temporarily_unavailable'); }
+  }
   if (pathname === '/.well-known/oauth-authorization-server') {
     if (request.method !== 'GET') return error(405);
     return Response.json({
@@ -33,12 +52,6 @@ export async function oauthGateway(request, env) {
       token_endpoint_auth_methods_supported: ['none'], revocation_endpoint_auth_methods_supported: ['none'],
       scopes_supported: ['profile', 'community:read', 'community:write', 'unstream:preferences'],
     }, { headers });
-  }
-  if (pathname === '/profile' || pathname === '/oauth/authorize') {
-    if (request.method !== 'GET') return error(405);
-    if (search.length > 4096 || (pathname === '/profile' && search)) return error(400);
-    const location = pages + (pathname === '/profile' ? '/profile' : '/authorize' + search);
-    return new Response(null, { status: 303, headers: { ...headers, location } });
   }
   if (!['/oauth/token', '/oauth/revoke'].includes(pathname)) return null;
   if (request.method !== 'POST') return error(405);
