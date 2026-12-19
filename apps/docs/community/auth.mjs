@@ -96,6 +96,14 @@ export async function verifiedAccountId(request, env) {
   return session?.user.emailVerified === true ? session.user.id : null;
 }
 
+// Only the subject of a verified account can start a delegated client session.
+// The public alias can change, and a reserved username confers no authority.
+export async function verifiedIdentity(request, env) {
+  const session = await accountSession(request, env);
+  if (!session?.user.emailVerified) return null;
+  return { issuer: env.COMMUNITY_ORIGIN || 'https://dottape.dev', subject: session.user.id, alias: session.user.name };
+}
+
 export async function currentUser(request, env) {
   const session = await accountSession(request, env);
   if (!session) return null;
