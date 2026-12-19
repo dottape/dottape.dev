@@ -256,8 +256,12 @@ async function dispatch(request, env) {
     if (action === 'change') return page('login', { email });
     const result = await auth(action === 'send' ? 'code' : 'verify', request, env, {
       email, code, alias: action === 'register' ? alias : undefined,
-    });
-    if (result.status === 429) return page('otp', { email, error: action === 'send' ? 'sendBlocked' : 'wait' });
+    }, undefined, undefined, { resume });
+    if (result.status === 429) {
+      if (action !== 'send') return page('otp', { email, error: 'wait' });
+      const { error } = await result.json();
+      return page('otp', { email, error: error === 'code_pending' ? undefined : 'sendBlocked' });
+    }
     if (result.status >= 500) return page(action === 'send' ? 'login' : 'otp', { email, error: 'error' });
     if (action === 'send') return result.ok ? page('otp', { email }) : page('login', { error: 'invalid' });
     const body = await result.json();

@@ -145,6 +145,7 @@ test('concurrent sends to one recipient share a cooldown across networks', async
   const { send, mail } = fixture(t);
   const responses = await Promise.all([send(), send(email.toUpperCase(), '192.0.2.2')]);
   assert.deepEqual(responses.map(response => response.status).sort(), [200, 429]);
+  assert.deepEqual(await responses.find(response => response.status === 429).json(), { error: 'rate_limited' });
   assert.equal(mail.length, 1);
 });
 
