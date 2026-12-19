@@ -115,6 +115,7 @@ test('language choice keeps the flow intact across verification, naming, retry a
       assert.equal(response.headers.get('content-language'), lang);
       const page = await response.text();
       assert.ok(page.includes(expected));
+      if (expected.startsWith('action=')) assert.ok(page.includes('name="lang" value="' + lang + '"'));
       assert.ok(page.includes('<html lang="' + lang + '">'));
       if (expected.startsWith('name=') && expected !== 'name="email"') assert.ok(page.includes('&amp;lang=' + lang + '"'));
     }
