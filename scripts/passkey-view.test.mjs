@@ -37,3 +37,13 @@ test('no active controls without a valid script nonce', () => {
     assert.equal(passkeyView({ nonce: value, lang: 'en', screen: 'login' }), '');
   }
 });
+
+test('hosted passkey login takes the validated challenge from its page, never the address bar', () => {
+  const hosted = { nonce, lang: 'it', screen: 'login', hosted: true, endpoint: '/api/passkey/' };
+  const challenge = 'a'.repeat(43), flow = 'b'.repeat(43);
+  assert.equal(passkeyView(hosted), '');
+  assert.equal(passkeyView({ ...hosted, challenge, flow: 'invalid' }), '');
+  const html = passkeyView({ ...hosted, challenge, flow });
+  assert.ok(html.includes(JSON.stringify(challenge)) && html.includes(JSON.stringify(flow)));
+  assert.doesNotMatch(html, /searchParams/);
+});

@@ -4,6 +4,9 @@ import { languages } from './locale.mjs';
 
 const copy = {
   en: {
+    limited: 'Your profile in Unstream', manage: 'Sign in to manage your profile',
+    readonly: 'You can view this profile here. Sign in to manage passkeys, sign-in methods and connected apps.',
+    different: 'Your browser is signed in to a different account. Check the account before making changes.',
     resendHint: 'Use the latest code. You can request a new one after a minute.',
     haveCode: 'I already have a code', enterCode: 'Enter the six-digit code for',
     sendBlocked: 'We can’t send another code right now. If you already received one, you can use it here.',
@@ -19,6 +22,9 @@ const copy = {
     revoke: 'Revoke access', logout: 'Sign out', switch: 'Sign out and switch accounts',
   },
   it: {
+    limited: 'Il tuo profilo su Unstream', manage: 'Accedi per gestire il profilo',
+    readonly: 'Qui puoi consultare il tuo profilo. Accedi per gestire passkey, metodi di accesso e app collegate.',
+    different: 'Il browser ha effettuato l’accesso con un altro account. Verifica l’account prima di apportare modifiche.',
     resendHint: 'Usa il codice più recente. Puoi richiederne uno nuovo dopo un minuto.',
     haveCode: 'Ho già un codice', enterCode: 'Inserisci il codice di sei cifre per',
     sendBlocked: 'Al momento non possiamo inviare un altro codice. Se ne hai già ricevuto uno, puoi usarlo qui.',
@@ -34,6 +40,9 @@ const copy = {
     revoke: 'Revoca accesso', logout: 'Esci', switch: 'Esci e cambia account',
   },
   fr: {
+    limited: 'Votre profil dans Unstream', manage: 'Se connecter pour gérer le profil',
+    readonly: 'Vous pouvez consulter ce profil ici. Connectez-vous pour gérer vos clés d’accès, vos modes de connexion et les applications associées.',
+    different: 'Un autre compte est connecté dans ce navigateur. Vérifiez le compte avant toute modification.',
     resendHint: 'Utilisez le dernier code reçu. Vous pouvez en demander un nouveau après une minute.',
     haveCode: 'J’ai déjà un code', enterCode: 'Saisissez le code à six chiffres pour',
     sendBlocked: 'Impossible d’envoyer un autre code pour le moment. Si vous en avez déjà reçu un, vous pouvez l’utiliser ici.',
@@ -49,6 +58,9 @@ const copy = {
     revoke: 'Révoquer l’accès', logout: 'Se déconnecter', switch: 'Se déconnecter et changer de compte',
   },
   es: {
+    limited: 'Tu perfil en Unstream', manage: 'Iniciar sesión para gestionar el perfil',
+    readonly: 'Aquí puedes consultar tu perfil. Inicia sesión para gestionar tus llaves de acceso, métodos de inicio de sesión y aplicaciones conectadas.',
+    different: 'Hay otra cuenta activa en este navegador. Comprueba la cuenta antes de hacer cambios.',
     resendHint: 'Usa el último código recibido. Puedes solicitar otro después de un minuto.',
     haveCode: 'Ya tengo un código', enterCode: 'Introduce el código de seis cifras para',
     sendBlocked: 'Ahora mismo no podemos enviar otro código. Si ya has recibido uno, puedes usarlo aquí.',
@@ -145,6 +157,12 @@ export function render({ lang, screen, blueprint, csrf, nonce, account, client, 
         form(button('allow', t.allow) + button('deny', t.deny, 'dt-action secondary'), 'actions') +
         form(button('logout', t.switch, 'plain')) + passkeys;
       break;
+    case 'limited':
+      title = t.limited;
+      content = `<p><strong>${escape(account.alias)}</strong>${account.username ? ' · ' + escape(account.username) : ''}</p>` +
+        (account.differentSession ? `<p role="alert">${t.different}</p>` : '') +
+        `<p>${t.readonly}</p><a class="dt-action" href="https://auth.dottape.dev/account">${t.manage}</a>`;
+      break;
     case 'profile': {
       title = t.profile;
       const accounts = Object.entries(providersByName).map(([id, name]) => {
@@ -166,6 +184,6 @@ export function render({ lang, screen, blueprint, csrf, nonce, account, client, 
 <meta name="robots" content="noindex,nofollow,noarchive"><title>${title} · DotTape</title>
 <style>${String(blueprint ?? '').replaceAll('<', '\\3c ')}${css}</style></head>
 <body><div class="dt-frame"><header><span class="dt-brand" aria-label="DotTape"><span>.</span>tape</span>${picker}</header>
-<main><h1>${title}</h1>${alert}${content}</main><footer><span class="dt-kicker">auth.dottape.dev</span>
+<main><h1>${title}</h1>${alert}${content}</main><footer><span class="dt-kicker">${screen === 'profile' || screen === 'limited' ? 'account.dottape.dev' : 'auth.dottape.dev'}</span>
 <a href="https://dottape.dev${lang === 'en' ? '' : '/' + lang}/privacy/">${t.privacy}</a></footer></div></body></html>`;
 }

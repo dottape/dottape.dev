@@ -76,7 +76,7 @@ const common = `
 const login = `
   if (!PK.parseRequestOptionsFromJSON || !navigator.credentials.get) return;
   root.hidden = false;
-  const context = hosted ? { challenge: new URL(location.href).searchParams.get('challenge') } : {};
+  const context = hosted ? { challenge, flow } : {};
   actions.querySelector('button').addEventListener('click', () => run(async () => {
     const options = await post('authenticate-options', context);
     const credential = await navigator.credentials.get({ publicKey: PK.parseRequestOptionsFromJSON(options) });
@@ -137,11 +137,12 @@ const manage = `
   run(refresh);
 `;
 
-export function passkeyView({ lang, screen, nonce, endpoint = '/api/community/passkey/', hosted = false }) {
+export function passkeyView({ lang, screen, nonce, endpoint = '/api/community/passkey/', hosted = false, challenge, flow }) {
+  if (hosted && ![challenge, flow].every(value => typeof value === 'string' && /^[\w-]{43}$/.test(value))) return '';
   if (!nonce || !/^[A-Za-z0-9+/_=-]+$/.test(nonce) || !['login', 'profile', 'consent'].includes(screen)) return '';
   const t = Object.hasOwn(labels, lang) ? labels[lang] : labels.en;
   const profile = screen === 'profile';
-  const config = JSON.stringify({ screen, t, hosted, endpoint }).replaceAll('<', '\\u003c');
+  const config = JSON.stringify({ screen, t, hosted, endpoint, challenge, flow }).replaceAll('<', '\\u003c');
   const controls = screen === 'login'
     ? `<button type="button" class="dt-action" data-passkey="login">${t.login}</button>`
     : `<p>${t.hint}</p><button type="button" class="dt-action secondary" data-passkey="add">${t.add}</button>`;
@@ -152,7 +153,7 @@ export function passkeyView({ lang, screen, nonce, endpoint = '/api/community/pa
   </div></template>` : '';
   return `<section data-passkeys hidden>${profile ? '<h2>' + t.title + '</h2>' : ''}
     <div data-actions>${controls}${editor}</div><p role="status"></p></section>
-    <script nonce="${nonce}">(({ screen, t, hosted, endpoint }) => {
+    <script nonce="${nonce}">(({ screen, t, hosted, endpoint, challenge, flow }) => {
       ${common}${screen === 'login' ? login : manage}
     })(${config});</script>`;
 }

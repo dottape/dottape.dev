@@ -29,7 +29,7 @@ const cookies = (response, source) => {
 
 // The registered issuer and profile share the existing verified account store.
 // Only named operations below are exposed, never the plugin's administration API.
-function server(env) {
+export function server(env) {
   const config = options(env);
   const provider = oauthProvider({
     loginPage: pages + 'login', consentPage: pages + 'consent',
@@ -307,6 +307,6 @@ export async function oauthPage(request, env) {
   response.headers.set('Referrer-Policy', 'same-origin');
   response.headers.set('Cache-Control', 'private, no-store');
   response.headers.set('X-Frame-Options', 'DENY');
-  response.headers.set('Content-Security-Policy', `default-src 'none'; script-src 'nonce-${nonce}'; connect-src 'self'; style-src 'unsafe-inline'; frame-ancestors 'none'; base-uri 'none'`);
+  response.headers.set('Content-Security-Policy', `default-src 'none'; script-src 'nonce-${nonce}'; connect-src 'self'; img-src 'self'; style-src 'unsafe-inline'; frame-ancestors 'none'; base-uri 'none'`);
   return response;
 }

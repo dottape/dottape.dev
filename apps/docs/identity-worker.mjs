@@ -1,3 +1,5 @@
+import { identityPage } from './community/identity-page.mjs';
+import { providerRelay } from './community/provider-return.mjs';
 import { passkeyRequest } from './community/passkeys.mjs';
 import { introspect, introspectPreferences, oauthExchange } from './community/oauth.mjs';
 import blueprint from './src/styles/blueprint.css';
@@ -19,8 +21,27 @@ export default class MobileIdentity extends WorkerEntrypoint {
   async start(input) { return start(this.env, input); }
   async redeem(input) { return redeem(this.env, input); }
 
-  fetch(request) {
-    const path = new URL(request.url).pathname;
+  async identityPage(request) {
+    return identityPage(request, { ...this.env, AUTH_BLUEPRINT: blueprint });
+  }
+
+  async fetch(request) {
+    const { origin, pathname: path, search } = new URL(request.url);
+    if (origin === 'https://dottape.dev') {
+      if (path === '/sign-in') return this.identityPage(request);
+      if (path.startsWith('/api/community/auth/callback/')) {
+        const relay = await providerRelay(request, this.env);
+        if (relay) return relay;
+      }
+      if (this.env.LEGACY_IDENTITY_PAGES !== 'true' && request.method === 'GET' && path === '/api/community/oauth/profile') {
+        return new Response(null, { status: 303, headers: { location: 'https://account.dottape.dev/',
+          'Cache-Control': 'private, no-store', 'Referrer-Policy': 'no-referrer' } });
+      }
+      if (this.env.LEGACY_IDENTITY_PAGES !== 'true' && request.method === 'GET' && path === '/api/community/oauth/authorize') {
+        return new Response(null, { status: 303, headers: { location: 'https://auth.dottape.dev/oauth/authorize' + search,
+          'Cache-Control': 'private, no-store', 'Referrer-Policy': 'no-referrer' } });
+      }
+    }
     const env = path === '/api/community/mobile/start' || path.startsWith('/api/community/oauth/')
       ? { ...this.env, AUTH_BLUEPRINT: blueprint } : this.env;
     return site.fetch(request, env, this.ctx);

@@ -1,0 +1,252 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { createHash, randomBytes } from 'node:crypto';
+import { communityDB } from './helpers/community-db.mjs';
+import { identityPage } from '../apps/docs/community/identity-page.mjs';
+import { introspect, oauthExchange } from '../apps/docs/community/oauth.mjs';
+import worker from '../apps/docs/worker.mjs';
+
+const site = 'https://dottape.dev';
+const issuer = 'https://auth.dottape.dev';
+const account = 'https://account.dottape.dev/';
+const ip = '192.0.2.32';
+const email = 'reader@example.test';
+const random = () => randomBytes(32).toString('base64url');
+const client_id = 'unstream-ios';
+const redirect_uri = 'app.unstream.player.ios://oauth/callback';
+const scope = 'profile community:read community:write';
+
+function fixture(t) {
+  const { db, DB } = communityDB(t);
+  for (const migration of ['oauth-provider', 'oauth-preferences', 'usernames', 'passkeys']) {
+    db.exec(readFileSync(new URL('../apps/docs/community/' + migration + '.sql', import.meta.url), 'utf8'));
+  }
+  const mail = [];
+  const env = {
+    DB, BETTER_AUTH_SECRET: random(), COMMUNITY_PILOT_RFC: '0006',
+    LOGIN_MAIL: { async sendLoginCode(to, code) { mail.push({ to, code }); return true; } },
+  };
+  const state = random(), code_verifier = random();
+  const authorize = issuer + '/oauth/authorize?' + new URLSearchParams({
+    response_type: 'code', client_id, redirect_uri, scope, state,
+    code_challenge_method: 'S256', code_challenge: createHash('sha256').update(code_verifier).digest('base64url'),
+  });
+  const jars = new Map([site, issuer, new URL(account).origin].map(host => [host, new Map()]));
+  const handoffs = [];
+
+  async function request(url, fields, source, legacy = false) {
+    const target = new URL(url);
+    const jar = jars.get(target.origin);
+    assert.ok(jar, 'Unexpected identity host');
+    assert.equal(target.searchParams.has('token'), false);
+    assert.ok(handoffs.every(({ token }) => !url.includes(token)));
+    const headers = { 'cf-connecting-ip': ip, 'accept-language': 'en', accept: 'text/html',
+      cookie: [...jar].map(([key, value]) => key + '=' + value).join('; ') };
+    if (fields) headers.origin = source;
+    if (legacy) headers['content-type'] = 'application/json';
+    const req = new Request(url, { method: fields ? 'POST' : 'GET', headers,
+      body: legacy ? JSON.stringify(fields) : fields ? new URLSearchParams(fields) : undefined });
+    const res = legacy ? await worker.fetch(req, env) : await identityPage(req, env);
+    for (const header of res.headers.getSetCookie()) {
+      assert.doesNotMatch(header, /;\s*domain=/i);
+      const pair = header.split(';')[0];
+      const index = pair.indexOf('=');
+      const key = pair.slice(0, index), value = pair.slice(index + 1);
+      if (!value || /;\s*max-age=0(?:;|$)/i.test(header)) jar.delete(key);
+      else jar.set(key, value);
+    }
+    return res;
+  }
+
+  async function visit(url, fields, source) {
+    for (let hop = 0; hop < 16; hop++) {
+      const res = await request(url, fields, source);
+      if ([302, 303].includes(res.status)) {
+        const location = res.headers.get('location');
+        assert.ok(location);
+        const next = new URL(location, url);
+        if (next.href.split('?')[0] === redirect_uri) {
+          assert.equal(next.searchParams.get('state'), state);
+          assert.equal(next.searchParams.has('token'), false);
+          return { callback: next.searchParams };
+        }
+        url = next.href;
+        fields = undefined;
+        continue;
+      }
+      const html = await res.text();
+      const token = html.match(/<input\b[^>]*name="token"[^>]*value="([^"]+)"/)?.[1];
+      if (!token) return { url, html, status: res.status };
+      assert.equal(res.status, 200);
+      assert.doesNotMatch(html, /<iframe/i);
+      const form = html.match(/<form\b[^>]*>/i)?.[0];
+      assert.match(form, /method="post"/i);
+      const action = form.match(/action="([^"]+)"/)?.[1];
+      assert.ok(action);
+      source = new URL(url).origin;
+      url = new URL(action.replaceAll('&amp;', '&'), url).href;
+      handoffs.push({ url, token, source });
+      fields = { token };
+    }
+    assert.fail('Unexpected identity redirect loop');
+  }
+
+  function submit(page, action, fields = {}, source = new URL(page.url).origin) {
+    assert.equal(page.status, 200);
+    assert.ok(page.html.includes('name="action" value="' + action + '"'), 'Missing action ' + action);
+    const csrf = page.html.match(/name="csrf" value="([^"]+)"/)?.[1];
+    assert.ok(csrf);
+    return visit(page.url, { action, csrf, ...fields }, source);
+  }
+
+  async function signup(login) {
+    assert.equal(login.url, issuer + '/sign-in');
+    const otp = await submit(login, 'send', { email });
+    assert.equal(mail.length, 1);
+    assert.equal(mail[0].to, email);
+    const { code } = mail[0];
+    const name = await submit(otp, 'verify', { email, code });
+    return submit(name, 'register', { email, code, alias: 'Local reader' });
+  }
+
+  async function appToken() {
+    const consent = await signup(await visit(authorize + '&screen_hint=signup'));
+    assert.equal(consent.url, issuer + '/consent');
+    assert.match(consent.html, /Unstream/);
+    const { callback } = await submit(consent, 'allow');
+    const code = callback.get('code');
+    assert.ok(code);
+    const grant = { grant_type: 'authorization_code', client_id, redirect_uri, code_verifier, code };
+    const result = await oauthExchange(env, 'token', grant, ip);
+    assert.equal(result.status, 200);
+    return result.body.access_token;
+  }
+
+  return { env, db, mail, handoffs, request, visit, submit, signup, appToken };
+}
+
+function checkProfile(page) {
+  assert.equal(page.status, 200);
+  assert.equal(page.url, account);
+  assert.match(page.html, /Local reader/);
+  assert.match(page.html, /name="action" value="logout"/);
+}
+
+test('app authorization resumes at a clean consent URL and the old mobile profile link shares sign-in', async t => {
+  const { env, visit, mail, appToken } = fixture(t);
+  const token = await appToken();
+  const claims = await introspect(env, token);
+  assert.equal(claims.email, email);
+  assert.equal(claims.scope, scope);
+  checkProfile(await visit(issuer + '/profile'));
+  checkProfile(await visit(account));
+  assert.equal(mail.length, 1);
+});
+
+test('direct account signup and logout span isolated host-only cookie jars', async t => {
+  const { visit, signup, submit, mail } = fixture(t);
+  const profile = await signup(await visit(account));
+  checkProfile(profile);
+  await submit(profile, 'logout');
+  const login = await visit(account);
+  assert.equal(login.url, issuer + '/sign-in');
+  assert.match(login.html, /name="email"/);
+  assert.doesNotMatch(login.html, /Local reader/);
+  assert.equal(mail.length, 1);
+});
+
+test('a prior apex session is adopted once without another email and handoff tokens cannot be replayed', async t => {
+  const { request, visit, mail, handoffs } = fixture(t);
+  const api = site + '/api/community/';
+  assert.equal((await request(api + 'code?rfc=0006', { email }, site, true)).status, 200);
+  assert.equal((await request(api + 'verify?rfc=0006', { email, code: mail[0].code, alias: 'Local reader' }, site, true)).status, 200);
+  checkProfile(await visit(account));
+  assert.equal(mail.length, 1);
+  assert.ok(handoffs.length);
+  for (const { url, token, source } of handoffs) {
+    assert.equal((await request(url, { token }, 'https://unrelated.invalid')).status, 403);
+    const replay = await request(url, { token }, source);
+    assert.ok(replay.status >= 400 && replay.status < 500);
+  }
+});
+
+test('cross-origin login submission fails before sending mail', async t => {
+  const { visit, submit, mail } = fixture(t);
+  const login = await visit(account);
+  const result = await submit(login, 'send', { email }, 'https://unrelated.invalid');
+  assert.equal(result.status, 403);
+  assert.equal(mail.length, 0);
+});
+
+// Both requests deliberately run outside the browser cookie jars used for OAuth.
+function issue(env, token, client = client_id) {
+  return identityPage(new Request(issuer + '/profile-ticket', {
+    method: 'POST', body: JSON.stringify({ client_id: client }),
+    headers: { authorization: 'Bearer ' + token, 'content-type': 'application/json', 'cf-connecting-ip': ip },
+  }), env);
+}
+
+async function ticketFor(env, token) {
+  const res = await issue(env, token);
+  assert.equal(res.status, 200);
+  const payload = await res.json();
+  assert.deepEqual(Object.keys(payload), ['ticket']);
+  assert.match(payload.ticket, /^[\w-]{43}$/);
+  return payload.ticket;
+}
+
+async function present(env, ticket, origin = new URL(account).origin) {
+  const res = await identityPage(new Request(account, {
+    method: 'POST', body: new URLSearchParams({ ticket }),
+    headers: { origin, 'cf-connecting-ip': ip, accept: 'text/html' },
+  }), env);
+  for (const cookie of res.headers.getSetCookie()) assert.doesNotMatch(cookie, /session_token/);
+  assert.ok(!res.headers.get('location')?.includes(ticket));
+  return res;
+}
+
+async function denied(res) {
+  if ([302, 303].includes(res.status)) {
+    assert.equal(new URL(res.headers.get('location'), account).origin, issuer);
+  } else assert.ok(res.status >= 400 && res.status < 500, 'Unexpected ticket response ' + res.status);
+  assert.doesNotMatch(await res.text(), /Local reader/);
+}
+
+test('the mobile profile ticket is client-bound, single use and limited to reading a profile', async t => {
+  const { env, appToken } = fixture(t);
+  const token = await appToken();
+  for (const response of [await issue(env, token, 'unstream-android'), await issue(env, 'dt_' + random())]) {
+    assert.ok(response.status >= 400 && response.status < 500);
+  }
+  await denied(await present(env, random()));
+  const ticket = await ticketFor(env, token);
+  await denied(await present(env, ticket, 'https://unrelated.invalid'));
+  const profile = await present(env, ticket);
+  assert.equal(profile.status, 200);
+  const html = await profile.text();
+  assert.match(html, /Local reader/);
+  assert.doesNotMatch(html, /value="(?:logout|revoke|link-[^"]+)"|data-passkey|session_token/);
+  assert.ok(!html.includes(ticket) && !html.includes(token));
+  await denied(await present(env, ticket));
+});
+
+test('a ticket issued before grant revocation cannot open the mobile profile', async t => {
+  const { env, appToken } = fixture(t);
+  const token = await appToken();
+  const ticket = await ticketFor(env, token);
+  assert.equal((await oauthExchange(env, 'revoke', { client_id, token }, ip)).status, 200);
+  assert.equal(await introspect(env, token), null);
+  await denied(await present(env, ticket));
+  assert.equal((await issue(env, token)).ok, false);
+});
+
+test('an expired profile ticket cannot open the account even with a current OAuth grant', async t => {
+  const { env, db, appToken } = fixture(t);
+  const token = await appToken();
+  const ticket = await ticketFor(env, token);
+  const expire = db.prepare("UPDATE verification SET expiresAt = ? WHERE identifier LIKE 'profile-ticket:%'");
+  assert.equal(expire.run(new Date(0).toISOString()).changes, 1);
+  assert.equal((await introspect(env, token)).active, true);
+  await denied(await present(env, ticket));
+});

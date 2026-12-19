@@ -5,13 +5,15 @@ import { oauthGateway } from './oauth.mjs';
 const origin = 'https://auth.dottape.dev';
 const handle = (path, init = {}, env = {}) => oauthGateway(new Request(origin + path, init), env);
 const post = body => ({ method: 'POST', body: new URLSearchParams(body) });
-test('OAuth public surface only redirects to owned pages', async () => {
-  for (const [path, destination] of [['/profile','profile'], ['/oauth/authorize?state=hello','authorize?state=hello']]) {
-    const response = await handle(path);
-    assert.equal(response.status, 303);
-    assert.equal(response.headers.get('location'), 'https://dottape.dev/api/community/oauth/' + destination);
-    assert.match(response.headers.get('cache-control'), /no-store/);
+test('OAuth public surface forwards only owned browser pages to the private binding', async () => {
+  const env = { ISSUER: { identityPage: request => new Response(request.url) } };
+  for (const path of ['/profile', '/oauth/authorize?state=hello', '/consent', '/sign-in']) {
+    assert.equal(await (await handle(path, {}, env)).text(), origin + path);
   }
+  const account = 'https://account.dottape.dev/';
+  assert.equal(await (await oauthGateway(new Request(account), env)).text(), account);
+  assert.equal((await oauthGateway(new Request(account + 'oauth/token'), env)).status, 404);
+  assert.equal((await handle('/profile-ticket', post(''), { OAUTH_LIMIT: { limit: () => ({ success: false }) } })).status, 429);
   assert.equal((await handle('/profile?redirect=https://example.com')).status, 400);
   assert.equal((await handle('/oauth/authorize', post('foo=bar'))).status, 405);
   for (const path of ['/oauth/introspect','/oauth/register','/oauth2/authorize','/login']) assert.equal(await handle(path), null);
