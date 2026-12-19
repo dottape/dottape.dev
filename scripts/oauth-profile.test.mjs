@@ -114,6 +114,66 @@ function fixture(t, platform = 'ios', requested = scope) {
   return { db, env, mail, client_id, visit, submit, signup, approve, exchange, authorize };
 }
 
+test('a concurrent replay of one send keeps both responses usable with the same code', async t => {
+  const { visit, authorize, submit, mail } = fixture(t);
+  const login = await visit(authorize);
+  const pages = await Promise.all([submit(login, 'send', { email }), submit(login, 'send', { email })]);
+  assert.equal(mail.length, 1);
+  for (const page of pages) {
+    assert.match(page.html, /autocomplete="one-time-code"/);
+    assert.ok(page.html.includes(email));
+    assert.doesNotMatch(page.html, /Too many attempts/);
+  }
+  assert.equal(pages.filter(page => page.html.includes('role="alert"')).length, 1);
+  const recovered = await submit(await visit(authorize), 'existing', { email: email.toUpperCase() });
+  assert.equal(mail.length, 1);
+  const name = await submit(recovered, 'verify', { email, code: mail[0].code });
+  assert.match(name.html, /name="alias"/);
+});
+
+test('direct code entry requires a valid address and neither reserves mail nor discloses an account', async t => {
+  const { visit, authorize, submit, mail, db } = fixture(t, 'android');
+  const login = await visit(authorize);
+  const invalid = await submit(login, 'existing', { email: 'bad' });
+  assert.match(invalid.html, /Check your email address/);
+  const otp = await submit(invalid, 'existing', { email });
+  assert.match(otp.html, /autocomplete="one-time-code"/);
+  assert.doesNotMatch(otp.html, /name="alias"|role="alert"/);
+  const change = await submit(otp, 'change', { email });
+  assert.ok(change.html.includes('value="' + email + '"'));
+  assert.equal(mail.length, 0);
+  assert.equal(db.prepare('SELECT count(*) AS n FROM community_cooldowns').get().n, 0);
+  assert.equal(db.prepare('SELECT count(*) AS n FROM verification').get().n, 0);
+  const sent = await submit(change, 'send', { email });
+  assert.match(sent.html, /autocomplete="one-time-code"/);
+  assert.doesNotMatch(sent.html, /role="alert"/);
+  assert.equal(mail.length, 1);
+});
+
+test('a first send blocked by a shared quota keeps code entry without claiming delivery', async t => {
+  const { visit, authorize, submit, db, mail } = fixture(t);
+  db.prepare("INSERT INTO rateLimit(id,key,count,lastRequest) VALUES ('pilot-mail','pilot-mail',75,?)").run(Date.now());
+  const blocked = await submit(await visit(authorize), 'send', { email });
+  assert.match(blocked.html, /role="alert"/);
+  assert.match(blocked.html, /autocomplete="one-time-code"/);
+  assert.doesNotMatch(blocked.html, /Too many attempts|code sent to/);
+  assert.equal(mail.length, 0);
+});
+
+test('a verification throttle keeps the email and drops the attempted code', async t => {
+  const { visit, authorize, submit, mail, db } = fixture(t);
+  const otp = await submit(await visit(authorize), 'existing', { email });
+  const wrong = await submit(otp, 'verify', { email, code: '123456' });
+  assert.match(wrong.html, /Check the code/);
+  db.exec("UPDATE rateLimit SET count=15 WHERE key LIKE '%check-verification-otp%'");
+  const limited = await submit(wrong, 'verify', { email, code: '123456' });
+  assert.match(limited.html, /Too many attempts/);
+  assert.match(limited.html, /autocomplete="one-time-code"/);
+  assert.ok(limited.html.includes(email));
+  assert.doesNotMatch(limited.html, /123456/);
+  assert.equal(mail.length, 0);
+});
+
 test('email signup produces a single-use PKCE grant, with revocation by the registered app', async t => {
   const { db, env, client_id, approve, exchange } = fixture(t);
   const grant = await approve();
