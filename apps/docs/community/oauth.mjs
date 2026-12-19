@@ -14,10 +14,13 @@ const preferences = 'https://api.unstream.app';
 const preferenceScope = 'unstream:preferences';
 const extendedScopes = [...scopes, preferenceScope];
 const resources = [resource, preferences];
-const clients = new Map(['ios', 'android'].map(os => ['unstream-' + os, {
+const community = 'community-web';
+const mobileClients = new Map(['ios', 'android'].map(os => ['unstream-' + os, {
   name: os === 'ios' ? 'Unstream iOS' : 'Unstream Android',
   redirect: 'app.unstream.player.' + os + '://oauth/callback',
 }]));
+const clients = new Map(mobileClients);
+clients.set(community, { name: 'Community', redirect: resource + '/account/return' });
 const opaque = () => btoa(String.fromCharCode(...crypto.getRandomValues(new Uint8Array(32)))).replaceAll('+', '-').replaceAll('/', '_').replace(/=+$/, '');
 const tokenPattern = /^dt_[A-Za-z0-9_-]{43}$/;
 const fail = (status = 400) => new Response(null, { status });
@@ -61,7 +64,7 @@ async function activeGrant(env, token, requirePreferences) {
   const api = getOAuthProviderApi({ context }, provider.options);
   const proof = await api.requireActiveAccessToken(token).catch(() => null);
   const granted = grantScopes(proof?.scope);
-  if (!proof?.active || proof.iss !== issuer || !clients.has(proof.client_id) || !granted ||
+  if (!proof?.active || proof.iss !== issuer || !mobileClients.has(proof.client_id) || !granted ||
       !matches([proof.aud].flat(), granted === extendedScopes ? resources : [resource]) ||
       (requirePreferences && granted !== extendedScopes) || !proof.sub || !(proof.exp > Date.now() / 1000)) return null;
   const consent = await context.adapter.findOne({ model: 'oauthConsent', where: [
@@ -89,9 +92,57 @@ export async function introspect(env, token) {
     audience: resource, client_id: proof.client_id, scope: scopes.join(' '), expires_at: proof.exp };
 }
 
+// Community keeps only the identifier of the exact access grant. Check the
+// live grant and consent together so that reapproval cannot revive a revoked session.
+export async function communityActive(env, input) {
+  const { grantId, subject } = input ?? {};
+  if (![grantId, subject].every(value => typeof value === 'string' && value.length > 0 && value.length <= 256)) return false;
+  const row = await env.DB.prepare(`SELECT 1 FROM oauthAccessToken AS token
+    JOIN oauthConsent AS consent ON consent.clientId = token.clientId AND consent.userId = token.userId
+    JOIN oauthClient AS client ON client.clientId = token.clientId AND client.disabled = 0
+    JOIN oauthClientResource AS binding ON binding.clientId = token.clientId AND binding.resourceId = ?
+    JOIN oauthResource AS audience ON audience.identifier = binding.resourceId AND audience.disabled = 0
+    JOIN user ON user.id = token.userId AND user.emailVerified = 1
+    WHERE token.id = ? AND token.userId = ? AND token.clientId = ? AND token.revoked IS NULL
+      AND julianday(token.expiresAt) > julianday('now')
+      AND json(token.scopes) = '["profile"]' AND json(consent.scopes) = '["profile"]'
+      AND json(token.resources) = json_array(binding.resourceId)
+      AND json(consent.resources) = json_array(binding.resourceId) LIMIT 1`)
+    .bind(resource, grantId, subject, community).first();
+  return Boolean(row);
+}
+
+// Private service binding only. The client, callback and resource are fixed
+// by the issuer. Neither the bearer token nor its digest leaves this Worker.
+export async function communityExchange(env, input, ip) {
+  const { code, verifier } = input ?? {};
+  if (typeof code !== 'string' || !code || code.length > 1024 || typeof verifier !== 'string' ||
+      !/^[A-Za-z0-9._~-]{43,128}$/.test(verifier) || Object.keys(input).some(k => k !== 'code' && k !== 'verifier')) return null;
+  const { instance, provider } = server(env);
+  const result = await instance.handler(new Request(issuer + '/oauth2/token', {
+    method: 'POST', headers: { 'cf-connecting-ip': ip, 'content-type': 'application/x-www-form-urlencoded' },
+    body: new URLSearchParams({ client_id: community, grant_type: 'authorization_code', resource,
+      redirect_uri: clients.get(community).redirect, code, code_verifier: verifier }),
+  }));
+  if (!result.ok) return null;
+  const payload = await result.json();
+  if (payload.scope !== 'profile' || !tokenPattern.test(payload.access_token ?? '')) return null;
+  const context = await instance.$context;
+  const api = getOAuthProviderApi({ context }, provider.options);
+  const proof = await api.requireActiveAccessToken(payload.access_token).catch(() => null);
+  if (!proof?.active || proof.iss !== issuer || proof.client_id !== community || !proof.sub ||
+      proof.scope !== 'profile' || !matches([proof.aud].flat(), [resource]) || !(proof.exp > Date.now() / 1000)) return null;
+  const hash = await api.hashToken(payload.access_token.slice(3), 'access_token');
+  const access = await context.adapter.findOne({ model: 'oauthAccessToken', where: [{ field: 'token', value: hash }] });
+  if (!access || !await communityActive(env, { grantId: access.id, subject: proof.sub })) return null;
+  const member = await context.internalAdapter.findUserById(proof.sub);
+  return member?.emailVerified ? { issuer: site, subject: member.id, email: member.email,
+    alias: member.name || 'Listener', grantId: access.id } : null;
+}
+
 export async function oauthExchange(env, action, fields, ip) {
   const invalid = { status: 400, body: { error: 'invalid_request' } };
-  if (!clients.has(fields?.client_id)) return invalid;
+  if (!mobileClients.has(fields?.client_id)) return invalid;
   const body = { ...fields };
   const extended = body.resource === preferences;
   if (action === 'token') {
@@ -136,7 +187,8 @@ function authorization(params) {
   if (keys.some(key => params.getAll(key).length !== 1)) return null;
   const query = Object.fromEntries(keys.map(key => [key, params.get(key)]));
   const client = clients.get(query.client_id);
-  if (!client || client.redirect !== query.redirect_uri || query.response_type !== 'code' || !grantScopes(query.scope) ||
+  if (!client || client.redirect !== query.redirect_uri || query.response_type !== 'code' ||
+      (query.client_id === community ? query.scope !== 'profile' : !grantScopes(query.scope)) ||
       query.code_challenge_method !== 'S256' || !/^[A-Za-z0-9_-]{43}$/.test(query.code_challenge) ||
       !/^[A-Za-z0-9._~-]{22,128}$/.test(query.state)) return null;
   return query;
@@ -284,7 +336,7 @@ async function dispatch(request, env, nonce) {
     const grants = [...new Set(consents.map(c => c.clientId))].filter(id => clients.has(id)).map(clientId => ({ clientId, name: clients.get(clientId).name }));
     return page('profile', { account, grants, linked: member.linkedProviders });
   }
-  if (!action || action === 'language') return page('consent', { account, preferences: grantScopes(query.scope) === extendedScopes });
+  if (!action || action === 'language') return page('consent', { account, community: query.client_id === community, preferences: grantScopes(query.scope) === extendedScopes });
   if (!['allow', 'deny'].includes(action)) return fail();
   headers.set('origin', site);
   const result = await instance.api.oauth2Consent({ body: { accept: action === 'allow', oauth_query: url.search.slice(1) }, headers, asResponse: true });

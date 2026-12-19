@@ -98,6 +98,7 @@ async function clean(response, env, origin, initial) {
     next.headers.set('location', (initial && route === 'login' ? site : issuer) + path);
     return flow(next, target.search.slice(1));
   }
+  if (target.origin === 'https://community.dottape.dev' && target.pathname === '/account/return') return flow(next, '');
   if (target.protocol === 'app.unstream.player.ios:' || target.protocol === 'app.unstream.player.android:') return flow(next, '');
   return fail();
 }
