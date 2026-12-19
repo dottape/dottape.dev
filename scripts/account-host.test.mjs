@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import { createHash, randomBytes } from 'node:crypto';
 import { communityDB } from './helpers/community-db.mjs';
 import { identityPage } from '../apps/docs/community/identity-page.mjs';
-import { introspect, oauthExchange } from '../apps/docs/community/oauth.mjs';
+import { communityActive, communityExchange, introspect, oauthExchange } from '../apps/docs/community/oauth.mjs';
 import worker from '../apps/docs/worker.mjs';
 
 const site = 'https://dottape.dev';
@@ -16,10 +16,12 @@ const random = () => randomBytes(32).toString('base64url');
 const client_id = 'unstream-ios';
 const redirect_uri = 'app.unstream.player.ios://oauth/callback';
 const scope = 'profile community:read community:write';
+const webClient = 'community-web';
+const webRedirect = 'https://community.dottape.dev/account/return';
 
 function fixture(t) {
   const { db, DB } = communityDB(t);
-  for (const migration of ['oauth-provider', 'oauth-preferences', 'usernames', 'passkeys']) {
+  for (const migration of ['oauth-provider', 'oauth-preferences', 'oauth-community', 'usernames', 'passkeys']) {
     db.exec(readFileSync(new URL('../apps/docs/community/' + migration + '.sql', import.meta.url), 'utf8'));
   }
   const mail = [];
@@ -31,6 +33,12 @@ function fixture(t) {
   const authorize = issuer + '/oauth/authorize?' + new URLSearchParams({
     response_type: 'code', client_id, redirect_uri, scope, state,
     code_challenge_method: 'S256', code_challenge: createHash('sha256').update(code_verifier).digest('base64url'),
+  });
+  const webState = random(), verifier = random();
+  const communityUrl = (changes = {}) => issuer + '/oauth/authorize?' + new URLSearchParams({
+    response_type: 'code', client_id: webClient, redirect_uri: webRedirect, scope: 'profile', state: webState,
+    code_challenge_method: 'S256', code_challenge: createHash('sha256').update(verifier).digest('base64url'),
+    ...changes,
   });
   const jars = new Map([site, issuer, new URL(account).origin].map(host => [host, new Map()]));
   const handoffs = [];
@@ -66,6 +74,12 @@ function fixture(t) {
         const location = res.headers.get('location');
         assert.ok(location);
         const next = new URL(location, url);
+        if (next.href.split('?')[0] === webRedirect) {
+          assert.equal(next.searchParams.get('state'), webState);
+          assert.equal(next.searchParams.get('iss'), issuer);
+          assert.ok([...next.searchParams.keys()].every(key => ['state', 'iss', 'code', 'error'].includes(key)));
+          return { callback: next.searchParams };
+        }
         if (next.href.split('?')[0] === redirect_uri) {
           assert.equal(next.searchParams.get('state'), state);
           assert.equal(next.searchParams.has('token'), false);
@@ -123,7 +137,20 @@ function fixture(t) {
     return result.body.access_token;
   }
 
-  return { env, db, mail, handoffs, request, visit, submit, signup, appToken };
+  async function webGrant({ guest = true } = {}) {
+    const page = await visit(communityUrl());
+    const consent = guest ? await signup(page) : page;
+    assert.equal(consent.url, issuer + '/consent');
+    assert.match(consent.html, /Community/);
+    assert.match(consent.html, /email/i);
+    assert.doesNotMatch(consent.html, /Unstream|community:write|unstream:preferences/);
+    const { callback } = await submit(consent, 'allow');
+    const code = callback.get('code');
+    assert.ok(code);
+    return { code, verifier };
+  }
+
+  return { env, db, mail, handoffs, request, visit, submit, signup, appToken, communityUrl, webGrant };
 }
 
 function checkProfile(page) {
@@ -142,6 +169,84 @@ test('app authorization resumes at a clean consent URL and the old mobile profil
   checkProfile(await visit(issuer + '/profile'));
   checkProfile(await visit(account));
   assert.equal(mail.length, 1);
+});
+
+test('Community guest sign-in exchanges one code for the verified profile and a revocable grant ID', async t => {
+  const { env, db, webGrant } = fixture(t);
+  const grant = await webGrant();
+  const member = await communityExchange(env, grant, ip);
+  const user = db.prepare('SELECT id FROM user WHERE email = ? AND emailVerified = 1').get(email);
+  const access = db.prepare('SELECT id FROM oauthAccessToken WHERE userId = ? AND clientId = ?').get(user.id, webClient);
+  assert.deepEqual(member, { issuer: site, subject: user.id, email, alias: 'Local reader', grantId: access.id });
+  const proof = { grantId: member.grantId, subject: member.subject };
+  assert.equal(await communityActive(env, proof), true);
+  assert.equal(await communityActive(env, { ...proof, subject: random() }), false);
+  assert.equal(await introspect(env, member.grantId), null);
+  db.prepare('DELETE FROM oauthConsent WHERE userId = ? AND clientId = ?').run(user.id, webClient);
+  assert.equal(await communityActive(env, proof), false);
+});
+
+test('Community uses the existing Unstream login and can be revoked independently in the profile', async t => {
+  const { env, appToken, webGrant, mail, visit, submit, db } = fixture(t);
+  const token = await appToken();
+  const mobile = await introspect(env, token);
+  const member = await communityExchange(env, await webGrant({ guest: false }), ip);
+  assert.equal(mail.length, 1);
+  assert.equal(member.subject, mobile.subject);
+  const proof = { grantId: member.grantId, subject: member.subject };
+  assert.equal(await communityActive(env, proof), true);
+  const ios = db.prepare('SELECT id FROM oauthAccessToken WHERE clientId = ?').get(client_id);
+  assert.equal(await communityActive(env, { ...proof, grantId: ios.id }), false);
+  const profile = await visit(account);
+  checkProfile(profile);
+  assert.match(profile.html, /name="client_id" value="community-web"/);
+  assert.match(profile.html, /name="client_id" value="unstream-ios"/);
+  const updated = await submit(profile, 'revoke', { client_id: webClient });
+  assert.doesNotMatch(updated.html, /name="client_id" value="community-web"/);
+  assert.match(updated.html, /name="client_id" value="unstream-ios"/);
+  assert.equal(await communityActive(env, proof), false);
+  assert.equal((await introspect(env, token)).subject, mobile.subject);
+});
+
+test('Community rejects expired grants even while profile consent remains', async t => {
+  const { env, db, webGrant } = fixture(t);
+  const { grantId, subject } = await communityExchange(env, await webGrant(), ip);
+  const expire = db.prepare('UPDATE oauthAccessToken SET expiresAt = ? WHERE id = ?');
+  assert.equal(expire.run(new Date(0).toISOString(), grantId).changes, 1);
+  assert.equal(await communityActive(env, { grantId, subject }), false);
+});
+
+test('Community rejects another redirect, mobile scopes and non-S256 challenges before sign-in', async t => {
+  const { visit, communityUrl, mail } = fixture(t);
+  for (const changes of [{ redirect_uri }, { redirect_uri: webRedirect + '/other' }, { scope },
+    { scope: 'profile unstream:preferences' }, { code_challenge_method: 'plain' }, { client_id }]) {
+    const rejected = await visit(communityUrl(changes));
+    assert.equal(rejected.status, 400);
+  }
+  assert.equal(mail.length, 0);
+});
+
+test('reusing a Community code is rejected and revokes the original grant', async t => {
+  const { env, webGrant } = fixture(t);
+  const grant = await webGrant();
+  const { grantId, subject } = await communityExchange(env, grant, ip);
+  assert.equal(await communityActive(env, { grantId, subject }), true);
+  assert.equal(await communityExchange(env, grant, ip), null);
+  assert.equal(await communityActive(env, { grantId, subject }), false);
+});
+
+test('Community codes require their own verifier', async t => {
+  const { env, webGrant } = fixture(t);
+  const grant = await webGrant();
+  assert.equal(await communityExchange(env, { ...grant, verifier: random() }, ip), null);
+});
+
+test('Community codes cannot be redeemed by the mobile token endpoint', async t => {
+  const { env, webGrant } = fixture(t);
+  const grant = await webGrant();
+  const mobile = await oauthExchange(env, 'token', { grant_type: 'authorization_code', client_id: webClient,
+    redirect_uri: webRedirect, code: grant.code, code_verifier: grant.verifier }, ip);
+  assert.equal(mobile.status, 400);
 });
 
 test('direct account signup and logout span isolated host-only cookie jars', async t => {

@@ -4,6 +4,7 @@ import { languages } from './locale.mjs';
 
 const copy = {
   en: {
+    community: 'Read your public profile and verified email address.',
     limited: 'Your profile in Unstream', manage: 'Sign in to manage your profile',
     readonly: 'You can view this profile here. Sign in to manage passkeys, sign-in methods and connected apps.',
     different: 'Your browser is signed in to a different account. Check the account before making changes.',
@@ -22,6 +23,7 @@ const copy = {
     revoke: 'Revoke access', logout: 'Sign out', switch: 'Sign out and switch accounts',
   },
   it: {
+    community: 'Leggere il tuo profilo pubblico e il tuo indirizzo email verificato.',
     limited: 'Il tuo profilo su Unstream', manage: 'Accedi per gestire il profilo',
     readonly: 'Qui puoi consultare il tuo profilo. Accedi per gestire passkey, metodi di accesso e app collegate.',
     different: 'Il browser ha effettuato l’accesso con un altro account. Verifica l’account prima di apportare modifiche.',
@@ -40,6 +42,7 @@ const copy = {
     revoke: 'Revoca accesso', logout: 'Esci', switch: 'Esci e cambia account',
   },
   fr: {
+    community: 'Consulter votre profil public et votre adresse e-mail vérifiée.',
     limited: 'Votre profil dans Unstream', manage: 'Se connecter pour gérer le profil',
     readonly: 'Vous pouvez consulter ce profil ici. Connectez-vous pour gérer vos clés d’accès, vos modes de connexion et les applications associées.',
     different: 'Un autre compte est connecté dans ce navigateur. Vérifiez le compte avant toute modification.',
@@ -58,6 +61,7 @@ const copy = {
     revoke: 'Révoquer l’accès', logout: 'Se déconnecter', switch: 'Se déconnecter et changer de compte',
   },
   es: {
+    community: 'Leer tu perfil público y tu dirección de correo electrónico verificada.',
     limited: 'Tu perfil en Unstream', manage: 'Iniciar sesión para gestionar el perfil',
     readonly: 'Aquí puedes consultar tu perfil. Inicia sesión para gestionar tus llaves de acceso, métodos de inicio de sesión y aplicaciones conectadas.',
     different: 'Hay otra cuenta activa en este navegador. Comprueba la cuenta antes de hacer cambios.',
@@ -112,7 +116,7 @@ const escape = value => String(value ?? '').replaceAll('&', '&amp;').replaceAll(
 const hidden = (name, value) => `<input type="hidden" name="${name}" value="${escape(value)}">`;
 const providersByName = { google: 'Google', apple: 'Apple' };
 
-export function render({ lang, screen, blueprint, csrf, nonce, account, client, providers = [], linked = [], grants = [], email, code, error, signup, preferences }) {
+export function render({ lang, screen, blueprint, csrf, nonce, account, client, providers = [], linked = [], grants = [], email, code, error, signup, preferences, community }) {
   if (!Object.hasOwn(languages, lang)) lang = 'en';
   const t = { ...translations[lang], ...copy[lang] };
   const form = (body, style = '') => `<form method="post" class="${style}">${hidden('csrf', csrf)}${body}</form>`;
@@ -153,7 +157,9 @@ export function render({ lang, screen, blueprint, csrf, nonce, account, client, 
       break;
     case 'consent':
       title = t.consent + ' ' + escape(client);
-      content = identity + `<ul><li>${t.read}</li><li>${t.write}</li>${preferences ? '<li>' + t.preferences + '</li>' : ''}</ul><p>${t.duration}</p>` +
+      content = identity + (community ? `<ul><li>${t.community}</li></ul>` :
+        `<ul><li>${t.read}</li><li>${t.write}</li>${preferences ? '<li>' + t.preferences + '</li>' : ''}</ul>`) +
+        `<p>${t.duration}</p>` +
         form(button('allow', t.allow) + button('deny', t.deny, 'dt-action secondary'), 'actions') +
         form(button('logout', t.switch, 'plain')) + passkeys;
       break;

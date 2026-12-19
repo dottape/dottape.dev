@@ -1,7 +1,7 @@
 import { identityPage } from './community/identity-page.mjs';
 import { providerRelay } from './community/provider-return.mjs';
 import { passkeyRequest } from './community/passkeys.mjs';
-import { introspect, introspectPreferences, oauthExchange } from './community/oauth.mjs';
+import { communityActive, communityExchange, introspect, introspectPreferences, oauthExchange } from './community/oauth.mjs';
 import blueprint from './src/styles/blueprint.css';
 import { WorkerEntrypoint } from 'cloudflare:workers';
 import site from './worker.mjs';
@@ -10,6 +10,8 @@ import { providers, profile, start, redeem } from './community/mobile.mjs';
 
 // A private service binding keeps grant creation and redemption off the public HTTP router.
 export default class MobileIdentity extends WorkerEntrypoint {
+  async communityExchange(input, ip) { return communityExchange(this.env, input, ip); }
+  async communityActive(input) { return communityActive(this.env, input); }
   async introspect(token) { return introspect(this.env, token); }
   async introspectPreferences(token) { return introspectPreferences(this.env, token); }
   async oauthExchange(action, input, ip) { return oauthExchange(this.env, action, input, ip); }
