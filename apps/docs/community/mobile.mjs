@@ -1,3 +1,4 @@
+import { consent, failure } from './consent.mjs';
 import { auth, socialProviders, verifiedAccountId } from './auth.mjs';
 
 const clients = new Map([
@@ -11,7 +12,6 @@ const random = () => encoded(crypto.getRandomValues(new Uint8Array(32)));
 const hash = async value => encoded(new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(value))));
 const key = /^[A-Za-z0-9_-]{43}$/;
 const matches = (value, pattern) => typeof value === 'string' && pattern.test(value);
-const fail = status => new Response('Unable to complete sign-in. Return to the app and try again.', { status });
 
 export async function providers(env) {
   if (!env.DB || !(env.BETTER_AUTH_SECRET?.length >= 32)) return [];
@@ -78,71 +78,55 @@ function back(row, code) {
   return new Response(null, { status: 303, headers: { location: location.href } });
 }
 
-function page(row, otp = false) {
-  const provider = row.provider === 'apple' ? 'Apple' : 'Google';
-  const link = row.intent === 'link';
-  const title = link ? 'Link ' + provider + ' to .tape' : row.intent === 'signup' ? 'Create a .tape account with ' + provider : 'Sign in with ' + provider;
-  const explanation = link ? 'Verify the email of your existing .tape account before linking. Your username and posts stay with this account.' :
-    row.intent === 'signup' ? 'Already have a .tape account? Cancel and sign in to that account to link it instead.' : 'Use a provider you already linked to .tape.';
-  const label = link ? (otp ? 'Verify and link ' + provider : 'Send verification code') : 'Continue with ' + provider;
-  return new Response(`<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>${title}</title><style>body{font:1.1rem/1.5 system-ui;margin:9vh auto;max-width:28rem;padding:1.5rem;background:#faf9f5;color:#222}button,input{font:inherit;padding:.6rem;margin:.5rem .3rem 0 0;border:1px solid;border-radius:.5rem}button[value=allow]{background:#222;color:white}input{display:block;width:9rem}</style>
-<main><b>.tape</b><h1>${title}</h1><p>${explanation}</p><p>Allow Unstream to read your profile, vote, comment and submit private or public feedback on the Unstream board for seven days.</p>
-<form method="post">${otp ? '<label>Enter the six-digit code sent to your .tape email<input required name="otp" pattern="[0-9]{6}" maxlength="6" inputmode="numeric" autocomplete="one-time-code"></label>' : ''}
-<button name="choice" value="allow">${label}</button><button name="choice" value="deny" formnovalidate>Cancel</button></form></main></html>`,
-    { headers: { 'Content-Type': 'text/html; charset=utf-8', 'Referrer-Policy': 'same-origin',
-      'Content-Security-Policy': "default-src 'none'; style-src 'unsafe-inline'; frame-ancestors 'none'; base-uri 'none'", 'X-Frame-Options': 'DENY' } });
-}
-
 function cookies(response, from) {
   for (const cookie of from.headers.getSetCookie()) response.headers.append('Set-Cookie', cookie);
   return response;
 }
 
 async function begin(request, env, row, digest) {
-  if (request.method === 'GET') return page(row);
+  if (request.method === 'GET') return consent(request, row, env.AUTH_BLUEPRINT);
   if (request.method !== 'POST' || request.headers.get('Origin') !== origin(env) ||
       request.headers.get('Content-Type')?.split(';')[0] !== 'application/x-www-form-urlencoded' ||
-      !request.body || Number(request.headers.get('Content-Length')) > 256) return fail(403);
+      !request.body || Number(request.headers.get('Content-Length')) > 256) return failure(request, 403);
   const reader = request.body.getReader();
   const buffer = new Uint8Array(256);
   let length = 0;
   while (true) {
     const { done, value } = await reader.read();
     if (done) break;
-    if (length + value.length > buffer.length) { await reader.cancel(); return fail(413); }
+    if (length + value.length > buffer.length) { await reader.cancel(); return failure(request, 413); }
     buffer.set(value, length);
     length += value.length;
   }
   const form = new URLSearchParams(new TextDecoder().decode(buffer.subarray(0, length)));
   const deny = form.get('choice') === 'deny';
-  if (!deny && form.get('choice') !== 'allow') return fail(400);
+  if (!deny && form.get('choice') !== 'allow') return failure(request, 400);
   const link = row.intent === 'link';
   let verified;
   if (link && !deny) {
     const account = await owner(env, row.subject);
-    if (!account || await linked(env, row.provider, row.subject)) return fail(409);
+    if (!account || await linked(env, row.provider, row.subject)) return failure(request, 409);
     if (!form.has('otp')) {
       const sent = await auth('code', request, env, { email: account.email });
-      return sent.ok ? page(row, true) : fail(sent.status);
+      return sent.ok ? consent(request, row, env.AUTH_BLUEPRINT, true) : failure(request, sent.status);
     }
     verified = await auth('verify', request, env, { email: account.email, alias: 'Listener', code: form.get('otp') });
-    if (!verified.ok) return fail(verified.status);
+    if (!verified.ok) return failure(request, verified.status);
     const headers = new Headers(request.headers);
     headers.set('Cookie', verified.headers.getSetCookie().map(s => s.split(';')[0]).join('; '));
     request = new Request(request.url, { method: 'POST', headers });
-    if (await verifiedAccountId(request, env) !== row.subject) return fail(403);
+    if (await verifiedAccountId(request, env) !== row.subject) return failure(request, 403);
   }
   const used = await env.DB.prepare("DELETE FROM community_mobile WHERE digest = ? AND step = 'start' AND expires > ? RETURNING client")
     .bind(digest, Date.now()).first();
-  if (!used) return fail(400);
+  if (!used) return failure(request, 400);
   if (deny) return back(row);
   const ticket = await save(env, 'finish', row, row.expires);
   const cancel = await save(env, 'cancel', row, row.expires);
   const response = await auth((link ? 'link-' : '') + row.provider, request, env, {}, '0006', { ticket, cancel, intent: row.intent });
-  if (!response.ok) return fail(response.status);
+  if (!response.ok) return failure(request, response.status);
   const url = new URL((await response.json()).url);
-  if (url.origin !== (row.provider === 'apple' ? 'https://appleid.apple.com' : 'https://accounts.google.com')) return fail(503);
+  if (url.origin !== (row.provider === 'apple' ? 'https://appleid.apple.com' : 'https://accounts.google.com')) return failure(request, 503);
   const redirect = cookies(new Response(null, { status: 303, headers: { location: url.href, 'Referrer-Policy': 'no-referrer' } }), response);
   return verified ? cookies(redirect, verified) : redirect;
 }
@@ -150,11 +134,11 @@ async function begin(request, env, row, digest) {
 export async function mobile(action, request, env) {
   const url = new URL(request.url);
   const ticket = url.searchParams.get('ticket');
-  if (action !== 'mobile/start' || url.origin !== origin(env) || !matches(ticket, key) || url.searchParams.size !== 1) return fail(400);
+  if (action !== 'mobile/start' || url.origin !== origin(env) || !matches(ticket, key) || url.searchParams.size !== 1) return failure(request, 400);
   const digest = await hash(ticket);
   const row = await env.DB.prepare("SELECT * FROM community_mobile WHERE digest = ? AND step = 'start' AND expires > ?")
     .bind(digest, Date.now()).first();
-  if (!row || !(await providers(env)).includes(row.provider)) return fail(400);
+  if (!row || !(await providers(env)).includes(row.provider)) return failure(request, 400);
   return begin(request, env, row, digest);
 }
 
@@ -166,10 +150,10 @@ export async function finish(response, request, env, provider) {
   const url = new URL(location);
   const step = url.pathname.slice('/api/community/mobile/'.length);
   const ticket = url.searchParams.get('ticket');
-  if (!['finish', 'cancel'].includes(step) || !matches(ticket, key)) return fail(400);
+  if (!['finish', 'cancel'].includes(step) || !matches(ticket, key)) return failure(request, 400);
   const row = await env.DB.prepare('DELETE FROM community_mobile WHERE digest = ? AND step = ? AND provider = ? AND expires > ? RETURNING *')
     .bind(await hash(ticket), step, provider, Date.now()).first();
-  if (!row) return fail(400);
+  if (!row) return failure(request, 400);
   if (step === 'cancel') return cookies(back(row), response);
   if (row.intent !== 'link') {
     const headers = new Headers(request.headers);

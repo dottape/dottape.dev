@@ -237,3 +237,23 @@ test('Apple mobile signup accepts a relay address and a form return without a di
   assert.equal(account.alias, 'Listener');
   assert.deepEqual((await profile(env, account.subject)).linkedProviders, ['apple']);
 });
+
+test('mobile provider pages and expired requests follow the browser language', async t => {
+  const { env, request } = mobileFixture(t);
+  env.COMMUNITY_GOOGLE_LOGIN = 'true';
+  env.AUTH_BLUEPRINT = '/* shared stylesheet */';
+  const { url } = await start(env, await request('login'));
+  for (const [locale, title] of Object.entries({ en: 'Sign in with', it: 'Accedi con', fr: 'Se connecter avec', es: 'Inicia sesión con' })) {
+    const headers = { 'accept-language': locale + '-XX,en;q=0.1' };
+    const response = await worker.fetch(new Request(url, { headers }), env);
+    assert.equal(response.status, 200);
+    assert.equal(response.headers.get('content-language'), locale);
+    const html = await response.text();
+    assert.ok(html.includes('<html lang="' + locale + '">'));
+    assert.ok(html.includes(title + ' Google'));
+    assert.ok(html.includes(env.AUTH_BLUEPRINT));
+    const expired = await worker.fetch(new Request(url + '&unknown=1', { headers }), env);
+    assert.equal(expired.status, 400);
+    assert.equal(expired.headers.get('content-language'), locale);
+  }
+});

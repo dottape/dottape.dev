@@ -1,3 +1,4 @@
+import blueprint from './src/styles/blueprint.css';
 import { WorkerEntrypoint } from 'cloudflare:workers';
 import site from './worker.mjs';
 import { hostedVerify, hostedRedeem } from './community/hosted.mjs';
@@ -12,7 +13,11 @@ export default class MobileIdentity extends WorkerEntrypoint {
   async start(input) { return start(this.env, input); }
   async redeem(input) { return redeem(this.env, input); }
 
-  fetch(request) { return site.fetch(request, this.env, this.ctx); }
+  fetch(request) {
+    const env = new URL(request.url).pathname === '/api/community/mobile/start'
+      ? { ...this.env, AUTH_BLUEPRINT: blueprint } : this.env;
+    return site.fetch(request, env, this.ctx);
+  }
   async scheduled(event) {
     const { env, ctx } = this;
     ctx.waitUntil(env.DB.prepare('DELETE FROM community_mobile WHERE expires <= unixepoch() * 1000').run());
