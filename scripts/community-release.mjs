@@ -19,6 +19,7 @@ if (service !== undefined && !/^[a-z0-9][a-z0-9-]{0,62}$/.test(service)) {
 const sender = 'login@auth.dottape.dev';
 const config = {
   ...source, main: './identity-worker.mjs',
+  rules: [{ type: 'Text', globs: ['**/blueprint.css'], fallthrough: true }],
   d1_databases: [
     { binding: 'DB', database_name: 'dottape-community', database_id: database },
     { binding: 'REGISTRY', database_name: 'dottape-registry', database_id: registry },

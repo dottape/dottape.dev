@@ -1,3 +1,4 @@
+import { languages, preferredLanguage } from '../docs/community/locale.mjs';
 import { translations } from './copy.mjs';
 
 const origin = 'https://auth.dottape.dev';
@@ -6,21 +7,6 @@ const community = 'https://community.dottape.dev';
 const start = community + '/api/identity/start';
 const callback = community + '/api/identity/callback';
 const key = value => /^[A-Za-z0-9_-]{43}$/.test(value ?? '');
-const languages = { en: 'English', it: 'Italiano', fr: 'Français', es: 'Español' };
-
-function preferredLanguage(header) {
-  let best = 'en', weight = 0;
-  for (const entry of (header ?? '').toLowerCase().split(',')) {
-    const [tag, quality = '1'] = entry.trim().split(/;\s*q=/);
-    const lang = tag.split('-')[0];
-    const q = Number(quality);
-    if (q > weight && q <= 1 && Object.hasOwn(translations, lang)) {
-      best = lang;
-      weight = q;
-    }
-  }
-  return best;
-}
 const escape = text => text.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;');
 
 const css = `
@@ -142,7 +128,7 @@ ${navigation || '<span class="dt-hatched dt-kicker">Community</span>'}</header>
     if (result?.error === 429) return confirm(t.wait, 429);
     if (key(result?.code)) {
       return page(t.resume, `<form action="${callback}" method="post" autocomplete="off">
-<input type="hidden" name="state" value="${state}"><input type="hidden" name="code" value="${result.code}">
+<input type="hidden" name="state" value="${state}"><input type="hidden" name="code" value="${result.code}"><input type="hidden" name="lang" value="${lang}">
 <button class="dt-action">${t.next}</button></form><script nonce="${nonce}">document.forms[0].submit()</script>`);
     }
   } catch {
