@@ -134,7 +134,7 @@ test('a concurrent replay of one send keeps both responses usable with the same 
 test('reopening login within one minute reuses the delivered code without extending the cooldown', async t => {
   const { visit, authorize, submit, mail, db } = fixture(t);
   const first = await submit(await visit(authorize), 'send', { email });
-  const clean = html => html.replaceAll(/name="csrf" value="[^"]+"/g, 'csrf');
+  const clean = html => html.replaceAll(/nonce="[^"]+"/g, 'nonce').replaceAll(/name="csrf" value="[^"]+"/g, 'csrf');
   db.exec('UPDATE community_cooldowns SET sent = sent - 30');
   const reserved = db.prepare('SELECT sent FROM community_cooldowns').get().sent;
   const again = await submit(await visit(authorize), 'send', { email: email.toUpperCase() });

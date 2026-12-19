@@ -183,7 +183,7 @@ async function clearGrant(instance, headers, clientId, account) {
   return redirect(pages + 'profile');
 }
 
-async function dispatch(request, env) {
+async function dispatch(request, env, nonce) {
   const url = new URL(request.url);
   const route = url.pathname.slice('/api/community/oauth/'.length);
   if (url.origin !== site || !['authorize','profile','login','consent'].includes(route) || url.search.length > 4096) return fail();
@@ -223,7 +223,7 @@ async function dispatch(request, env) {
   const csrf = opaque();
   const modes = await providers(env);
   const page = (screen, extra = {}) => {
-    const html = render({ screen, lang, blueprint: env.AUTH_BLUEPRINT, csrf, client: clients.get(query?.client_id)?.name,
+    const html = render({ screen, lang, nonce, blueprint: env.AUTH_BLUEPRINT, csrf, client: clients.get(query?.client_id)?.name,
       error: interrupted && !action ? 'interrupted' : undefined, providers: modes, signup: cookie(request, '__Host-dottape-signup') === '1', ...extra });
     const response = new Response(html, { headers: { 'content-type': 'text/html; charset=utf-8', 'content-language': lang } });
     response.headers.append('set-cookie', secureCookie(nonceName, csrf, 600));
@@ -302,10 +302,11 @@ async function dispatch(request, env) {
 }
 
 export async function oauthPage(request, env) {
-  const response = await dispatch(request, env);
+  const nonce = opaque();
+  const response = await dispatch(request, env, nonce);
   response.headers.set('Referrer-Policy', 'same-origin');
   response.headers.set('Cache-Control', 'private, no-store');
   response.headers.set('X-Frame-Options', 'DENY');
-  response.headers.set('Content-Security-Policy', "default-src 'none'; style-src 'unsafe-inline'; frame-ancestors 'none'; base-uri 'none'");
+  response.headers.set('Content-Security-Policy', `default-src 'none'; script-src 'nonce-${nonce}'; connect-src 'self'; style-src 'unsafe-inline'; frame-ancestors 'none'; base-uri 'none'`);
   return response;
 }

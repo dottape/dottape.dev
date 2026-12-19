@@ -1,3 +1,4 @@
+import { passkeyView } from './passkey-view.mjs';
 import { translations } from '../../auth/copy.mjs';
 import { languages } from './locale.mjs';
 
@@ -99,7 +100,7 @@ const escape = value => String(value ?? '').replaceAll('&', '&amp;').replaceAll(
 const hidden = (name, value) => `<input type="hidden" name="${name}" value="${escape(value)}">`;
 const providersByName = { google: 'Google', apple: 'Apple' };
 
-export function render({ lang, screen, blueprint, csrf, account, client, providers = [], linked = [], grants = [], email, code, error, signup, preferences }) {
+export function render({ lang, screen, blueprint, csrf, nonce, account, client, providers = [], linked = [], grants = [], email, code, error, signup, preferences }) {
   if (!Object.hasOwn(languages, lang)) lang = 'en';
   const t = { ...translations[lang], ...copy[lang] };
   const form = (body, style = '') => `<form method="post" class="${style}">${hidden('csrf', csrf)}${body}</form>`;
@@ -114,11 +115,12 @@ export function render({ lang, screen, blueprint, csrf, account, client, provide
     action + '-' + id, t[action] + ' ' + providersByName[id], 'dt-action secondary'))).join('')}</div>`;
   const identity = account ? `<p>${t.identity} <strong>${escape(account.alias)}</strong>
     ${account.username ? ' · ' + escape(account.username) : ''}<br>${escape(account.email)}</p>` : '';
+  const passkeys = passkeyView({ lang, screen, nonce });
   let title, content;
   switch (screen) {
     case 'login':
       title = signup ? t.new : t.title;
-      content = `<p>${t.intro}</p>` + form(`<label>${t.email}<input type="email" name="email" maxlength="254"
+      content = passkeys + `<p>${t.intro}</p>` + form(`<label>${t.email}<input type="email" name="email" maxlength="254"
         value="${escape(email)}" autocomplete="email" autocapitalize="none" required></label>
         ${button('send', t.send)}${button('existing', t.haveCode, 'dt-action secondary')}`, 'fields');
       if (methods.length) content += buttons('login') + `<details${signup ? ' open' : ''}><summary>${t.new}</summary><p>${t.existing}</p>${buttons('signup')}</details>`;
@@ -141,7 +143,7 @@ export function render({ lang, screen, blueprint, csrf, account, client, provide
       title = t.consent + ' ' + escape(client);
       content = identity + `<ul><li>${t.read}</li><li>${t.write}</li>${preferences ? '<li>' + t.preferences + '</li>' : ''}</ul><p>${t.duration}</p>` +
         form(button('allow', t.allow) + button('deny', t.deny, 'dt-action secondary'), 'actions') +
-        form(button('logout', t.switch, 'plain'));
+        form(button('logout', t.switch, 'plain')) + passkeys;
       break;
     case 'profile': {
       title = t.profile;
@@ -152,7 +154,7 @@ export function render({ lang, screen, blueprint, csrf, account, client, provide
       }).join('');
       const apps = grants.map(grant => `<div class="row"><strong>${escape(grant.name)}</strong>${form(
         hidden('client_id', grant.clientId) + button('revoke', t.revoke, 'plain'))}</div>`).join('');
-      content = identity + (accounts ? `<h2>${t.methods}</h2>${accounts}` : '') +
+      content = identity + passkeys + (accounts ? `<h2>${t.methods}</h2>${accounts}` : '') +
         `<h2>${t.apps}</h2>${apps || '<p>' + t.empty + '</p>'}` + form(button('logout', t.logout, 'plain'));
       break;
     }

@@ -107,6 +107,14 @@ When a mutation has an unknown outcome, the local record remains marked `uncerta
 
 The Community binding may request `GET /api/community/identity` with its short-lived session cookie and the configured issuer origin. Only verified accounts return an issuer, stable subject and display alias. No email, username claim, staff permissions or session token is forwarded to a client. Community must verify the issuer and retire this temporary session after exchange. This endpoint is independent of the public tape format.
 
+### Optional passkeys
+
+Apply `apps/docs/community/passkeys.sql` once to the existing community database before deploying the issuer. Deploy the site with the private production configuration, then the separate `dottape-auth` gateway. The gateway needs its existing private `ISSUER` binding. No app, board, or player stores private credentials.
+
+The [Better Auth passkey plugin](https://better-auth.com/docs/plugins/passkey) uses the RP ID `dottape.dev`, discoverable credentials and required user verification. The issuer accepts registration only from an email-verified session less than ten minutes old. Users can also rename and remove their own passkeys from the profile after a recent sign-in. Removing a passkey prevents future use of that credential. Existing sessions and authorized apps have separate controls. Email sign-in remains available.
+
+Only the two exact origins are accepted, each on its own endpoint. On `dottape.dev` sign-in establishes an issuer session before normal OAuth consent. The optional setup prompt does not approve any client scopes. On `auth.dottape.dev` the Community login can authenticate with an existing key, then exchanges the temporary session for the original single-use, verifier-bound grant. The gateway never receives the session. Unsupported browsers and cancelled prompts leave the email form available.
+
 ### Mobile social identity
 
 The production entry module keeps the existing site and schedule and exposes mobile RPC methods on its default Worker entrypoint. Grant a service binding to this Worker only to the trusted Community service. Apply `apps/docs/community/mobile.sql` once to the account database before deploying. It adds expiring authorization transactions. Run the existing schedule to remove expired rows.
