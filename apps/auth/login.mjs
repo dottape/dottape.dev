@@ -6,6 +6,21 @@ const community = 'https://community.dottape.dev';
 const start = community + '/api/identity/start';
 const callback = community + '/api/identity/callback';
 const key = value => /^[A-Za-z0-9_-]{43}$/.test(value ?? '');
+const languages = { en: 'English', it: 'Italiano', fr: 'Français', es: 'Español' };
+
+function preferredLanguage(header) {
+  let best = 'en', weight = 0;
+  for (const entry of (header ?? '').toLowerCase().split(',')) {
+    const [tag, quality = '1'] = entry.trim().split(/;\s*q=/);
+    const lang = tag.split('-')[0];
+    const q = Number(quality);
+    if (q > weight && q <= 1 && Object.hasOwn(translations, lang)) {
+      best = lang;
+      weight = q;
+    }
+  }
+  return best;
+}
 const escape = text => text.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;');
 
 const css = `
@@ -61,28 +76,34 @@ export async function handle(request, service, blueprint, hub) {
   if (get && url.pathname === '/') return new Response(null, { status: 303, headers: { ...headers, location: start } });
   if (url.pathname !== '/login') return new Response(null, { status: 404, headers });
   if (!get && request.method !== 'POST') return new Response(null, { status: 405, headers });
-  const lang = (request.headers.get('accept-language') || '').toLowerCase().split(',')
-    .map(tag => tag.trim().split(/[-;]/)[0]).find(tag => Object.hasOwn(translations, tag)) ?? 'en';
+  const choice = url.searchParams.get('lang');
+  const lang = Object.hasOwn(translations, choice) ? choice : preferredLanguage(request.headers.get('accept-language'));
+  headers['content-language'] = lang;
   const t = translations[lang];
   const state = url.searchParams.get('state');
   const challenge = url.searchParams.get('challenge');
-  const page = (title, body, status = 200) => new Response(`<!doctype html>
+  const page = (title, body, status = 200, navigation = '') => new Response(`<!doctype html>
 <html lang="${lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${title} · DotTape</title><link rel="icon" href="/favicon.svg"><style nonce="${nonce}">${blueprint}${css}</style></head>
 <body><div class="dt-frame"><header><span class="dt-brand" aria-label="DotTape"><span>.</span>tape</span>
-<span class="dt-hatched dt-kicker">Community</span></header>
+${navigation || '<span class="dt-hatched dt-kicker">Community</span>'}</header>
 <main><h1>${title}</h1>${body}</main>
 <footer><span class="dt-kicker">auth.dottape.dev</span><a href="${issuer}${lang === 'en' ? '' : '/' + lang}/privacy/">${t.privacy}</a></footer>
 </div></body></html>`, { status, headers });
 
-  if (url.searchParams.size !== 2 || !key(state) || !key(challenge)) {
+  if (!key(state) || !key(challenge) || url.searchParams.size !== (choice === null ? 2 : 3) ||
+      (choice !== null && choice !== lang)) {
     return page(t.title, `<p>${t.expired}</p><a class="dt-action" href="${start}">${t.resume}</a>`, 400);
   }
-  const retry = `<a href="/login?state=${state}&amp;challenge=${challenge}">${t.change}</a>`;
+  const href = code => `/login?state=${state}&amp;challenge=${challenge}&amp;lang=${code}`;
+  const navigation = `<nav class="dt-languages" aria-label="${t.language}">${Object.entries(languages).map(([code, name]) =>
+    `<a href="${href(code)}" lang="${code}" hreflang="${code}" aria-label="${name}"${lang === code ? ' aria-current="page"' : ''}>${code}</a>`
+  ).join('')}</nav>`;
+  const retry = `<a href="${href(lang)}">${t.change}</a>`;
   const alert = message => message ? `<p role="alert">${message}</p>` : '';
   const prompt = (message = '', status = 200) => page(t.title, `<p>${t.intro}</p>${alert(message)}
 <form method="post"><label>${t.email}<input type="email" name="email" maxlength="254" autocomplete="email" autocapitalize="none" required></label>
-<button class="dt-action">${t.send}</button></form>`, status);
+<button class="dt-action">${t.send}</button></form>`, status, navigation);
   if (get) return prompt();
   if (request.headers.get('origin') !== origin) return new Response(null, { status: 403, headers });
   if (request.headers.get('content-type')?.split(';')[0].trim() !== 'application/x-www-form-urlencoded') {
