@@ -128,11 +128,17 @@ function error(status, code) {
 }
 
 // Only expose fixed operations. Never forward a client-selected OAuth callback, scope or user ID.
-export async function auth(action, request, env, data, rfc) {
+export async function auth(action, request, env, data, rfc, mobile) {
   if (action.startsWith('wallet-') && !walletLogin(env)) return error(404, 'not_found');
   const config = options(env);
   if (action === 'auth/callback/apple' && request.method === 'POST') {
     config.trustedOrigins.push('https://appleid.apple.com');
+  }
+  // Better Auth carries requestSignUp in its protected OAuth state. Only a
+  // server-issued mobile signup transaction can set it, never a request body.
+  const callback = /^auth\/callback\/(google|apple)$/.exec(action);
+  if (callback && config.socialProviders[callback[1]]) {
+    Object.assign(config.socialProviders[callback[1]], { disableSignUp: false, disableImplicitSignUp: true });
   }
   const instance = betterAuth(config);
   if (action.startsWith('auth/callback/')) return instance.handler(request);
@@ -159,6 +165,11 @@ export async function auth(action, request, env, data, rfc) {
     const destination = provider !== 'github' ? '/#claim'
       : !link && data.returnTo === 'nodes' ? '/nodes/' : '/rfc/' + rfc + '/#discussion';
     body = { provider, callbackURL: config.baseURL + prefix + destination, disableRedirect: true };
+    if (mobile) {
+      body.callbackURL = config.baseURL + '/api/community/mobile/finish?ticket=' + mobile.ticket;
+      body.errorCallbackURL = config.baseURL + '/api/community/mobile/cancel?ticket=' + mobile.cancel;
+      if (!link) body.requestSignUp = mobile.intent === 'signup';
+    }
   } else if (action === 'logout') {
     path = '/sign-out';
     body = {};

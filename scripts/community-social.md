@@ -1,6 +1,6 @@
 # Optional DotTape sign-in methods
 
-This stage adds server operations only. No UI, provider credentials or production release are included. Keep email verification as the account bootstrap and recovery route. Usernames remain optional reservations linked to the immutable DotTape account. Openheard already trusts the private DotTape identity binding. A future Unstream integration must verify the DotTape issuer and immutable subject, obtain explicit consent and maintain separate sessions, permissions and sign-out. Neither an email match nor a username establishes ownership.
+Email verification remains available for setup and recovery. Usernames are optional reservations tied to the immutable account. Mobile clients receive separate sessions with explicit consent. Each link requires proof of control of the account and the provider.
 
 For each provider, configure the exact web callback on a trusted HTTPS DotTape origin. Keep each switch off until the corresponding application, privacy disclosures, cookie behavior and real-device flow have been reviewed.
 
@@ -12,3 +12,5 @@ For each provider, configure the exact web callback on a trusted HTTPS DotTape o
 Use a Google web OAuth client. For Apple, register a web Services ID and rotate its signed client secret before expiry. Do not copy the signing key into the Worker. Only Apple's form return may originate from https://appleid.apple.com. Register each environment separately. Never disable the OAuth state cookie check.
 
 After a fresh verified DotTape sign-in, a deliberate action can POST JSON to /api/community/link-google or /api/community/link-apple. Subsequent POSTs to /api/community/google or /api/community/apple may sign in an already linked account. Provider selection and the return to the local username section are fixed on the server. An optional lang value selects en, it, fr or es. The provider subject is unique within its provider namespace. A different provider email, including an Apple relay address, requires the same explicit link flow. No account is created through these providers. Revocation UI, service-wide logout and native OAuth clients remain separate work.
+
+For the native flow, the named MobileIdentity binding is the only channel that can start a mobile sign-in, opt into new account creation or exchange the resulting one-use code. The app asks about an existing account before signup. The normal web sign-in still forbids implicit registration. See the mobile social identity section in docs/community.md.
