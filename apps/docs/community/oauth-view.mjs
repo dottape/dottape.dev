@@ -1,0 +1,150 @@
+import { translations } from '../../auth/copy.mjs';
+import { languages } from './locale.mjs';
+
+const copy = {
+  en: {
+    interrupted: 'Sign-in was interrupted. If you already have a .tape account, sign in with your usual method and link the new one in your profile.',
+    login: 'Sign in with', signup: 'Sign up with', link: 'Connect', linked: 'Connected',
+    existing: 'Already have a .tape account? Sign in to it first, then connect a new sign-in method in your profile.',
+    consent: 'Allow access for', identity: 'Signed in as', allow: 'Allow access', deny: 'Deny access',
+    read: 'Read your public profile and the Unstream board.',
+    write: 'Vote, comment and send public or private feedback on the Unstream board on your behalf.',
+    duration: 'Access lasts up to seven days. You can revoke it at any time in your .tape profile.',
+    profile: 'Your profile', methods: 'Sign-in methods', apps: 'Connected apps', empty: 'No connected apps.',
+    revoke: 'Revoke access', logout: 'Sign out', switch: 'Sign out and switch accounts',
+  },
+  it: {
+    interrupted: 'Accesso interrotto. Se hai già un account .tape, accedi come al solito e collega il nuovo metodo dal profilo.',
+    login: 'Accedi con', signup: 'Registrati con', link: 'Collega', linked: 'Collegato',
+    existing: 'Hai già un account .tape? Accedi prima a quell’account, poi collega il nuovo metodo di accesso dal profilo.',
+    consent: 'Autorizza', identity: 'Accesso come', allow: 'Consenti accesso', deny: 'Nega accesso',
+    read: 'Leggere il tuo profilo pubblico e la bacheca di Unstream.',
+    write: 'Votare, commentare e inviare feedback pubblici o privati a tuo nome sulla bacheca di Unstream.',
+    duration: 'L’accesso dura al massimo sette giorni. Puoi revocarlo quando vuoi dal tuo profilo .tape.',
+    profile: 'Il tuo profilo', methods: 'Metodi di accesso', apps: 'App collegate', empty: 'Nessuna app collegata.',
+    revoke: 'Revoca accesso', logout: 'Esci', switch: 'Esci e cambia account',
+  },
+  fr: {
+    interrupted: 'Connexion interrompue. Si vous avez déjà un compte .tape, connectez-vous comme d’habitude et associez la nouvelle méthode dans votre profil.',
+    login: 'Se connecter avec', signup: 'S’inscrire avec', link: 'Associer', linked: 'Associé',
+    existing: 'Vous avez déjà un compte .tape ? Connectez-vous d’abord à ce compte, puis associez un autre mode de connexion dans votre profil.',
+    consent: 'Autoriser', identity: 'Compte utilisé', allow: 'Autoriser l’accès', deny: 'Refuser l’accès',
+    read: 'Consulter votre profil public et le tableau Unstream.',
+    write: 'Voter, commenter et envoyer des avis publics ou privés en votre nom sur le tableau Unstream.',
+    duration: 'L’accès dure sept jours au maximum. Vous pouvez le révoquer à tout moment depuis votre profil .tape.',
+    profile: 'Votre profil', methods: 'Modes de connexion', apps: 'Applications associées', empty: 'Aucune application associée.',
+    revoke: 'Révoquer l’accès', logout: 'Se déconnecter', switch: 'Se déconnecter et changer de compte',
+  },
+  es: {
+    interrupted: 'Se interrumpió el acceso. Si ya tienes una cuenta .tape, inicia sesión como de costumbre y vincula el nuevo método en tu perfil.',
+    login: 'Iniciar sesión con', signup: 'Registrarse con', link: 'Vincular', linked: 'Vinculado',
+    existing: '¿Ya tienes una cuenta .tape? Inicia sesión en esa cuenta y vincula el nuevo método de acceso desde tu perfil.',
+    consent: 'Autorizar a', identity: 'Sesión iniciada como', allow: 'Permitir acceso', deny: 'Denegar acceso',
+    read: 'Leer tu perfil público y el tablero de Unstream.',
+    write: 'Votar, comentar y enviar opiniones públicas o privadas en tu nombre en el tablero de Unstream.',
+    duration: 'El acceso dura un máximo de siete días. Puedes revocarlo en cualquier momento desde tu perfil .tape.',
+    profile: 'Tu perfil', methods: 'Métodos de acceso', apps: 'Aplicaciones conectadas', empty: 'No hay aplicaciones conectadas.',
+    revoke: 'Revocar acceso', logout: 'Cerrar sesión', switch: 'Cerrar sesión y cambiar de cuenta',
+  },
+};
+
+const css = `
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);background:var(--paper);font:1rem/1.5 var(--sans)}
+.dt-frame{max-width:42rem;padding-block:clamp(1rem,5vh,4rem) 2rem}
+header,footer,.row,.actions{display:flex;align-items:center;justify-content:space-between;gap:.8rem;flex-wrap:wrap}
+header{border-bottom:var(--plate-rule);padding-bottom:1rem}
+main{margin-block:clamp(1.75rem,6vh,3rem);overflow-wrap:anywhere}
+h1{font-size:clamp(2.2rem,8vw,3.8rem);letter-spacing:var(--display-tracking);line-height:1.04;text-wrap:balance}
+h2{font-size:1.3rem;letter-spacing:-.03em;margin:2rem 0 .75rem}
+p,li,footer{color:var(--soft)}
+li+li{margin-top:.5rem}
+footer,.row{border-top:1px solid var(--rule);padding-block:1rem}
+footer{font-size:.875rem}
+a,.plain{color:inherit;text-underline-offset:.22em}
+form{margin:0}
+form.fields{display:grid;gap:1rem;margin-block:1.5rem}
+.actions{justify-content:flex-start;margin-block:1rem}
+label{font-weight:600}
+input{display:block;width:100%;min-width:0;margin-top:.5rem;min-height:var(--field-height);padding:.7rem;border:var(--plate-rule);border-radius:0;font:1rem var(--mono);background:var(--paper);color:var(--ink)}
+input[name=code]{letter-spacing:.25em}
+button{cursor:pointer}
+.plain{font:inherit;background:none;border:none;padding:.25rem 0;min-height:44px;text-decoration:underline}
+.dt-languages button{font:inherit;text-transform:uppercase;min-width:2.55rem;text-decoration:none}
+.dt-languages button[aria-current],.dt-languages button:hover{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:.32em}
+button.secondary{color:var(--ink);background:var(--paper)}
+button.secondary:enabled:hover{color:var(--paper)}
+input:focus-visible,button:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+[role=alert]{color:var(--error);font-weight:bold}
+`;
+
+const escape = value => String(value ?? '').replaceAll('&', '&amp;').replaceAll('<', '&lt;')
+  .replaceAll('>', '&gt;').replaceAll('"', '&quot;').replaceAll("'", '&#39;');
+const hidden = (name, value) => `<input type="hidden" name="${name}" value="${escape(value)}">`;
+const providersByName = { google: 'Google', apple: 'Apple' };
+
+export function render({ lang, screen, blueprint, csrf, account, client, providers = [], linked = [], grants = [], email, code, error, signup }) {
+  if (!Object.hasOwn(languages, lang)) lang = 'en';
+  const t = { ...translations[lang], ...copy[lang] };
+  const form = (body, style = '') => `<form method="post" class="${style}">${hidden('csrf', csrf)}${body}</form>`;
+  const button = (action, label, style = 'dt-action', attributes = '') =>
+    `<button type="submit" class="${style}" name="action" value="${action}"${attributes}>${label}</button>`;
+  const picker = ['login', 'profile', 'consent'].includes(screen)
+    ? `<nav class="dt-languages" aria-label="${t.language}">${Object.entries(languages).map(([id, name]) =>
+      form(hidden('lang', id) + button('language', id, 'plain',
+        ` lang="${id}" aria-label="${name}"${lang === id ? ' aria-current="page"' : ''}`))).join('')}</nav>` : '';
+  const methods = Object.keys(providersByName).filter(id => providers.includes(id));
+  const buttons = action => `<div class="actions">${methods.map(id => form(button(
+    action + '-' + id, t[action] + ' ' + providersByName[id], 'dt-action secondary'))).join('')}</div>`;
+  const identity = account ? `<p>${t.identity} <strong>${escape(account.alias)}</strong>
+    ${account.username ? ' · ' + escape(account.username) : ''}<br>${escape(account.email)}</p>` : '';
+  let title, content;
+  switch (screen) {
+    case 'login':
+      title = signup ? t.new : t.title;
+      content = `<p>${t.intro}</p>` + form(`<label>${t.email}<input type="email" name="email" maxlength="254"
+        autocomplete="email" autocapitalize="none" required></label>${button('send', t.send)}`, 'fields');
+      if (methods.length) content += buttons('login') + `<details${signup ? ' open' : ''}><summary>${t.new}</summary><p>${t.existing}</p>${buttons('signup')}</details>`;
+      break;
+    case 'otp':
+      title = t.verify;
+      content = `<p>${t.sent} <strong>${escape(email)}</strong>. ${t.expires}</p>` + form(hidden('email', email) +
+        `<label>${t.code}<input name="code" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="one-time-code" required></label>
+        ${button('verify', t.next)}`, 'fields');
+      break;
+    case 'alias':
+      title = t.new;
+      content = `<p id="hint">${t.hint}</p>` + form(hidden('email', email) + hidden('code', code) +
+        `<label>${t.public}<input name="alias" autocomplete="nickname" minlength="2" maxlength="32" aria-describedby="hint" required></label>
+        ${button('register', t.create)}`, 'fields');
+      break;
+    case 'consent':
+      title = t.consent + ' ' + escape(client);
+      content = identity + `<ul><li>${t.read}</li><li>${t.write}</li></ul><p>${t.duration}</p>` +
+        form(button('allow', t.allow) + button('deny', t.deny, 'dt-action secondary'), 'actions') +
+        form(button('logout', t.switch, 'plain'));
+      break;
+    case 'profile': {
+      title = t.profile;
+      const accounts = Object.entries(providersByName).map(([id, name]) => {
+        if (linked.includes(id)) return `<div class="row"><strong>${name}</strong><span>${t.linked}</span></div>`;
+        if (!providers.includes(id)) return '';
+        return form(button('link-' + id, t.link + ' ' + name, 'dt-action secondary'), 'actions');
+      }).join('');
+      const apps = grants.map(grant => `<div class="row"><strong>${escape(grant.name)}</strong>${form(
+        hidden('client_id', grant.clientId) + button('revoke', t.revoke, 'plain'))}</div>`).join('');
+      content = identity + (accounts ? `<h2>${t.methods}</h2>${accounts}` : '') +
+        `<h2>${t.apps}</h2>${apps || '<p>' + t.empty + '</p>'}` + form(button('logout', t.logout, 'plain'));
+      break;
+    }
+    default: throw new Error('Unsupported identity screen');
+  }
+  const alert = error ? `<p role="alert">${escape(Object.hasOwn(t, error) ? t[error] : t.error)}</p>` : '';
+  return `<!doctype html>
+<html lang="${lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow,noarchive"><title>${title} · DotTape</title>
+<style>${String(blueprint ?? '').replaceAll('<', '\\3c ')}${css}</style></head>
+<body><div class="dt-frame"><header><span class="dt-brand" aria-label="DotTape"><span>.</span>tape</span>${picker}</header>
+<main><h1>${title}</h1>${alert}${content}</main><footer><span class="dt-kicker">auth.dottape.dev</span>
+<a href="https://dottape.dev${lang === 'en' ? '' : '/' + lang}/privacy/">${t.privacy}</a></footer></div></body></html>`;
+}
