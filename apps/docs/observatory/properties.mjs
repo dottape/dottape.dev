@@ -1,11 +1,14 @@
 import { nodes } from '../registry/pins.mjs';
 
 export const minute = 60000, hour = 60 * minute, day = 24 * hour;
+export const dailySources = ['github-traffic','referrals','cloudflare-zone','accounts','catalog','browser'];
 export const intervals = {
+  accounts:86400, catalog:86400, browser:86400,
   'cloudflare-zone': 21600, referrals: 3600, network: 300, 'provider-status': 300, 'cloudflare-http': 900, 'cloudflare-workers': 900,
   github: 21600, 'github-traffic': 21600, music: 60,
 };
 const labels = {
+  accounts:'.tape Accounts', catalog:'DotTape Catalog', browser:'Cloudflare Web Analytics',
   'cloudflare-zone':'Cloudflare Zone', referrals:'DotTape HTML', network: 'DotTape Registry', 'provider-status': 'Statuspage', 'cloudflare-http': 'Cloudflare HTTP',
   'cloudflare-workers': 'Cloudflare Workers', github: 'GitHub', 'github-traffic': 'GitHub Traffic', music: 'Open Analytics Live',
 };
@@ -21,6 +24,8 @@ const sites = [
   ['tapes', 'tapes.dottape.dev', 'dottape-demo-node'], ['distribution', 'tapes.unstream.app', 'unstream-demo-node'],
 ];
 export const properties = [
+  { id:'accounts', name:'.tape Accounts', category:'ecosystem', sources:['accounts'] },
+  { id:'catalog', name:'DotTape Catalog', category:'ecosystem', sources:['catalog'] },
   { id: 'music', name: 'DotTape', category: 'music', sources: ['music'] },
   { id: 'network', name: 'DotTape Network', category: 'network', sources: ['network'] },
   ...nodes.map(node => ({ id: node.id, name: new URL(node.origin).hostname, category: 'network', sources: ['network'] })),
@@ -29,7 +34,8 @@ export const properties = [
     sources:['cloudflare-zone'], zoneKey:i ? 'OBS_ZONE_UNSTREAM' : 'OBS_ZONE_DOTTAPE',
   })),
   ...sites.map(([id,host]) => ({ id, host, name: host, category: 'web',
-    sources:id==='docs' ? ['cloudflare-http','referrals'] : ['cloudflare-http'],
+    sources:['cloudflare-http', ...(id==='docs' ? ['referrals'] : []),
+      ...(['tapes','distribution'].includes(id) ? [] : ['browser'])],
     ...(id==='community-site' && {omitPaths:true}),
     ...(id==='player' && {embedPath:'/embed/v1/'}),
     zoneKey: host.endsWith('unstream.app') ? 'OBS_ZONE_UNSTREAM' : 'OBS_ZONE_DOTTAPE' })),
@@ -40,4 +46,12 @@ export const properties = [
   ...['GitHub','Cloudflare'].map(name => ({ id: name.toLowerCase(), name, category: 'infrastructure', sources: ['provider-status'] })),
 ];
 export const byProperty = new Map(properties.map(p => [p.id, p]));
+// Public references are reviewed separately from runtime measurements.
+// No compatibility certification or installation count is implied.
+export const implementations = [
+  {name:'DotTape Playground',kind:'validator',platforms:['web'],status:'experimental',url:'https://dottape.dev/playground/'},
+  {name:'DotTape Studio',kind:'builder',platforms:['web'],status:'experimental',url:'https://studio.dottape.dev/'},
+  {name:'Unstream Web',kind:'player',platforms:['web'],status:'self-reported',url:'https://unstream.app/'},
+  {name:'DotTape Node',kind:'distribution',platforms:['cloudflare-workers'],status:'experimental',url:'https://github.com/dottape/node-cloudflare'},
+];
 export const publicProperties = properties.map(({id,name,category}) => ({ id,name,category }));

@@ -33,6 +33,7 @@ async function readEvent(request) {
 export async function metaEvent(request, env) {
   if (request.method !== 'POST') return reply(405);
   const headers = request.headers;
+  if (headers.get('Sec-GPC') === '1' || headers.get('DNT') === '1') return reply(403);
   const consent = (headers.get('Cookie') ?? '').split(';').map(c => c.trim()).filter(c => c.startsWith('dottape.meta='));
   if (request.url !== origin + '/api/analytics/meta' || headers.get('Origin') !== origin ||
       headers.get('Sec-Fetch-Site') !== 'same-origin' || consent.length !== 1 || consent[0] !== 'dottape.meta=v1-yes') {

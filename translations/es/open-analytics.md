@@ -2,6 +2,10 @@
 
 [Ver los gráficos en directo](https://stats.dottape.dev/es/)
 
+**Tienes derecho a escuchar sin que se mida tu escucha.** Para conocer la difusión del formato contamos las ediciones públicas disponibles. En la comunidad contamos las contribuciones, como una respuesta a una propuesta. El tiempo que pasas en una conversación no nos interesa. Una cuenta `.tape` te permite participar sin vincular tus comentarios a tus escuchas. No creamos perfiles individuales de escucha.
+
+Un álbum tiene un orden, un cambio de cara y a veces una historia en la carátula. Nos interesa saber cuántas veces se escucha una obra entera. Tú decides cuánto tiempo le dedicas. La escucha sin conexión, los reproductores independientes y la decisión de desactivar el recuento dejan lagunas en los datos. Las aceptamos. El formato abierto funciona sin transmitir nada.
+
 Los totales públicos son exactos desde la primera escucha válida y la primera descarga completa. Mientras la página esté visible, los totales se actualizan cada 30 segundos y los detalles cada minuto. La [red](https://network.dottape.dev/es/) comprueba el estado de los nodos cada cinco minutos.
 
 **El recuento de escuchas está desactivado por defecto.** En unstream.app eliges si quieres contar tus escuchas al insertar la primera cinta pública reconocida. Este navegador guarda tu respuesta en el dispositivo, incluso si rechazas el recuento. Si aceptas, el recuento es automático para las cintas públicas verificadas, incluidas las copias locales. Puedes desactivarlo en Opciones en cualquier momento para detener futuros envíos. Al borrar los datos del sitio se restablece la elección. Si el almacenamiento está bloqueado, solo se aplica a la página abierta.
@@ -12,7 +16,7 @@ Solo se admiten las demos públicas aprobadas. Cuando abres un archivo local o l
 
 ## ¿Cuándo se cuenta una escucha?
 
-Para un casete publicado, accesible al público y autorizado para el recuento, cada reproducción de un tema cuenta una vez tras **30 segundos de reproducción efectiva**. Para temas de menos de 30 segundos se exige el **90 %** de la duración. Un tema de 20 segundos cuenta tras 18 segundos. Las descargas, las solicitudes de intervalos de bytes y los reintentos nunca cuentan como escuchas.
+Mientras el casete siga cargado, Unstream Web cuenta cada tema admisible como máximo una vez. El umbral es el menor de estos dos valores, **30 segundos de reproducción efectiva** o el **90 %** de la duración del tema. Un tema de 20 segundos cuenta tras 18 segundos. Las descargas, las solicitudes de intervalos de bytes y los reintentos nunca cuentan como escuchas.
 
 Con tu consentimiento y una coincidencia exacta con la demo pública, Unstream envía a dottape.dev solo la huella del archivo, la cara y la posición del tema, una vez por escucha válida. El recuento no utiliza cookies ni identificadores de oyentes. Cloudflare recibe datos de conexión para la entrega y la seguridad. DotTape actualiza de inmediato los totales en UTC sin guardar informes individuales ni historiales de escucha.
 
@@ -20,7 +24,7 @@ Los dos [nodos públicos](/rfc/0002/) cuentan por separado las respuestas que si
 
 ## Descargas y escuchas
 
-**Ejemplo.** Una persona descarga un casete y escucha A1 dos veces con el recuento activado. Otra escucha B1 una vez. La edición registra tres escuchas y una descarga.
+**Ejemplo.** Una persona descarga un casete y escucha A1 con el recuento activado. Vuelve a cargar el casete y escucha A1 de nuevo. Otra persona escucha B1 una vez. Si las tres escuchas cumplen los requisitos, la edición registra tres escuchas y una descarga.
 
 ```mermaid
 %% Fig. 41 · Dos temas, una descarga
@@ -32,6 +36,12 @@ flowchart TD
 ```
 
 La edición, la cara y la posición identifican el tema. Si Mira y Leo escribieron A1 juntos, cada uno suma dos escuchas, aunque Mira haya escrito tanto la letra como la música. Sumar sus totales contaría dos veces las mismas escuchas. Solo se incluyen los perfiles públicos aprobados de autores que figuran expresamente en los créditos del tema. Un crédito de la edición por sí solo no basta.
+
+## Obras enteras · método de escucha propuesto, versión 1
+
+**El recuento de casetes completados está inactivo.** Según este método, cada cara prevista y reproducible debe llegar al final de forma natural tras reproducir al menos el 90 % de su programa a velocidad normal. En una cara de diez segundos bastan nueve si se llega al final de forma natural. Repetir un pasaje añade tiempo de escucha, pero el pasaje solo cuenta una vez para la cobertura. Las pausas, el avance rápido, el rebobinado, las esperas de carga y los saltos al final no aumentan la cobertura. Los silencios intencionados cuentan. El espacio sin utilizar queda fuera.
+
+Cada inserción puede contar una sola vez. La reproducción en segundo plano cuenta si el reproductor puede confirmar la salida de audio. Mantenemos separadas las observaciones de distintos dispositivos. Abrir la carátula (J-card) es una acción independiente. Completar un casete describe una experiencia observada y no revela el grado de atención o satisfacción. No podemos reconstruirla a partir de los antiguos recuentos por tema.
 
 ## Elegir el periodo
 
@@ -65,6 +75,8 @@ El [JSON semanal](https://stats.dottape.dev/api/analytics/weekly) incluye las se
 
 La [vista general](https://stats.dottape.dev/es/?section=overview) compara fuentes independientes. La [música](https://stats.dottape.dev/es/?section=music) conserva las reglas de consentimiento, las exportaciones y el historial descritos más arriba. Para los demás gráficos, un Worker consulta periódicamente informes públicos o datos agregados autorizados, los filtra antes de guardarlos y crea series temporales en UTC. Las muestras que faltan o llegan tarde dejan huecos. Una fuente no disponible no implica que la actividad sea nula.
 
+[Adopción del formato](https://stats.dottape.dev/es/?section=adoption) muestra las solicitudes publicadas de la especificación y el Playground junto con las entregas completas de las demos. Estas cifras no indican cuántas implementaciones existen.
+
 - La [red](https://stats.dottape.dev/es/?section=network) comprueba los nodos registrados cada cinco minutos. La disponibilidad es el porcentaje de comprobaciones completadas que encontraron un nodo listo. La latencia p95 indica el límite superior del intervalo de duración que contiene el percentil 95.
 - Para la [infraestructura](https://stats.dottape.dev/es/?section=infrastructure) consultamos las páginas de estado de GitHub y Cloudflare cada cinco minutos. Que un incidente coincida con una comprobación fallida de DotTape no demuestra que sea la causa.
 - La sección de [código abierto](https://stats.dottape.dev/es/?section=github) consulta los recuentos públicos de los repositorios de GitHub cada seis horas. Los suscriptores reciben notificaciones, mientras que las estrellas indican favoritos. Con acceso al tráfico, cada consulta vuelve a leer los últimos 14 días y sustituye los recuentos diarios. Los visitantes únicos y los autores distintos de clonaciones corresponden a un día. Las clasificaciones de rutas y sitios de referencia cubren 14 días y se publican como máximo una vez cada dos semanas.
@@ -75,9 +87,12 @@ Las actualizaciones automáticas de las estadísticas de Cloudflare y del tráfi
 
 ### Cómo leer el panel web
 
-Empieza por los gráficos, compara sitios o repositorios y abre una métrica para consultar los valores exactos y su cobertura.
+Abre una métrica para comprobar su fuente, periodo y cobertura. Cero indica una ausencia observada. Una laguna puede corresponder a datos retrasados, no disponibles o excluidos de la publicación.
 
-- **Audiencia.** Cloudflare estima las direcciones IP distintas del último día UTC completo disponible para un dominio y todos sus subdominios, incluidos los bots. Varias personas pueden compartir una IP. Nunca sumes cifras entre días o dominios. Las páginas vistas también abarcan días completos y todo el dominio. Las visitas cuentan entradas a un sitio concreto desde otro sitio o un enlace directo.
+- **Direcciones IP únicas diarias.** Cloudflare estima las direcciones distintas del último día UTC completo disponible para un dominio y todos sus subdominios, incluidos los bots. Varias personas pueden compartir una dirección y una persona puede usar varias. Nunca sumes cifras entre días o dominios.
+- **Tráfico HTTP.** Las páginas vistas por zona cuentan respuestas HTML correctas. Las entradas por sitio cuentan accesos desde otro sitio o un enlace directo. Ambas medidas pueden incluir solicitudes automáticas. La zona ya incluye los sitios que la componen.
+- **Visitas desde el navegador.** Una vez configurado, Cloudflare Web Analytics informa de las visitas y las páginas vistas cada día desde el navegador en rutas públicas autorizadas. Una visita puede incluir varias páginas. El muestreo y los scripts bloqueados limitan la cobertura. Sin configurar la fuente, los datos quedan sin publicar. Nunca los deducimos del tráfico HTTP. Solo se incluyen las páginas de inicio públicas y algunas páginas de documentación. Una visita empieza desde un enlace directo u otro sitio. Una persona puede hacer varias visitas. Ocultamos los recuentos inferiores a diez y las diferencias pequeñas entre páginas vistas y visitas. Para el rendimiento mostramos el último percentil 75 diario de carga (LCP), respuesta (INP) y desplazamientos visuales (CLS). El mínimo de diez observaciones se aplica al grupo y no garantiza diez mediciones por indicador.
+- **Bots.** Cloudflare puede clasificar las solicitudes de bots verificados en categorías como AI Crawler, AI Search y AI Assistant. El tráfico sin clasificar también puede ser automático. No restamos las solicitudes de bots del número de direcciones ni usamos su proporción para estimar el número de personas. La proporción usa las solicitudes de los mismos intervalos observados. Si alguna categoría tiene menos de diez solicitudes, ocultamos el desglose. La etiqueta AI Crawler por sí sola no demuestra un uso para entrenamiento.
 - **Procedencia.** El mapa por país muestra solicitudes y puede usar datos muestreados. La clasificación de páginas solo incluye rutas públicas autorizadas con al menos 10 solicitudes GET HTML correctas por cuarto de hora. La de procedencias incluye dominios externos autorizados con al menos 10 entradas válidas a dottape.dev por día UTC completo. Ambas pueden omitir tráfico.
 - **Reproductor integrado.** Las solicitudes GET HTML correctas (2xx) a `unstream.app/embed/v1/` ya forman parte del total. Incluyen aperturas directas y bots. No identifican el sitio que integra el reproductor ni acreditan una escucha válida.
 
@@ -89,9 +104,15 @@ Conservamos los datos de cinco y quince minutos durante 7 días, los horarios du
 
 ### API pública
 
-[OpenAPI](https://stats.dottape.dev/api/analytics/v1/openapi.json) describe los endpoints de solo lectura bajo `/api/analytics/v1/`. Consulta `overview`, `properties`, `sources`, `metrics`, `methodology` e `incidents`. Para las series, elige `music`, `web`, `github`, `network` o `infrastructure`.
+[OpenAPI](https://stats.dottape.dev/api/analytics/v1/openapi.json) describe los endpoints de solo lectura bajo `/api/analytics/v1/`. Consulta `overview`, `properties`, `sources`, `metrics`, `methodology` e `incidents`. Para las series, elige `music`, `web`, `audience`, `adoption`, `bots`, `ecosystem`, `acquisition`, `github`, `network` o `infrastructure`.
 
-[Ejemplo de consulta](https://stats.dottape.dev/api/analytics/v1/network?period=7d&granularity=day) · Filtra por `property` y `metric`. Elige `period` (24h, 7d, 30d, 90d, 1y, all), `granularity` (auto, hour, day, month) y `format` (json, csv, openmetrics).
+[Ejemplo de consulta](https://stats.dottape.dev/api/analytics/v1/network?period=7d&granularity=day) · Filtra por `source`, `property` y `metric`. Elige `period` (24h, 7d, 30d, 90d, 1y, all), `granularity` (auto, hour, day, month) y `format` (json, csv, openmetrics).
+
+## Cuentas y ediciones públicas
+
+Cuando está activo, el recuento diario de cuentas muestra valores redondeados hacia abajo a la decena. El umbral de publicación es de al menos diez cuentas. Solo mostramos el subconjunto con correo verificado si ambos grupos alcanzan el umbral. Un correo verificado no identifica a una persona distinta. El servicio de identidad solo comparte recuentos. Estos datos no permiten saber cuántas cuentas se crearon o eliminaron.
+
+La comprobación diaria del catálogo cuenta cada edición de demostración pública admisible una vez aunque tenga varias réplicas disponibles. Si una réplica deja de estar disponible, la cifra puede cambiar. Para ambos informes usa el último recuento y su fecha. Nunca sumes los totales diarios. Las descargas desde tiendas, las instalaciones y los inicios en iOS y Android requieren cada uno su propia fuente. No los deducimos de las visitas ni del número de cuentas.
 
 ## Actividad de la comunidad
 

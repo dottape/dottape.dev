@@ -26,6 +26,9 @@ export function boundedFetch(transport) {
 }
 
 function enabled(source, p, env) {
+  if (source === 'accounts') return env.OBS_ACCOUNTS === 'enabled' && env.DB;
+  if (source === 'browser') return env.OBS_CF_TOKEN && env.OBS_CF_ACCOUNT_ID &&
+    (p.id === 'player' ? env.OBS_RUM_UNSTREAM : env.OBS_RUM_DOTTAPE);
   if (source === 'cloudflare-http' || source === 'cloudflare-zone') return env.OBS_CF_TOKEN && env[p.zoneKey];
   if (source === 'cloudflare-workers') return env.OBS_CF_TOKEN && env.OBS_CF_ACCOUNT_ID;
   if (source === 'github-traffic') return hasApp(env) || env.OBS_GITHUB_TOKEN;
@@ -68,11 +71,12 @@ export async function dispatch(env, checks, now, transport = fetch) {
   const githubBudget = hasApp(env) || env.OBS_GITHUB_TOKEN ? 6 : 1;
   // Three ticks cover nine hosts, seven Workers and two occasional zone reports.
   const cloudflareBudget = 6;
-  let github = 0, cf = 0;
+  let github = 0, cf = 0, rum = 0;
   for (const property of properties) for (const source of property.sources) {
     const next = due.get(source+'/'+property.id);
     if (!enabled(source,property,env) || next > now) continue;
     if (source.startsWith('github') && github++ >= githubBudget) continue;
+    if (source==='browser' && rum++ >= 1) continue;
     if (source.startsWith('cloudflare-') && cf++ >= cloudflareBudget) continue;
     // A monitor gap never becomes an outage observation.
     const run = source === 'network' && observations.has(property.id)

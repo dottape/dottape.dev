@@ -1,0 +1,79 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Optional DotTape ecosystem telemetry v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "product", "event", "platform", "distribution"],
+  "properties": {
+    "schemaVersion": { "const": 1 },
+    "product": { "type": "string" },
+    "event": { "type": "string" },
+    "platform": { "type": "string" },
+    "distribution": { "type": "string" },
+    "completionPolicyVersion": { "const": 1 }
+  },
+  "oneOf": [
+    {
+      "title": "listening",
+      "required": ["completionPolicyVersion"],
+      "properties": {
+        "product": { "enum": ["unstream", "embedded_player"] },
+        "event": { "enum": ["playback_started", "side_a_completed", "side_b_completed", "tape_completed", "engaged_playback_60s", "engaged_playback_300s", "jcard_opened", "artwork_explored", "lyrics_opened", "credits_opened", "liner_notes_opened"] }
+      }
+    },
+    {
+      "title": "product",
+      "not": { "required": ["completionPolicyVersion"] },
+      "properties": {
+        "product": { "enum": ["unstream"] },
+        "event": { "enum": ["tape_import_succeeded"] }
+      }
+    },
+    {
+      "title": "diagnostics",
+      "not": { "required": ["completionPolicyVersion"] },
+      "properties": {
+        "product": { "enum": ["unstream"] },
+        "event": { "enum": ["tape_import_failed", "audio_playback_error"] }
+      }
+    },
+    {
+      "title": "product",
+      "not": { "required": ["completionPolicyVersion"] },
+      "properties": {
+        "product": { "enum": ["dottape"] },
+        "event": { "enum": ["tape_validation_succeeded", "tape_validation_failed", "example_tape_download_requested"] }
+      }
+    },
+    {
+      "title": "product",
+      "not": { "required": ["completionPolicyVersion"] },
+      "properties": {
+        "product": { "enum": ["studio"] },
+        "event": { "enum": ["tape_export_succeeded", "tape_export_failed"] }
+      }
+    }
+  ],
+  "anyOf": [
+    { "properties": {
+      "product": { "enum": ["dottape", "studio", "unstream"] },
+      "platform": { "enum": ["web"] },
+      "distribution": { "enum": ["web"] }
+    } },
+    { "properties": {
+      "product": { "enum": ["unstream"] },
+      "platform": { "enum": ["ios", "ipados"] },
+      "distribution": { "enum": ["app_store", "testflight"] }
+    } },
+    { "properties": {
+      "product": { "enum": ["unstream"] },
+      "platform": { "enum": ["android", "android_tablet", "android_foldable"] },
+      "distribution": { "enum": ["play_store", "internal_testing", "closed_testing", "open_testing", "alternative", "sideload"] }
+    } },
+    { "properties": {
+      "product": { "enum": ["embedded_player"] },
+      "platform": { "enum": ["embedded"] },
+      "distribution": { "enum": ["direct"] }
+    } }
+  ]
+}

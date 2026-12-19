@@ -1,5 +1,5 @@
 import { bins } from './network.mjs';
-import { day, hour, intervals } from './properties.mjs';
+import { day, hour, intervals, dailySources } from './properties.mjs';
 import { publicIncident, sanitize } from './privacy.mjs';
 
 export const floor = (time, grain) => {
@@ -39,7 +39,7 @@ export function statements(db, source, property, result, definitions, now, thres
     // Daily traffic is re-read and corrected in place. Rolling rankings are
     // published once per non-overlapping 14-day window.
     const traffic = source === 'github-traffic';
-    const daily = source === 'cloudflare-zone' || source === 'referrals' || (traffic && row.end-row.start === day);
+    const daily = dailySources.includes(source) && (!traffic || row.end-row.start === day);
     const size = daily ? day : intervals[source] * 1000;
     if (source === 'github-traffic' && !daily && Math.floor(now / size) % 56 !== 0) continue;
     const start = Math.floor((daily || source.startsWith('cloudflare-') ? row.start : now) / size) * size;
@@ -76,6 +76,16 @@ export function statements(db, source, property, result, definitions, now, thres
   return writes;
 }
 
+// A later snapshot can withhold one gauge while updating its siblings.
+// Carry its own collection time through both read-time and stored rollups.
+export function readBucket(cell,definitions) {
+  const rows = JSON.parse(cell.payload);
+  for (const row of rows) {
+    if (definitions[row.metric]?.aggregation==='last') row.collectedAt ??= cell.collected;
+  }
+  return rows;
+}
+
 // Composable sufficient statistics. Daily uniques, cumulative counters and
 // overlapping windows use last. Never average precomputed percentiles.
 export function aggregate(rows, definitions) {
@@ -90,7 +100,11 @@ export function aggregate(rows, definitions) {
       else prev.samples = total;
       continue;
     }
-    if (method === 'p95') {
+    if (method === 'weighted') {
+      const weight = prev.weight + row.weight;
+      prev.value = (prev.value * prev.weight + row.value * row.weight) / weight;
+      prev.weight = weight;
+    } else if (method === 'p95') {
       const histogram = r => r.histogram ?? bins.map(bin => Number(bin === r.value));
       const incoming = histogram(row);
       prev.histogram = histogram(prev).map((count,i) => count + incoming[i]);
@@ -125,7 +139,7 @@ export async function rollup(db, definitions, now) {
         .bind(source,property,grain,start,end).all();
       if (!results.length) continue;
       const latest = Math.max(...results.map(r => r.collected));
-      const rows = aggregate(results.flatMap(r => JSON.parse(r.payload)),definitions);
+      const rows = aggregate(results.flatMap(r => readBucket(r,definitions)),definitions);
       writes.push(upsert(db,source,property,target,start,latest,now,rows),
         db.prepare('UPDATE obs_buckets SET dirty=0 WHERE source=? AND property=? AND grain=? AND start>=? AND start<? AND collected<=? AND dirty=1')
           .bind(source,property,grain,start,end,latest));

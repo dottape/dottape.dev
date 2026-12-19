@@ -1,0 +1,61 @@
+{
+  "completionPolicyVersion": 1,
+  "framesPerSecond": 48000,
+  "cases": [
+    {
+      "name": "Short work with authored silence, explicit flip, background output and a duplicate callback",
+      "lengths": {"A": 48000, "B": 48000},
+      "inputs": [
+        {"sequence": 0, "type": "foreground"},
+        {"sequence": 1, "type": "rendered", "side": "A", "from": 0, "to": 24000},
+        {"sequence": 2, "type": "pause"},
+        {"sequence": 3, "type": "resume"},
+        {"sequence": 4, "type": "rendered", "side": "A", "from": 24000, "to": 48000, "naturalEnd": true},
+        {"sequence": 4, "type": "rendered", "side": "A", "from": 24000, "to": 48000, "naturalEnd": true},
+        {"sequence": 5, "type": "flip"},
+        {"sequence": 6, "type": "background"},
+        {"sequence": 7, "type": "rendered", "side": "B", "from": 0, "to": 48000, "naturalEnd": true}
+      ],
+      "events": ["playback_started", "side_a_started", "listening_coverage_25", "listening_coverage_50", "side_a_completed", "side_b_started", "listening_coverage_75", "listening_coverage_90", "listening_coverage_100", "side_b_completed", "tape_completed"],
+      "snapshot": {"active": true, "playedFrames": 96000, "coveredA": 48000, "coveredB": 48000, "completedA": true, "completedB": true}
+    },
+    {
+      "name": "Replay, partial overlap, interruption, winding and seek to end",
+      "lengths": {"A": 4800000, "B": 4800000},
+      "inputs": [
+        {"sequence": 1, "type": "rendered", "side": "A", "from": 0, "to": 1920000},
+        {"sequence": 2, "type": "rewind"},
+        {"sequence": 3, "type": "rendered", "side": "A", "from": 960000, "to": 2880000},
+        {"sequence": 4, "type": "interrupted"},
+        {"sequence": 5, "type": "buffering"},
+        {"sequence": 6, "type": "fast_forward"},
+        {"sequence": 7, "type": "seek", "side": "A", "to": 4800000, "naturalEnd": true},
+        {"sequence": 8, "type": "flip"},
+        {"sequence": 9, "type": "rendered", "side": "B", "from": 4799999, "to": 4800000, "naturalEnd": true}
+      ],
+      "events": ["playback_started", "side_a_started", "engaged_playback_60s", "listening_coverage_25", "side_b_started"],
+      "snapshot": {"active": true, "playedFrames": 3840001, "coveredA": 2880000, "coveredB": 1, "completedA": false, "completedB": false}
+    },
+    {
+      "name": "Exactly 90 percent qualifies with natural end, without full coverage",
+      "lengths": {"A": 16000000, "B": 0},
+      "inputs": [
+        {"sequence": 1, "type": "rendered", "side": "A", "from": 1600000, "to": 16000000, "naturalEnd": true}
+      ],
+      "events": ["playback_started", "side_a_started", "engaged_playback_60s", "engaged_playback_300s", "listening_coverage_25", "listening_coverage_50", "listening_coverage_75", "listening_coverage_90", "side_a_completed", "tape_completed"],
+      "snapshot": {"active": true, "playedFrames": 14400000, "coveredA": 14400000, "coveredB": 0, "completedA": true, "completedB": false}
+    },
+    {
+      "name": "Full coverage alone is insufficient and eject discards late callbacks",
+      "lengths": {"A": 1, "B": 1},
+      "inputs": [
+        {"sequence": 0, "type": "rendered", "side": "B", "from": 0, "to": 1},
+        {"sequence": 1, "type": "rendered", "side": "A", "from": 0, "to": 1, "naturalEnd": true},
+        {"sequence": 2, "type": "eject"},
+        {"sequence": 3, "type": "rendered", "side": "B", "from": 0, "to": 1, "naturalEnd": true}
+      ],
+      "events": ["playback_started", "side_b_started", "listening_coverage_25", "listening_coverage_50", "side_a_started", "listening_coverage_75", "listening_coverage_90", "listening_coverage_100", "side_a_completed"],
+      "snapshot": {"active": false, "playedFrames": 0, "coveredA": 0, "coveredB": 0, "completedA": false, "completedB": false}
+    }
+  ]
+}

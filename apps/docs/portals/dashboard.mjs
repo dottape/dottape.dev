@@ -2,10 +2,10 @@ import { copy, metricName, localDefinition } from './observatory-labels.mjs';
 import { label } from '../observatory/privacy.mjs';
 
 const labels = {
-  en:['Audience by domain','Includes subdomains and bots. Unique IPs refer to the last complete UTC day available. Page views cover the published days.','Visits by site','Published HTML requests per page. Each quarter hour needs at least 10 requests to that page.','Open the full series','Advanced filters','Source status and coverage','All sites','Published data only. Gaps are not zero.','No published pages for this period.','All metrics','Compare sites'],
-  it:['Pubblico per dominio','Sono inclusi sottodomini e bot. Gli IP unici si riferiscono all’ultimo giorno UTC completo disponibile. Le pagine viste coprono i giorni pubblicati.','Visite per sito','Richieste HTML pubblicate per pagina. Contiamo solo i quarti d’ora con almeno 10 richieste alla pagina.','Esplora le serie complete','Filtri avanzati','Stato e copertura delle fonti','Tutti i siti','Solo dati pubblicati. Le lacune non valgono zero.','Nessuna pagina pubblicabile per questo periodo.','Tutte le metriche','Confronta i siti'],
-  fr:['Audience par domaine','Sous-domaines et robots inclus. Les IP uniques concernent le dernier jour UTC complet disponible. Les pages vues couvrent les journées publiées.','Visites par site','Requêtes HTML publiées par page. Seuls les quarts d’heure avec au moins 10 requêtes par page sont comptés.','Explorer les séries complètes','Filtres avancés','État et couverture des sources','Tous les sites','Données publiées uniquement. Une lacune ne vaut pas zéro.','Aucune page publiable pour cette période.','Toutes les mesures','Comparer les sites'],
-  es:['Audiencia por dominio','Se incluyen subdominios y bots. Las IP únicas corresponden al último día UTC completo disponible. Las páginas vistas cubren los días publicados.','Visitas por sitio','Solicitudes HTML publicadas por página. Solo se cuentan los cuartos de hora con al menos 10 solicitudes a la página.','Explorar las series completas','Filtros avanzados','Estado y cobertura de las fuentes','Todos los sitios','Solo datos publicados. Los huecos no equivalen a cero.','No hay páginas publicables en este periodo.','Todas las métricas','Comparar sitios'],
+  en:['Network traffic by domain','Includes subdomains and bots. Unique IPs refer to the last complete UTC day available. HTML responses cover the published days.','HTTP entries by host','Published HTML requests per page. Each quarter hour needs at least 10 requests to that page.','Open the full series','Advanced filters','Source status and coverage','All sites','Published data only. Gaps are not zero.','No published pages for this period.','All metrics','Compare sites'],
+  it:['Traffico di rete per dominio','Sono inclusi sottodomini e bot. Gli IP unici si riferiscono all’ultimo giorno UTC completo disponibile. Le risposte HTML coprono i giorni pubblicati.','Ingressi HTTP per sito','Richieste HTML pubblicate per pagina. Contiamo solo i quarti d’ora con almeno 10 richieste alla pagina.','Esplora le serie complete','Filtri avanzati','Stato e copertura delle fonti','Tutti i siti','Solo dati pubblicati. Le lacune non valgono zero.','Nessuna pagina pubblicabile per questo periodo.','Tutte le metriche','Confronta i siti'],
+  fr:['Trafic réseau par domaine','Sous-domaines et robots inclus. Les IP uniques concernent le dernier jour UTC complet disponible. Les réponses HTML couvrent les journées publiées.','Entrées HTTP par site','Requêtes HTML publiées par page. Seuls les quarts d’heure avec au moins 10 requêtes par page sont comptés.','Explorer les séries complètes','Filtres avancés','État et couverture des sources','Tous les sites','Données publiées uniquement. Une lacune ne vaut pas zéro.','Aucune page publiable pour cette période.','Toutes les mesures','Comparer les sites'],
+  es:['Tráfico de red por dominio','Se incluyen subdominios y bots. Las IP únicas corresponden al último día UTC completo disponible. Las respuestas HTML cubren los días publicados.','Entradas HTTP por sitio','Solicitudes HTML publicadas por página. Solo se cuentan los cuartos de hora con al menos 10 solicitudes a la página.','Explorar las series completas','Filtros avanzados','Estado y cobertura de las fuentes','Todos los sitios','Solo datos publicados. Los huecos no equivalen a cero.','No hay páginas publicables en este periodo.','Todas las métricas','Comparar sitios'],
 };
 export function controls(lang) {
   const [,,,,series,filters,sources,,,,all,compare] = labels[lang];
@@ -44,11 +44,12 @@ export function dashboard(data,lang,url) {
   const series = (id,key) => data.rows.filter(r=>r.metric===id && (!key || r.property===key) && valid(r)).sort((a,b)=>a.start-b.start);
   const heading = title => `<h2 class="dt-section-title">${title}</h2>`;
   const start = data.start || Math.min(...data.rows.map(r=>r.start)), end = data.end ?? data.generatedAt;
-  const reading = (id,key,latest=false) => {
+  const reading = (id,key,latest=false,dest='web') => {
     const rows = series(id,key), last = rows.at(-1), value = latest ? last?.value : sum(rows);
-    return `<a class="pulse" href="${href('web',key,id)}"><span>${metricName(id,lang)}&nbsp;↗</span>
+    const quality = last && ['estimated','sampled'].includes(last.quality) ? c.availability[last.quality]+' · ' : '';
+    return `<a class="pulse" href="${href(dest,key,id)}"><span>${metricName(id,lang)}&nbsp;↗</span>
       <strong>${value == null ? '—' : number(value)}</strong>
-      ${last ? plot(rows,start,end) : ''}<small>${last ? (latest || date(rows[0].start)===date(last.end-1) ? date(last.start)+' UTC' : date(rows[0].start)+' – '+date(last.end-1)) : c.availability.insufficient_data}</small></a>`;
+      ${last ? plot(rows,start,end) : ''}<small>${quality}${last ? (latest || date(rows[0].start)===date(last.end-1) ? date(last.start)+' UTC' : date(rows[0].start)+' – '+date(last.end-1)) : c.availability.insufficient_data}</small></a>`;
   };
   const rank = (items,limit=items.length) => {
     items.sort((a,b)=>b.value-a.value);
@@ -76,10 +77,15 @@ export function dashboard(data,lang,url) {
     const sources = [...new Set(data.health.map(h=>h.source))];
     const health = sources.map(id=>({name:escape(data.sources.find(s=>s.id===id)?.name ?? id),
       ok:data.health.filter(h=>h.source===id && h.availability==='available').length,total:data.health.filter(h=>h.source===id).length}));
+    const stocks = [['accounts_registered','accounts'],['catalog_public_tapes','catalog']]
+      .filter(([id,key])=>series(id,key).length).map(([id,key])=>reading(id,key,true,'ecosystem')).join('');
+    const audience = bySite('browser_visits','audience');
     return `<div class="dash-panels">
+      ${stocks ? panel('ecosystem',8,stocks) : ''}
+      ${audience.length ? panel('audience',9,list(audience,metricName('browser_visits',lang)+' · '+c.availability.sampled)) : ''}
       ${panel('music',1,list(music,c.sections[1]+' · '+t[8]))}
       ${panel('network',4,network)}
-      ${panel('web',2,list(bySite('http_visits','web'),t[2]))}
+      ${panel('web',2,list(bySite('http_visits','web'),t[2]+' · '+c.availability.sampled))}
       ${panel('github',3,list(bySite('github_views','github'),metricName('github_views',lang)))}
       ${panel('infrastructure',5,list(bySite('worker_errors','infrastructure'),metricName('worker_errors',lang)))}
       ${panel('transparency',6,`<p>${c.availability.available} · ${c.sources}</p>`+health.map(h=>`<div class="dash-health"><span>${h.name}</span>${gauge(h.ok,h.total)}${h.ok}/${h.total}</div>`).join(''))}
@@ -101,7 +107,7 @@ export function dashboard(data,lang,url) {
   const top = !metric || metric==='http_top_pages' ? `${heading(metricName('http_top_pages',lang))}<p>${t[3]}</p>
     ${pages.size ? rank([...pages.values()],metric ? pages.size : 8) : '<p>'+t[9]+'</p>'}` : '';
   const visits = bySite('http_visits','web');
-  const comparison = !metric && !property && visits.length ? heading(t[2])+rank(visits) : '';
+  const comparison = !metric && !property && visits.length ? heading(t[2])+'<p>'+c.availability.sampled+'</p>'+rank(visits) : '';
   const host = !metric && property ? `<div class="dash-panels">${['http_visits','http_requests'].map(id=>reading(id,property)).join('')}</div>` : '';
   const embed = !metric && (!property || property==='player') && series('http_embed_requests','player').length ?
     `<section class="dash-embed">${reading('http_embed_requests','player')}<p>${escape(localDefinition('http_embed_requests',lang) ?? data.metrics.find(m=>m.id==='http_embed_requests')?.description ?? '')}</p></section>` : '';

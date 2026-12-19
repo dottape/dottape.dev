@@ -23,7 +23,7 @@ function setup(t) {
 test('read-only public contracts, empty providers, format validation and per-resource budget', async t=>{
   const {env,get} = setup(t);
   const spec = await (await get('openapi.json')).json();
-  assert.equal(Object.keys(spec.paths).length,12);
+  assert.equal(Object.keys(spec.paths).length,17);
   t.mock.method(globalThis,'fetch',async()=>{ throw new Error('Offline'); });
   for (const route of Object.keys(spec.paths)) {
     const path = route.split('/').pop();
@@ -112,7 +112,7 @@ test('complete daily traffic windows are replaced on replay and uniques never su
   assert.equal(data.rows.find(r=>r.metric==='github_unique_visitors').value,10);
 });
 
-test('zone history keeps daily unique visitors separate from additive page views and host visits', async t=>{
+test('zone history keeps daily unique IP addresses separate from additive page views and host visits', async t=>{
   const {env,get} = setup(t);
   env.OBS_ZONE_DOTTAPE='example-zone';
   const property=byProperty.get('zone-dottape');
@@ -145,4 +145,105 @@ test('three five-minute ticks can reach every configured host, script and zone',
   for (const p of byProperty.values()) {
     if (p.sources.some(s=>s.startsWith('cloudflare-'))) assert.ok(jobs.includes(p.id),p.id);
   }
+});
+
+test('v4 publishes the latest stock, separates sources, and omits unavailable browser values',async t=>{
+  const {env,get} = setup(t);
+  const start = Math.floor(now/day)*day;
+  for (const [offset,value] of [[-1,70],[0,40]]) {
+    await execute(env,'accounts',byProperty.get('accounts'),start+offset*day,async()=>({
+      observations:[{metric:'accounts_registered',start:start+offset*day,end:start+(offset+1)*day,value}],
+    }));
+  }
+  const report = await (await get('ecosystem?period=all&source=accounts')).json();
+  assert.equal(report.methodologyVersion,4);
+  assert.deepEqual(report.rows.map(r=>r.value),[40]);
+  assert.deepEqual(report.health.map(h=>h.source),['accounts']);
+  assert.ok(report.metrics.every(m=>m.aggregation==='last'));
+  assert.equal(report.metrics.find(m=>m.id==='accounts_registered').lastObservationInReport,start);
+  const browser = await (await get('audience?property=docs')).json();
+  assert.equal(browser.end,start);
+  assert.equal(browser.availability,'unavailable');
+  assert.deepEqual(browser.rows,[]);
+  for (const path of ['audience?granularity=hour','audience?source=cloudflare-http','bots?property=accounts',
+    'web?source=browser','ecosystem?source=accounts&property=catalog','ecosystem?source=accounts&source=catalog']) {
+    assert.equal((await get(path)).status,400,path);
+  }
+  const registry = await (await get('methodology')).json();
+  const ip = registry.metrics.find(m=>m.id==='zone_unique_visitors');
+  assert.equal(ip.unit,'IP addresses');
+  assert.equal(ip.measure,'distinct');
+  assert.equal(ip.aggregation,'last');
+  for (const m of registry.metrics) {
+    for (const key of ['domain','coverage','displayName','sampling','publication','privacy','products','dimensions','methodologyVersion']) {
+      assert.ok(m[key],m.id+' '+key);
+    }
+    assert.ok(registry.sources.find(p=>p.id===m.source).supportedMetrics.includes(m.id));
+  }
+  const directory = await (await get('ecosystem')).json();
+  assert.ok(directory.implementations.every(i=>['experimental','self-reported'].includes(i.status)));
+});
+
+test('bot shares compose by classified request volume and private weights stay out of exports',async t=>{
+  const {env,get} = setup(t);
+  const hourStart = Math.floor((now-hour)/hour)*hour;
+  const readings = [[100,10],[0,90]].map(([value,weight],i)=>({
+    metric:'bot_share',value,weight,start:hourStart+i*15*minute,end:hourStart+(i+1)*15*minute,
+  }));
+  await execute(env,'cloudflare-http',byProperty.get('docs'),now,async()=>({observations:readings}));
+  for (const grain of ['hour','day','month']) {
+    const data = await (await get('bots?granularity='+grain)).json();
+    assert.equal(data.rows[0].value,10);
+    assert.equal(data.rows[0].quality,'sampled');
+    assert.equal('weight' in data.rows[0],false);
+    await rollup(env.REGISTRY,definitions,now);
+  }
+  const http = await (await get('web')).json();
+  assert.equal(http.rows.length,0);
+});
+
+test('24h zone overview uses the same completed UTC day as Web',async t=>{
+  const {env,get} = setup(t);
+  const end = Math.floor(now/day)*day;
+  await execute(env,'cloudflare-zone',byProperty.get('zone-dottape'),now,async()=>({
+    observations:[{metric:'zone_unique_visitors',value:15,start:end-day,end}],
+  }));
+  for (const resource of ['overview','web']) {
+    const data = await (await get(resource+'?period=24h&property=zone-dottape')).json();
+    assert.equal(data.end,end);
+    assert.deepEqual(data.rows.map(r=>r.value),[15]);
+  }
+});
+
+test('withheld verified stock retains its own collection timestamp across monthly compaction',async t=>{
+  const {env,get} = setup(t);
+  const first = Date.parse('2026-11-29T00:00Z');
+  for(const start of [first,first+day]) {
+    const metrics = start===first ? ['accounts_registered','accounts_email_verified'] : ['accounts_registered'];
+    await execute(env,'accounts',byProperty.get('accounts'),start,async()=>({
+      observations:metrics.map((metric,i)=>({metric,value:i ? 10 : 30,start,end:start+day})),
+    }));
+  }
+  async function check() {
+    const body = await (await get('ecosystem?period=all&source=accounts')).json();
+    assert.equal(body.rows.find(r=>r.metric==='accounts_email_verified').collectedAt,first);
+    assert.equal(body.rows.find(r=>r.metric==='accounts_registered').collectedAt,first+day);
+  }
+  await check();
+  await rollup(env.REGISTRY,definitions,now);
+  await check();
+});
+
+test('format adoption only reuses qualifying public documents from the docs host',async t=>{
+  const {env,get}=setup(t);
+  for (const id of ['docs','player']) {
+    await execute(env,'cloudflare-http',byProperty.get(id),now,async()=>({
+      observations:['/spec/v0.2/','/it/spec/v0.1/','/playground/','/privacy/','/spec/?private'].map(page=>({
+        metric:'http_top_pages',start:now-hour,end:now,value:18,dimensions:{page},
+      })),
+    }));
+  }
+  const body = await (await get('adoption?period=7d&source=cloudflare-http')).json();
+  assert.deepEqual(body.rows.map(r=>r.dimensions.page),['/spec/v0.2/','/it/spec/v0.1/','/playground/']);
+  assert.ok(body.rows.every(r=>r.property==='docs' && r.unit==='requests'));
 });

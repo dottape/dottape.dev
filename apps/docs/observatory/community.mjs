@@ -1,3 +1,5 @@
+import { provenance } from './provenance.mjs';
+
 // Fixed keys only. Never copy a board title, author, message or provider error to an export.
 const boards = ['rfc','ideas','support','showcase','developers','unstream','dottape'];
 const statuses = ['open','review','planned','progress','done','closed'];
@@ -50,11 +52,15 @@ export async function communityReport(now, live, service) {
   const snapshot = live ? await read(now, service).catch(()=>null) : null;
   const availability = snapshot ? 'available' : 'unavailable';
   const rows = snapshot?.rows ?? [];
+  const health = [{property,source,availability,lastSuccess:snapshot?.stamp ?? null}];
+  const metrics = rows.map(row=>{
+    const displayName = row.metric.slice('community_'.length).replaceAll('_',' ').replace('rfc','RFC');
+    return {id:row.metric,source,displayName,description:'Current public '+displayName+' on Openheard. RFC figures overlap totals.',
+      kind:'gauge',aggregation:'gauge',unit:row.unit,quality:row.quality};
+  });
   return {
     generatedAt:now,period:'current',availability,rows,
     properties:[{id:property,name:'community.dottape.dev'}],
-    sources:[{id:source,name:'Openheard',url:endpoint,interval:60}],
-    health:[{property,source,availability,lastSuccess:snapshot?.stamp ?? null}],
-    metrics:rows.map(row=>({id:row.metric,source,aggregation:'gauge',unit:row.unit,quality:row.quality})),
+    health,...provenance(metrics,[{id:source,name:'Openheard',url:endpoint,interval:60}],health,rows),
   };
 }

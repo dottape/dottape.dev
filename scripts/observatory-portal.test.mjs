@@ -135,3 +135,12 @@ test('Web compares every public host with visits, including the least visited si
   assert.ok(ranking.includes('community.dottape.dev'));
   for (const host of hosts) assert.ok(ranking.includes(host.name),host.name);
 });
+
+test('unsupported filters return a localized way back, without retrying as an outage',async t=>{
+  t.mock.method(globalThis,'fetch',async()=>new Response(null,{status:400}));
+  const assets = {fetch:async()=>new Response('__PORTAL_CONTENT__')};
+  const page = await worker.fetch(new Request(origin+'/it/?section=ecosystem&source=accounts&property=catalog'),{ASSETS:assets});
+  assert.equal(page.status,400);
+  assert.equal(page.headers.has('Retry-After'),false);
+  assert.match(await page.text(),/href="\?section=ecosystem">Ripristina filtri/);
+});

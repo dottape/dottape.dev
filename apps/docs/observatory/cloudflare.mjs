@@ -14,10 +14,13 @@ const timings = { cpu: 'cpuTime', wall: 'wallTime', latency: 'requestDuration' }
 const percentiles = [50, 95, 99];
 
 export const definitions = {
+  bot_requests: web('requests','Requests with a non-empty Cloudflare verified bot category. Other requests remain unclassified.'),
+  bot_share: {...web('%','Verified requests as a percentage of the same bot breakdown, weighted by requests. Missing windows are omitted.','ratio'),aggregation:'weighted'},
+  bot_categories: web('requests','Verified categories. A breakdown is withheld if any category falls below the threshold. AI Crawler alone does not establish training intent.'),
   http_requests: web('requests', 'Cloudflare eyeball requests to the configured host, including bots.'),
   http_top_pages: web('requests', 'Successful (2xx) HTML GET requests by allowlisted public document path, including bots. At least 10 per page per quarter hour. Query strings are excluded.'),
   http_embed_requests: web('requests', 'Successful (2xx) HTML GET requests to the exact embed document path, including bots. These requests do not establish playback or iframe use.'),
-  http_visits: web('visits', 'Cloudflare page views from another site or a direct link. A visit can contain multiple views.'),
+  http_visits: web('entries', 'Successful HTML responses from a direct link or another site at this host. Includes automated requests. Separate from browser visits.'),
   http_bytes: web('bytes', 'Response bytes sent at the edge.'),
   http_cached_bytes: web('bytes', 'Response bytes for cache hits only.'),
   http_cache_hit_ratio: web('ratio', 'Cache hits divided by all requests in the interval.', 'ratio', 'derived'),
@@ -123,9 +126,9 @@ async function collect({ property, env, now, fetch, since }, workers) {
       bucket[key] = list.filter(row => Date.parse(row.dimensions.datetimeFifteenMinutes) === time);
     }
     if (!bucket.totals?.length) continue;
-    const add = (metric, value, dimensions) => {
+    const add = (metric, value, dimensions, weight) => {
       if (!valid(value)) { partial = true; return; }
-      observations.push({ metric, value, start: time, end: time + interval, ...(dimensions && { dimensions }) });
+      observations.push({ metric, value, start: time, end: time + interval, ...(dimensions && { dimensions }), ...(weight && { weight }) });
     };
     (workers ? workerBucket : httpBucket)(bucket, add);
   }
@@ -162,11 +165,23 @@ function httpBucket(bucket, add) {
   for (const [key, label] of Object.entries(labels)) {
     const rows = bucket[key];
     if (!rows?.length || rows.some(row => !valid(row.count))) continue;
+    if (key === 'bot' && rows.some(r => typeof r.dimensions.verifiedBotCategory !== 'string')) continue;
     distribution(rows, key, label, row => row.count, add, 'http_requests');
     const total = rows.reduce((n, row) => n + row.count, 0);
     if (!total) continue;
     const share = value => rows.reduce((n, row) => n + (label(row.dimensions) === value ? row.count : 0), 0) / total;
-    if (key === 'status') {
+    if (key === 'bot') {
+      const verified = rows.filter(r => label(r.dimensions) === 'verified');
+      const n = verified.reduce((sum,r) => sum + r.count,0);
+      add('bot_requests', n);
+      add('bot_share', 100 * n / total, undefined, total);
+      const categories = new Map([
+        ['AI Crawler','ai-crawler'], ['AI Search','ai-search'], ['AI Assistant','ai-assistant'],
+        ['Search Engine Crawler','search'], ['Monitoring & Analytics','monitoring'],
+      ]);
+      distribution(verified,'category',d => categories.get(d.verifiedBotCategory) ?? 'other-verified',
+        row => row.count,add,'bot_categories');
+    } else if (key === 'status') {
       add('http_client_error_rate', share('4xx'));
       add('http_server_error_rate', share('5xx'));
     } else if (key === 'cache') {

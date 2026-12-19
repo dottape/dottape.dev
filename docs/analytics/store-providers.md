@@ -1,0 +1,58 @@
+# Store and repository provider assessment
+
+Assessment date is 20 December 2026. This is implementation planning documentation. Official documentation was checked during this assessment. Authenticated Apple and Google requests, console comparisons, report samples and redistribution rights have not been verified. Provider capabilities below are documented capabilities, with availability for Unstream still unverified. No provider has been activated by this work.
+
+| Source | Supported observations | Delay, coverage and retention | Access and implementation status |
+| --- | --- | --- | --- |
+| Apple Analytics Reports | Report catalog includes store downloads, acquisition, installations/deletions, sessions and crashes. Each report has its own fields and platform coverage. | Generated instances remain available for 35 days. A monthly one-time snapshot request can recover available historical reports. Read every segment and resolve columns by name. | API keys support Admin, Sales and Reports, or Finance roles. Initial report request privileges need checking separately from download privileges. Planned, authenticated access unverified. [Report documentation](https://developer.apple.com/documentation/analytics-reports) |
+| Apple App Store Downloads | First-time downloads, redownloads, manual/automatic updates and restores are distinct download types. iOS, iPadOS, macOS, tvOS and visionOS are documented. | Daily completeness is within two days. Detailed reports also offer weekly and monthly instances. Available history starts 1 January 2024. Standard and detailed reports differ in privacy treatment. | Planned. Verify actual report names, dimensions and account visibility before mapping fields. [Download report](https://developer.apple.com/documentation/analytics-reports/app-download) |
+| Apple App Sessions | Sessions and duration by supported report dimensions. These cannot establish a listening experience or completed tape. | Opt-in coverage. At least five users are required for events to appear. Daily completeness is within five days. Weekly and monthly reports are complete when delivered. | Planned. Exclude usage duration from the public intentional-listening domain. [Sessions report](https://developer.apple.com/documentation/analytics-reports/app-sessions) |
+| Apple Sales and Trends | App units and download-related report categories, using that report's definitions. | Daily reports generally arrive next day, weekly on Monday, monthly after five days, yearly after six days. Generally available by 08:00 Pacific. Daily/weekly/monthly retention is one year, yearly retention ten years. | Planned. Keep financial fields out of public ingestion. Validate report type and vendor access. [Availability](https://developer.apple.com/help/app-store-connect/reference/reporting/sales-and-trends-reports-availability) |
+| Apple MetricKit | On-device performance and diagnostic reports. This requires a native implementation. | Performance reports cover the preceding 24 hours and arrive at most daily. Diagnostic delivery and metric availability depend on OS/framework version. | Planned. Native repository owner must select supported SDK APIs and sanitize permitted aggregate diagnostics. [MetricKit](https://developer.apple.com/documentation/metrickit) |
+| Google Play Developer Reporting API | Android vitals including crash rate, ANR rate, startup and battery-related metric sets. This API's metric sets provide quality data. | Query freshness per metric set and granularity before synchronization. Large ranges with many dimensions can time out. | Planned. Service account requires Play Console permissions. Check each resource's required permissions. [Metric sets](https://developers.google.com/play/developer/reporting/metricset-intro), [setup](https://developers.google.com/play/developer/reporting/overview) |
+| Google Play statistics exports | Aggregate installation and acquisition CSV reports available through the account's private Cloud Storage bucket. | Daily data is published in monthly files with a documented three-to-seven-day delay. Retention and actual oldest available objects must be verified for this account. | Planned. Bulk access requires global View app information permission and storage read-only OAuth scope. This wider permission deserves explicit review. [Export documentation](https://support.google.com/googleplay/android-developer/answer/6135870) |
+| GitHub traffic | Repository views, unique views, clones, unique clones, popular paths and referrers. | Views and clones cover the last 14 days with daily or weekly buckets, aligned to UTC. Preserve provider window totals separately from daily values. | Existing integration must be checked locally. Fine-grained traffic tokens require repository Administration read. [Traffic API](https://docs.github.com/en/rest/metrics/traffic) |
+
+## Definitions and limitations
+
+Apple defines first-time downloads using the Apple account and the store download action. Redownloads, updates and restores have separate definitions. A download observation does not demonstrate installation completion or playback. Use explicit report download types when forming a total. Preserve separate metrics for installations and store actions. [App Store Downloads](https://developer.apple.com/documentation/analytics-reports/app-download)
+
+Apple applies thresholding and noise to specified reports. Thresholding omits data below five users or unique devices, depending on the report. Repeating requests preserves the applied threshold/noise. A missing row must remain unavailable or suppressed. It cannot safely become zero. Read the report-specific privacy definition before publication. [Report privacy](https://developer.apple.com/documentation/analytics-reports/privacy)
+
+Google crash-rate metrics are fractions with provider-defined denominators. Daily aggregation uses `America/Los_Angeles`, while hourly aggregation uses UTC. The resource requires View app information read-only permission. Preserve the source timezone and granularity. Do not average daily ratios or add distinct counts to manufacture a period total. [Crash-rate reference](https://developers.google.com/play/developer/reporting/reference/rest/v1beta1/vitals.crashrate)
+
+Google documents a default Reporting API limit of 10 queries per second. Use bounded scheduled synchronization and consult the project's actual quota before operation. [API guide](https://developer.android.com/google/play/developer-api/)
+
+Google's current acquisition documentation distinguishes newer listing clicks from legacy acquisitions and describes differing export coverage. Inspect downloaded headers and the console definition before supporting a metric. No acquisition endpoint should be inferred from Android vitals availability. [Acquisition reporting](https://support.google.com/googleplay/android-developer/answer/9859173)
+
+GitHub daily unique views and clones cannot be added into monthly unique totals. Snapshot additive counts before the rolling window expires. Keep each provider-returned distinct total attached to its exact window. Referrers and popular paths have limited coverage and may include content outside the public dashboard's intended scope. [Traffic API](https://docs.github.com/en/rest/metrics/traffic)
+
+## Native privacy requirements
+
+App Store privacy answers must reflect both application behavior and integrated partners. Review the submitted binary's actual collection practices when updating disclosures. [Apple App Privacy](https://developer.apple.com/app-store/app-privacy-details/)
+
+Apple privacy manifests describe data practices and required-reason API use. Validate `PrivacyInfo.xcprivacy` in the final app and included SDKs. Manifest validity alone does not establish compliance. [Privacy manifests](https://developer.apple.com/documentation/bundleresources/adding-a-privacy-manifest-to-your-app-or-third-party-sdk)
+
+Assess ATT against Apple's tracking definition. This project forbids advertising identifiers and must not add tracking merely to obtain analytics. [Apple tracking guidance](https://developer.apple.com/support/user-privacy-and-data-use/)
+
+Where account creation exists, verify the in-app account deletion implementation against Apple's requirements. [Apple account deletion](https://developer.apple.com/help/app-review/guideline-reference/5-1-1-account-deletion)
+
+Google Play requires declarations covering the application and third-party SDK data practices. Review the actual telemetry, diagnostics, encryption, retention and deletion behavior before updating Data Safety. [Data Safety](https://support.google.com/googleplay/android-developer/answer/10787469)
+
+Google's User Data policy requires a privacy policy and appropriate handling of personal and sensitive data. Apps that allow in-app account creation must offer deletion requests within the app and through an external resource, with associated-data deletion and disclosed legitimate retention exceptions. [User Data policy](https://support.google.com/googleplay/android-developer/answer/10144311), [deletion requirements](https://support.google.com/googleplay/android-developer/answer/13327111)
+
+These are platform requirement references, not a legal compliance determination. Store reporting does not authorize public redistribution of every available field.
+
+## Activation acceptance criteria and blocked checks
+
+1. Establish the exact Apple app identifier, Google package, developer accounts and environment. Identify production, TestFlight and Play testing tracks. Confirm whether each report distinguishes tracks. Keep ambiguous observations out of production totals.
+2. Verify existing credentials with read-only requests. Record granted permission names and response status without printing credentials. Initial Apple report creation or Google API activation is a separate configuration action.
+3. Inventory real report resources and headers. Record supported metrics, platforms, dimensions, first available date, reporting timezone, delay, thresholds and sampling/noise. Leave unknown capabilities unavailable.
+4. Retrieve one complete reporting interval and every required segment. Compare the parsed aggregate with the provider console using identical metric definitions, filters, timezone and completeness cutoff. Record the comparison evidence.
+5. Test duplicate synchronization and corrections. Replace a snapshot by its source, metric, dimensions and reporting interval. Reprocessing must not add counts again. Preserve source generation time and last successful synchronization.
+6. Exercise expired credentials, forbidden access, rate limits, missing reports, suppressed cells and stale data. Verify bounded retries and that the dashboard preserves the last successful aggregate with a stale marker.
+7. Approve a publication allowlist and provider redistribution terms before publishing store data. Apply privacy thresholds across related totals and breakdowns so suppressed values cannot be reconstructed by subtraction.
+8. For MetricKit, verify actual supported OS versions and device behavior. Keep diagnostic data internal and discard unapproved fields before transfer. Optional diagnostics must remain independent of listening consent.
+9. Verify native privacy controls, final binary SDK inventory, store disclosures and account deletion with real builds. Unit tests and mocked reports do not establish native lifecycle behavior or provider access.
+
+Store providers are therefore planned with live verification pending. MetricKit is planned pending native integration. This assessment supplies no fabricated production samples, provider synchronization timestamp or API-access claim.

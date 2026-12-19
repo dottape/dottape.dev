@@ -208,3 +208,19 @@ test('community traffic uses the DotTape zone without reading path dimensions, i
   assert.equal(value(result,'http_requests'),100);
   assert.ok(result.observations.every(o=>!o.dimensions?.route && !o.dimensions?.page));
 });
+
+test('verified categories use only a complete provider breakdown, with complementary suppression',async()=>{
+  const {sanitize} = await import('../apps/docs/observatory/privacy.mjs');
+  const batch = async bot => {
+    const result = await collectHttp({property,env,now,fetch:async()=>response({...http,bot})});
+    return sanitize(result.observations,'cloudflare-http',definitions).filter(o=>o.metric.startsWith('bot_'));
+  };
+  const clean = await batch(http.bot);
+  assert.deepEqual(clean.map(r=>r.value),[10,10,10]);
+  assert.equal(clean[2].dimensions.category,'ai-crawler');
+  const small = await batch([row({verifiedBotCategory:'AI Search'},18),row({verifiedBotCategory:'AI Assistant'},2)]);
+  assert.deepEqual(small.map(r=>r.metric),['bot_requests','bot_share']);
+  assert.deepEqual(await batch([row({},42)]),[]);
+  assert.deepEqual(await batch([]),[]);
+  assert.deepEqual((await batch([row({verifiedBotCategory:''},99)])).map(r=>r.value),[0,0]);
+});

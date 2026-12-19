@@ -57,9 +57,11 @@ const t = {
     return '';
   }
 
+  const optedOut = () => navigator.doNotTrack === '1' || ('globalPrivacyControl' in navigator && navigator.globalPrivacyControl);
   let blocked = false;
   let counted = false;
   function report(event: 'PageView' | 'StudioClick' | 'ProductHuntClick') {
+    if (optedOut()) return;
     if (blocked || choice() !== 'yes' || !crypto.randomUUID) return;
     if (event === 'PageView') {
       if (counted) return;
@@ -80,7 +82,7 @@ const t = {
   }
   function render() {
     const saved = choice();
-    status.textContent = blocked ? panel.dataset.blocked! :
+    status.textContent = optedOut() ? panel.dataset.off! : blocked ? panel.dataset.blocked! :
       saved === 'yes' ? panel.dataset.on! : saved === 'no' ? panel.dataset.off! : '';
     expand(!saved || location.hash === '#ad-settings');
   }

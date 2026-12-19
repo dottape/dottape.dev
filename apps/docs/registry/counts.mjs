@@ -44,7 +44,7 @@ export async function collect(request, env, now = Date.now()) {
   if (url.search || request.headers.has('cookie') || request.headers.has('authorization')) return reply(400);
   const player = play && players.find(p => p.origin === request.headers.get('origin'));
   if (play) {
-    if (!player) return reply(403);
+    if (!player || request.headers.get('Sec-GPC') === '1' || request.headers.get('DNT') === '1') return reply(403);
     headers.set('Access-Control-Allow-Origin', player.origin);
     headers.set('Vary', 'Origin');
     headers.set('Access-Control-Allow-Headers', 'Content-Type');

@@ -100,6 +100,8 @@ function world(entries, name, t, number, caption) {
 }
 
 export function geography(data, lang, section, selected) {
+  if (section === 'acquisition') return geography(data,lang,'web',selected || 'web_referrals') +
+    geography(data,lang,'github',selected || 'github_referrer_views');
   if (section !== 'web' && section !== 'github') return '';
   const t = labels[lang], common = copy[lang];
   const number = new Intl.NumberFormat(lang,{maximumFractionDigits:20}).format;

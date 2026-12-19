@@ -4,7 +4,7 @@ import { repositories, repositoriesCSS } from './repositories.mjs';
 import { geography, geographyCSS } from './geography.mjs';
 import { copy, metricName, localDefinition, localLimit } from './observatory-labels.mjs';
 
-const sections = ['overview','music','web','github','network','infrastructure','transparency','community'];
+const sections = ['overview','music','web','github','network','infrastructure','transparency','community','ecosystem','audience','acquisition','bots','adoption'];
 const periods = ['24h','7d','30d','90d','1y','all'];
 const intervals = ['auto','hour','day','month'];
 const escape = value => String(value).replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;');
@@ -16,12 +16,13 @@ export function reportQuery(url) {
   if (!sections.includes(section) || section === 'music') return null;
   if (section === 'community') return '/api/analytics/v1/community';
   const query = new URLSearchParams();
-  for (const key of ['period','property','metric','granularity']) {
+  for (const key of ['period','property','metric','source','granularity']) {
     const value = url.searchParams.get(key);
     if (key === 'period' && !periods.includes(value)) continue;
     if (key === 'granularity' && !intervals.includes(value)) continue;
     if (value && /^[a-z0-9._-]{1,100}$/i.test(value)) query.set(key, value);
   }
+  if (['audience','bots','acquisition','ecosystem','adoption'].includes(section) && !query.has('period')) query.set('period','7d');
   if (['web','github','overview'].includes(section) && !query.has('period') &&
       (!query.has('metric') || /^(zone_|github_|web_referrals)/.test(query.get('metric')))) query.set('period','7d');
   const resource = section === 'transparency' ? 'methodology' : section;
@@ -30,8 +31,8 @@ export function reportQuery(url) {
 
 export function navigation(lang, section) {
   const t = copy[lang];
-  return `<nav class="obs-nav" aria-label="Open Analytics">${sections.map((key,i) =>
-    `<a href="?section=${key}"${section === key ? ' aria-current="true"' : ''}>${t.sections[i]}</a>`).join('')}</nav>`;
+  return `<nav class="obs-nav" aria-label="Open Analytics">${['overview','audience','acquisition','ecosystem','community','adoption','music','web','bots','github','network','infrastructure','transparency'].map(key =>
+    `<a href="?section=${key}"${section === key ? ' aria-current="true"' : ''}>${escape(t.sections[sections.indexOf(key)])}</a>`).join('')}</nav>`;
 }
 
 function table(label, columns, rows) {
@@ -111,7 +112,7 @@ const plates = {
 
 function drawing(section) {
   if (section === 'overview') return overview;
-  const [labels, illustration] = plates[section];
+  const [labels, illustration] = plates[({adoption:'web',ecosystem:'network',audience:'web',bots:'infrastructure',acquisition:'github'})[section] ?? section];
   return `<svg class="obs-drawing" viewBox="0 0 480 156" fill="none" stroke="currentColor" aria-hidden="true">
     <defs><pattern id="h" width="5" height="5" patternUnits="userSpaceOnUse"><path d="M0 5 5 0" opacity=".55"/></pattern></defs>
     <path d="M0 68h480M71 4v127M240 4v127M409 4v127" opacity=".35" stroke-dasharray="6 3 1 3"/>
@@ -143,13 +144,22 @@ function chart(rows, label, t, number) {
     </svg><div class="obs-axis">${stamp(first)}${stamp(last)}</div></div></figure>`;
 }
 
-export function renderObservatory({lang, url, snapshot: data}) {
+export function renderObservatory({lang, url, snapshot: data, invalidFilters}) {
   const section = url.searchParams.get('section');
   const t = copy[lang], name = t.sections[sections.indexOf(section)];
   const docs = 'https://dottape.dev' + localPath(lang);
   const api = (url.hostname === 'localhost' || url.hostname === '127.0.0.1' ? '/stats' : '') + reportQuery(url);
   const intro = `<div class="dt-spread portal-hero"><div><p class="dt-kicker dt-hatched" lang="en">Open Analytics · Observatory</p>
     <h1>${name}</h1><p class="portal-lead">${t.leads[section] ?? t.intro}</p></div>${drawing(section)}</div>${navigation(lang,section)}`;
+  if (invalidFilters) {
+    const [message,reset] = {
+      en:['These filters cannot be combined.','Reset filters'],
+      it:['Questi filtri non sono compatibili.','Ripristina filtri'],
+      fr:['Ces filtres sont incompatibles.','Réinitialiser les filtres'],
+      es:['Estos filtros son incompatibles.','Restablecer filtros'],
+    }[lang];
+    return `<div class="obs">${intro}<p role="status">${message} <a href="?section=${escape(section)}">${reset}</a></p></div>`;
+  }
   if (!data) return `<div class="obs">${intro}<p role="status">${t.failure}</p></div>`;
   const {properties, metrics, sources, health, incidents, rows, limitations} = data;
   const property = id => escape(properties.find(p => p.id === id)?.name ?? id);
@@ -164,13 +174,14 @@ export function renderObservatory({lang, url, snapshot: data}) {
   const grains = intervals.map((id,i) => [id,t.granularity[i]])
     .filter(([id]) => !data.granularities || data.granularities.includes(id));
   const ui = controls(lang), chosen = url.searchParams.get('metric'), scope = url.searchParams.get('property');
-  const filters = section === 'community' ? '' : `<details class="obs-filters"${chosen || scope ? ' open' : ''}><summary>${ui.filters}</summary><form method="get"><input type="hidden" name="section" value="${section}">
+  const filters = section === 'community' ? '' : `<details class="obs-filters"${chosen || scope || url.searchParams.has('source') ? ' open' : ''}><summary>${ui.filters}</summary><form method="get"><input type="hidden" name="section" value="${section}">
     <input type="hidden" name="period" value="${escape(data.period)}">
     ${select('property',t.property,[['',t.all], ...properties.map(p => [p.id,p.name])])}
+    ${sources.length>1 ? select('source',t.source,[['',t.all], ...sources.map(s=>[s.id,s.name])]) : ''}
     ${select('metric',t.metric,[['',t.all], ...metrics.map(m => [m.id,metricName(m.id,lang)])])}
     ${select('granularity',t.interval,grains)}
     <button>${t.apply}</button></form></details>
-    ${chosen || scope ? `<a href="?section=${section}&amp;period=${escape(data.period)}">← ${scope && section==='web' ? ui.compare : ui.all}</a>` : ''}
+    ${chosen || scope || url.searchParams.has('source') ? `<a href="?section=${section}&amp;period=${escape(data.period)}">← ${scope && section==='web' ? ui.compare : ui.all}</a>` : ''}
     <nav class="live-nav" aria-label="${t.period}">${periods.filter(p => data.periods.includes(p)).map(p => {
       const query = new URLSearchParams(api.split('?')[1]);
       query.set('section',section);
@@ -248,6 +259,18 @@ export function renderObservatory({lang, url, snapshot: data}) {
           time(r.start)+' – '+time(r.end),value(r),state(r.quality),Number.isFinite(r.completeness) ? Intl.NumberFormat(lang,{style:'percent',maximumFractionDigits:4}).format(r.completeness) : '—',
           state(r.availability),time(r.collectedAt),time(r.publishedAt)]))}</details></section>`;
   }
+  function directory() {
+    if (section!=='ecosystem' || !data.implementations?.length) return '';
+    const [title,project,platform,note,experimental,reported] = {
+      en:['Implementation directory','Project','Platform','Participation requires no telemetry. Listing does not certify compatibility.','Experimental','Self-reported'],
+      it:['Registro delle implementazioni','Progetto','Piattaforma','La telemetria è facoltativa. La presenza nel registro non certifica la compatibilità.','Sperimentale','Autodichiarata'],
+      fr:['Registre des implémentations','Projet','Plateforme','La télémétrie est facultative. Une inscription ne certifie pas la compatibilité.','Expérimentale','Autodéclarée'],
+      es:['Registro de implementaciones','Proyecto','Plataforma','La telemetría es opcional. La inclusión en el registro no certifica la compatibilidad.','Experimental','Autodeclarada'],
+    }[lang];
+    return heading(title)+'<p>'+note+'</p>'+table(title,[project,platform,t.state],data.implementations.map(item=>[
+      /^https:\/\//.test(item.url) ? `<a href="${escape(item.url)}">${escape(item.name)} ↗</a>` : escape(item.name),
+      escape(item.platforms.join(', ')),item.status==='experimental' ? experimental : item.status==='self-reported' ? reported : escape(item.status)]));
+  }
   const transparency = section === 'transparency';
   const network = `<a href="https://network.dottape.dev${localPath(lang)}">${t.current} ↗</a>`;
   const exports = ['json','csv','openmetrics'].map(format =>
@@ -276,7 +299,7 @@ export function renderObservatory({lang, url, snapshot: data}) {
       ${details}<details class="obs-sources"><summary>${ui.sources}</summary>${freshness()}</details>
       ${exportLinks()}</div>`;
   }
-  const compact = !transparency && !chosen;
+  const compact = !transparency && !chosen && !['ecosystem','bots','audience','acquisition','adoption'].includes(section);
   const summary = !compact && !(section==='web' && chosen==='http_top_pages') ? '' :
     section==='github' ? repositories(data,lang,url) : ['network','infrastructure'].includes(section) ?
     operations(data,lang,url) : dashboard(data,lang,url);
@@ -290,7 +313,7 @@ export function renderObservatory({lang, url, snapshot: data}) {
     ${section === 'network' ? network : ''}${summary}
     ${scope?.startsWith('zone-') ? '' : geography(data,lang,section,chosen || (section==='web' && scope && scope!=='docs' ? 'http_requests' : null))}
     ${compact && rows.length ? `<details class="obs-full"><summary>${ui.series}</summary>${uptime}${detail}</details>` : uptime+detail}
-    ${active ? '' : events()}
+    ${directory()}${active ? '' : events()}
     ${transparency ? sourcesPanel : `<details class="obs-sources"><summary>${ui.sources}</summary>${sourcesPanel}</details>`}
     ${exportLinks()}</div>`;
 }

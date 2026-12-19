@@ -46,3 +46,21 @@ test('one bounded count per allowed domain and closed day with no unpublished br
   await collectReferrals({env,now:start+2*day});
   assert.equal(db.prepare('SELECT COUNT(*) n FROM obs_referral_day').get().n,0);
 });
+
+test('GPC, DNT and sensitive destinations stop custom measurements, even with prior consent',async()=>{
+  const {collect} = await import('../apps/docs/registry/counts.mjs');
+  const {metaEvent} = await import('../apps/docs/meta-events.mjs');
+  const {channel} = await import('../apps/docs/observatory/privacy.mjs');
+  for (const header of ['DNT','Sec-GPC']) {
+    assert.equal(referringDomain(req('https://github.com/x',{[header]:'1'}),response),null);
+    const play = new Request('https://dottape.dev/api/analytics/play',{method:'POST',headers:{Origin:'https://unstream.app',[header]:'1'}});
+    assert.equal((await collect(play,{})).status,403);
+    const meta = new Request('https://dottape.dev/api/analytics/meta',{method:'POST',
+      headers:{Origin:'https://dottape.dev','Sec-Fetch-Site':'same-origin',Cookie:'dottape.meta=v1-yes',[header]:'1'}});
+    assert.equal((await metaEvent(meta,{})).status,403);
+  }
+  assert.equal(referringDomain(new Request('https://dottape.dev/sign-in/',{headers:req('https://github.com').headers}),response),null);
+  assert.equal(channel(referringDomain(req('https://www.producthunt.com/private?q=x'),response)),'product-hunt');
+  assert.equal(channel('google.com.fake'),'unknown');
+  assert.equal(channel('chatgpt.com'),'ai-assistants');
+});

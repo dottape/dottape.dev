@@ -1,16 +1,24 @@
+import { channel } from './privacy.mjs';
+import { provenance } from './provenance.mjs';
 import { snapshot } from '../registry/live.mjs';
 import { definitions } from './model.mjs';
-import { day,hour,intervals,properties,publicProperties,sources } from './properties.mjs';
-import { floor,next,aggregate } from './buckets.mjs';
+import { day,hour,intervals,dailySources,byProperty,properties,publicProperties,sources,implementations } from './properties.mjs';
+import { floor,next,aggregate,readBucket } from './buckets.mjs';
 
 export const ranges = { '24h':day, '7d':7*day, '30d':30*day, '90d':90*day, '1y':365*day, all:Infinity };
-const dailySources = ['github-traffic','referrals','cloudflare-zone'];
-const highlights = ['music_listens','music_downloads','network_nodes','network_ready','network_availability',
+
+const highlights = ['accounts_registered','catalog_public_tapes','browser_visits','music_listens','music_downloads','network_nodes','network_ready','network_availability',
   'http_requests','http_visits','zone_unique_visitors','github_stars','github_views','provider_status','provider_active_incidents','worker_errors'];
 const notes = ['HTTP requests include automation. Adaptive datasets can be sampled.',
-  'Missing probes are excluded. Both nodes use Cloudflare.', 'Unique visitors cannot be added across days.',
+  'Missing probes are excluded. Both nodes use Cloudflare.', 'Daily unique IP addresses cannot be added across days or zones.',
   'Incident overlap does not establish cause.'];
-const categories = ['music','network','web','github','infrastructure'];
+const categories = ['music','network','web','github','infrastructure','ecosystem','audience','bots','acquisition','adoption'];
+function inSection(resource,id,m) {
+  if (resource==='adoption') return id==='http_top_pages' || id==='music_downloads';
+  if (resource==='bots') return id.startsWith('bot_');
+  if (resource==='acquisition') return id==='web_referrals' || id==='github_referrer_views';
+  return m.category===resource && !id.startsWith('bot_');
+}
 
 function freshness(job, now) {
   if (!job?.success) return 'unavailable';
@@ -38,6 +46,8 @@ async function musicRows(db,period,now,start) {
 // Read the selected resolution plus the unrolled tail. A completed parent
 // takes precedence until the next repair pass incorporates a late correction.
 async function history(db,ids,selected,grain,start,now,health) {
+  // Bind lists once per level to stay below D1’s 100-parameter limit.
+  const origins = [...new Set([...selected].map(id=>definitions[id].source))];
   const levels = ['raw','hour','day','month'].slice(0,['raw','hour','day','month'].indexOf(grain)+1);
   const query = levels.map((level,i) => {
     const parent = levels[i+1];
@@ -48,17 +58,18 @@ async function history(db,ids,selected,grain,start,now,health) {
         AND parent.start=(${column.replaceAll('start/', 'b.start/')})))
         OR ${column.replaceAll('start/', 'b.start/')} < ${Number(start)})` : '';
     return `SELECT source,property,start,collected,published,payload FROM obs_buckets b
-      WHERE grain='${level}' AND property IN (${ids.map(()=>'?').join(',')}) AND start>=? AND start<=?${pending}`;
+      WHERE grain='${level}' AND source IN (SELECT value FROM json_each(?))
+        AND property IN (SELECT value FROM json_each(?)) AND start>=? AND start<=?${pending}`;
   });
   const result = await db.prepare(query.join(' UNION ALL ')+' ORDER BY start DESC LIMIT 1501')
-    .bind(...levels.flatMap(()=>[...ids,start,now])).all();
+    .bind(...levels.flatMap(()=>[JSON.stringify(origins),JSON.stringify(ids),start,now])).all();
   const buckets = new Map(), rows = [];
   for (const cell of result.results.slice(0,1500)) {
     const time = floor(cell.start,grain);
     const key = [cell.property,cell.source,time].join('/');
     if (!buckets.has(key)) buckets.set(key,{...cell,time,batch:[]});
     const group = buckets.get(key);
-    group.batch.push(...JSON.parse(cell.payload).filter(r => selected.has(r.metric)));
+    group.batch.push(...readBucket(cell,definitions).filter(r => selected.has(r.metric)));
   }
   for (const {source,property,collected,published,time,batch} of buckets.values()) {
     const state = health.find(h => h.source===source && h.property===property)?.availability;
@@ -71,7 +82,7 @@ async function history(db,ids,selected,grain,start,now,health) {
       let availability = state === 'stale' ? 'stale' : state === 'partial' || completeness<1 ? 'partial' : 'available';
       if (state !== 'stale' && metric === 'network_availability' && samples < 2) availability = 'insufficient_data';
       rows.push({metric,source,property,unit:definitions[metric].unit,value,dimensions,quality,
-        start:row.start,end:Math.min(now,row.end),collectedAt:collected,publishedAt:published,availability,completeness,samples});
+        start:row.start,end:Math.min(now,row.end),collectedAt:row.collectedAt ?? collected,publishedAt:published,availability,completeness,samples});
     }
   }
   return {rows,limited:result.results.length>1500};
@@ -82,22 +93,30 @@ export async function report(db, resource, filters, now) {
   const overview = resource === 'overview';
   const scoped = categories.includes(resource);
   const active = scoped || overview;
-  const members = publicProperties.filter(p => !scoped || p.category===resource);
-  const metrics = Object.entries(definitions).filter(([id,m]) => (!scoped || m.category===resource) &&
+
+  const metrics = Object.entries(definitions).filter(([id,m]) => (!scoped || inSection(resource,id,m)) &&
     (!overview || highlights.includes(id))).map(([id,m])=>({id,...m}));
-  const selected = new Set(metrics.filter(m=>!metric || m.id===metric).map(m=>m.id));
+  const applicable = new Set(metrics.filter(m=>!filters.source || m.source===filters.source).map(m=>m.source));
+  const eligible = new Set(properties.filter(p=>p.sources.some(s=>applicable.has(s))).map(p=>p.id));
+  const members = publicProperties.filter(p=>eligible.has(p.id) &&
+    (resource!=='adoption' || ['docs','music'].includes(p.id)));
+  const selected = new Set(metrics.filter(m=>applicable.has(m.source) &&
+    (!property || byProperty.get(property)?.sources.includes(m.source)) && (!metric || m.id===metric)).map(m=>m.id));
   const ids = members.filter(p=>!property || property===p.id).map(p=>p.id);
   if (!selected.size || !ids.length) return null;
-  const dailyOnly = dailySources.includes(definitions[metric]?.source) || property?.startsWith('zone-');
+  const applicableSources = new Set([...selected].map(id=>definitions[id].source));
+  const dailyOnly = [...applicableSources].every(s=>dailySources.includes(s));
   const grain = granularity !== 'auto' ? granularity : period==='24h' && !dailyOnly ? 'hour' : ['all','1y'].includes(period) ? 'month' : 'day';
-  const start = windowStart(period,now);
-  const granularities = ['auto',...(ranges[period]<=7*day ? ['hour'] : []),...(ranges[period]<=90*day ? ['day'] : []),'month'];
+  const closedDay = dailyOnly && period==='24h' && !applicableSources.has('accounts') && !applicableSources.has('catalog');
+  const end = closedDay ? floor(now,'day') : now;
+  const start = closedDay ? end-day : dailyOnly && period==='24h' ? floor(now,'day') : windowStart(period,now);
+  const granularities = ['auto',...(!dailyOnly && ranges[period]<=7*day ? ['hour'] : []),...(ranges[period]<=90*day ? ['day'] : []),'month'];
   if (!granularities.includes(granularity)) return null;
   const collector = await db.prepare('SELECT source,property,success,state FROM obs_jobs').all();
   const health = [], incidents = [], rows = [];
   const limitations = [...notes];
   for (const p of properties.filter(p=>ids.includes(p.id))) for (const source of p.sources) {
-    if (metric && definitions[metric].source !== source) continue;
+    if (!applicableSources.has(source)) continue;
     const job = collector.results.find(r=>r.source===source && r.property===p.id);
     health.push({source,property:p.id,lastSuccess:source==='music' ? now : job?.success ?? null,
       availability:source==='music' ? 'available' : freshness(job,now)});
@@ -105,7 +124,7 @@ export async function report(db, resource, filters, now) {
   if (['overview','incidents','infrastructure','network'].includes(resource)) {
     const {results} = await db.prepare(`SELECT * FROM obs_incidents WHERE (end IS NULL OR end>=?)
       AND (start<=? OR status='scheduled') ORDER BY end IS NULL DESC,updated DESC LIMIT 100`).bind(start,now).all();
-    const events = results.filter(e => !property || e.property===property ||
+    const events = results.filter(e => !filters.source || e.source===filters.source).filter(e => !property || e.property===property ||
       (e.source==='provider-status' && !['cloudflare','github'].includes(property)));
     for (const event of events) {
       const overlaps = results.filter(other => other.source !== event.source &&
@@ -114,7 +133,7 @@ export async function report(db, resource, filters, now) {
     }
   }
   let limited = false;
-  if (active && ids.includes('music') && (!metric || definitions[metric].source==='music')) {
+  if (active && ids.includes('music') && applicableSources.has('music')) {
     try {
       const music = await musicRows(db,period,now,start);
       rows.push(...music.filter(r=>selected.has(r.metric)));
@@ -129,7 +148,14 @@ export async function report(db, resource, filters, now) {
   if (active && stored.length) {
     const series = await history(db,stored,selected,grain,start,now,health);
     limited = series.limited;
-    rows.push(...series.rows.filter(r=>!overview || !Object.keys(r.dimensions).length));
+    const published = series.rows.filter(r=>!overview || !Object.keys(r.dimensions).length);
+    // Reuse already released document cells. Never infer actual file downloads
+    // or browser activity from an HTTP request to the specification.
+    rows.push(...(resource==='adoption' ? published.filter(r=>
+      /^\/(?:it\/|fr\/|es\/)?(?:spec\/(?:v0\.[12]\/)?|playground\/)$/.test(r.dimensions.page)) : published));
+  }
+  if (resource==='acquisition') {
+    for (const row of rows) row.channel = channel(row.dimensions.referrer);
   }
   rows.sort((a,b)=>a.start-b.start);
   if (rows.length>1800) {rows.splice(0,rows.length-1800); limited=true;}
@@ -139,8 +165,8 @@ export async function report(db, resource, filters, now) {
     : active && !rows.length ? 'insufficient_data' : limited || health.some(h=>h.availability!=='available') ||
       rows.some(r=>r.availability!=='available') ? 'partial' : 'available';
   const earliest = stored.length && active ? await db.prepare(`SELECT MIN(start) FROM obs_buckets
-    WHERE property IN (${stored.map(()=>'?').join(',')})${metric ? ' AND source=?' : ''}`)
-    .bind(...stored,...(metric ? [definitions[metric].source] : [])).first('MIN(start)') : null;
+    WHERE property IN (SELECT value FROM json_each(?)) AND source IN (SELECT value FROM json_each(?))`)
+    .bind(JSON.stringify(stored),JSON.stringify([...applicableSources])).first('MIN(start)') : null;
   const uptime = [];
   if (resource==='network' || overview) {
     for (const id of stored) {
@@ -154,8 +180,10 @@ export async function report(db, resource, filters, now) {
   }
   const periods = Object.keys(ranges).filter(p => p==='all' || p===period ||
     (earliest!==null && (p==='24h' || (p==='7d' && earliest<floor(now,'day')) || earliest<=windowStart(p,now))));
-  return { generatedAt:now, period, start,end:now, granularity:grain, granularities, periods, availability,
-    properties:members, metrics, sources:sources.filter(s=>metrics.some(m=>m.source===s.id)),health,rows,uptime,incidents,limitations,
+  return { generatedAt:now, period, start,end, granularity:grain, granularities, periods, availability,
+    properties:members, ...provenance(metrics,sources.filter(s=>metrics.some(m=>m.source===s.id)),health,rows),
+    health,rows,uptime,incidents,limitations,
+    ...(resource==='ecosystem' && !property && !metric && !filters.source && {implementations}),
     ...(resource==='methodology' && {retention:{rawDays:7,hourDays:90,dayDays:731,month:'indefinite',incidents:'indefinite',
       trafficDays:'indefinite',music:'https://dottape.dev/open-analytics/'},timeZone:'UTC'}) };
 }

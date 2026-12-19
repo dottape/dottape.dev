@@ -4,7 +4,8 @@ import { label } from './privacy.mjs';
 // Restrict collection to public document navigations on the docs Worker.
 // Classify synchronously so only the domain leaves the request handler.
 export function referringDomain(request, response) {
-  if (request.method !== 'GET' || new URL(request.url).origin !== 'https://dottape.dev' ||
+  if (request.headers.get('DNT') === '1' || request.headers.get('Sec-GPC') === '1' ||
+      !label('page',new URL(request.url).pathname) || request.method !== 'GET' || new URL(request.url).origin !== 'https://dottape.dev' ||
       response.status !== 200 || !response.headers.get('Content-Type')?.toLowerCase().startsWith('text/html') ||
       request.headers.get('Sec-Fetch-Dest') !== 'document' ||
       request.headers.has('Sec-Purpose') || request.headers.has('Purpose')) return null;

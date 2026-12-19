@@ -1,5 +1,6 @@
 import { applications, expireApplications } from './registry/applications.mjs';
 import { increment, referringDomain } from './observatory/referrals.mjs';
+import { telemetry } from './observatory/telemetry.mjs';
 import { observatory } from './observatory/api.mjs';
 import { dispatch } from './observatory/scheduler.mjs';
 import { live } from './registry/live.mjs';
@@ -90,6 +91,7 @@ export default {
   },
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
+    if (url.pathname === '/api/analytics/events/v1') return telemetry(request, env);
     if (url.pathname.startsWith('/api/analytics/v1/')) return observatory(request, env, ctx);
     if (url.pathname === '/api/analytics/meta') return metaEvent(request, env);
     if (url.pathname === '/api/registry/v1/applications') return applications(request, env);

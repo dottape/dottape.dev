@@ -2,6 +2,10 @@
 
 [View live charts](https://stats.dottape.dev/)
 
+**You have the right to listen without being measured.** We count signs of adoption, such as a public edition becoming available, and contributions such as a reply to a proposal. We have no reason to measure how long someone stays in a discussion. A `.tape` account lets you take part without connecting your comments to your listening. We build no individual listening profiles.
+
+An album has a sequence, a turn and sometimes a story in the J-card. We want to understand how often a whole work is played. We have no target for how long you should listen. Offline listening, independent players and the choice to decline reporting all leave gaps. We accept those gaps. The open format works without reporting anything.
+
 Exact public totals appear from the first qualifying play and the first complete download. While the dashboard is visible, totals refresh every 30 seconds and details every minute. [Network](https://network.dottape.dev/) checks node health every five minutes.
 
 **Play counts are off by default.** On unstream.app, choose whether to count plays when you first insert a recognized public tape. This browser saves your yes or no on this device. If you agree, counting starts automatically for verified public tapes, including local copies. Change your choice in Options at any time to stop future reports. Clearing site data resets the choice. If storage is blocked, it lasts only in the open page.
@@ -12,7 +16,7 @@ Only approved public demos qualify. When you open a local file or pass it to Uns
 
 ## What counts as a play?
 
-For a published public tape with permission to report plays, count a track once per playback after **30 seconds of actual playback**. For a track shorter than 30 seconds, require **90%** of its duration. A 20-second song qualifies after 18 seconds. Downloads, byte ranges and retries never count as plays.
+Unstream Web counts each eligible track at most once while the tape stays loaded. The threshold is the shorter of **30 seconds** of actual playback and **90%** of the track’s duration. A 20-second song qualifies after 18 seconds. Downloads, byte ranges and retries never count as plays.
 
 With your consent and an exact public match, Unstream sends only the archive digest, side and track position to dottape.dev once per qualifying play. The counter uses no cookies or listener IDs. Cloudflare sees connection details for delivery and security. DotTape immediately adds plays to UTC totals without storing individual play reports or listening histories.
 
@@ -20,7 +24,7 @@ The two [public nodes](/rfc/0002/) separately count complete public archive resp
 
 ## Download and play counts
 
-**Example.** Someone downloads a tape and plays A1 twice with reporting enabled. Another person plays B1 once. The edition shows three plays and one download.
+**Example.** Someone downloads a tape and plays A1 with reporting enabled, then reloads the tape and plays A1 again. Another person plays B1 once. If all three plays qualify, the edition shows three plays and one download.
 
 ```mermaid
 %% Fig. 41 · Two tracks, one download
@@ -32,6 +36,12 @@ flowchart TD
 ```
 
 A track is identified by its edition, side and position. If Mira and Leo wrote A1 together, each gets two plays, even if Mira wrote both words and music. Adding their totals would count the same plays twice. We use only approved public author profiles explicitly credited on the track. An edition credit alone is insufficient.
+
+## Whole works · proposed listening policy 1
+
+**Completed Tapes is not a live count.** Under this policy, each expected playable side must end naturally after at least 90% of its programme has played at normal speed. A ten-second side can qualify after nine seconds if it ends naturally. Replaying a passage adds listening time but covers that passage only once. Pauses, winding, buffering and skipping to the end add no coverage. Authored silence counts. Unused capacity does not.
+
+Each insertion can qualify once. Playback in the background counts when the player can confirm audio output. We do not join observations across devices. Opening the J-card is a separate editorial action. Completion describes an observed experience and tells us nothing about attention or satisfaction. We cannot reconstruct it from past track counts.
 
 ## Choose a period
 
@@ -65,6 +75,8 @@ The `players` array lists each approved player’s public ID (`id`, currently `u
 
 The [overview](https://stats.dottape.dev/?section=overview) compares independent sources. [Music](https://stats.dottape.dev/?section=music) keeps the consent rules, exports and history above. The other charts use scheduled checks. A Worker reads public reports or authorized aggregates, filters them before storage and builds time series in UTC. Missing or delayed samples leave gaps. An unavailable source says nothing about the amount of activity.
 
+[Format adoption](https://stats.dottape.dev/?section=adoption) reuses the published specification and Playground request counts alongside complete public demo deliveries. It cannot establish how many implementations exist.
+
 - [Network](https://stats.dottape.dev/?section=network) checks registered nodes every five minutes. Availability is the share of completed checks that found a ready node. The latency p95 is the upper bound of the time bucket containing the 95th percentile.
 - [Infrastructure](https://stats.dottape.dev/?section=infrastructure) checks GitHub and Cloudflare status pages every five minutes. An overlapping incident alone cannot explain a failed DotTape check.
 - [Open source](https://stats.dottape.dev/?section=github) reads public GitHub repository counts every six hours. Watchers subscribe to notifications. Stars measure bookmarks. With read access to traffic, each run revisits the last 14 days and replaces daily counts. Unique visitors and cloners apply to one day. Popular paths and referrers cover 14-day windows. We publish at most one ranking per fortnight.
@@ -75,9 +87,12 @@ Scheduled Cloudflare analytics and GitHub traffic updates require separate permi
 
 ### Reading the web dashboard
 
-Start with the charts, compare sites or repositories, then open a metric for its exact values and coverage.
+Open a metric to check its source, reporting period and coverage. Zero means the source observed none. A gap can mean missing, delayed or withheld data.
 
-- **Audience.** Cloudflare estimates distinct IP addresses for the latest complete UTC day available across a domain and all its subdomains, including bots. An IP can represent several people. Never add daily or domain counts. Page views also cover complete days across the domain. Visits count entries to a specific host from another site or a direct link.
+- **Daily unique IP addresses.** Cloudflare estimates distinct addresses for the latest available complete UTC day across a domain and its subdomains, including bots. Several people can share an address, and one person may use several. Never add counts across days or domains.
+- **HTTP traffic.** Zone page views count successful HTML responses. Host entries count views from another site or a direct link. Automated requests can contribute to both. The zone includes its hosts, so adding them would double count.
+- **Browser audience.** Where configured, Cloudflare Web Analytics reports daily browser visits and page views for approved public paths. One visit can include several views. Sampling and blocked scripts limit coverage. Without a configured source the figures are unavailable. We never infer them from HTTP traffic. Only public homepages and selected documentation pages qualify. A visit starts from a direct link or another site. Several visits can come from the same person. We withhold counts below ten and small differences between page views and visits. Performance uses the latest daily 75th percentile for loading (LCP), responsiveness (INP) and layout shifts (CLS). The group needs at least ten observations. Individual indicators may have fewer.
+- **Bots.** Cloudflare can identify verified requests in categories such as AI Crawler, AI Search and AI Assistant. Unclassified requests may also be automated. We never subtract bot requests from addresses or use their share to estimate people. The share uses requests in the same reported intervals. We withhold the breakdown if any category has fewer than ten requests. The AI Crawler label alone cannot establish training intent.
 - **Discovery.** The country map shows requests and may use sampled data. Top pages include only approved public paths with at least 10 successful HTML GET requests per quarter hour. Referrers cover only approved external domains with at least 10 qualifying arrivals on dottape.dev per complete UTC day. Both rankings can omit traffic.
 - **Embedded player.** Successful HTML GET requests (2xx) to `unstream.app/embed/v1/` are already part of total requests. They include direct opens and bots. They identify neither the embedding site nor a qualifying play.
 
@@ -89,9 +104,15 @@ We keep five- and fifteen-minute data for 7 days, hourly data for 90 days and da
 
 ### Public API
 
-[OpenAPI](https://stats.dottape.dev/api/analytics/v1/openapi.json) describes the read-only endpoints under `/api/analytics/v1/`. Browse `overview`, `properties`, `sources`, `metrics`, `methodology` and `incidents`. For series, choose `music`, `web`, `github`, `network` or `infrastructure`.
+[OpenAPI](https://stats.dottape.dev/api/analytics/v1/openapi.json) describes the read-only endpoints under `/api/analytics/v1/`. Browse `overview`, `properties`, `sources`, `metrics`, `methodology` and `incidents`. For series, choose `music`, `web`, `audience`, `adoption`, `bots`, `ecosystem`, `acquisition`, `github`, `network` or `infrastructure`.
 
-[Example query](https://stats.dottape.dev/api/analytics/v1/network?period=7d&granularity=day) · Filter by `property` and `metric`. Choose `period` (24h, 7d, 30d, 90d, 1y, all), `granularity` (auto, hour, day, month) and `format` (json, csv, openmetrics).
+[Example query](https://stats.dottape.dev/api/analytics/v1/network?period=7d&granularity=day) · Filter by `source`, `property` and `metric`. Choose `period` (24h, 7d, 30d, 90d, 1y, all), `granularity` (auto, hour, day, month) and `format` (json, csv, openmetrics).
+
+## Accounts and public editions
+
+Where enabled, the daily account snapshot shows lower bounds rounded down to tens. The minimum publication threshold is ten accounts. We show the email-verified subset only when both groups meet the threshold. A verified email does not establish a unique person. The identity service releases counts alone. These snapshots cannot tell us how many accounts were created or deleted.
+
+The daily catalog check counts each eligible public demo edition once across ready replicas. An unavailable replica can change that count. Use the latest snapshot and its date for both reports. Never add daily balances. Store downloads, installations and launches on iOS and Android each need their own source. None can be inferred from visits or account totals.
 
 ## Community activity
 

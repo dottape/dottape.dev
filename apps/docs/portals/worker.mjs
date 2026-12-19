@@ -19,7 +19,7 @@ const responseHeaders = {
 const read = (path, base = origin) => fetch(base + path, { redirect: 'manual', credentials: 'omit', signal: AbortSignal.timeout(8000) });
 async function json(path, base) {
   const result = await read(path, base);
-  if (!result.ok) throw new Error('Public API unavailable');
+  if (!result.ok) throw Object.assign(new Error('Public API unavailable'),{status:result.status});
   return result.json();
 }
 
@@ -45,7 +45,7 @@ export default {
       paths.map(p => '<url><loc>' + site + p + '</loc></url>').join('') + '</urlset>', 'application/xml');
     if (paths.includes(path + '/')) return Response.redirect(url.origin + url.pathname + '/' + url.search, 308);
     try {
-      if (portal === 'stats' && /^\/api\/analytics\/v1\/(?:overview|music|web|github|community|network|infrastructure|methodology|incidents|properties|sources|metrics|openapi\.json)$/.test(path)) {
+      if (portal === 'stats' && /^\/api\/analytics\/v1\/(?:overview|ecosystem|audience|acquisition|adoption|bots|music|web|github|community|network|infrastructure|methodology|incidents|properties|sources|metrics|openapi\.json)$/.test(path)) {
         const headers = new Headers();
         for (const key of ['Accept','If-None-Match']) {
           if (request.headers.has(key)) headers.set(key,request.headers.get(key));
@@ -67,27 +67,31 @@ export default {
       const period = url.searchParams.get('period');
       const observatory = portal === 'stats' && reportQuery(url);
       const report = ['today','7d','30d','12m','all'].includes(period) ? live + '?period=' + period : live;
+      let invalidFilters = false;
       const [shell, directory, stats] = await Promise.all([
         asset('/' + portal + '/' + lang + '/'),
         portal === 'stats' ? json(catalog,base).catch(()=>null) : json(catalog + (detail ? '?edition=' + edition : ''), base),
-        portal === 'stats' ? json(observatory || report, base).catch(() => null) : null,
+        portal === 'stats' ? json(observatory || report, base).catch(error => {
+          invalidFilters = Boolean(observatory) && error.status===400;
+          return null;
+        }) : null,
       ]);
       if (!shell.ok) throw new Error('Missing shell');
       const page = await shell.text();
-      const content = (observatory ? renderObservatory : portals[portal])({ lang, catalog: directory, url, snapshot: stats, detail: detail && directory.editions[0] });
+      const content = (observatory ? renderObservatory : portals[portal])({ lang, catalog: directory, url, snapshot: stats, invalidFilters, detail: detail && directory.editions[0] });
       const headers = new Headers(responseHeaders);
       // Cloudflare reuses the response nonce for its same-origin JS detection.
       const nonce = btoa(String.fromCharCode(...crypto.getRandomValues(new Uint8Array(18))));
       headers.set('Content-Security-Policy', headers.get('Content-Security-Policy')
         .replace("script-src 'self'", "script-src 'self' 'nonce-" + nonce + "'"));
       if (url.search) headers.set('X-Robots-Tag', 'noindex, follow');
-      if (portal === 'stats' && !stats) {
+      if (portal === 'stats' && !stats && !invalidFilters) {
         headers.set('Retry-After', '30');
         headers.set('X-Robots-Tag', 'noindex');
       }
       const html = page.replace('__PORTAL_CONTENT__', () =>
         (portal === 'stats' ? nodeStatus(lang,directory) : '') + content);
-      return new Response(method === 'HEAD' ? null : html, { headers, status: portal === 'stats' && !stats ? 503 : 200 });
+      return new Response(method === 'HEAD' ? null : html, { headers, status: invalidFilters ? 400 : portal === 'stats' && !stats ? 503 : 200 });
     } catch (error) {
       if (local) console.error(error.message);
       return new Response(method === 'HEAD' ? null : 'DotTape · Temporarily unavailable', {

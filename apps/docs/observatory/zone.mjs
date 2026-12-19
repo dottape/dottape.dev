@@ -2,10 +2,10 @@ import { day } from './properties.mjs';
 
 const common = {source:'cloudflare-zone', category:'web', quality:'estimated'};
 export const zoneMetrics = {
-  zone_unique_visitors:{...common,kind:'snapshot',unit:'visitors',aggregation:'last',
+  zone_unique_visitors:{...common,kind:'snapshot',unit:'IP addresses',aggregation:'last',
     description:'Unique IPs per completed UTC day across a whole zone including subdomains and bots. Latest day only, never add across days or zones.'},
-  zone_page_views:{...common,kind:'counter',unit:'views',aggregation:'sum',
-    description:'Cloudflare page views on completed UTC days for the entire zone including all subdomains.'},
+  zone_page_views:{...common,kind:'counter',unit:'HTML responses',aggregation:'sum',
+    description:'Successful HTML responses at the edge per closed UTC day across the zone, including subdomains and automation. No browser beacon is required.'},
 };
 
 const query = `query($zone: string!, $start: Date!, $end: Date!) {
