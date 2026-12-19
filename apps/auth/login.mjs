@@ -1,3 +1,4 @@
+import { passkeyView } from '../docs/community/passkey-view.mjs';
 import { languages, preferredLanguage } from '../docs/community/locale.mjs';
 import { translations } from './copy.mjs';
 
@@ -52,9 +53,19 @@ export async function handle(request, service, blueprint, hub) {
     'referrer-policy': 'strict-origin', 'x-robots-tag': 'noindex, nofollow, noarchive',
     'x-frame-options': 'DENY', 'x-content-type-options': 'nosniff',
     'strict-transport-security': 'max-age=31536000',
-    'content-security-policy': `default-src 'none'; script-src 'nonce-${nonce}'; style-src 'nonce-${nonce}'; img-src 'self'; base-uri 'none'; frame-ancestors 'none'; form-action 'self' ${community}`,
+    'content-security-policy': `default-src 'none'; script-src 'nonce-${nonce}'; connect-src 'self'; style-src 'nonce-${nonce}'; img-src 'self'; base-uri 'none'; frame-ancestors 'none'; form-action 'self' ${community}`,
   };
   if (url.origin !== origin) return new Response(null, { status: 404, headers });
+  if (url.pathname.startsWith('/api/passkey/')) {
+    if (request.method !== 'POST' || request.headers.get('origin') !== origin) {
+      return new Response(null, { status: 403, headers });
+    }
+    try {
+      return await service.hostedPasskey(request);
+    } catch {
+      return new Response(null, { status: 503, headers });
+    }
+  }
   const get = request.method === 'GET';
   if (get && url.pathname === '/favicon.svg') {
     return new Response(hub, { headers: { ...headers, 'content-type': 'image/svg+xml' } });
@@ -87,7 +98,24 @@ ${navigation || '<span class="dt-hatched dt-kicker">Community</span>'}</header>
   ).join('')}</nav>`;
   const retry = `<a href="${href(lang)}">${t.change}</a>`;
   const alert = message => message ? `<p role="alert">${message}</p>` : '';
-  const prompt = (message = '', status = 200) => page(t.title, `<p>${t.intro}</p>${alert(message)}
+  const passkeys = passkeyView({ lang, screen: 'login', nonce, endpoint: '/api/passkey/', hosted: true }) +
+    `<script nonce="${nonce}">window.addEventListener('dottape-passkey', event => {
+      const code = event.detail?.code;
+      if (!/^[A-Za-z0-9_-]{43}$/.test(code)) return;
+      const form = document.createElement('form');
+      form.action = '${callback}';
+      form.method = 'post';
+      for (const [name, value] of Object.entries({ code, state: '${state}', lang: '${lang}' })) {
+        const input = document.createElement('input');
+        input.type = 'hidden';
+        input.name = name;
+        input.value = value;
+        form.append(input);
+      }
+      document.body.append(form);
+      form.submit();
+    }, { once: true });</script>`;
+  const prompt = (message = '', status = 200) => page(t.title, `${passkeys}<p>${t.intro}</p>${alert(message)}
 <form method="post"><label>${t.email}<input type="email" name="email" maxlength="254" autocomplete="email" autocapitalize="none" required></label>
 <button class="dt-action">${t.send}</button></form>`, status, navigation);
   if (get) return prompt();
