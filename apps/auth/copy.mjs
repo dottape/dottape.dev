@@ -1,5 +1,6 @@
 export const translations = {
   en: {
+    language: 'Language',
     title: 'Sign in to DotTape', intro: 'Use the email for your .tape account. New here? Verify your email first, then choose your public name.',
     email: 'Email', send: 'Send code', verify: 'Check your email', sent: 'Enter the six-digit code sent to', expires: 'It expires in 10 minutes.',
     code: 'Email code', next: 'Continue', change: 'Use another email or request a new code',
@@ -8,6 +9,7 @@ export const translations = {
     error: 'Sign-in is unavailable. Try again later.', resume: 'Return to Community', expired: 'Start a new sign-in from Community.', privacy: 'Privacy',
   },
   it: {
+    language: 'Lingua',
     title: 'Accedi a DotTape', intro: 'Usa l’email del tuo account .tape. È la prima volta? Verifica l’email, poi scegli il tuo nome pubblico.',
     email: 'Email', send: 'Invia codice', verify: 'Controlla la posta', sent: 'Inserisci il codice di sei cifre inviato a', expires: 'Il codice scade dopo 10 minuti.',
     code: 'Codice ricevuto', next: 'Continua', change: 'Cambia email o richiedi un nuovo codice',
@@ -16,6 +18,7 @@ export const translations = {
     error: 'Accesso non disponibile. Riprova più tardi.', resume: 'Torna alla Community', expired: 'Avvia un nuovo accesso dalla Community.', privacy: 'Privacy',
   },
   fr: {
+    language: 'Langue',
     title: 'Connexion à DotTape', intro: 'Utilisez l’adresse de votre compte .tape. Première visite ? Vérifiez votre adresse avant de choisir votre nom public.',
     email: 'Adresse e-mail', send: 'Envoyer le code', verify: 'Consultez vos e-mails', sent: 'Saisissez le code à six chiffres envoyé à', expires: 'Il expire dans 10 minutes.',
     code: 'Code reçu', next: 'Continuer', change: 'Changer d’adresse ou demander un nouveau code',
@@ -24,6 +27,7 @@ export const translations = {
     error: 'Connexion indisponible. Réessayez plus tard.', resume: 'Retour à la communauté', expired: 'Relancez la connexion depuis la communauté.', privacy: 'Confidentialité',
   },
   es: {
+    language: 'Idioma',
     title: 'Accede a DotTape', intro: 'Usa el correo de tu cuenta .tape. ¿Es tu primera vez? Verifica tu correo y elige tu nombre público.',
     email: 'Correo electrónico', send: 'Enviar código', verify: 'Revisa tu correo', sent: 'Introduce el código de seis cifras enviado a', expires: 'Caduca en 10 minutos.',
     code: 'Código recibido', next: 'Continuar', change: 'Cambiar de correo o pedir otro código',

@@ -93,3 +93,33 @@ test('failed and rate-limited actions do not request names or leak codes', async
   const limited = await run(post({ email }), { fetch: async () => new Response(null, { status: 429 }) });
   assert.equal(limited.status, 429);
 });
+
+test('language choice keeps the flow intact across verification, naming, retry and handoff', async () => {
+  const preferred = await run(new Request(login, { headers: { 'accept-language': 'it;q=0,es-MX;q=0.3,fr-CA;q=0.9' } }));
+  assert.equal(preferred.headers.get('content-language'), 'fr');
+  const html = await preferred.text();
+  const service = { fetch: async () => Response.json({ ok: true }), hostedVerify: async ({ alias }) => alias ? { code: grant } : { needsAlias: true } };
+  for (const lang of ['en', 'it', 'fr', 'es']) {
+    const url = login + '&lang=' + lang;
+    assert.ok(html.includes('href="' + url.slice(origin.length).replaceAll('&', '&amp;') + '"'));
+    const headers = { 'accept-language': 'de-DE,en' };
+    const code = '123456';
+    for (const [request, expected] of [
+      [new Request(url, { headers }), 'name="email"'],
+      [post({ email }, headers, url), 'name="code"'],
+      [post({ email, code }, headers, url), 'name="alias"'],
+      [post({ email, code, alias: 'Reader' }, headers, url), 'action="https://community.dottape.dev/api/identity/callback"'],
+    ]) {
+      const response = await run(request, service);
+      assert.equal(response.status, 200);
+      assert.equal(response.headers.get('content-language'), lang);
+      const page = await response.text();
+      assert.ok(page.includes(expected));
+      assert.ok(page.includes('<html lang="' + lang + '">'));
+      if (expected.startsWith('name=') && expected !== 'name="email"') assert.ok(page.includes('&amp;lang=' + lang + '"'));
+    }
+  }
+  for (const suffix of ['&lang=de', '&lang=en&lang=it', '&extra=fr']) {
+    assert.equal((await run(new Request(login + suffix))).status, 400);
+  }
+});
