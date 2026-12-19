@@ -107,6 +107,6 @@ The Community binding may request `GET /api/community/identity` with its short-l
 
 ### Mobile social identity
 
-The production entry module keeps the existing site and schedule and exposes a separate named Worker entrypoint, `MobileIdentity`, only to the Community service. Apply `apps/docs/community/mobile.sql` once to the account database before deploying. It adds expiring authorization transactions. Run the existing schedule to remove expired rows.
+The production entry module keeps the existing site and schedule and exposes mobile RPC methods on its default Worker entrypoint. Grant a service binding to this Worker only to the trusted Community service. Apply `apps/docs/community/mobile.sql` once to the account database before deploying. It adds expiring authorization transactions. Run the existing schedule to remove expired rows.
 
 Keep Apple and Google disabled until the corresponding OAuth web client and return URL are registered. Use `/api/community/auth/callback/apple` and `/api/community/auth/callback/google` on the canonical issuer. Store provider credentials in Worker secrets. Configure each login flag independently and rotate the Apple client secret before expiry. The mobile app uses the system authentication surface. It never receives provider secrets or a browser session. Registration is explicit. Linking requires a fresh proof for the same verified account and does not transfer a username, votes or posts from another user.
