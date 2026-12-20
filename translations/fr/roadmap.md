@@ -4,6 +4,12 @@ Consultez la [feuille de route de DotTape](https://community.dottape.dev/roadmap
 
 La [version de travail v0.2](/spec/v0.2/) est ouverte à [l’examen de la communauté](/open-questions/). Les étapes M0 à M2 retracent les premiers travaux sur les cassettes WAV de la v0.1 et le lecteur dans le navigateur. La diffusion publique et le déploiement exigent des décisions distinctes.
 
+## Open Analytics · 20 décembre 2026
+
+Avec votre accord, Studio signale les exportations réussies et Playground les résultats des vérifications. Vous pouvez consulter et effacer le [journal local des envois](/privacy/). Le principal indicateur d’écoute dans [Open Analytics](/open-analytics/) est le nombre de cassettes écoutées jusqu’au bout. Unstream Web regroupe les cassettes publiques et privées sans les identifier. Chaque face lisible doit se terminer naturellement après la lecture d’au moins 90 % de son contenu. L’envoi est facultatif et indépendant du format.
+
+**Prochaines vérifications** — Vérifier que les premières estimations quotidiennes respectent le seuil de dix échantillons par groupe. Contrôler le décompte quotidien des membres fourni par Openheard et examiner les lacunes des mesures dans les navigateurs. Une partie de l’activité hors ligne peut rester invisible. Suivez les mises à jour dans le [journal de la communauté](https://community.dottape.dev/changelog).
+
 ## M0 · Fondations documentaires
 
 Préparer une version de travail autonome v0.1, le manifeste, les principes de conception, la terminologie, le modèle de domaine et une proposition de gouvernance. Consigner les décisions et les questions ouvertes. Présenter le texte de référence et un exemple avec deux cas de durée sur un site documentaire statique.

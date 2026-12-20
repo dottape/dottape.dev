@@ -4,6 +4,12 @@ Consulta la [hoja de ruta de DotTape](https://community.dottape.dev/roadmap?boar
 
 El [borrador de trabajo v0.2](/spec/v0.2/) está abierto a la [revisión de la comunidad](/open-questions/). Los hitos M0 a M2 documentan el trabajo previo sobre las cintas WAV de la v0.1 y el reproductor del navegador. La publicación y el despliegue requieren decisiones separadas.
 
+## Open Analytics · 20 de diciembre de 2026
+
+Con tu permiso, Studio comunica las exportaciones correctas y Playground los resultados de las verificaciones. Puedes consultar y borrar el [registro local de envíos](/privacy/). El principal indicador de escucha en [Open Analytics](/open-analytics/) es el número de cintas completadas. Unstream Web cuenta juntas las cintas públicas y privadas sin identificarlas. Cada cara reproducible debe terminar de forma natural tras reproducirse al menos el 90 % de su contenido. El envío es opcional e independiente del formato.
+
+**Próximas comprobaciones** — Verificar que las primeras estimaciones diarias respeten el mínimo de diez muestras por grupo. Revisar el recuento diario de miembros de Openheard e investigar las lagunas en las mediciones del navegador. Parte de la actividad sin conexión puede quedar sin registrar. Sigue las actualizaciones en el [registro de novedades de la comunidad](https://community.dottape.dev/changelog).
+
 ## M0 · Base documental
 
 Preparar un borrador v0.1 independiente, manifiesto, principios de diseño, terminología, modelo de dominio y propuesta de gobernanza. Registrar las decisiones y cuestiones abiertas. Presentar el texto canónico y un ejemplo con dos pruebas de duración en un sitio estático de documentación.

@@ -4,6 +4,12 @@ Follow the [DotTape roadmap](https://community.dottape.dev/roadmap?board=dottape
 
 The [v0.2 working draft](/spec/v0.2/) is ready for [community review](/open-questions/). Milestones M0–M2 document the earlier v0.1 work on WAV tapes and the browser reader. Public release and deployment require separate decisions.
 
+## Open Analytics · 20 December 2026
+
+With your permission, Studio reports successful exports and Playground reports validation results. You can inspect and clear the [local transmission log](/privacy/). The main listening measure in [Open Analytics](/open-analytics/) is completed tapes. Unstream Web counts public and private tapes together without identifying them. Each playable side must end naturally with at least 90% coverage. Reporting is optional and independent of the file format.
+
+**Next checks** — Verify the first eligible daily estimates against the minimum of ten samples per group. Check the daily membership figures from Openheard and investigate gaps in browser measurements. Offline activity can remain unobserved. Follow releases in the [Community changelog](https://community.dottape.dev/changelog).
+
 ## M0 · Documentation foundation
 
 Prepare a standalone v0.1 draft, manifesto, design principles, terminology, domain model and governance proposal. Record decisions and open questions. Render the canonical text and one example with two timing cases on a static documentation site.

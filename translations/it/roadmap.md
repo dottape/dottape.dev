@@ -4,6 +4,12 @@ Segui la [roadmap di DotTape](https://community.dottape.dev/roadmap?board=dottap
 
 La [bozza di lavoro v0.2](/spec/v0.2/) è aperta alla [revisione della community](/open-questions/). Le tappe da M0 a M2 documentano il lavoro svolto per la v0.1 sulle cassette WAV e sul lettore nel browser. Rilascio pubblico e messa online richiedono decisioni separate.
 
+## Open Analytics · 20 dicembre 2026
+
+Con il tuo consenso, Studio comunica le esportazioni riuscite e Playground gli esiti delle verifiche. Puoi consultare e cancellare il [registro locale degli invii](/privacy/). In [Open Analytics](/open-analytics/) la misura principale dell’ascolto è il numero di cassette completate. Unstream Web conta insieme cassette pubbliche e private senza identificarle. Ogni lato riproducibile deve terminare naturalmente con una copertura di almeno il 90%. L’invio è facoltativo e indipendente dal formato.
+
+**Prossime verifiche** — Controllare che le prime stime giornaliere rispettino la soglia minima di dieci campioni per gruppo. Verificare i conteggi giornalieri dei membri di Openheard e indagare sulle lacune nelle misurazioni del browser. Parte dell’attività offline può restare invisibile. Segui i rilasci nel [registro delle novità della Community](https://community.dottape.dev/changelog).
+
 ## M0 · Fondamenti della documentazione
 
 Preparare una bozza v0.1 autonoma, manifesto, principi di progettazione, terminologia, modello di dominio e proposta di governance. Registrare decisioni e questioni aperte. Presentare il testo canonico e un esempio con due casi temporali su un sito statico di documentazione.
