@@ -147,3 +147,6 @@ textarea { width: 100%; resize: vertical; font: 1rem/1.5 var(--sans); color: inh
   .pick img { height: 9rem; }
 }
 main input[type="checkbox"] { width: auto; }
+.tool-transmissions { margin-block: 1rem; overflow-wrap: anywhere; }
+.tool-transmissions summary { cursor: pointer; padding-block: .75rem; }
+.tool-transmissions button { padding: .5rem .85rem; }

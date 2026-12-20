@@ -187,3 +187,5 @@ pre { max-height: 32rem; overflow: auto; border-top: 1px dashed var(--rule); pad
 @media (scripting: none) {
   .tools, .source, #status, .transfer, iframe[data-player-url] { display: none; }
 }
+.tool-transmissions { width: 100%; margin-top: 0; overflow-wrap: anywhere; }
+.tool-transmissions button { border: 1px solid; padding: .75rem; margin-bottom: .75rem; }

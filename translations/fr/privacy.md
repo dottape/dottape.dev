@@ -1,6 +1,6 @@
 # Politique de confidentialité
 
-15 décembre 2026 · dottape.dev
+20 décembre 2026 · dottape.dev
 
 Vous pouvez lire les propositions et essayer le format sans compte. **Tout le monde peut lire et copier un commentaire publié.**
 
@@ -36,7 +36,17 @@ Lorsque le service est activé, nous lisons les agrégats quotidiens de Cloudfla
 
 Lors d’une navigation réussie sur dottape.dev, nous lisons l’en-tête `Referer` du navigateur, qui peut manquer ou être inexact. Nous comptons uniquement les domaines externes autorisés, sans enregistrer l’URL ni associer le domaine à un pays, une page ou une personne. Nous supprimons normalement les compteurs temporaires sous 48 heures. À la fin de chaque journée UTC, nous publions uniquement les domaines ayant atteint 10 requêtes admissibles, sans total des provenances. Ces précautions limitent les déductions sans garantir l’anonymat. Les règles distinctes ci-dessous s’appliquent à la musique.
 
-## Comptage facultatif des écoutes et téléchargements publics
+## Envois facultatifs pour les écoutes et les outils
+
+Ces options sont désactivées par défaut et restent valables pour la page ouverte. Dans les Options d’Unstream Web, choisissez séparément de partager les étapes de l’écoute et les actions sur les contenus éditoriaux, les imports réussis ou les diagnostics comme les erreurs de lecture. Dans Studio et Playground, vous pouvez partager les résultats des exports ou des validations et les demandes de téléchargement des exemples. Toutes les fonctions restent disponibles sans envoi. Les lecteurs intégrés n’envoient pas ces événements. Global Privacy Control et Do Not Track prévalent sur le consentement. Les applications natives nécessiteront une future version de production et un consentement distinct.
+
+Chaque application web envoie les événements autorisés à son propre site sur `/api/analytics/events/v1`. Le message indique le type d’événement, le produit, la plateforme, le canal de distribution, la version du schéma et, pour l’écoute, la version de la méthode de comptage. Le total regroupe les cassettes publiques et privées. Le message exclut le caractère privé de la cassette, le nom du fichier, son empreinte, le son, les textes et les identifiants de compte, d’appareil ou de session. Le lecteur garde les intervalles écoutés en mémoire. Les événements hors ligne et les envois échoués sont abandonnés sans nouvel essai.
+
+Le journal des envois indique les types d’événements, la destination et les résultats. L’acceptation par le serveur ne garantit pas la publication. Le journal reste en mémoire sur cet appareil. Vous pouvez l’effacer à tout moment ou retirer votre consentement pour arrêter les prochains envois et effacer les entrées correspondantes. Quitter la page vide le journal. Les données déjà envoyées ne sont pas retirées.
+
+Cloudflare traite les données de connexion, dont l’adresse IP, et enregistre l’heure de réception. Analytics Engine conserve les événements pendant trois mois. Les horaires et les combinaisons rares peuvent permettre une identification indirecte. La base des statistiques publiques conserve uniquement les agrégats qui atteignent le seuil requis. Consultez [Open Analytics](/open-analytics/) pour les règles de publication et de conservation.
+
+## Comptage distinct des titres des démos publiques et des téléchargements
 
 **Le comptage des écoutes est désactivé par défaut.** Sur unstream.app, choisissez de compter ou non vos écoutes lors de la première insertion d’une cassette publique reconnue. Ce navigateur mémorise votre réponse sur cet appareil, même en cas de refus. Si vous acceptez, le comptage est automatique pour les cassettes publiques vérifiées, y compris les copies locales. Vous pouvez le désactiver à tout moment dans Options pour arrêter les prochains envois. Effacer les données du site réinitialise votre choix. Si le stockage est bloqué, il ne vaut que pour la page ouverte.
 
@@ -68,7 +78,9 @@ Vous pouvez lire toutes les RFC sans vous connecter. Nous hébergeons [Openheard
 
 **Contributions publiques.** Tout le monde peut voir votre nom affiché, vos publications, vos commentaires, leurs dates et les fichiers joints à vos contributions publiques. Connectez-vous pour voter. Nous enregistrons votre choix et affichons séparément les votes pour et contre. Openheard peut afficher votre nom et votre avatar parmi les votes favorables récents. Le forum public ne donne pas la liste des personnes ayant voté contre. Openheard ne copie pas les contributions sur GitHub. Gardez confidentiels les contrats, les données personnelles et la musique inédite.
 
-Pour la communauté, [Open Analytics](/open-analytics/) publie uniquement des décomptes agrégés des tableaux, des statuts, des publications sur les RFC, des commentaires publics, des votes pour et contre et des mises à jour publiées. Ces statistiques excluent les données privées.
+Pour la communauté, [Open Analytics](/open-analytics/) publie des décomptes agrégés des tableaux, des statuts, des publications sur les RFC, des commentaires publics, des votes pour et contre et des mises à jour publiées. Ces statistiques excluent les données privées.
+
+Openheard compte chaque jour les membres de la communauté. Chaque inscription compte une fois, administrateurs compris. À partir de dix inscriptions, nous affichons un minimum arrondi à la dizaine inférieure. Nous indiquons combien de publications publiques ont reçu au moins un commentaire public et combien n’en ont reçu aucun uniquement si chaque groupe en compte au moins dix.
 
 ## Exploiter un nœud
 

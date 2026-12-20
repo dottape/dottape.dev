@@ -133,3 +133,20 @@ test('web sender drops offline, disabled, unknown and privacy-protected signals 
   assert.equal(options.redirect,'error');
   assert.deepEqual(JSON.parse(options.body),{...native,platform:'web',distribution:'web'});
 });
+
+test('Studio serves static assets and accepts only its own opted-in web contract',async()=>{
+  const {default:studio}=await import('../apps/studio/worker.mjs');
+  const {env,writes}=harness();
+  env.ASSETS={fetch:()=>new Response('asset')};
+  const origin='https://studio.dottape.dev';
+  const event={...web,product:'studio',event:'tape_export_succeeded'};
+  const send=(data,headers={})=>studio.fetch(new Request(origin+endpoint,{method:'POST',
+    headers:{origin,'Content-Type':'application/json',...headers},body:JSON.stringify(data)}),env);
+  assert.equal(await (await studio.fetch(new Request(origin+'/it/'),env)).text(),'asset');
+  assert.equal((await send(event)).status,204);
+  assert.equal((await send(native)).status,403);
+  assert.equal((await send(web)).status,403);
+  assert.equal((await send(event,{cookie:'secret'})).status,403);
+  assert.equal((await send({...event,title:'secret'})).status,400);
+  assert.equal(writes.length,1);
+});

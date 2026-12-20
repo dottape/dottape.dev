@@ -6,6 +6,8 @@
 
 An album has a sequence, a turn and sometimes a story in the J-card. We want to understand how often a whole work is played. We have no target for how long you should listen. Offline listening, independent players and the choice to decline reporting all leave gaps. We accept those gaps. The open format works without reporting anything.
 
+## Public demo tracks and downloads
+
 Exact public totals appear from the first qualifying play and the first complete download. While the dashboard is visible, totals refresh every 30 seconds and details every minute. [Network](https://network.dottape.dev/) checks node health every five minutes.
 
 **Play counts are off by default.** On unstream.app, choose whether to count plays when you first insert a recognized public tape. This browser saves your yes or no on this device. If you agree, counting starts automatically for verified public tapes, including local copies. Change your choice in Options at any time to stop future reports. Clearing site data resets the choice. If storage is blocked, it lasts only in the open page.
@@ -37,11 +39,19 @@ flowchart TD
 
 A track is identified by its edition, side and position. If Mira and Leo wrote A1 together, each gets two plays, even if Mira wrote both words and music. Adding their totals would count the same plays twice. We use only approved public author profiles explicitly credited on the track. An edition credit alone is insufficient.
 
-## Whole works · proposed listening policy 1
+## Whole works · listening policy 1
 
-**Completed Tapes is not a live count.** Under this policy, each expected playable side must end naturally after at least 90% of its programme has played at normal speed. A ten-second side can qualify after nine seconds if it ends naturally. Replaying a passage adds listening time but covers that passage only once. Pauses, winding, buffering and skipping to the end add no coverage. Authored silence counts. Unused capacity does not.
+[Completed tapes](https://stats.dottape.dev/?section=listening) is our main listening measure. In Unstream Web, enable listening reports in Options to include both public and private tapes in a single count. The report never identifies the tape or says whether it was private. The separate public demo track counter above has its own consent setting.
+
+Under this policy, each expected playable side must end naturally after at least 90% of its programme has played at normal speed. A ten-second side can qualify after nine seconds if it ends naturally. Replaying a passage adds listening time but covers that passage only once. Pauses, winding, buffering and skipping to the end add no coverage. Authored silence counts. Unused capacity does not.
+
+An experience starts on the first confirmed audio output. Resuming adds no new start. Consent begins with the next observed output and gives no credit for earlier playback. Muted output adds no coverage.
 
 Each insertion can qualify once. Playback in the background counts when the player can confirm audio output. We do not join observations across devices. Opening the J-card is a separate editorial action. Completion describes an observed experience and tells us nothing about attention or satisfaction. We cannot reconstruct it from past track counts.
+
+[Format adoption](https://stats.dottape.dev/?section=adoption) counts each successful Studio export. Generating the same tape twice counts twice. This cannot tell us how many distinct works exist or whether a file was saved.
+
+For these optional reports we allow a full day after each UTC day closes. We keep groups of at least ten contributing samples per event, product, platform and distribution channel. We weight each sample by its sampling interval, combine qualifying groups and round the daily estimate down to tens. No breakdown is published. Offline activity and failed reports leave gaps. An empty result can mean that the threshold was missed. [Listening data](https://stats.dottape.dev/api/analytics/v1/listening) · [Privacy and transmission log](/privacy/)
 
 ## Choose a period
 
@@ -104,7 +114,7 @@ We keep five- and fifteen-minute data for 7 days, hourly data for 90 days and da
 
 ### Public API
 
-[OpenAPI](https://stats.dottape.dev/api/analytics/v1/openapi.json) describes the read-only endpoints under `/api/analytics/v1/`. Browse `overview`, `properties`, `sources`, `metrics`, `methodology` and `incidents`. For series, choose `music`, `web`, `audience`, `adoption`, `bots`, `ecosystem`, `acquisition`, `github`, `network` or `infrastructure`.
+[OpenAPI](https://stats.dottape.dev/api/analytics/v1/openapi.json) describes the read-only endpoints under `/api/analytics/v1/`. Browse `overview`, `properties`, `sources`, `metrics`, `methodology` and `incidents`. For series, choose `music`, `web`, `audience`, `adoption`, `listening`, `bots`, `ecosystem`, `acquisition`, `github`, `network` or `infrastructure`.
 
 [Example query](https://stats.dottape.dev/api/analytics/v1/network?period=7d&granularity=day) · Filter by `source`, `property` and `metric`. Choose `period` (24h, 7d, 30d, 90d, 1y, all), `granularity` (auto, hour, day, month) and `format` (json, csv, openmetrics).
 
@@ -117,3 +127,5 @@ The daily catalog check counts each eligible public demo edition once across rea
 ## Community activity
 
 [Community](https://stats.dottape.dev/?section=community) shows current public posts by board and status, public comments, upvotes and downvotes and published changelog entries. The RFC figures are included in the totals. Votes express opinions. They do not measure unique participants or decide the specification. Merged posts, items awaiting approval, internal notes, message text and account details are excluded. [Download the current snapshot](https://stats.dottape.dev/api/analytics/v1/community) as JSON, or append `?format=csv` or `?format=openmetrics`. If the source is unavailable, the report shows no readings.
+
+Openheard checks workspace membership daily. Each member counts once, including administrators. We show a lower bound rounded down to tens starting at ten memberships. We show how many public posts have at least one public comment and how many have none only when both groups reach ten.

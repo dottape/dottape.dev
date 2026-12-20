@@ -6,6 +6,8 @@
 
 Un álbum tiene un orden, un cambio de cara y a veces una historia en la carátula. Nos interesa saber cuántas veces se escucha una obra entera. Tú decides cuánto tiempo le dedicas. La escucha sin conexión, los reproductores independientes y la decisión de desactivar el recuento dejan lagunas en los datos. Las aceptamos. El formato abierto funciona sin transmitir nada.
 
+## Temas de demos públicas y descargas
+
 Los totales públicos son exactos desde la primera escucha válida y la primera descarga completa. Mientras la página esté visible, los totales se actualizan cada 30 segundos y los detalles cada minuto. La [red](https://network.dottape.dev/es/) comprueba el estado de los nodos cada cinco minutos.
 
 **El recuento de escuchas está desactivado por defecto.** En unstream.app eliges si quieres contar tus escuchas al insertar la primera cinta pública reconocida. Este navegador guarda tu respuesta en el dispositivo, incluso si rechazas el recuento. Si aceptas, el recuento es automático para las cintas públicas verificadas, incluidas las copias locales. Puedes desactivarlo en Opciones en cualquier momento para detener futuros envíos. Al borrar los datos del sitio se restablece la elección. Si el almacenamiento está bloqueado, solo se aplica a la página abierta.
@@ -37,11 +39,19 @@ flowchart TD
 
 La edición, la cara y la posición identifican el tema. Si Mira y Leo escribieron A1 juntos, cada uno suma dos escuchas, aunque Mira haya escrito tanto la letra como la música. Sumar sus totales contaría dos veces las mismas escuchas. Solo se incluyen los perfiles públicos aprobados de autores que figuran expresamente en los créditos del tema. Un crédito de la edición por sí solo no basta.
 
-## Obras enteras · método de escucha propuesto, versión 1
+## Obras completas · método de escucha, versión 1
 
-**El recuento de casetes completados está inactivo.** Según este método, cada cara prevista y reproducible debe llegar al final de forma natural tras reproducir al menos el 90 % de su programa a velocidad normal. En una cara de diez segundos bastan nueve si se llega al final de forma natural. Repetir un pasaje añade tiempo de escucha, pero el pasaje solo cuenta una vez para la cobertura. Las pausas, el avance rápido, el rebobinado, las esperas de carga y los saltos al final no aumentan la cobertura. Los silencios intencionados cuentan. El espacio sin utilizar queda fuera.
+Las [cintas completadas](https://stats.dottape.dev/es/?section=listening) son nuestro principal indicador de escucha. En las Opciones de Unstream Web puedes autorizar el recuento de escuchas. El total agrupa cintas públicas y privadas. El mensaje no identifica la cinta ni indica si era privada. El recuento de temas de las demos públicas descrito arriba requiere un consentimiento aparte.
+
+Según este método, cada cara prevista y reproducible debe llegar al final de forma natural tras reproducir al menos el 90 % de su programa a velocidad normal. En una cara de diez segundos bastan nueve si se llega al final de forma natural. Repetir un pasaje añade tiempo de escucha, pero el pasaje solo cuenta una vez para la cobertura. Las pausas, el avance rápido, el rebobinado, las esperas de carga y los saltos al final no aumentan la cobertura. Los silencios intencionados cuentan. El espacio sin utilizar queda fuera.
+
+La experiencia empieza con la primera salida de audio confirmada. Reanudar tras una pausa no suma otro inicio. Solo cuenta el audio observado tras el consentimiento. Los pasajes reproducidos con el volumen del reproductor a cero quedan fuera de la cobertura.
 
 Cada inserción puede contar una sola vez. La reproducción en segundo plano cuenta si el reproductor puede confirmar la salida de audio. Mantenemos separadas las observaciones de distintos dispositivos. Abrir la carátula (J-card) es una acción independiente. Completar un casete describe una experiencia observada y no revela el grado de atención o satisfacción. No podemos reconstruirla a partir de los antiguos recuentos por tema.
+
+En [Adopción del formato](https://stats.dottape.dev/es/?section=adoption) contamos cada exportación correcta de Studio. Generar dos veces la misma cinta suma dos exportaciones. No podemos saber cuántas obras distintas se crearon ni si el archivo se guardó.
+
+Para estos envíos opcionales esperamos un día completo tras el cierre de cada día UTC. Usamos grupos de al menos diez muestras por tipo de evento, producto, plataforma y canal de distribución. Ponderamos cada muestra por su intervalo de muestreo, sumamos los grupos admitidos y redondeamos la estimación diaria hacia abajo a la decena. No publicamos el desglose. Faltan las actividades sin conexión y los envíos fallidos. Un dato ausente puede estar por debajo del umbral. [Datos de escucha](https://stats.dottape.dev/api/analytics/v1/listening) · [Privacidad y registro de envíos](/privacy/)
 
 ## Elegir el periodo
 
@@ -104,7 +114,7 @@ Conservamos los datos de cinco y quince minutos durante 7 días, los horarios du
 
 ### API pública
 
-[OpenAPI](https://stats.dottape.dev/api/analytics/v1/openapi.json) describe los endpoints de solo lectura bajo `/api/analytics/v1/`. Consulta `overview`, `properties`, `sources`, `metrics`, `methodology` e `incidents`. Para las series, elige `music`, `web`, `audience`, `adoption`, `bots`, `ecosystem`, `acquisition`, `github`, `network` o `infrastructure`.
+[OpenAPI](https://stats.dottape.dev/api/analytics/v1/openapi.json) describe los endpoints de solo lectura bajo `/api/analytics/v1/`. Consulta `overview`, `properties`, `sources`, `metrics`, `methodology` e `incidents`. Para las series, elige `music`, `web`, `audience`, `adoption`, `listening`, `bots`, `ecosystem`, `acquisition`, `github`, `network` o `infrastructure`.
 
 [Ejemplo de consulta](https://stats.dottape.dev/api/analytics/v1/network?period=7d&granularity=day) · Filtra por `source`, `property` y `metric`. Elige `period` (24h, 7d, 30d, 90d, 1y, all), `granularity` (auto, hour, day, month) y `format` (json, csv, openmetrics).
 
@@ -117,3 +127,5 @@ La comprobación diaria del catálogo cuenta cada edición de demostración púb
 ## Actividad de la comunidad
 
 La sección [Comunidad](https://stats.dottape.dev/es/?section=community) muestra las publicaciones públicas actuales por sección y estado, los comentarios públicos, los votos a favor y en contra y las novedades publicadas. Los totales incluyen las RFC. Los votos expresan interés, sin contar participantes únicos ni decidir la especificación. Se excluyen las publicaciones fusionadas, los contenidos pendientes de aprobación, las notas internas, los textos y los datos de las cuentas. [Descarga los datos actuales](https://stats.dottape.dev/api/analytics/v1/community) en JSON o añade `?format=csv` o `?format=openmetrics`. Si la fuente no está disponible, el informe no muestra valores.
+
+Openheard cuenta a diario los miembros de la comunidad. Cada inscripción cuenta una sola vez, incluidos los administradores. A partir de diez inscripciones mostramos un mínimo redondeado hacia abajo a la decena. Solo indicamos cuántas publicaciones públicas tienen al menos un comentario público y cuántas no tienen ninguno cuando ambos grupos alcanzan diez.

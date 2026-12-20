@@ -3,10 +3,39 @@
   "name": "dottape-studio",
   "workers_dev": false,
   "preview_urls": false,
-  "routes": [{ "pattern": "studio.dottape.dev", "custom_domain": true }],
+  "routes": [
+    {
+      "pattern": "studio.dottape.dev",
+      "custom_domain": true
+    }
+  ],
   "compatibility_date": "2026-12-14",
   "assets": {
     "directory": "./dist",
-    "html_handling": "force-trailing-slash"
-  }
+    "html_handling": "force-trailing-slash",
+    "binding": "ASSETS",
+    "run_worker_first": [
+      "/api/analytics/events/v1"
+    ]
+  },
+  "main": "./worker.mjs",
+  "vars": {
+    "TELEMETRY_ENV": "production"
+  },
+  "ratelimits": [
+    {
+      "name": "TELEMETRY_LIMIT",
+      "namespace_id": "19778",
+      "simple": {
+        "limit": 120,
+        "period": 60
+      }
+    }
+  ],
+  "analytics_engine_datasets": [
+    {
+      "binding": "TELEMETRY_PRODUCTION",
+      "dataset": "dottape_events_v1"
+    }
+  ]
 }

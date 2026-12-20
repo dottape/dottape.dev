@@ -1,6 +1,6 @@
 # Open Analytics v4 · delivery and verification
 
-Release record, 20 December 2026. **Implemented** means working in this repository. The production record below identifies deployed features. No plan change, data migration, paid activation, external repository edit, new tracker or legal approval. See [discovery and ADRs](README.md), [operations, evidence and costs](operations.md) and [repository handoffs](handoffs.md).
+Release record, 20 December 2026. **Implemented** means working in this repository. The production record below identifies deployed features. No plan change, data migration, paid activation, cross-site identifier or legal approval. See [discovery and ADRs](README.md), [operations, evidence and costs](operations.md) and [repository handoffs](handoffs.md).
 
 ## Delivery matrix
 
@@ -12,19 +12,19 @@ Release record, 20 December 2026. **Implemented** means working in this reposito
 | 4 | Roadmap | Implemented · staged decisions and remaining work below |
 | 5 | Architecture decisions | Implemented · ADRs 01–07 |
 | 6 | Metric registry | Implemented · model, provenance and localized labels. Current Openheard gauges have their own snapshot definitions |
-| 7 | Telemetry | Implemented locally · [JSON Schema, validator, sender and disabled receiver](telemetry.md). Analytics Engine writes tested with a fake binding only. Production ingestion and scheduled SQL publication blocked pending approval |
+| 7 | Telemetry | Implemented · [schema, receiver, sampled estimates](telemetry.md). Persistence and first real publication require live eligible events |
 | 8 | Cross-platform specification | Implemented · [observer contract](listening.md) and portable JSON vectors |
-| 9 | Native adapters | Blocked · separate Unstream repository authorization and device verification |
+| 9 | Native adapters | Implemented in Unstream for iPhone and Android. Native distribution and physical device testing pending |
 | 10 | Apple provider | Blocked · no authorized reports, app scope or matched reporting window |
 | 11 | Google provider | Blocked · no verified reporting account, Play channel or exports |
 | 12 | Accounts | Implemented · [coarse stocks](stocks.md), enabled on the production issuer. Flows and unsupported roles unavailable |
-| 13 | Community | Implemented · existing credential-free current aggregate feed and enriched provenance. Membership and health extensions planned with Openheard |
+| 13 | Community | Implemented · rounded daily membership where eligible, public reply coverage and contribution gauges |
 | 14 | Creator and catalog architecture | Implemented · deduplicated ready catalog stock and publication policy. Creator roles and per-work reporting unavailable |
 | 15 | Intentional listening | Implemented · independent reference observer and fixtures |
-| 16 | Web and native playback integration | Blocked · requires owner review, new player builds and native test evidence. No completed tapes reported |
+| 16 | Web and native playback integration | Implemented · Web, Swift and Kotlin, opt-in and local delivery logs. No store release |
 | 17 | Completion methodology | Implemented · policy 1, distinct coverage, elapsed time and natural ends |
-| 18 | Dashboard | Implemented · 13 localized views, existing entry URLs preserved. Unsupported store, creator and listening reports hidden |
-| 19 | Public API | Implemented · 17 v1 resources with OpenAPI. Additive release. A separate v2 is unnecessary for these changes |
+| 18 | Dashboard | Implemented · 14 localized views. Unsupported store and creator reports hidden |
+| 19 | Public API | Implemented · 18 v1 resources with OpenAPI 1.3.0 including listening. Existing paths preserved |
 | 20 | Machine-readable methodology | Implemented · v4 definition metadata, provider capabilities, scope and synchronization. Per-report last observation can be null |
 | 21 | Privacy documentation | Implemented · public pages in four languages, risk register and rollout conditions. Legal determination pending |
 | 22 | Publication policy | Implemented · public, internal and restricted boundaries. No new raw-data endpoint |
@@ -39,12 +39,12 @@ Release record, 20 December 2026. **Implemented** means working in this reposito
 ## Roadmap and limits
 
 - **0–1** Discovery and core corrections released. Keep investigating provider drift. Bot series begin with new observations. Selected [bot paths](bot-pages.md) and [browser entries](rum.md) have suppression rules. Named bots, AI training intent, campaign attribution and an annotation editor remain unimplemented. Public referrer channels are coarse, independent signals.
-- **2** Contract and ingress available for controlled tests. Optional [tool controls](tools.md) have build gates. An internal aggregate SQL reader is tested without a production dataset. No persistent queue, attestation, scheduled telemetry reads or live product instrumentation. No platform or distribution filters until publishable data exists.
+- **2** Ingestion and delayed SQL aggregation configured. Studio and Playground use [per-page choices](tools.md). No persistent queue or trust in client claims. Only aggregated estimates are eligible for release.
 - **3** Community snapshot remains current-only. The implementation uses the Openheard service on cache miss, separate from scheduled external provider synchronization. Account checks run daily. No inferred role counts, registration flows or DAU.
-- **4–5** Playback reference verified in Node only. Web, iOS, Android, watchOS and store synchronization require owner work. Cold starts, casting, lock screen, interruptions, upgrades, battery, consent UI and regressions on physical devices remain untested. No native desktop or hardware SDK is applicable here.
+- **4–5** Native observation has fixture, build and emulator coverage. Physical device power tests, real distribution and store report permissions remain open. No desktop or hardware SDK is applicable here.
 - **6–7** Aggregate API and evidence-backed directory are online. Third-party certification, public licensing, creator comparison and commercial analytics are outside this release. No automated compensation. The open format, current draft, old draft and all existing playback requirements are unchanged.
 
-## Verification evidence
+## Initial release evidence (before player integration)
 
 - `mise run verify` passed with 460 tests, zero failures or skips, toolkit typecheck, Astro diagnostics, documentation, Studio and portal builds. Output checks covered 185 HTML files, 182 agent resources and 18,718 local references. Studio still reports one existing deprecation hint for returnValue. No separate lint task is defined.
 - Local Wrangler on ports 8816 and 8818 used isolated registry state and synthetic aggregates. Reapplied the observatory and referral migrations. Exercised JSON, CSV, API schema, monthly overview and invalid filters. The unconfigured receiver returned 404. The mixed source query initially exceeded the D1 bind limit. It now uses bounded JSON lists. A failed filter combination returned 400 without Retry-After.

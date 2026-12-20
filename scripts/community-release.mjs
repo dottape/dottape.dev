@@ -17,6 +17,7 @@ if (service !== undefined && !/^[a-z0-9][a-z0-9-]{0,62}$/.test(service)) {
   throw new Error('DOTTAPE_EMAILFLARE_SERVICE must be a Worker name.');
 }
 const sender = 'login@auth.dottape.dev';
+const telemetry = process.env.DOTTAPE_TELEMETRY === 'enabled';
 const config = {
   ...source, main: './identity-worker.mjs',
   rules: [{ type: 'Text', globs: ['**/blueprint.css'], fallthrough: true }],
@@ -29,10 +30,14 @@ const config = {
     { binding:'COMMUNITY_STATS', service:'dottape-openheard' },
     { binding:'NODE_VERIFIER', service:'dottape-admission-verifier' },
   ],
-  ratelimits: [...source.ratelimits, {name:'NODE_LIMIT',namespace_id:'19765',simple:{limit:20,period:60}}],
+  ...(telemetry && {analytics_engine_datasets:[{binding:'TELEMETRY_PRODUCTION',dataset:'dottape_events_v1'}]}),
+  ratelimits: [...source.ratelimits,
+    ...(telemetry ? [{name:'TELEMETRY_LIMIT',namespace_id:'19777',simple:{limit:120,period:60}}] : []), {name:'NODE_LIMIT',namespace_id:'19765',simple:{limit:20,period:60}}],
   ...(!service && { send_email: [{ name: 'MAILER', allowed_sender_addresses: [sender] }] }),
   vars: {
     ...(!service && { MAIL_FROM: sender }),
+    ...(telemetry && {TELEMETRY_ENV:'production',TELEMETRY_READ_DATASET:'dottape_events_v1',TELEMETRY_READ_FROM:'2026-12-20'}),
+    ...(process.env.OBS_ACCOUNTS === 'enabled' && {OBS_ACCOUNTS:'enabled'}),
     NODE_INTAKE: 'on',
     COMMUNITY_PILOT_RFC: '0006',
     COMMUNITY_WALLET_LOGIN: 'false',
