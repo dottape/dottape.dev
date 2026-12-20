@@ -19,7 +19,8 @@ const capabilities = {
   openheard:['Openheard','Public board snapshot',null,'Current public records only'],
 };
 const dimensions = {
-  browser_page_views:['device','browser','os','country'],
+  browser_page_views:['device','browser','os','country'], browser_visits:['page','referrer'],
+  bot_top_pages:['page'],
   http_requests:['bot','cache','country','route','status'], http_top_pages:['page'],
   worker_invocations:['outcome'], bot_categories:['category'], provider_component_status:['component'],
   web_referrals:['referrer'], github_referrer_views:['referrer'], github_path_views:['route'],
@@ -43,10 +44,11 @@ export function provenance(metrics, sources, health, rows) {
     return {...m,displayName:m.displayName ?? metricName(m.id,'en'),methodologyVersion:4,
       domain:domains[m.source] ?? 'network', dimensions:dimensions[m.id] ?? [],
       products:m.source==='openheard' ? ['community'] : properties.filter(p=>p.sources.includes(m.source) &&
+        (m.id!=='bot_top_pages' || p.id==='docs') &&
         (m.id!=='http_embed_requests' || p.embedPath) && (m.id!=='http_top_pages' || !p.omitPaths)).map(p=>p.id),
       measure:distinct.has(m.id) ? 'distinct' : m.unit==='ms' ? 'duration' : m.kind,
       privacy:'public aggregate', publication:m.source==='accounts' ? 'minimum cohorts, rounded down to tens'
-        : ['bot_categories','web_referrals','http_top_pages'].includes(m.id) ? 'minimum 10 per label'
+        : ['bot_categories','bot_top_pages','web_referrals','http_top_pages'].includes(m.id) ? 'minimum 10 per label'
         : m.source==='browser' ? 'minimum 10 observations' : dimensions[m.id] ? 'approved breakdowns only' : 'aggregate only',
       sampling:adaptive ? 'adaptive' : m.quality,coverage:provider.reportingDelay,
       providerRetentionSeconds:provider.retentionSeconds,lastObservationInReport:latest,

@@ -1,3 +1,4 @@
+import { label, publicReferrers } from './privacy.mjs';
 import { day } from './properties.mjs';
 
 const counter = (unit, description) => ({
@@ -21,7 +22,9 @@ const homes = ['/','/it/','/fr/','/es/'];
 const docs = homes.flatMap(home => ['','manifesto/','principles/','governance/','spec/','spec/v0.1/',
   'spec/v0.2/','open-analytics/','roadmap/'].map(path => home+path));
 
+const visitFields = {page:'requestPath',referrer:'refererHost'};
 const fields = {device:'deviceType',browser:'userAgentBrowser',os:'userAgentOS',country:'countryName'};
+const allowedHosts = publicReferrers.flatMap(host=>[host,'www.'+host]);
 const limit = 256;
 const categories = {
   device:{desktop:'desktop',mobile:'mobile',tablet:'tablet',other:'other'},
@@ -29,8 +32,10 @@ const categories = {
   os:{android:'android',ios:'ios',macos:'macos','mac os x':'macos',windows:'windows',linux:'linux',other:'other'},
 };
 
-function category(key, raw) {
+function category(key, raw, paths) {
   if (typeof raw !== 'string') return null;
+  if (key==='page') return paths.includes(raw) ? label(key,raw) : null;
+  if (key==='referrer') return allowedHosts.includes(raw) ? label(key,raw) : null;
   if (key==='country') return /^[A-Z]{2}$/.test(raw) ? raw : null;
   const name = raw.toLowerCase();
   return Object.hasOwn(categories[key],name) ? categories[key][name] : null;
@@ -38,29 +43,39 @@ function category(key, raw) {
 
 // A published total makes even one hidden residual recoverable. Omit the
 // entire family when a label is unknown or adaptive estimates disagree.
-function breakdown(key, rows, total, minimum) {
+function breakdown(key, rows, total, minimum, paths) {
   if (!Array.isArray(rows) || !rows.length || rows.length>=limit) return [];
   let sum = 0;
   const counts = new Map(), seen = new Set();
+  const visits = Object.hasOwn(visitFields,key);
   for (const row of rows) {
-    const raw = row?.dimensions?.[fields[key]], value = category(key, raw);
-    if (!value || seen.has(raw) || !Number.isSafeInteger(row.count) || row.count<minimum) return [];
+    const raw = row?.dimensions?.[visits ? visitFields[key] : fields[key]], value = category(key,raw,paths);
+    const count = visits ? row?.sum?.visits : row?.count;
+    if (!value || seen.has(raw) || !Number.isSafeInteger(count)) return [];
     seen.add(raw);
-    counts.set(value,(counts.get(value) ?? 0)+row.count);
-    sum += row.count;
+    // A public page can have views but no entries.
+    if (visits && count===0) continue;
+    if (count<minimum) return [];
+    counts.set(value,(counts.get(value) ?? 0)+count);
+    sum += count;
   }
   return sum===total ? [...counts] : [];
 }
 
-// Filter at Cloudflare. Do not select URLs, referrers, tags or raw user agents.
+// Select only approved paths and referring hosts, never complete URLs or user agents.
 function query(paths, detailed) {
-  const criteria = 'filter:{date:$date,siteTag:$site,requestHost:$host,requestPath_in:'+JSON.stringify(paths)+'}';
+  const scope = 'filter:{date:$date,siteTag:$site,requestHost:$host,requestPath_in:'+JSON.stringify(paths);
+  const criteria = scope+'}';
+  const referrals = scope+',refererHost_in:'+JSON.stringify(allowedHosts)+'}';
   const filter = 'limit:2, '+criteria;
   const groups = detailed ? Object.entries(fields).map(([key,field]) =>
     `${key}:rumPageloadEventsAdaptiveGroups(limit:${limit}, ${criteria}) { count dimensions { ${field} } }`).join('\n') : '';
+  const entries = detailed ? Object.entries(visitFields).map(([key,field]) =>
+    `${key}:rumPageloadEventsAdaptiveGroups(limit:${limit}, ${key==='referrer' ? referrals : criteria}) { sum { visits } dimensions { ${field} } }`).join('\n') : '';
   return `query($account:string!, $site:string!, $host:string!, $date:Date!) {
     viewer { accounts(filter:{accountTag:$account}) {
       ${groups}
+      ${entries}
       pages:rumPageloadEventsAdaptiveGroups(${filter}) { count sum { visits } }
       vitals:rumWebVitalsEventsAdaptiveGroups(${filter}) {
         count quantiles { largestContentfulPaintP75 interactionToNextPaintP75 cumulativeLayoutShiftP75 }
@@ -86,10 +101,11 @@ export async function collectRum({property, env, now, fetch}) {
   }
   const end = Math.floor(now/day)*day, start = end-day;
   const variables = {account,site,host,date:new Date(start).toISOString().slice(0,10)};
+  const paths = host==='dottape.dev' ? docs : homes;
   async function read(detailed) {
     const response = await fetch('https://api.cloudflare.com/client/v4/graphql',{
       method:'POST', headers:{Authorization:'Bearer '+env.OBS_CF_TOKEN,'Content-Type':'application/json'},
-      body:JSON.stringify({query:query(host==='dottape.dev' ? docs : homes,detailed),variables}),
+      body:JSON.stringify({query:query(paths,detailed),variables}),
     });
     if (!response.ok) throw new Error('Browser statistics unavailable');
     return response.json();
@@ -103,12 +119,20 @@ export async function collectRum({property, env, now, fetch}) {
   }
   const pages = single(accounts[0]?.pages), vitals = single(accounts[0]?.vitals);
   const observations = [];
-  const add = (metric,value) => observations.push({metric,start,end,value});
+  function add(metric,value,dimensions={}) {
+    observations.push({metric,start,end,value});
+    if (fallback) return;
+    for (const key of Object.keys(dimensions)) {
+      for (const [name,count] of breakdown(key,accounts[0][key],value,minimum,paths)) {
+        observations.push({metric,start,end,value:count,dimensions:{[key]:name}});
+      }
+    }
+  }
   if (pages && pages.count >= minimum) {
     const visits = pages.sum?.visits;
-    add('browser_page_views',pages.count);
+    add('browser_page_views',pages.count,fields);
     if (Number.isSafeInteger(visits) && visits >= minimum && (visits===pages.count || pages.count-visits >= minimum)) {
-      add('browser_visits',visits);
+      add('browser_visits',visits,visitFields);
     }
   }
   // The provider exposes an event count for the group, not a population per vital.
@@ -122,13 +146,6 @@ export async function collectRum({property, env, now, fetch}) {
       if (Number.isFinite(value) && value>=0) add(metric,value/scale);
     }
   }
-  const partial = fallback || observations.length < Object.keys(definitions).length;
-  if (!fallback && pages && pages.count >= minimum) {
-    for (const key of Object.keys(fields)) {
-      for (const [label,value] of breakdown(key,accounts[0][key],pages.count,minimum)) {
-        observations.push({metric:'browser_page_views',start,end,value,dimensions:{[key]:label}});
-      }
-    }
-  }
+  const partial = fallback || observations.filter(row=>!row.dimensions).length < Object.keys(definitions).length;
   return {observations,partial};
 }

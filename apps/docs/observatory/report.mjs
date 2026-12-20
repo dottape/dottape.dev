@@ -9,6 +9,11 @@ export const ranges = { '24h':day, '7d':7*day, '30d':30*day, '90d':90*day, '1y':
 
 const highlights = ['accounts_registered','catalog_public_tapes','browser_visits','music_listens','music_downloads','network_nodes','network_ready','network_availability',
   'http_requests','http_visits','zone_unique_visitors','github_stars','github_views','provider_status','provider_active_incidents','worker_errors'];
+// Calendar annotations are editorial metadata, never observations.
+const milestones = [
+  {date:'2026-12-15',id:'prototype-core-0.2',path:'decisions/',title:'DotTape 0.2 core approved for prototypes'},
+  {date:'2026-12-19',id:'observatory-v4',path:'open-analytics/',title:'First Accounts and browser checks in Open Analytics v4'},
+];
 const notes = ['HTTP requests include automation. Adaptive datasets can be sampled.',
   'Missing probes are excluded. Both nodes use Cloudflare.', 'Daily unique IP addresses cannot be added across days or zones.',
   'Incident overlap does not establish cause.'];
@@ -16,7 +21,7 @@ const categories = ['music','network','web','github','infrastructure','ecosystem
 function inSection(resource,id,m) {
   if (resource==='adoption') return id==='http_top_pages' || id==='music_downloads';
   if (resource==='bots') return id.startsWith('bot_');
-  if (resource==='acquisition') return id==='web_referrals' || id==='github_referrer_views';
+  if (resource==='acquisition') return ['web_referrals','github_referrer_views','browser_visits'].includes(id);
   return m.category===resource && !id.startsWith('bot_');
 }
 
@@ -103,13 +108,15 @@ export async function report(db, resource, filters, now) {
   const selected = new Set(metrics.filter(m=>applicable.has(m.source) &&
     (!property || byProperty.get(property)?.sources.includes(m.source)) && (!metric || m.id===metric)).map(m=>m.id));
   const ids = members.filter(p=>!property || property===p.id).map(p=>p.id);
-  if (!selected.size || !ids.length) return null;
+  if (!selected.size || !ids.length || (metric==='bot_top_pages' && !ids.includes('docs'))) return null;
   const applicableSources = new Set([...selected].map(id=>definitions[id].source));
   const dailyOnly = [...applicableSources].every(s=>dailySources.includes(s));
   const grain = granularity !== 'auto' ? granularity : period==='24h' && !dailyOnly ? 'hour' : ['all','1y'].includes(period) ? 'month' : 'day';
-  const closedDay = dailyOnly && period==='24h' && !applicableSources.has('accounts') && !applicableSources.has('catalog');
-  const end = closedDay ? floor(now,'day') : now;
-  const start = closedDay ? end-day : dailyOnly && period==='24h' ? floor(now,'day') : windowStart(period,now);
+  const stocks = applicableSources.has('accounts') || applicableSources.has('catalog');
+  const closedDays = dailyOnly && !stocks && (period==='24h' || !applicableSources.has('github-traffic'));
+  const end = closedDays ? floor(now,'day') : now;
+  const start = closedDays && period!=='all' ? end-ranges[period] :
+    dailyOnly && stocks && period==='24h' ? now-day : windowStart(period,now);
   const granularities = ['auto',...(!dailyOnly && ranges[period]<=7*day ? ['hour'] : []),...(ranges[period]<=90*day ? ['day'] : []),'month'];
   if (!granularities.includes(granularity)) return null;
   const collector = await db.prepare('SELECT source,property,success,state FROM obs_jobs').all();
@@ -145,10 +152,36 @@ export async function report(db, resource, filters, now) {
     }
   }
   const stored = ids.filter(id=>id!=='music');
+  // Source windows stay stable when another provider enters the same report.
+  const sourceWindows = {};
+  const groups = new Map();
+  for (const id of selected) {
+    const {source} = definitions[id];
+    const stock = ['accounts','catalog'].includes(source);
+    const closed = ['browser','cloudflare-zone','referrals'].includes(source) ||
+      (source==='github-traffic' && period==='24h');
+    const until = closed ? floor(now,'day') : now;
+    const rolling = stock && period==='24h';
+    const from = closed && period!=='all' ? until-ranges[period] : rolling ? now-day : start;
+    const level = grain==='hour' && dailySources.includes(source) ? 'day' : grain;
+    sourceWindows[source] = {start:from,end:until,granularity:level};
+    const key = [from,until,level,rolling].join('/');
+    if (!groups.has(key)) groups.set(key,{from,until,level,rolling,metrics:new Set()});
+    groups.get(key).metrics.add(id);
+  }
   if (active && stored.length) {
-    const series = await history(db,stored,selected,grain,start,now,health);
-    limited = series.limited;
-    const published = series.rows.filter(r=>!overview || !Object.keys(r.dimensions).length);
+    const published = [];
+    for (const {from,until,level,rolling,metrics} of groups.values()) {
+      // Stocks are filed at UTC midnight even for an evening collection.
+      const series = await history(db,stored,metrics,level,rolling ? floor(from,'day') : from,now,health);
+      limited ||= series.limited;
+      for (const row of series.rows) {
+        if (rolling && (row.collectedAt<from || row.collectedAt>until)) continue;
+        if (row.end>until || (overview && Object.keys(row.dimensions).length)) continue;
+        if (resource==='acquisition' && !row.dimensions.referrer) continue;
+        published.push(row);
+      }
+    }
     // Reuse already released document cells. Never infer actual file downloads
     // or browser activity from an HTTP request to the specification.
     rows.push(...(resource==='adoption' ? published.filter(r=>
@@ -180,9 +213,12 @@ export async function report(db, resource, filters, now) {
   }
   const periods = Object.keys(ranges).filter(p => p==='all' || p===period ||
     (earliest!==null && (p==='24h' || (p==='7d' && earliest<floor(now,'day')) || earliest<=windowStart(p,now))));
-  return { generatedAt:now, period, start,end, granularity:grain, granularities, periods, availability,
+  return { generatedAt:now, period, start,end, sourceWindows, granularity:grain, granularities, periods, availability,
     properties:members, ...provenance(metrics,sources.filter(s=>metrics.some(m=>m.source===s.id)),health,rows),
     health,rows,uptime,incidents,limitations,
+    ...(['overview','ecosystem'].includes(resource) && !property && !metric && !filters.source && {
+      milestones:milestones.filter(m=>Date.parse(m.date)>=floor(start,'day') && Date.parse(m.date)<=now),
+    }),
     ...(resource==='ecosystem' && !property && !metric && !filters.source && {implementations}),
     ...(resource==='methodology' && {retention:{rawDays:7,hourDays:90,dayDays:731,month:'indefinite',incidents:'indefinite',
       trafficDays:'indefinite',music:'https://dottape.dev/open-analytics/'},timeZone:'UTC'}) };

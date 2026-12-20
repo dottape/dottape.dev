@@ -12,14 +12,19 @@ const filters = {
 const mime = { json:'application/json',csv:'text/csv',openmetrics:'application/openmetrics-text; version=1.0.0' };
 const base = { 'Access-Control-Allow-Origin':'*','X-Content-Type-Options':'nosniff','X-Robots-Tag':'noindex' };
 const openapi = {
-  openapi:'3.1.0',info:{title:'DotTape Open Analytics',version:'1.1.0',
+  openapi:'3.1.0',info:{title:'DotTape Open Analytics',version:'1.2.0',
     description:'Read-only UTC aggregates. Times are Unix milliseconds. Coverage is a fraction. Missing readings are not zero.'},
   servers:[{url:'https://stats.dottape.dev'}],
   paths:Object.fromEntries(resources.map(name=>[root+name,{get:{
     operationId:name,parameters:Object.entries(filters).filter(([key])=>name!=='community' || key==='format').map(([name,values])=>({name,in:'query',schema:{type:'string',enum:values}})),
     responses:{200:{description:'Public aggregate snapshot',content:{
       'application/json':{schema:{type:'object',required:['generatedAt','availability','rows','health','metrics','properties','sources','period'],
-        properties:{generatedAt:{type:'integer'},period:{type:'string'},rows:{type:'array',items:{type:'object',
+        properties:{generatedAt:{type:'integer'},
+          sourceWindows:{type:'object',description:'Source-specific UTC reporting windows. Daily browser reports use complete days.',
+            additionalProperties:{type:'object',properties:{start:{type:'integer'},end:{type:'integer'},granularity:{type:'string'}}}},
+          milestones:{type:'array',description:'Editorial context outside the measured series.',items:{type:'object',
+            properties:{id:{type:'string'},date:{type:'string',format:'date'},title:{type:'string'},path:{type:'string'}}}},
+          period:{type:'string'},rows:{type:'array',items:{type:'object',
           required:['source','metric','property','quality','value','start','end','completeness','availability']}}}}},
       'text/csv':{},'application/openmetrics-text':{}}},
       304:{description:'Unchanged'},400:{description:'Invalid filter combination'},429:{description:'Read budget exceeded'},503:{description:'Storage unavailable'}},

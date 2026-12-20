@@ -303,17 +303,39 @@ export function renderObservatory({lang, url, snapshot: data, invalidFilters}) {
   const summary = !compact && !(section==='web' && chosen==='http_top_pages') ? '' :
     section==='github' ? repositories(data,lang,url) : ['network','infrastructure'].includes(section) ?
     operations(data,lang,url) : dashboard(data,lang,url);
-  const content = transparency ? definitions() : rows.length ? metrics.map(series).join('') : `<p role="status">${t.empty}</p>`;
+  const withheld = ['ecosystem','audience'].includes(section) ?
+    health.filter(h=>['accounts','browser'].includes(h.source) && h.lastSuccess &&
+      h.availability==='insufficient_data') : [];
+  const coverage = withheld.length ? `<aside class="obs-coverage" role="status">
+    <strong>${source(withheld[0].source)} · ${state('insufficient_data')}</strong>
+    <p>${{
+      en:'The check succeeded. No figures met the publication rules for the latest day.',
+      it:'Controllo riuscito. Per l’ultimo giorno verificato non ci sono dati pubblicabili.',
+      fr:'Vérification réussie. Aucun chiffre publiable pour le dernier jour vérifié.',
+      es:'Comprobación correcta. No hay cifras publicables para el último día comprobado.',
+    }[lang]}</p><ul>${withheld.map(h=>`<li>${property(h.property)} · ${t.success} · ${time(h.lastSuccess)} UTC</li>`).join('')}</ul>
+    </aside>` : '';
+  const content = transparency ? definitions() : rows.length ? metrics.map(series).join('') :
+    coverage ? '' : `<p role="status">${t.empty}</p>`;
+  const [timeline,core,launch] = {
+    en:['Ecosystem milestones', 'DotTape 0.2 core approved for prototypes', 'First Accounts and browser checks in Open Analytics v4'],
+    it:['Tappe dell’ecosistema', 'Nucleo DotTape 0.2 approvato per i prototipi', 'Primi controlli di Accounts e dei dati browser in Open Analytics v4'],
+    fr:['Dates clés de l’écosystème', 'Noyau DotTape 0.2 approuvé pour les prototypes', 'Premières vérifications des comptes et des données de navigation dans Open Analytics v4'],
+    es:['Hitos del ecosistema', 'Núcleo DotTape 0.2 aprobado para prototipos', 'Primeras comprobaciones de cuentas y datos de navegación en Open Analytics v4'],
+  }[lang];
+  const milestones = data.milestones?.length ? `<aside>${heading(timeline)}<ul>${data.milestones.map(m=>
+    `<li><time>${escape(m.date)}</time> UTC · <a href="${docs}${escape(m.path)}">${escape(
+      m.id==='prototype-core-0.2' ? core : m.id==='observatory-v4' ? launch : m.title)}</a></li>`).join('')}</ul></aside>` : '';
   const active = incidents.some(e=>e.start<=data.generatedAt && (e.end==null || e.end>data.generatedAt));
   const alert = active ? events() : '';
   const detail = `${rows.length && !transparency ? `<p>${t.latest}</p>` : ''}${content}`;
   const sourcesPanel = `${freshness()}${limitations.length ? heading(t.limits) + `<ul>${limitations.map(text => `<li>${localized(localLimit(text,lang),text)}</li>`).join('')}</ul>` : ''}`;
   return `<div class="obs">${intro}${alert}${transparency ? '' : filters}
     <p class="obs-stamp">${t.generated} · ${time(data.generatedAt)} UTC · ${state(data.availability)}${refreshRates.length===1 && !transparency ? ' · '+t.frequency+' '+cadence(refreshRates[0]) : ''}</p>
-    ${section === 'network' ? network : ''}${summary}
+    ${section === 'network' ? network : ''}${coverage}${summary}
     ${scope?.startsWith('zone-') ? '' : geography(data,lang,section,chosen || (section==='web' && scope && scope!=='docs' ? 'http_requests' : null))}
     ${compact && rows.length ? `<details class="obs-full"><summary>${ui.series}</summary>${uptime}${detail}</details>` : uptime+detail}
-    ${directory()}${active ? '' : events()}
+    ${milestones}${directory()}${active ? '' : events()}
     ${transparency ? sourcesPanel : `<details class="obs-sources"><summary>${ui.sources}</summary>${sourcesPanel}</details>`}
     ${exportLinks()}</div>`;
 }
@@ -323,6 +345,8 @@ export const observatoryCSS = dashboardCSS + operationsCSS + repositoriesCSS + g
 .obs .obs-full>summary,.obs .obs-filters>summary,.obs .obs-sources>summary{font:600 .94rem/1.5 var(--mono);padding:1rem 0}
 .obs .obs-full>summary:hover,.obs .obs-filters>summary:hover,.obs .obs-sources>summary:hover{color:var(--accent)}
 .obs .obs-stamp{font:500 .8rem/1.5 var(--mono);color:var(--soft)}
+.obs .obs-coverage{margin:1.5rem 0;padding-inline-start:1rem;border-inline-start:3px solid var(--accent)}
+.obs .obs-coverage ul{padding-inline-start:1.2rem;font:500 .85rem/1.7 var(--mono)}
 .obs .portal-hero{margin-bottom:1.5rem}
 
 .obs{font-variant-numeric:tabular-nums;overflow-wrap:anywhere}

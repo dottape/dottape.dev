@@ -144,3 +144,17 @@ test('unsupported filters return a localized way back, without retrying as an ou
   assert.equal(page.headers.has('Retry-After'),false);
   assert.match(await page.text(),/href="\?section=ecosystem">Ripristina filtri/);
 });
+
+test('suppressed daily sources surface successful synchronization without a numeric placeholder',()=>{
+  for (const [lang,t] of Object.entries(copy)) for (const [section,source,id] of [
+    ['ecosystem','accounts','accounts_registered'],['audience','browser','browser_visits']]) {
+    const snapshot={...fixture,metrics:[{id,...definitions[id]}],rows:[],availability:'insufficient_data',
+      health:[{property:source,source,availability:'insufficient_data',lastSuccess:now}],
+      sources:[{id:source,name:source,interval:86400}],properties:[{id:source,name:source}]};
+    const page=renderObservatory({lang,url:new URL(origin+'/?section='+section),snapshot});
+    const visible=page.split('<details class="obs-sources">')[0];
+    assert.ok(visible.includes(t.success));
+    assert.ok(visible.includes(t.availability.insufficient_data));
+    assert.doesNotMatch(visible,/<strong>0|NaN|undefined/);
+  }
+});

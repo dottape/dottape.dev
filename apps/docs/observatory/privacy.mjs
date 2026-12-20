@@ -3,6 +3,7 @@ import { properties } from './properties.mjs';
 const publicDomains = new Set([...properties.map(p => p.host).filter(Boolean),
   'producthunt.com','chatgpt.com','perplexity.ai','claude.ai','github.com','google.com','google.it','google.fr','google.es','bing.com','duckduckgo.com',
   'reddit.com','news.ycombinator.com','linkedin.com','x.com','t.co','instagram.com','facebook.com','bsky.app','youtube.com']);
+export const publicReferrers = Object.freeze([...publicDomains]);
 const paths = new Set(['/', '/issues','/pull','/pulls','/releases','/blob','/tree','/discussions','/wiki','/actions',
   '/commits','/other','/spec','/open-analytics','/community','/network','/playground','/rfc','/rfcs','/privacy','/roadmap','/open-finance']);
 // Only public, canonical documents. Never treat arbitrary slugs as page labels.
@@ -71,7 +72,7 @@ export function sanitize(observations, source, definitions, threshold = 10) {
     // No total or residual is reported for the standalone page ranking.
     if (key === 'page' && metric === 'http_top_pages' && (!safe || value < minimum)) continue;
     const family = [metric,start,key].join(':');
-    if (keys.length && (!safe || (['country','referrer','route','category','device','browser','os'].includes(key) && value < minimum))) {
+    if (keys.length && (!safe || (['country','referrer','page','route','category','device','browser','os'].includes(key) && value < minimum))) {
       hidden.add(family);
       continue;
     }

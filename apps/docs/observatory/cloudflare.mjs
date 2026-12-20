@@ -15,6 +15,7 @@ const percentiles = [50, 95, 99];
 
 export const definitions = {
   bot_requests: web('requests','Requests with a non-empty Cloudflare verified bot category. Other requests remain unclassified.'),
+  bot_top_pages: web('requests','Verified bot 2xx HTML GET requests to selected public DotTape documents. Small cells and small residuals suppress the entire quarter-hour breakdown.'),
   bot_share: {...web('%','Verified requests as a percentage of the same bot breakdown, weighted by requests. Missing windows are omitted.','ratio'),aggregation:'weighted'},
   bot_categories: web('requests','Verified categories. A breakdown is withheld if any category falls below the threshold. AI Crawler alone does not establish training intent.'),
   http_requests: web('requests', 'Cloudflare eyeball requests to the configured host, including bots.'),
@@ -47,6 +48,9 @@ const httpFields = {
   bot: 'count',
 };
 const documents = { ...httpFields, route: 'count', page: 'count' };
+const botPaths = ['', '/it', '/fr', '/es'].flatMap(prefix =>
+  ['/', '/manifesto/', '/principles/', '/spec/', '/spec/v0.1/', '/spec/v0.2/', '/examples/', '/open-analytics/']
+    .map(path => prefix + path).filter(path => publicLabel('page', path) === path));
 const workerFields = {
   totals: 'sum { requests errors }',
   outcome: 'sum { requests errors }',
@@ -54,7 +58,7 @@ const workerFields = {
 };
 const groups = {
   status: 'edgeResponseStatus', cache: 'cacheStatus', country: 'clientCountryName',
-  bot: 'verifiedBotCategory', route: 'clientRequestPath', page: 'clientRequestPath', outcome: 'status eventType',
+  bot: 'verifiedBotCategory', route: 'clientRequestPath', page: 'clientRequestPath', botPage: 'clientRequestPath', outcome: 'status eventType',
 };
 const limit = key => ['route', 'page'].includes(key) ? 1024 : 256;
 const valid = n => Number.isFinite(n) && n >= 0;
@@ -71,7 +75,9 @@ async function collect({ property, env, now, fetch, since }, workers) {
   const withEmbed = !workers && Boolean(property.embedPath);
   // A community URL can identify a discussion or an account flow. Never group it by path.
   const webFields = property.omitPaths ? httpFields : documents;
-  const fields = workers ? workerFields : withEmbed ? { ...webFields, embed: 'count' } : webFields;
+  const withBotPages = !workers && !property.omitPaths && property.id === 'docs' && target === 'dottape.dev';
+  const regularFields = workers ? workerFields : withEmbed ? { ...webFields, embed: 'count' } : webFields;
+  const fields = withBotPages ? { ...regularFields, botPage: 'count' } : regularFields;
   const filter = workers ? 'scriptName: $target' : `clientRequestHTTPHost: $target, requestSource: "eyeball",
     AND: [{clientRequestPath_notlike: "/health%"}, {clientRequestPath_notlike: "/api/analytics%"},
           {clientRequestPath_notlike: "/api/observatory%"}, {clientRequestPath_notlike: "/api/registry%"},
@@ -80,7 +86,8 @@ async function collect({ property, env, now, fetch, since }, workers) {
     const embed = keys.includes('embed');
     const documentFilter = `, clientRequestHTTPMethodName: "GET",
       edgeResponseStatus_geq: 200, edgeResponseStatus_lt: 300, edgeResponseContentTypeName: "html"`;
-    const extra = { page: documentFilter, embed: ', clientRequestPath: $embedPath' + documentFilter };
+    const extra = { page: documentFilter, embed: ', clientRequestPath: $embedPath' + documentFilter,
+      botPage: documentFilter + ', verifiedBotCategory_neq: "", clientRequestPath_in: ' + JSON.stringify(botPaths) };
     const selections = keys.map(key => `${key}: ${dataset}(limit: ${limit(key)},
       ${key === 'page' ? 'orderBy: [count_DESC],' : ''}
       filter: {datetime_geq: $start, datetime_lt: $end, ${filter}${extra[key] ?? ''}}) {
@@ -102,6 +109,7 @@ async function collect({ property, env, now, fetch, since }, workers) {
   }
   // A denied filter invalidates the whole document. Try each document alias independently.
   let rows = await query(Object.keys(fields));
+  if (rows === null && withBotPages) rows = await query(Object.keys(regularFields));
   if (rows === null && withEmbed) rows = await query(Object.keys(webFields));
   if (rows === null && !workers && !property.omitPaths) {
     const regular = Object.keys(webFields).filter(key => key !== 'page');
@@ -130,7 +138,8 @@ async function collect({ property, env, now, fetch, since }, workers) {
       if (!valid(value)) { partial = true; return; }
       observations.push({ metric, value, start: time, end: time + interval, ...(dimensions && { dimensions }), ...(weight && { weight }) });
     };
-    (workers ? workerBucket : httpBucket)(bucket, add);
+    if (workers) workerBucket(bucket, add);
+    else httpBucket(bucket, add, Number(env.OBS_THRESHOLD));
   }
   return { observations, partial };
 }
@@ -145,7 +154,24 @@ function distribution(rows, key, label, count, add, metric) {
   for (const [value, n] of entries) add(metric, n, { [key]: value });
 }
 
-function httpBucket(bucket, add) {
+function botPages(bucket, add, verified, threshold) {
+  if (!bucket.botPage?.length || !bucket.page?.length) return;
+  const minimum = Number.isSafeInteger(threshold) ? Math.max(10, threshold) : 10;
+  const safe = n => n === 0 || n >= minimum;
+  const seen = new Set();
+  let total = 0;
+  for (const { dimensions: {clientRequestPath: path}, count } of bucket.botPage) {
+    if (!botPaths.includes(path) || seen.has(path) || !valid(count) || count < minimum) return;
+    seen.add(path);
+    // Both the all-traffic page and the overall verified count can be public.
+    const pages = bucket.page.filter(r => r.dimensions.clientRequestPath === path);
+    if (pages.length !== 1 || !valid(pages[0].count) || !safe(pages[0].count - count)) return;
+    total += count;
+  }
+  if (safe(verified - total)) distribution(bucket.botPage, 'page', d => d.clientRequestPath, r => r.count, add, 'bot_top_pages');
+}
+
+function httpBucket(bucket, add, threshold) {
   const [{ count, sum }] = bucket.totals;
   add('http_requests', count);
   if (bucket.embed?.length) add('http_embed_requests', bucket.embed[0].count);
@@ -175,6 +201,7 @@ function httpBucket(bucket, add) {
       const n = verified.reduce((sum,r) => sum + r.count,0);
       add('bot_requests', n);
       add('bot_share', 100 * n / total, undefined, total);
+      botPages(bucket, add, n, threshold);
       const categories = new Map([
         ['AI Crawler','ai-crawler'], ['AI Search','ai-search'], ['AI Assistant','ai-assistant'],
         ['Search Engine Crawler','search'], ['Monitoring & Analytics','monitoring'],

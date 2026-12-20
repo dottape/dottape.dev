@@ -224,3 +224,68 @@ test('verified categories use only a complete provider breakdown, with complemen
   assert.deepEqual(await batch([]),[]);
   assert.deepEqual((await batch([row({verifiedBotCategory:''},99)])).map(r=>r.value),[0,0]);
 });
+
+const docsProperty = { ...property, id: 'docs', host: 'dottape.dev' };
+const pathRow = (clientRequestPath, count) => row({clientRequestPath}, count);
+const botTraffic = {
+  ...http,
+  page: [pathRow('/', 40), pathRow('/it/spec/v0.2/', 30)],
+  bot: [row({verifiedBotCategory: 'AI Crawler'}, 60), row({verifiedBotCategory: ''}, 40)],
+  botPage: [pathRow('/', 10), pathRow('/it/spec/v0.2/', 20)],
+};
+
+test('verified bot pages require allowlisted public documents and successful HTML GETs', async () => {
+  const result = await collectHttp({ property: docsProperty, env, now, fetch: async (_, init) => {
+    const {query, variables} = JSON.parse(init.body);
+    assert.equal(variables.target, 'dottape.dev');
+    const alias = query.split('botPage: httpRequestsAdaptiveGroups')[1];
+    assert.match(alias, /clientRequestHTTPMethodName: "GET"/);
+    assert.match(alias, /edgeResponseStatus_geq: 200, edgeResponseStatus_lt: 300, edgeResponseContentTypeName: "html"/);
+    assert.match(alias, /verifiedBotCategory_neq: "", clientRequestPath_in: \[.*"\/it\/spec\/v0.2\/"/);
+    assert.doesNotMatch(alias, /community|accounts|private|clientRequestQuery/);
+    return response(botTraffic);
+  }});
+  assert.equal(result.partial, false);
+  assert.deepEqual(result.observations.filter(o => o.metric === 'bot_top_pages').map(o => [o.dimensions, o.value]),
+    [[{page:'/it/spec/v0.2/'},20], [{page:'/'},10]]);
+  assert.equal(definitions.bot_top_pages.quality, 'sampled');
+});
+
+test('small cells, unsafe paths, duplicates and residuals withhold the complete bot page family', async () => {
+  for (const change of [
+    {botPage: [pathRow('/', 9), pathRow('/it/spec/v0.2/', 20)]},
+    {botPage: [...botTraffic.botPage, pathRow('/?private', 10)]},
+    {botPage: [...botTraffic.botPage, pathRow('/', 10)]},
+    {botPage: [pathRow('/', 35)]},
+    {bot: [row({verifiedBotCategory:'AI Crawler'}, 32)]},
+    {bot: [row({verifiedBotCategory:'AI Crawler'}, 25)]},
+    {page: []},
+    {bot: []},
+    {threshold: 15},
+  ]) {
+    const result = await collectHttp({property: docsProperty, env: {...env, OBS_THRESHOLD: change.threshold}, now,
+      fetch: async () => response({...botTraffic, ...change})});
+    assert.ok(result.observations.every(o => o.metric !== 'bot_top_pages'));
+    assert.equal(value(result, 'http_requests'), 100);
+    assert.doesNotMatch(JSON.stringify(result), /private/);
+  }
+});
+
+test('bot pages are docs-only and unsupported filtering preserves regular groups', async () => {
+  for (const candidate of [property, {...property, id:'docs'}, {...docsProperty,id:'other'}, {...docsProperty,omitPaths:true}, docsProperty]) {
+    let calls = 0;
+    const result = await collectHttp({property:candidate, env, now, fetch: async (_,init) => {
+      calls++;
+      if (init.body.includes('botPage:')) {
+        assert.equal(candidate, docsProperty);
+        assert.equal(calls, 1);
+        return Response.json({errors:[{message:'denied'}]});
+      }
+      return response(http);
+    }});
+    assert.equal(calls, candidate === docsProperty ? 2 : 1);
+    assert.equal(result.partial, candidate === docsProperty);
+    assert.equal(value(result, 'bot_requests'), 10);
+    assert.ok(result.observations.every(o => o.metric !== 'bot_top_pages'));
+  }
+});

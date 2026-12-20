@@ -19,10 +19,13 @@ test('browser data uses a closed UTC day, approved paths and a host-specific sit
       assert.equal(options.headers.Authorization,'Bearer secret');
       const {query,variables} = JSON.parse(options.body);
       assert.deepEqual(variables,{host,account:'account',site:host==='unstream.app'?'player-tag':'zone-tag',date:'2026-12-31'});
-      assert.equal(query.match(/date:\$date,siteTag:\$site,requestHost:\$host,requestPath_in:/g)?.length,6);
-      assert.doesNotMatch(query,/userAgent\b|referer|embed|claim|sign-in|\/ph\/|oauth/);
+      assert.equal(query.match(/date:\$date,siteTag:\$site,requestHost:\$host,requestPath_in:/g)?.length,8);
+      assert.doesNotMatch(query,/userAgent\b|refererPath|refererQuery|requestQuery|embed|claim|sign-in|\/ph\/|oauth/);
+      assert.match(query,/page:rumPageloadEventsAdaptiveGroups.*sum \{ visits \} dimensions \{ requestPath \}/);
+      assert.match(query,/referrer:rumPageloadEventsAdaptiveGroups.*refererHost_in:.*"github.com".*sum \{ visits \} dimensions \{ refererHost \}/);
+      assert.equal(query.match(/refererHost_in/g)?.length,1);
       if (host==='dottape.dev') assert.match(query,/\/fr\/spec\/v0.2\//);
-      else assert.equal(query.match(/requestPath_in:\["\/","\/it\/","\/fr\/","\/es\/"\]/g)?.length,6);
+      else assert.equal(query.match(/requestPath_in:\["\/","\/it\/","\/fr\/","\/es\/"\]/g)?.length,8);
       return response({pages,vitals});
     }});
     assert.equal(result.partial,false);
@@ -98,4 +101,28 @@ test('denied optional GraphQL fields retry once with the same scope and totals o
   assert.doesNotMatch(calls[1].query,/dimensions/);
   assert.equal(result.observations.length,5);
   assert.equal(result.partial,true);
+});
+
+const entries = (key,values)=>values.map(([value,visits])=>({dimensions:{[key]:value},sum:{visits}}));
+test('entries use visit sums with one approved host or landing path per row',async()=>{
+  const page = entries('requestPath',[['/',10],['/it/spec/v0.2/',10],['/es/',0]]);
+  const referrer = entries('refererHost',[['www.github.com',10],['github.com',10]]);
+  const slices = async property=>(await run({pages,vitals,page,referrer},{property})).observations.filter(o=>o.dimensions);
+  const valid = await slices({host:'dottape.dev'});
+  assert.deepEqual(valid.map(r=>[r.dimensions,r.value]),[[{page:'/'},10],[{page:'/it/spec/v0.2/'},10],[{referrer:'github.com'},20]]);
+  assert.ok(valid.every(o=>o.metric==='browser_visits'));
+  assert.deepEqual(await slices({host:'studio.dottape.dev'}),valid.slice(-1));
+});
+
+test('suppress every entry in an unsafe family, including filtered residuals and withheld totals',async()=>{
+  const page = entries('requestPath',[['/',20]]);
+  const referrer = entries('refererHost',[['github.com',20]]);
+  const slices = async overrides=>(await run({pages,vitals,page,referrer,...overrides})).observations.filter(o=>o.dimensions);
+  for (const bad of [[['/',11],['/it/',9]],[['/',19]],[['/private/',20]],[['/?id=1',20]],[['/',10],['/',10]],[['/',20.1]],[['/',null]]]) {
+    assert.deepEqual((await slices({page:entries('requestPath',bad)})).map(o=>o.dimensions),[{referrer:'github.com'}]);
+  }
+  for (const bad of [[['github.com',17]],[['github.com',10],['',10]],[['unknown.example',20]],[['github.com/profile',20]],[['person@github.com',20]]]) {
+    assert.deepEqual((await slices({referrer:entries('refererHost',bad)})).map(o=>o.dimensions),[{page:'/'}]);
+  }
+  assert.deepEqual(await slices({pages:[{count:24,sum:{visits:20}}]}),[]);
 });

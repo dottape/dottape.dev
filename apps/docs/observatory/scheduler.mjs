@@ -71,12 +71,16 @@ export async function dispatch(env, checks, now, transport = fetch) {
   const githubBudget = hasApp(env) || env.OBS_GITHUB_TOKEN ? 6 : 1;
   // Three ticks cover nine hosts, seven Workers and two occasional zone reports.
   const cloudflareBudget = 6;
-  let github = 0, cf = 0, rum = 0;
+  const browserJobs = [];
+  let github = 0, cf = 0;
   for (const property of properties) for (const source of property.sources) {
     const next = due.get(source+'/'+property.id);
     if (!enabled(source,property,env) || next > now) continue;
     if (source.startsWith('github') && github++ >= githubBudget) continue;
-    if (source==='browser' && rum++ >= 1) continue;
+    if (source==='browser') {
+      if (browserJobs.length<7) browserJobs.push(()=>execute(env,source,property,now,collectors[source],transport));
+      continue;
+    }
     if (source.startsWith('cloudflare-') && cf++ >= cloudflareBudget) continue;
     // A monitor gap never becomes an outage observation.
     const run = source === 'network' && observations.has(property.id)
@@ -84,6 +88,11 @@ export async function dispatch(env, checks, now, transport = fetch) {
     if (run) jobs.push(execute(env,source,property,now,run,transport));
   }
   const done = await Promise.allSettled(jobs);
+  // Keep the seven daily scopes on the same UTC date during bootstrap.
+  // Each host keeps its own lease, success timestamp and retry budget.
+  for (let i=0;i<browserJobs.length;i+=2) {
+    done.push(...await Promise.allSettled(browserJobs.slice(i,i+2).map(run=>run())));
+  }
   if (slot % 3 === 0 || slot % 12 === 1) await rollup(db, definitions, now);
   if (done.some(result => result.status === 'rejected')) throw new Error('Observatory storage unavailable');
 }

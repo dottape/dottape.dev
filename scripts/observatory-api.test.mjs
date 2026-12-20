@@ -247,3 +247,88 @@ test('format adoption only reuses qualifying public documents from the docs host
   assert.deepEqual(body.rows.map(r=>r.dimensions.page),['/spec/v0.2/','/it/spec/v0.1/','/playground/']);
   assert.ok(body.rows.every(r=>r.property==='docs' && r.unit==='requests'));
 });
+
+test('24h stock windows use the time of collection across UTC midnight',async t=>{
+  const {env,get}=setup(t);
+  const midnight = Math.floor(now/day)*day, collected = midnight - 5*minute;
+  await execute(env,'catalog',byProperty.get('catalog'),collected,async()=>({
+    observations:[{metric:'catalog_public_tapes',start:midnight-day,end:midnight,value:3}],
+  }));
+  for (const resource of ['ecosystem','overview?property=catalog','overview']) {
+    const data=await (await get(resource,{},midnight+minute)).json();
+    assert.equal(data.rows.find(r=>r.metric==='catalog_public_tapes')?.collectedAt,collected,resource);
+    const expired=await (await get(resource,{},collected+day+minute)).json();
+    assert.equal(expired.rows.some(r=>r.metric==='catalog_public_tapes'),false);
+  }
+});
+
+test('audience uses seven complete days and acquisition only exposes referral groups',async t=>{
+  const {env,get}=setup(t);
+  const end = Math.floor(now/day)*day, start = end-7*day;
+  const entry = {metric:'browser_visits',value:20,start,end:start+day};
+  await execute(env,'browser',byProperty.get('docs'),start+day,async()=>({
+    observations:[entry,{...entry,dimensions:{page:'/spec/'}},{...entry,dimensions:{referrer:'github.com'}}],
+  }));
+  const audience = await (await get('audience?period=7d')).json();
+  assert.equal(audience.start,start);
+  assert.equal(audience.end,end);
+  assert.equal(audience.rows.length,3);
+  const data = await (await get('acquisition?source=browser&period=7d')).json();
+  assert.deepEqual(data.rows.map(r=>[r.dimensions,r.channel]),[[{referrer:'github.com'},'github']]);
+  assert.equal((await get('bots?metric=bot_top_pages&property=studio')).status,400);
+});
+
+test('all seven browser hosts can bootstrap together, with at most two concurrent reads and one success per day',async t=>{
+  const {dispatch} = await import('../apps/docs/observatory/scheduler.mjs');
+  const {env,db} = setup(t);
+  Object.assign(env,{OBS_CF_ACCOUNT_ID:'account',OBS_RUM_DOTTAPE:'docs',OBS_RUM_UNSTREAM:'player'});
+  let active=0, peak=0;
+  const hosts=[];
+  const request = async (url,init)=>{
+    const params = init?.body && typeof init.body==='string' && init.body.startsWith('{') && JSON.parse(init.body);
+    if (!params?.variables?.site) return new Response(null,{status:429});
+    hosts.push(params.variables.host);
+    peak=Math.max(peak,++active);
+    await new Promise(resolve=>setImmediate(resolve));
+    active--;
+    return Response.json({data:{viewer:{accounts:[{pages:[],vitals:[]}]}}});
+  };
+  await dispatch(env,[],now,request);
+  assert.equal(new Set(hosts).size,7);
+  assert.ok(peak<=2);
+  assert.equal(db.prepare("SELECT count(*) n FROM obs_jobs WHERE source='browser' AND success IS NOT NULL").get().n,7);
+  await dispatch(env,[],now+5*minute,request);
+  assert.equal(hosts.length,7);
+});
+
+test('mixed reports preserve the same closed UTC browser days when filters change',async t=>{
+  const {env,get}=setup(t);
+  const end=Math.floor(now/day)*day;
+  for(let i=7;i>0;i--) {
+    const start=end-i*day;
+    const entry={metric:'browser_visits',value:21,start,end:start+day};
+    await execute(env,'browser',byProperty.get('docs'),start+day,async()=>({
+      observations:[entry,{...entry,dimensions:{referrer:'github.com'}}],
+    }));
+  }
+  for(const [period,n] of [['24h',1],['7d',7]]) {
+    for(const section of ['overview','acquisition']) {
+      const read=async filter=>(await get(section+'?period='+period+filter)).json();
+      const mixed=await read(''), scoped=await read('&source=browser');
+      const entries=mixed.rows.filter(r=>r.source==='browser');
+      assert.equal(entries.length,n);
+      assert.deepEqual(entries,scoped.rows);
+      assert.equal(mixed.sourceWindows.browser.start,end-n*day);
+      assert.equal(mixed.sourceWindows.browser.end,end);
+    }
+  }
+});
+
+test('editorial milestones have UTC dates and never enter measured series',async t=>{
+  const {get}=setup(t);
+  const report=await (await get('overview?period=7d')).json();
+  assert.deepEqual(report.milestones.map(m=>m.id),['prototype-core-0.2']);
+  assert.deepEqual(report.rows,[]);
+  assert.equal((await (await get('overview?property=docs')).json()).milestones,undefined);
+  assert.doesNotMatch(await (await get('ecosystem?format=csv')).text(),/prototype-core/);
+});
