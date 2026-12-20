@@ -134,6 +134,8 @@ export const dashboardCSS = `
 .obs .dash-health{table-layout:fixed;font:500 .8rem/1.45 var(--mono)}
 .obs .dash-health :is(th,td){white-space:normal;overflow-wrap:anywhere;padding:.5rem .25rem;vertical-align:top}
 .obs .dash-health th:first-child{width:38%;padding-left:0}
+.obs .dash-health :is(th,td):last-child{width:35%;padding-right:0;font-family:var(--sans);hyphens:auto}
+.obs .dash-health td:nth-child(2){text-wrap:balance}
 .zone h3{margin:1rem 0;padding:.6rem 0;border-bottom:1px solid var(--ink);font:600 1.15rem var(--mono)}
 .zone>div,.dash-embed{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem}
 .dash-embed{margin:2rem 0;align-items:center}
