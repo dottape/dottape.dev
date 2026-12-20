@@ -1,12 +1,8 @@
 // Server-only pre-publication reader. There is deliberately no public route
 // and no automatic dataset discovery, provisioning, retries or backfill.
-import { category } from '../../../analytics/telemetry.mjs';
-import schema from '../../../analytics/telemetry-v1.json' with {type:'json'};
+import { allowedEvent, productionChannels } from './event-channels.mjs';
 import { day } from './properties.mjs';
 
-const tests = new Set(['testflight','internal_testing','closed_testing','open_testing']);
-const channels = [...new Set(schema.anyOf.flatMap(branch=>branch.properties.distribution.enum))]
-  .filter(name=>!tests.has(name));
 const minimum = 10;
 const limit = 512;
 
@@ -35,7 +31,8 @@ export async function collectEventEstimates({env,now,fetch}) {
 FROM ${table}
 WHERE timestamp >= toDateTime(${start/1000}) AND timestamp < toDateTime(${end/1000})
   AND index1 = blob2 AND double1 = 1 AND double2 IN (0,1)
-  AND blob4 IN (${channels.map(name=>"'"+name+"'").join(',')})
+  AND (blob4 IN (${productionChannels.map(name=>"'"+name+"'").join(',')})
+    OR (blob4 = 'testflight' AND blob2 = 'unstream' AND blob3 = 'ios' AND double2 = 1))
 GROUP BY blob1, blob2, blob3, blob4, double2
 HAVING COUNT() >= ${minimum}
 LIMIT ${limit} FORMAT JSON`;
@@ -54,7 +51,7 @@ LIMIT ${limit} FORMAT JSON`;
       ...(policy && {completionPolicyVersion:policy})};
     const samples=count(row.samples), estimate=count(row.estimate);
     const key=JSON.stringify(envelope);
-    if (!category(envelope) || !channels.includes(distribution) || samples<minimum ||
+    if (!allowedEvent(envelope) || samples<minimum ||
         estimate<samples || seen.has(key)) throw new Error('Invalid event aggregate');
     seen.add(key);
     return {...envelope,start,end,estimate,quality:'estimated',publication:'internal'};

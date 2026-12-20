@@ -1,8 +1,8 @@
 import { category, webProduct } from '../../../analytics/telemetry.mjs';
+import { allowedEvent } from './event-channels.mjs';
 
 const path = '/api/analytics/events/v1';
 const maxBytes = 512;
-const testing = new Set(['testflight','internal_testing','closed_testing','open_testing']);
 const reply = status => new Response(null,{status,headers:{
   'Cache-Control':'no-store','X-Robots-Tag':'noindex',...(status===405 && {Allow:'POST'}),
 }});
@@ -47,7 +47,7 @@ export async function telemetry(request, env) {
     if (platform === 'web') {
       if (!h.has('Origin') || (!dev && webProduct(url.origin) !== product)) return reply(403);
     } else if (h.has('Origin') || h.has('Sec-Fetch-Site') || (!dev && url.hostname !== 'dottape.dev') ||
-               testing.has(distribution) !== dev) return reply(403);
+               !allowedEvent(data,dev)) return reply(403);
     if (!(await limit.limit({key:product+'/'+event})).success) return reply(429);
     dataset.writeDataPoint({indexes:[product],blobs:[event,product,platform,distribution],
       doubles:[schemaVersion,completionPolicyVersion ?? 0]});

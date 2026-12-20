@@ -91,10 +91,10 @@ DotTape shipped `ece3d0c` and `27d2043`, Unstream Web shipped `9b4e223` and Open
 **Build and device evidence**
 
 - DotTape verification passed 465 tests and checked 185 HTML files, 182 agent resources and 18,750 local references. Unstream verification and production page checks passed. Openheard passed 12 analytics tests with local SQLite.
-- Swift tests, shared policy vectors, an unsigned iPhone release build and static analysis ran locally. Android compilation, lint and emulator instrumentation covered playback and consent. Physical devices, remote audio routes, battery measurements, real production distribution and store reporting remain outstanding. Keep analytics disabled on testing channels. See [release and rollback](operations.md#opt-in-release--20-december-2026).
+- Swift tests, shared policy vectors, an unsigned iPhone release build and static analysis ran locally. Android compilation, lint and emulator instrumentation covered playback and consent. Physical devices, remote audio routes, battery measurements, real production distribution and store reporting remain outstanding. This release excluded testing channels. See [release and rollback](operations.md#opt-in-release--20-december-2026).
 
 ### Roadmap and external iPhone beta · 20 December 2026 UTC
 
 The localized DotTape roadmap at `cf7d657` shipped on Docs version `c8db0cc8-d575-4166-992b-d50660b0db7d`. All 46 bindings, the route and schedule matched the preceding deployment. Verified four public roadmap pages and the DotTape and Unstream boards on Openheard.
 
-Apple approved Unstream 0.1.0 (16) from `6d92185` for private external testing. App Store Connect returned `IN_BETA_TESTING` at 07:14 UTC. TestFlight cannot produce production listening observations. No public store release or installation on a tester device was verified.
+Apple approved Unstream 0.1.0 (16) from `6d92185` for private external testing. App Store Connect returned `IN_BETA_TESTING` at 07:14 UTC. Build 16 could not contribute listening observations. See the [build 17 exception](telemetry.md#adr-08--consented-testflight-listening). No public store release or installation on a tester device was verified.

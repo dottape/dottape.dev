@@ -81,7 +81,7 @@ test('reject credentials, referrers, URL parameters, browser/native and environm
   assert.equal((await submit(native,{origin})).status,403);
   assert.equal((await telemetry(new Request(origin+endpoint,{method:'OPTIONS'}),env)).status,405);
   const beta = {...native,distribution:'testflight'};
-  assert.equal((await submit(beta)).status,403);
+  assert.equal((await submit(beta,{origin})).status,403);
   for (const url of [origin+endpoint+'?x=1',local+endpoint,'https://preview.invalid'+endpoint]) {
     assert.equal((await submit(native,{},url)).status,404);
   }
@@ -93,6 +93,29 @@ test('reject credentials, referrers, URL parameters, browser/native and environm
   assert.equal((await submit(native,{},local+endpoint)).status,403);
   assert.deepEqual(writes,[]);
   assert.equal((await submit(beta,{},local+endpoint)).status,204);
+});
+
+test('only iPhone TestFlight listening can enter production, always under its own channel', async () => {
+  const {submit,writes} = harness();
+  const beta = {...native,distribution:'testflight'};
+  const {completionPolicyVersion, ...other} = beta;
+  for (const body of [{...beta,platform:'ipados'},{...other,event:'tape_import_succeeded'},
+    {...other,event:'audio_playback_error'},{...other,event:'tape_import_failed'},
+    ...['internal_testing','closed_testing','open_testing'].map(distribution=>({...native,platform:'android',distribution}))]) {
+    assert.equal((await submit(body)).status,403);
+  }
+  for (const body of [{...beta,platform:'simulator'},{...beta,distribution:'sandbox'},{...beta,receipt:'secret'}]) {
+    assert.equal((await submit(body)).status,400);
+  }
+  for (const key of ['Cookie','Authorization','Referer','DNT','Sec-GPC']) {
+    assert.equal((await submit(beta,{[key]:'1'})).status,403);
+  }
+  assert.equal((await submit(beta,{},'https://unstream.app'+endpoint)).status,403);
+  assert.deepEqual(writes,[]);
+  for (const event of ['playback_started','tape_completed','jcard_opened']) {
+    assert.equal((await submit({...beta,event})).status,204);
+    assert.deepEqual(writes.at(-1),{indexes:['unstream'],blobs:[event,'unstream','ios','testflight'],doubles:[1,1]});
+  }
 });
 
 test('missing configuration, exhausted budgets and failures never return an admitted event', async () => {

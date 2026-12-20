@@ -38,11 +38,15 @@ For successful page navigations on dottape.dev we read the browser’s `Referer`
 
 ## Optional listening and tool reports
 
-These choices start off and last for the open page. In Unstream Web Options, choose independently whether to share listening milestones and editorial actions, import successes or diagnostics such as playback errors. In Studio and Playground you can share export or validation outcomes and example download requests. All features work without reporting. Embedded players skip these reports. Global Privacy Control and Do Not Track override consent. Native reporting requires a future production app release and a separate choice.
+On the web, these choices start off and last for the open page. In Unstream Web Options, choose independently whether to share listening milestones and editorial actions, import successes or diagnostics such as playback errors. In Studio and Playground you can share export or validation outcomes and example download requests. All features work without reporting. Embedded players skip these reports. Global Privacy Control and Do Not Track override consent.
 
 The web app sends each permitted event to its own site at `/api/analytics/events/v1`. The message contains the event type, product, platform, distribution channel, schema version and, for listening, completion policy version. Public and private tapes share the same counts. There is no privacy flag, file name, hash, audio, text, account, device or session identifier. The player keeps coverage intervals in memory. Offline or failed messages are discarded without retry.
 
 Open the transmission log to check event types, destination and delivery outcomes. Acceptance means the server accepted a request. It does not guarantee publication. The log stays in memory on this device. Clear it at any time or withdraw consent to stop future sends and clear the corresponding entries. Leaving the page clears the log. Neither action recalls earlier reports.
+
+**Unstream on iOS via TestFlight.** From build 17, internal and external testers can turn on listening reports at the last step of setup or later in Settings → Optional analytics. The switch starts off. Only this device remembers your permission across launches, for this distribution channel and listening policy version. The choice never syncs with your account.
+
+With permission, the app sends new listening milestones and editorial actions, including artwork views, to `https://dottape.dev/api/analytics/events/v1` under the `testflight` channel. It skips past activity, imports and diagnostics. You can inspect and clear the local transmission log or withdraw permission at any time.
 
 Cloudflare processes network details, including the IP address, and records receipt time. Analytics Engine retains events for three months. Timing and uncommon combinations can permit indirect identification. We keep only thresholded aggregates in the public reporting database. See [Open Analytics](/open-analytics/) for publication and retention rules.
 

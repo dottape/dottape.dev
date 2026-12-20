@@ -43,6 +43,8 @@ A track is identified by its edition, side and position. If Mira and Leo wrote A
 
 [Completed tapes](https://stats.dottape.dev/?section=listening) is our main listening measure. In Unstream Web, enable listening reports in Options to include both public and private tapes in a single count. The report never identifies the tape or says whether it was private. The separate public demo track counter above has its own consent setting.
 
+Starting with Unstream build 17 for iOS, internal and external TestFlight testers can opt in to the same listening policy. Reports cover listening milestones and editorial actions such as viewing artwork. TestFlight excludes imports and diagnostics. Both groups use the separate `testflight` channel. Each daily group on this channel must reach ten samples on its own before it can contribute to the combined estimate. Earlier listening is never added.
+
 Under this policy, each expected playable side must end naturally after at least 90% of its programme has played at normal speed. A ten-second side can qualify after nine seconds if it ends naturally. Replaying a passage adds listening time but covers that passage only once. Pauses, winding, buffering and skipping to the end add no coverage. Authored silence counts. Unused capacity does not.
 
 An experience starts on the first confirmed audio output. Resuming adds no new start. Consent begins with the next observed output and gives no credit for earlier playback. Muted output adds no coverage.
