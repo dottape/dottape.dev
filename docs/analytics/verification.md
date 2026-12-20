@@ -98,3 +98,9 @@ DotTape shipped `ece3d0c` and `27d2043`, Unstream Web shipped `9b4e223` and Open
 The localized DotTape roadmap at `cf7d657` shipped on Docs version `c8db0cc8-d575-4166-992b-d50660b0db7d`. All 46 bindings, the route and schedule matched the preceding deployment. Verified four public roadmap pages and the DotTape and Unstream boards on Openheard.
 
 Apple approved Unstream 0.1.0 (16) from `6d92185` for private external testing. App Store Connect returned `IN_BETA_TESTING` at 07:14 UTC. Build 16 could not contribute listening observations. See the [build 17 exception](telemetry.md#adr-08--consented-testflight-listening). No public store release or installation on a tester device was verified.
+
+### TestFlight listening · 20 December 2026 UTC
+
+- DotTape `313c49f` deployed to dottape-docs as `1ea5fb59-fa8a-443b-b3ca-ec141827030d`. The 46 bindings, entry point, schedule and domain matched the previous release. Revert to `c8db0cc8-d575-4166-992b-d50660b0db7d` to exclude TestFlight again. Both node probes advanced at 07:35 UTC. All eight localized notice and methodology pages returned 200. Production rejected a TestFlight import with 403.
+- DotTape passed 466 tests. Unstream `0250be5` passed the 14 Swift tests, onboarding and consent checks, simulator onboarding UI tests, release build, signing and static analysis. Apple approved 0.1.0 (17) for both private groups. App Store Connect confirmed both groups in beta testing at 07:37 UTC.
+- No simulated listen entered the production dataset. Installation, StoreKit verification on physical phones, live admission, persistence and eligible daily totals are separate checks still requiring authorized real use. See [the distribution exception](telemetry.md#adr-08--consented-testflight-listening).
