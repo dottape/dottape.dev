@@ -67,3 +67,28 @@ Release record, 20 December 2026. **Implemented** means working in this reposito
 - The seven home pages responded in Chromium. No RUM script was seen from this vantage point. Documentation and Studio reported inline script CSP warnings. The browser check cannot establish injection in other regions or full client coverage. Site management access remains unavailable. Cloudflare [documents regional exclusion and automatic setup](https://developers.cloudflare.com/web-analytics/get-started/). No additional beacon was installed or CSP weakened.
 - Analytics Engine SQL returned zero datasets for the approved account. The internal reader is outside the deployed import graph. The provider accepted its aggregate query against a constant subquery and correctly suppressed a single synthetic row. The provider rejected a ten-row UNION ALL test input. The reader does not use UNION ALL. Numeric weighting, multiple samples and malformed responses were verified locally with SQLite and fixtures only. No live event was written or read.
 - All 17 resources in the deployed OpenAPI 1.2.0 document responded with methodology 4. CSV and OpenMetrics exports were checked separately.
+
+### Optional analytics release · 20 December 2026 UTC
+
+DotTape shipped `ece3d0c` and `27d2043`, Unstream Web shipped `9b4e223` and Openheard shipped `15542bf`. The iPhone and Android changes at `a61592c` and `a7bf8d2` reached Unstream main only. No app was published to a store. No paid service or plan change was requested from Cloudflare.
+
+| Production Worker | Active version after release |
+| --- | --- |
+| dottape-docs | 14be045d-29da-42cf-b380-4a2817a3c2ee |
+| dottape-portals | b2016073-45a5-4cc1-bfc5-fea722739b49 |
+| dottape-studio | 8a5766e6-51eb-414b-bdff-566166bf87a0 |
+| unstream-web | 89cde735-a5e5-4925-9fdf-a531a47db170 |
+| dottape-openheard | 5dcc5a9a-e63b-4a1c-9e25-a7e904fe2eb5 |
+
+**Production checks**
+
+- Compared dry runs, versions, domains, bindings, secret names and schedules against the previous configurations. No pre-existing binding was lost. Both registry node probes advanced at 07:00 UTC. The catalog still served three editions. The Openheard membership check at 07:00:10 UTC reached the Community API. Accounts and browser snapshots returned insufficient data, so no totals were inferred.
+- OpenAPI 1.3.0 listed 18 paths. Listening returned unavailable with no rows and Completed Tapes first. Adoption included the Studio export metric. The three first-party receivers returned 405 for GET, 400 for an empty JSON object and 403 with GPC.
+- Docs, Studio and Unstream Web have the same production Analytics Engine binding. The operator SQL call succeeded. At verification the table was absent from SHOW TABLES. No valid synthetic event was submitted to production. Real ingestion, the scheduled reader's credentials and publication remain unverified. The first possible daily read is 22 December UTC, subject to consented traffic, provider availability and minimum sample counts.
+- Chromium and WebKit exercised 112 no-script observatory cases, 14 picker checks and the public portal views. WebKit intermittently logged Cloudflare Script Monitor report-only warnings. The live test separates known same-origin monitor diagnostics from enforced CSP violations. The [RUM check](rum-coverage.md) again found no beacon on the seven roots in either browser from this location.
+- Fresh mobile-width contexts on the deployed pages verified default-off consent, log visibility, clearing and withdrawal for Playground, Studio and Unstream. Validation, playback start and J-card requests were intercepted locally and answered with a simulated 204. No Studio export was sent. Acknowledgement only means that a receiver accepted the request. Clearing the local log cannot retract an earlier request.
+
+**Build and device evidence**
+
+- DotTape verification passed 465 tests and checked 185 HTML files, 182 agent resources and 18,750 local references. Unstream verification and production page checks passed. Openheard passed 12 analytics tests with local SQLite.
+- Swift tests, shared policy vectors, an unsigned iPhone release build and static analysis ran locally. Android compilation, lint and emulator instrumentation covered playback and consent. Physical devices, remote audio routes, battery measurements, real production distribution and store reporting remain outstanding. Keep analytics disabled on testing channels. See [release and rollback](operations.md#opt-in-release--20-december-2026).

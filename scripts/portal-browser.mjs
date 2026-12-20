@@ -13,12 +13,37 @@ for (const engine of [chromium, webkit]) {
     const page = await browser.newPage({ viewport: { width: mobile ? 360 : 1160, height: 860 },
       colorScheme: mobile ? 'dark' : 'light' });
     const errors = [];
+    const monitorReports = new Map();
+    const monitored = new Set();
     let checks = 0;
     page.on('request', request => {
       if (new URL(request.url()).pathname.endsWith('.tape')) errors.push('Unexpected archive request');
     });
     page.on('pageerror', e => errors.push(e.message));
-    page.on('console', e => { if (e.type() === 'error') errors.push([page.url(), e.text(), e.location()]); });
+    page.on('response', response => {
+      if (!live || response.request().resourceType() !== 'document') return;
+      const policy = response.headers()['content-security-policy-report-only'];
+      if (policy?.includes('report-uri https://csp-reporting.cloudflare.com/cdn-cgi/script_monitor/report?')) {
+        monitored.add(new URL(response.url()).origin);
+      }
+    });
+    page.on('console', e => {
+      if (e.type() !== 'error') return;
+      // Cloudflare Script Monitor also reports permitted first-party loads.
+      // Retain these diagnostics without printing ephemeral challenge URLs.
+      const report = /^\[Report Only\] Refused to (?:load|connect to) (https:\/\/\S+) because /.exec(e.text());
+      if (report) {
+        const {origin, pathname} = new URL(report[1]);
+        const challenge = pathname.startsWith('/cdn-cgi/challenge-platform/');
+        if (monitored.has(origin) && origin === new URL(page.url()).origin &&
+            (challenge || ['/blueprint-theme.js', '/refresh.js', '/live.js', '/cdn-cgi/speculation'].includes(pathname))) {
+          const key = origin + (challenge ? '/cdn-cgi/challenge-platform/' : pathname);
+          monitorReports.set(key, (monitorReports.get(key) ?? 0) + 1);
+          return;
+        }
+      }
+      errors.push([page.url(), e.text(), e.location()]);
+    });
     for (const portal of ['network','registry','stats']) {
       const base = live ? 'https://' + portal + '.dottape.dev/' : 'http://127.0.0.1:8818/' + portal + '/';
       const cases = ['', 'it/', 'fr/', 'es/'];
@@ -94,6 +119,7 @@ for (const engine of [chromium, webkit]) {
         checks++;
       }
     }
+    if (monitorReports.size) console.warn(engine.name(), 'Script Monitor (report-only)', Object.fromEntries(monitorReports));
     assert.deepEqual(errors, []);
     console.log(engine.name(), checks, 'portal checks passed');
   } finally { await browser.close(); }
