@@ -6,7 +6,7 @@ const { chromium, webkit } = await import(process.env.PLAYWRIGHT_MODULE ?? 'play
 const live = process.argv.includes('--live');
 const base = live ? 'https://stats.dottape.dev/' : 'http://127.0.0.1:8818/stats/';
 const folder = 'output/playwright/observatory';
-const sections = ['overview', 'music', 'web', 'github', 'network', 'infrastructure', 'transparency', 'community', 'ecosystem', 'audience', 'acquisition', 'bots', 'adoption'];
+const sections = ['overview', 'music', 'web', 'github', 'network', 'infrastructure', 'transparency', 'community', 'ecosystem', 'audience', 'acquisition', 'bots', 'adoption', 'listening'];
 const time = ms => new Date(ms).toISOString().slice(0, 19).replace('T', ' ');
 await mkdir(folder, { recursive: true });
 

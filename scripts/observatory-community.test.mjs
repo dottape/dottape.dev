@@ -123,3 +123,23 @@ test('stats proxy forwards only the conditional public request',async t=>{
   const result = await portal.fetch(new Request(url.origin+path,{headers:{Cookie:'private','If-None-Match':'"test"'}}),{});
   assert.equal(result.status,304);
 });
+
+test('community membership and reply groups are optional, dated and disclosure limited',async t=>{
+  let membership = {checkedAt:now-10000, minimum:30, email:'private@example.invalid'};
+  let withReplies=10;
+  t.mock.method(globalThis,'fetch',async()=>Response.json({...data,membership,withReplies}));
+  const report=await (await request()).json();
+  const members=report.rows.find(r=>r.metric==='community_members');
+  assert.equal(members.value,30);
+  assert.equal(members.collectedAt,now-10000);
+  assert.equal(members.quality,'estimated');
+  assert.equal(report.rows.find(r=>r.metric==='community_unanswered').value,14);
+  assert.doesNotMatch(JSON.stringify(report),/private@example/);
+  for(const entry of [{checkedAt:now,minimum:32},{checkedAt:now+3600000,minimum:10},{checkedAt:0,minimum:30},{checkedAt:now}]) {
+    membership=entry;withReplies=22;
+    const result=await (await request()).json();
+    assert.equal(result.rows.length,22);
+    assert.doesNotMatch(await (await request('?format=csv')).text(),/community_members|community_unanswered/);
+    assert.doesNotMatch(await (await request('?format=openmetrics')).text(),/community_members|community_unanswered/);
+  }
+});

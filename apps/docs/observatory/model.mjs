@@ -1,3 +1,4 @@
+import { eventMetrics, collectPublicEvents } from './analytics-engine.mjs';
 import { definitions as stocks, collectAccounts, collectCatalog } from './stocks.mjs';
 import { definitions as browser, collectRum } from './rum.mjs';
 import { zoneMetrics, collectZone } from './zone.mjs';
@@ -20,10 +21,10 @@ export const definitions = {
   music_downloads: music('downloads','Eligible full deliveries counted by the serving node.'),
   web_referrals:{source:'referrals',category:'web',kind:'counter',unit:'requests',aggregation:'sum',quality:'observed',
     description:'Successful dottape.dev document requests from approved external domains, by closed UTC day. Headers may be absent or spoofed.'},
-  ...stocks, ...browser, ...zoneMetrics, ...network, ...cloudflare, ...github, ...status,
+  ...eventMetrics, ...stocks, ...browser, ...zoneMetrics, ...network, ...cloudflare, ...github, ...status,
 };
 // Future package registries can register a Collector with a matching property
 // and metric definition. Never infer installations from repository traffic.
 /** @type {Record<string, Collector>} */
-export const collectors = { accounts:collectAccounts, catalog:collectCatalog, browser:collectRum, 'cloudflare-zone':collectZone, referrals:collectReferrals, github: collectGithub, 'github-traffic': collectTraffic, 'provider-status':collectStatus,
+export const collectors = { events:collectPublicEvents, accounts:collectAccounts, catalog:collectCatalog, browser:collectRum, 'cloudflare-zone':collectZone, referrals:collectReferrals, github: collectGithub, 'github-traffic': collectTraffic, 'provider-status':collectStatus,
   'cloudflare-http':collectHttp, 'cloudflare-workers':collectWorkers };

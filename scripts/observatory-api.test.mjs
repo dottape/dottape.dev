@@ -23,7 +23,7 @@ function setup(t) {
 test('read-only public contracts, empty providers, format validation and per-resource budget', async t=>{
   const {env,get} = setup(t);
   const spec = await (await get('openapi.json')).json();
-  assert.equal(Object.keys(spec.paths).length,17);
+  assert.equal(Object.keys(spec.paths).length,18);
   t.mock.method(globalThis,'fetch',async()=>{ throw new Error('Offline'); });
   for (const route of Object.keys(spec.paths)) {
     const path = route.split('/').pop();
@@ -331,4 +331,31 @@ test('editorial milestones have UTC dates and never enter measured series',async
   assert.deepEqual(report.rows,[]);
   assert.equal((await (await get('overview?property=docs')).json()).milestones,undefined);
   assert.doesNotMatch(await (await get('ecosystem?format=csv')).text(),/prototype-core/);
+});
+
+test('only delayed and rounded eligible tool and listening estimates reach public reports',async t=>{
+  const {get,env}=setup(t);
+  const {collectPublicEvents}=await import('../apps/docs/observatory/analytics-engine.mjs');
+  const end=Math.floor(now/day)*day-day;
+  const cell=(event,product,policy,estimate)=>({blob1:event,blob2:product,blob3:'web',blob4:'web',double2:policy,samples:'10',estimate});
+  const data=[cell('tape_completed','unstream',1,'27'),cell('audio_playback_error','unstream',0,'50'),
+    cell('tape_export_succeeded','studio',0,'31'),cell('tape_export_failed','studio',0,'12')];
+  Object.assign(env,{TELEMETRY_ENV:'production',TELEMETRY_PRODUCTION:{},TELEMETRY_READ_DATASET:'fixture',
+    OBS_CF_ACCOUNT_ID:'b'.repeat(32),TELEMETRY_READ_FROM:'2026-12-11'});
+  await execute(env,'events',byProperty.get('opt-in'),now,collectPublicEvents,async()=>Response.json({rows:data.length,data}));
+  for (const [section,metric,value] of [['listening','tape_completed',20],['adoption','tape_export_succeeded',30]]) {
+    const report=await (await get(section+'?source=events&period=24h')).json();
+    assert.equal(report.rows.length,1);
+    const row=report.rows[0];
+    assert.deepEqual([row.metric,row.value,row.start,row.end,row.quality],[metric,value,end-day,end,'estimated']);
+    assert.equal(report.sourceWindows.events.end,end);
+    assert.deepEqual(row.dimensions,{});
+    const csv=await (await get(section+'?source=events&format=csv')).text();
+    assert.ok(csv.includes(metric));
+    assert.doesNotMatch(csv,/tape_export_failed|audio_playback_error|app_store|fixture/);
+  }
+  assert.equal((await get('listening?property=accounts')).status,400);
+  assert.equal((await get('listening?metric=tape_export_succeeded')).status,400);
+  const overview=await (await get('overview?period=7d')).json();
+  assert.equal(overview.rows.filter(r=>r.source==='events').length,2);
 });

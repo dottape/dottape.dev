@@ -7,7 +7,7 @@ import { floor,next,aggregate,readBucket } from './buckets.mjs';
 
 export const ranges = { '24h':day, '7d':7*day, '30d':30*day, '90d':90*day, '1y':365*day, all:Infinity };
 
-const highlights = ['accounts_registered','catalog_public_tapes','browser_visits','music_listens','music_downloads','network_nodes','network_ready','network_availability',
+const highlights = ['tape_completed','tape_export_succeeded','accounts_registered','catalog_public_tapes','browser_visits','music_listens','music_downloads','network_nodes','network_ready','network_availability',
   'http_requests','http_visits','zone_unique_visitors','github_stars','github_views','provider_status','provider_active_incidents','worker_errors'];
 // Calendar annotations are editorial metadata, never observations.
 const milestones = [
@@ -17,9 +17,9 @@ const milestones = [
 const notes = ['HTTP requests include automation. Adaptive datasets can be sampled.',
   'Missing probes are excluded. Both nodes use Cloudflare.', 'Daily unique IP addresses cannot be added across days or zones.',
   'Incident overlap does not establish cause.'];
-const categories = ['music','network','web','github','infrastructure','ecosystem','audience','bots','acquisition','adoption'];
+const categories = ['music','network','web','github','infrastructure','ecosystem','audience','bots','acquisition','adoption','listening'];
 function inSection(resource,id,m) {
-  if (resource==='adoption') return id==='http_top_pages' || id==='music_downloads';
+  if (resource==='adoption') return m.category==='adoption' || id==='http_top_pages' || id==='music_downloads';
   if (resource==='bots') return id.startsWith('bot_');
   if (resource==='acquisition') return ['web_referrals','github_referrer_views','browser_visits'].includes(id);
   return m.category===resource && !id.startsWith('bot_');
@@ -104,7 +104,7 @@ export async function report(db, resource, filters, now) {
   const applicable = new Set(metrics.filter(m=>!filters.source || m.source===filters.source).map(m=>m.source));
   const eligible = new Set(properties.filter(p=>p.sources.some(s=>applicable.has(s))).map(p=>p.id));
   const members = publicProperties.filter(p=>eligible.has(p.id) &&
-    (resource!=='adoption' || ['docs','music'].includes(p.id)));
+    (resource!=='adoption' || ['docs','music','opt-in'].includes(p.id)));
   const selected = new Set(metrics.filter(m=>applicable.has(m.source) &&
     (!property || byProperty.get(property)?.sources.includes(m.source)) && (!metric || m.id===metric)).map(m=>m.id));
   const ids = members.filter(p=>!property || property===p.id).map(p=>p.id);
@@ -114,7 +114,7 @@ export async function report(db, resource, filters, now) {
   const grain = granularity !== 'auto' ? granularity : period==='24h' && !dailyOnly ? 'hour' : ['all','1y'].includes(period) ? 'month' : 'day';
   const stocks = applicableSources.has('accounts') || applicableSources.has('catalog');
   const closedDays = dailyOnly && !stocks && (period==='24h' || !applicableSources.has('github-traffic'));
-  const end = closedDays ? floor(now,'day') : now;
+  const end = closedDays ? floor(now,'day')-(applicableSources.size===1 && applicableSources.has('events') ? day : 0) : now;
   const start = closedDays && period!=='all' ? end-ranges[period] :
     dailyOnly && stocks && period==='24h' ? now-day : windowStart(period,now);
   const granularities = ['auto',...(!dailyOnly && ranges[period]<=7*day ? ['hour'] : []),...(ranges[period]<=90*day ? ['day'] : []),'month'];
@@ -160,9 +160,9 @@ export async function report(db, resource, filters, now) {
     const stock = ['accounts','catalog'].includes(source);
     const closed = ['browser','cloudflare-zone','referrals'].includes(source) ||
       (source==='github-traffic' && period==='24h');
-    const until = closed ? floor(now,'day') : now;
+    const until = source==='events' ? floor(now,'day')-day : closed ? floor(now,'day') : now;
     const rolling = stock && period==='24h';
-    const from = closed && period!=='all' ? until-ranges[period] : rolling ? now-day : start;
+    const from = (closed || source==='events') && period!=='all' ? until-ranges[period] : rolling ? now-day : start;
     const level = grain==='hour' && dailySources.includes(source) ? 'day' : grain;
     sourceWindows[source] = {start:from,end:until,granularity:level};
     const key = [from,until,level,rolling].join('/');
@@ -184,7 +184,7 @@ export async function report(db, resource, filters, now) {
     }
     // Reuse already released document cells. Never infer actual file downloads
     // or browser activity from an HTTP request to the specification.
-    rows.push(...(resource==='adoption' ? published.filter(r=>
+    rows.push(...(resource==='adoption' ? published.filter(r=>r.source==='events' ||
       /^\/(?:it\/|fr\/|es\/)?(?:spec\/(?:v0\.[12]\/)?|playground\/)$/.test(r.dimensions.page)) : published));
   }
   if (resource==='acquisition') {

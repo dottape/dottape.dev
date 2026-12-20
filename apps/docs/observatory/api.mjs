@@ -4,7 +4,7 @@ import { definitions } from './model.mjs';
 import { byProperty, sources } from './properties.mjs';
 
 const root = '/api/analytics/v1/';
-const resources = ['overview','ecosystem','audience','acquisition','adoption','bots','properties','sources','metrics','music','web','github','community','network','infrastructure','incidents','methodology'];
+const resources = ['overview','ecosystem','audience','acquisition','adoption','listening','bots','properties','sources','metrics','music','web','github','community','network','infrastructure','incidents','methodology'];
 const filters = {
   source:sources.map(s=>s.id), period:Object.keys(ranges), property:[...byProperty.keys()], metric:Object.keys(definitions),
   granularity:['auto','hour','day','month'], format:['json','csv','openmetrics'],
@@ -12,7 +12,7 @@ const filters = {
 const mime = { json:'application/json',csv:'text/csv',openmetrics:'application/openmetrics-text; version=1.0.0' };
 const base = { 'Access-Control-Allow-Origin':'*','X-Content-Type-Options':'nosniff','X-Robots-Tag':'noindex' };
 const openapi = {
-  openapi:'3.1.0',info:{title:'DotTape Open Analytics',version:'1.2.0',
+  openapi:'3.1.0',info:{title:'DotTape Open Analytics',version:'1.3.0',
     description:'Read-only UTC aggregates. Times are Unix milliseconds. Coverage is a fraction. Missing readings are not zero.'},
   servers:[{url:'https://stats.dottape.dev'}],
   paths:Object.fromEntries(resources.map(name=>[root+name,{get:{

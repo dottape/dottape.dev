@@ -44,7 +44,19 @@ async function read(now, service) {
     if (total !== data.posts) throw new Error('Incomplete breakdown');
   }
   if (data.rfc.posts !== data.boards.rfc) throw new Error('Inconsistent RFC count');
-  return {stamp,rows};
+  if (Number.isSafeInteger(data.withReplies) && data.withReplies>=10 && data.posts-data.withReplies>=10) {
+    add('with_replies',data.withReplies);
+    add('unanswered',data.posts-data.withReplies);
+  }
+  const {minimum,checkedAt}=data.membership ?? {};
+  const validDay=Number.isSafeInteger(checkedAt) && checkedAt<=stamp &&
+    Math.floor(checkedAt/86400000)===Math.floor(stamp/86400000);
+  if (validDay && Number.isSafeInteger(minimum) && minimum>=10 && minimum%10===0) {
+    add('members',minimum);
+    Object.assign(rows.at(-1),{quality:'estimated',unit:'members',start:checkedAt,end:checkedAt,
+      collectedAt:checkedAt,publishedAt:stamp});
+  }
+  return {stamp,rows,membershipCheckedAt:validDay ? checkedAt : null};
 }
 
 export async function communityReport(now, live, service) {
@@ -55,10 +67,14 @@ export async function communityReport(now, live, service) {
   const health = [{property,source,availability,lastSuccess:snapshot?.stamp ?? null}];
   const metrics = rows.map(row=>{
     const displayName = row.metric.slice('community_'.length).replaceAll('_',' ').replace('rfc','RFC');
+    if (row.metric==='community_members') return {id:row.metric,source,displayName:'Community memberships',
+      description:'Default workspace memberships, including administrators once. Daily lower bound rounded down to tens.',
+      kind:'gauge',aggregation:'last',unit:row.unit,quality:row.quality};
     return {id:row.metric,source,displayName,description:'Current public '+displayName+' on Openheard. RFC figures overlap totals.',
       kind:'gauge',aggregation:'gauge',unit:row.unit,quality:row.quality};
   });
   return {
+    membershipCheckedAt:snapshot?.membershipCheckedAt ?? null,
     generatedAt:now,period:'current',availability,rows,
     properties:[{id:property,name:'community.dottape.dev'}],
     health,...provenance(metrics,[{id:source,name:'Openheard',url:endpoint,interval:60}],health,rows),

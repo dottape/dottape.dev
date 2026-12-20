@@ -26,6 +26,8 @@ export function boundedFetch(transport) {
 }
 
 function enabled(source, p, env) {
+  if (source === 'events') return env.TELEMETRY_ENV==='production' && env.TELEMETRY_PRODUCTION &&
+    env.TELEMETRY_READ_DATASET && (env.TELEMETRY_READ_TOKEN || env.OBS_CF_TOKEN) && env.OBS_CF_ACCOUNT_ID;
   if (source === 'accounts') return env.OBS_ACCOUNTS === 'enabled' && env.DB;
   if (source === 'browser') return env.OBS_CF_TOKEN && env.OBS_CF_ACCOUNT_ID &&
     (p.id === 'player' ? env.OBS_RUM_UNSTREAM : env.OBS_RUM_DOTTAPE);
@@ -76,6 +78,7 @@ export async function dispatch(env, checks, now, transport = fetch) {
   for (const property of properties) for (const source of property.sources) {
     const next = due.get(source+'/'+property.id);
     if (!enabled(source,property,env) || next > now) continue;
+    if (source==='events' && now<Date.parse(env.TELEMETRY_READ_FROM)+2*86400000) continue;
     if (source.startsWith('github') && github++ >= githubBudget) continue;
     if (source==='browser') {
       if (browserJobs.length<7) browserJobs.push(()=>execute(env,source,property,now,collectors[source],transport));

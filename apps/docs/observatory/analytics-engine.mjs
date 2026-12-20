@@ -19,7 +19,7 @@ function count(value) {
 // One non-overlapping cut only. Never return margins against which a withheld
 // cell can be recovered. Counts represent observations, not distinct people.
 export async function collectEventEstimates({env,now,fetch}) {
-  const {TELEMETRY_READ_DATASET:table,TELEMETRY_READ_TOKEN:token,OBS_CF_ACCOUNT_ID:account,
+  const {TELEMETRY_READ_DATASET:table,TELEMETRY_READ_TOKEN:token=env.OBS_CF_TOKEN,OBS_CF_ACCOUNT_ID:account,
     TELEMETRY_READ_FROM:first}=env;
   const since=Date.parse(first);
   if (env.TELEMETRY_ENV!=='production' || env.TELEMETRY_DEVELOPMENT || !env.TELEMETRY_PRODUCTION ||
@@ -59,4 +59,39 @@ LIMIT ${limit} FORMAT JSON`;
     seen.add(key);
     return {...envelope,start,end,estimate,quality:'estimated',publication:'internal'};
   });
+}
+
+const metric = (description,product='unstream')=>({
+  source:'events', category:product==='unstream'?'listening':'adoption', product, description,
+  quality:'estimated',kind:'counter',unit:'events',aggregation:'sum',
+});
+export const eventMetrics = {
+  tape_completed:metric('All expected sides reached natural end with at least 90% distinct coverage on each. Policy 1.'),
+  playback_started:metric('First confirmed rendered audio after insertion and consent. Resuming adds no start.'),
+  side_a_completed:metric('Side A reached natural end with at least 90% coverage.'),
+  side_b_completed:metric('Side B reached natural end with at least 90% coverage.'),
+  jcard_opened:metric('Observed J-card opens.'),
+  artwork_explored:metric('Observed artwork explorations.'),
+  lyrics_opened:metric('Observed lyrics opens.'),
+  credits_opened:metric('Observed credits opens.'),
+  liner_notes_opened:metric('Observed liner note opens.'),
+  tape_import_succeeded:metric('Successful imports reported by participating players.'),
+  tape_export_succeeded:metric('Studio exports generated successfully. Repeated exports count separately.','studio'),
+  tape_validation_succeeded:metric('Successful Playground validation results.','dottape'),
+  example_tape_download_requested:metric('Activations of an example download link. Delivery is unknown.','dottape'),
+};
+
+// Never publish platform/channel cells, sums including hidden observations,
+// identifiers, diagnostic events, failure complements or per-work statistics.
+export async function collectPublicEvents(options) {
+  const estimates=await collectEventEstimates(options);
+  const totals=new Map();
+  for (const {event,product,estimate,start,end} of estimates) {
+    if (!Object.hasOwn(eventMetrics,event) || eventMetrics[event].product!==product) continue;
+    const value=(totals.get(event)?.value ?? 0)+estimate;
+    if (!Number.isSafeInteger(value)) throw new Error('Invalid event total');
+    totals.set(event,{metric:event,value,start,end});
+  }
+  const observations=[...totals.values()].map(row=>({...row,value:Math.floor(row.value/10)*10}));
+  return {observations,partial:true};
 }

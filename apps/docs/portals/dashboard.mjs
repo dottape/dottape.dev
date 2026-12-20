@@ -79,8 +79,12 @@ export function dashboard(data,lang,url) {
       ok:data.health.filter(h=>h.source===id && h.availability==='available').length,total:data.health.filter(h=>h.source===id).length}));
     const stocks = [['accounts_registered','accounts'],['catalog_public_tapes','catalog']]
       .filter(([id,key])=>series(id,key).length).map(([id,key])=>reading(id,key,true,'ecosystem')).join('');
+    const completed=series('tape_completed','opt-in').length ? reading('tape_completed','opt-in',false,'listening') : '';
+    const exports=series('tape_export_succeeded','opt-in').length ? reading('tape_export_succeeded','opt-in',false,'adoption') : '';
     const audience = bySite('browser_visits','audience');
     return `<div class="dash-panels">
+      ${completed ? panel('listening',13,completed) : ''}
+      ${exports ? panel('adoption',12,exports) : ''}
       ${stocks ? panel('ecosystem',8,stocks) : ''}
       ${audience.length ? panel('audience',9,list(audience,metricName('browser_visits',lang)+' · '+c.availability.sampled)) : ''}
       ${panel('music',1,list(music,c.sections[1]+' · '+t[8]))}

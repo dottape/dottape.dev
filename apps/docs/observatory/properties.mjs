@@ -1,14 +1,14 @@
 import { nodes } from '../registry/pins.mjs';
 
 export const minute = 60000, hour = 60 * minute, day = 24 * hour;
-export const dailySources = ['github-traffic','referrals','cloudflare-zone','accounts','catalog','browser'];
+export const dailySources = ['events','github-traffic','referrals','cloudflare-zone','accounts','catalog','browser'];
 export const intervals = {
-  accounts:86400, catalog:86400, browser:86400,
+  events:86400, accounts:86400, catalog:86400, browser:86400,
   'cloudflare-zone': 21600, referrals: 3600, network: 300, 'provider-status': 300, 'cloudflare-http': 900, 'cloudflare-workers': 900,
   github: 21600, 'github-traffic': 21600, music: 60,
 };
 const labels = {
-  accounts:'.tape Accounts', catalog:'DotTape Catalog', browser:'Cloudflare Web Analytics',
+  events:'Workers Analytics Engine', accounts:'.tape Accounts', catalog:'DotTape Catalog', browser:'Cloudflare Web Analytics',
   'cloudflare-zone':'Cloudflare Zone', referrals:'DotTape HTML', network: 'DotTape Registry', 'provider-status': 'Statuspage', 'cloudflare-http': 'Cloudflare HTTP',
   'cloudflare-workers': 'Cloudflare Workers', github: 'GitHub', 'github-traffic': 'GitHub Traffic', music: 'Open Analytics Live',
 };
@@ -24,6 +24,7 @@ const sites = [
   ['tapes', 'tapes.dottape.dev', 'dottape-demo-node'], ['distribution', 'tapes.unstream.app', 'unstream-demo-node'],
 ];
 export const properties = [
+  { id:'opt-in', name:'Unstream · Studio · Playground', category:'ecosystem', sources:['events'] },
   { id:'accounts', name:'.tape Accounts', category:'ecosystem', sources:['accounts'] },
   { id:'catalog', name:'DotTape Catalog', category:'ecosystem', sources:['catalog'] },
   { id: 'music', name: 'DotTape', category: 'music', sources: ['music'] },

@@ -7,6 +7,7 @@ const capabilities = {
   'cloudflare-zone':['httpRequests1dGroups','Zone analytics read',31539600,'Closed UTC days, rechecked every six hours'],
   'cloudflare-http':['httpRequestsAdaptiveGroups','Zone analytics read',2678400,'At least one closed 15-minute interval behind'],
   'cloudflare-workers':['workersInvocationsAdaptive','Account analytics read',7776000,'At least one closed 15-minute interval behind'],
+  events:['Workers Analytics Engine','Account analytics read',null,'Opt-in only. One full day of delay after each UTC day. Offline activity and small groups omitted.'],
   browser:['rumPageloadEventsAdaptiveGroups, rumWebVitalsEventsAdaptiveGroups','Account analytics read and approved site tag',15897600,'Previous UTC day, approved paths and reporting browsers only'],
   accounts:['Identity stock','Source-side count only',null,'Daily check, rounded lower bounds'],
   catalog:['Public catalog','Public editions',null,'Daily check of ready editions'],
@@ -42,15 +43,15 @@ export function provenance(metrics, sources, health, rows) {
     const adaptive = ['cloudflare-http','cloudflare-workers','browser'].includes(m.source);
     const latest = observed.length ? Math.max(...observed.map(r=>r.collectedAt)) : null;
     return {...m,displayName:m.displayName ?? metricName(m.id,'en'),methodologyVersion:4,
-      domain:domains[m.source] ?? 'network', dimensions:dimensions[m.id] ?? [],
-      products:m.source==='openheard' ? ['community'] : properties.filter(p=>p.sources.includes(m.source) &&
+      domain:m.source==='events' ? m.category : domains[m.source] ?? 'network', dimensions:dimensions[m.id] ?? [],
+      products:m.product ? [m.product] : m.source==='openheard' ? ['community'] : properties.filter(p=>p.sources.includes(m.source) &&
         (m.id!=='bot_top_pages' || p.id==='docs') &&
         (m.id!=='http_embed_requests' || p.embedPath) && (m.id!=='http_top_pages' || !p.omitPaths)).map(p=>p.id),
       measure:distinct.has(m.id) ? 'distinct' : m.unit==='ms' ? 'duration' : m.kind,
-      privacy:'public aggregate', publication:m.source==='accounts' ? 'minimum cohorts, rounded down to tens'
+      privacy:'public aggregate', publication:m.id==='community_members' ? 'minimum 10, rounded down to tens' : m.source==='events' ? 'minimum 10 contributing samples per cell, rounded down to tens, no breakdowns' : m.source==='accounts' ? 'minimum cohorts, rounded down to tens'
         : ['bot_categories','bot_top_pages','web_referrals','http_top_pages'].includes(m.id) ? 'minimum 10 per label'
         : m.source==='browser' ? 'minimum 10 observations' : dimensions[m.id] ? 'approved breakdowns only' : 'aggregate only',
-      sampling:adaptive ? 'adaptive' : m.quality,coverage:provider.reportingDelay,
+      sampling:m.source==='events' ? 'weighted by _sample_interval' : adaptive ? 'adaptive' : m.quality,coverage:provider.reportingDelay,
       providerRetentionSeconds:provider.retentionSeconds,lastObservationInReport:latest,
       lastSourceSync:Math.max(0,...provider.sync.map(h=>h.lastSuccess ?? 0)) || null};
   });

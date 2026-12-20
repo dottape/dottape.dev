@@ -4,7 +4,7 @@ import { repositories, repositoriesCSS } from './repositories.mjs';
 import { geography, geographyCSS } from './geography.mjs';
 import { copy, metricName, localDefinition, localLimit } from './observatory-labels.mjs';
 
-const sections = ['overview','music','web','github','network','infrastructure','transparency','community','ecosystem','audience','acquisition','bots','adoption'];
+const sections = ['overview','music','web','github','network','infrastructure','transparency','community','ecosystem','audience','acquisition','bots','adoption','listening'];
 const periods = ['24h','7d','30d','90d','1y','all'];
 const intervals = ['auto','hour','day','month'];
 const escape = value => String(value).replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;');
@@ -22,7 +22,7 @@ export function reportQuery(url) {
     if (key === 'granularity' && !intervals.includes(value)) continue;
     if (value && /^[a-z0-9._-]{1,100}$/i.test(value)) query.set(key, value);
   }
-  if (['audience','bots','acquisition','ecosystem','adoption'].includes(section) && !query.has('period')) query.set('period','7d');
+  if (['audience','bots','acquisition','ecosystem','adoption','listening'].includes(section) && !query.has('period')) query.set('period','7d');
   if (['web','github','overview'].includes(section) && !query.has('period') &&
       (!query.has('metric') || /^(zone_|github_|web_referrals)/.test(query.get('metric')))) query.set('period','7d');
   const resource = section === 'transparency' ? 'methodology' : section;
@@ -31,7 +31,7 @@ export function reportQuery(url) {
 
 export function navigation(lang, section) {
   const t = copy[lang];
-  return `<nav class="obs-nav" aria-label="Open Analytics">${['overview','audience','acquisition','ecosystem','community','adoption','music','web','bots','github','network','infrastructure','transparency'].map(key =>
+  return `<nav class="obs-nav" aria-label="Open Analytics">${['overview','audience','acquisition','ecosystem','community','adoption','listening','music','web','bots','github','network','infrastructure','transparency'].map(key =>
     `<a href="?section=${key}"${section === key ? ' aria-current="true"' : ''}>${escape(t.sections[sections.indexOf(key)])}</a>`).join('')}</nav>`;
 }
 
@@ -112,7 +112,7 @@ const plates = {
 
 function drawing(section) {
   if (section === 'overview') return overview;
-  const [labels, illustration] = plates[({adoption:'web',ecosystem:'network',audience:'web',bots:'infrastructure',acquisition:'github'})[section] ?? section];
+  const [labels, illustration] = plates[({listening:'community',adoption:'web',ecosystem:'network',audience:'web',bots:'infrastructure',acquisition:'github'})[section] ?? section];
   return `<svg class="obs-drawing" viewBox="0 0 480 156" fill="none" stroke="currentColor" aria-hidden="true">
     <defs><pattern id="h" width="5" height="5" patternUnits="userSpaceOnUse"><path d="M0 5 5 0" opacity=".55"/></pattern></defs>
     <path d="M0 68h480M71 4v127M240 4v127M409 4v127" opacity=".35" stroke-dasharray="6 3 1 3"/>
@@ -287,9 +287,17 @@ export function renderObservatory({lang, url, snapshot: data, invalidFilters}) {
     };
     const breakdown = (label,group,keys,names) => heading(label) +
       table(label,[label,labels[1]],keys.map((key,i)=>[names[i],count(group+'_'+key)]));
+    const [members,answered,unanswered] = {
+      en:['Community memberships · lower bound','Posts with public replies','Posts without public replies'],
+      it:['Membri della comunità · minimo','Discussioni con risposte pubbliche','Discussioni senza risposte pubbliche'],
+      fr:['Membres de la communauté · minimum','Discussions avec réponses publiques','Discussions sans réponse publique'],
+      es:['Miembros de la comunidad · mínimo','Debates con respuestas públicas','Debates sin respuestas públicas'],
+    }[lang];
     const details = rows.length ? `
       ${heading(labels[0])}
       ${table(labels[0],[t.metric,labels[0],'RFC'],['posts','comments','votes','downvotes'].map((key,i)=>[labels[i+1],count(key),count('rfc_'+key)]))}
+      ${data.membershipCheckedAt ? `<p>${members} · <strong>${values.has('community_members') ? count('members') : state('insufficient_data')}</strong> · ${time(data.membershipCheckedAt)} UTC</p>` : ''}
+      ${values.has('community_with_replies') ? `<p>${answered} · ${count('with_replies')}<br>${unanswered} · ${count('unanswered')}</p>` : ''}
       <p>${labels[5]} · <strong>${count('changelog')}</strong></p>
       ${breakdown(labels[6],'boards',['rfc','ideas','support','showcase','developers','unstream','dottape'],boards)}
       ${breakdown(labels[7],'statuses',['open','review','planned','progress','done','closed'],statuses)}` : `<p role="status">${t.failure}</p>`;
@@ -299,7 +307,7 @@ export function renderObservatory({lang, url, snapshot: data, invalidFilters}) {
       ${details}<details class="obs-sources"><summary>${ui.sources}</summary>${freshness()}</details>
       ${exportLinks()}</div>`;
   }
-  const compact = !transparency && !chosen && !['ecosystem','bots','audience','acquisition','adoption'].includes(section);
+  const compact = !transparency && !chosen && !['ecosystem','bots','audience','acquisition','adoption','listening'].includes(section);
   const summary = !compact && !(section==='web' && chosen==='http_top_pages') ? '' :
     section==='github' ? repositories(data,lang,url) : ['network','infrastructure'].includes(section) ?
     operations(data,lang,url) : dashboard(data,lang,url);
