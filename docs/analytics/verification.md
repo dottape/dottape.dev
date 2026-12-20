@@ -14,7 +14,7 @@ Release record, 20 December 2026. **Implemented** means working in this reposito
 | 6 | Metric registry | Implemented · model, provenance and localized labels. Current Openheard gauges have their own snapshot definitions |
 | 7 | Telemetry | Implemented · [schema, receiver, sampled estimates](telemetry.md). Persistence and first real publication require live eligible events |
 | 8 | Cross-platform specification | Implemented · [observer contract](listening.md) and portable JSON vectors |
-| 9 | Native adapters | Implemented in Unstream for iPhone and Android. Native distribution and physical device testing pending |
+| 9 | Native adapters | Implemented in Unstream for iPhone and Android. Private iPhone beta available. Production distribution and physical device testing pending |
 | 10 | Apple provider | Blocked · no authorized reports, app scope or matched reporting window |
 | 11 | Google provider | Blocked · no verified reporting account, Play channel or exports |
 | 12 | Accounts | Implemented · [coarse stocks](stocks.md), enabled on the production issuer. Flows and unsupported roles unavailable |
@@ -70,7 +70,7 @@ Release record, 20 December 2026. **Implemented** means working in this reposito
 
 ### Optional analytics release · 20 December 2026 UTC
 
-DotTape shipped `ece3d0c` and `27d2043`, Unstream Web shipped `9b4e223` and Openheard shipped `15542bf`. The iPhone and Android changes at `a61592c` and `a7bf8d2` reached Unstream main only. No app was published to a store. No paid service or plan change was requested from Cloudflare.
+DotTape shipped `ece3d0c` and `27d2043`, Unstream Web shipped `9b4e223` and Openheard shipped `15542bf`. The iPhone and Android changes at `a61592c` and `a7bf8d2` reached Unstream main before the separate TestFlight release below. No app was published to a store. No paid service or plan change was requested from Cloudflare.
 
 | Production Worker | Active version after release |
 | --- | --- |
@@ -92,3 +92,9 @@ DotTape shipped `ece3d0c` and `27d2043`, Unstream Web shipped `9b4e223` and Open
 
 - DotTape verification passed 465 tests and checked 185 HTML files, 182 agent resources and 18,750 local references. Unstream verification and production page checks passed. Openheard passed 12 analytics tests with local SQLite.
 - Swift tests, shared policy vectors, an unsigned iPhone release build and static analysis ran locally. Android compilation, lint and emulator instrumentation covered playback and consent. Physical devices, remote audio routes, battery measurements, real production distribution and store reporting remain outstanding. Keep analytics disabled on testing channels. See [release and rollback](operations.md#opt-in-release--20-december-2026).
+
+### Roadmap and external iPhone beta · 20 December 2026 UTC
+
+The localized DotTape roadmap at `cf7d657` shipped on Docs version `c8db0cc8-d575-4166-992b-d50660b0db7d`. All 46 bindings, the route and schedule matched the preceding deployment. Verified four public roadmap pages and the DotTape and Unstream boards on Openheard.
+
+Apple approved Unstream 0.1.0 (16) from `6d92185` for private external testing. App Store Connect returned `IN_BETA_TESTING` at 07:14 UTC. TestFlight cannot produce production listening observations. No public store release or installation on a tester device was verified.
