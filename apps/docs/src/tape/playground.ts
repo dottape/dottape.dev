@@ -1,3 +1,4 @@
+import { toolEvents } from '../../../shared/tool-events';
 import { diagnostic } from '../i18n/diagnostics';
 import { connectPlayer } from '../unstream';
 import { publicMatch } from './public-match';
@@ -11,6 +12,14 @@ import { displayDesign, clearDesign, showCassetteSide } from './design';
 
 const get = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
 const input = get<HTMLInputElement>('file');
+const measure = import.meta.env.PROD && import.meta.env.PUBLIC_TOOL_ANALYTICS === 'dottape'
+  ? toolEvents('dottape', get('tool-events'))
+  : undefined;
+if (measure) for (const id of ['download', 'download-design']) {
+  get(id).addEventListener('click', event => {
+    if (!event.defaultPrevented) measure(event)?.('example_tape_download_requested');
+  });
+}
 const guest = get<HTMLInputElement>('guest-mode');
 const isGuest = new URLSearchParams(location.search).get('guest') === '1';
 const positions = createPositionStore(isGuest ? 'guest' : 'personal');
@@ -143,7 +152,8 @@ function fail(message: string) {
   error.hidden = false;
 }
 
-async function inspect(file?: File, illustrated = false) {
+async function inspect(file?: File, illustrated = false, action?: Event) {
+  const reportResult = action && measure?.(action);
   unstream.select();
   worker?.terminate();
   request?.abort();
@@ -171,6 +181,7 @@ async function inspect(file?: File, illustrated = false) {
     job.onmessage = ({ data }: MessageEvent<Inspection | { error: string }>) => {
       job.terminate();
       if (controller.signal.aborted) return;
+      reportResult?.('error' in data ? 'tape_validation_failed' : 'tape_validation_succeeded');
       if ('error' in data) fail(diagnostic(data.error, locale));
       else {
         show(data, !file);
@@ -215,18 +226,18 @@ preview.ontoggle = async () => {
   }
 };
 
-function loadExample(illustrated: boolean) {
+function loadExample(illustrated: boolean, event: Event) {
   const url = new URL(location.href);
   if (illustrated) url.searchParams.set('example', 'illustrated');
   else url.searchParams.delete('example');
   history.replaceState(null, '', url);
-  void inspect(undefined, illustrated);
+  void inspect(undefined, illustrated, event);
 }
-get('example').onclick = () => loadExample(false);
-get('illustrated').onclick = () => loadExample(true);
+get('example').onclick = event => loadExample(false, event);
+get('illustrated').onclick = event => loadExample(true, event);
 get('open').onclick = () => input.click();
-input.onchange = () => {
-  if (input.files?.length) void inspect(input.files[0]);
+input.onchange = event => {
+  if (input.files?.length) void inspect(input.files[0], false, event);
   input.value = '';
 };
 window.addEventListener('dragover', (event) => {
@@ -240,7 +251,7 @@ window.addEventListener('drop', (event) => {
   event.preventDefault();
   document.body.classList.remove('dragging');
   const file = event.dataTransfer?.files[0];
-  if (file) void inspect(file);
+  if (file) void inspect(file, false, event);
 });
 window.addEventListener('pagehide', () => {
   controls?.pause();

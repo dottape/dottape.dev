@@ -1,3 +1,4 @@
+import { toolEvents } from '../../shared/tool-events';
 import { setupBooklet } from './booklet';
 import { encodeFlac } from './flac';
 import { MAX_ARCHIVE_BYTES } from '../../docs/src/tape/archive';
@@ -233,7 +234,11 @@ for (const name of ['dragover', 'drop']) window.addEventListener(name, event => 
 for (const control of [title, artist, lengthSelect]) control.addEventListener('input', update);
 
 let firstExport = true;
-save.onclick = async () => {
+const measure = import.meta.env.PROD && import.meta.env.PUBLIC_TOOL_ANALYTICS === 'studio'
+  ? toolEvents('studio', document.querySelector('main')!)
+  : undefined;
+save.onclick = async event => {
+  const reportResult = measure?.(event);
   editor.disabled = true;
   listen.hidden = true;
   errors.textContent = '';
@@ -244,6 +249,7 @@ save.onclick = async () => {
       title: title.value.trim(), publisher: artist.value.trim(), sideCapacityMs: capacity(),
       artwork: booklet.read().artwork, sides,
     });
+    reportResult?.('tape_export_succeeded');
     const link = document.createElement('a');
     link.download = title.value.trim().replace(/[\\/:*?"<>|]/g, '-') + '-' + codec + '-v0.2.tape';
     const url = URL.createObjectURL(blob);
@@ -268,6 +274,7 @@ save.onclick = async () => {
     listen.hidden = false;
     listen.scrollIntoView({ block: 'nearest' });
   } catch (error) {
+    reportResult?.('tape_export_failed');
     update();
     errors.textContent = error instanceof RangeError ? t.limit : t.failed;
   } finally {

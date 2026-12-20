@@ -146,3 +146,4 @@ textarea { width: 100%; resize: vertical; font: 1rem/1.5 var(--sans); color: inh
   #design .pick { min-height: 5rem; }
   .pick img { height: 9rem; }
 }
+main input[type="checkbox"] { width: auto; }
