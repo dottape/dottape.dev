@@ -1,6 +1,19 @@
 // The same order is used by the navigation, filter controls and data tables.
 export const copy = {
   en: {
+    collection: {
+      check:'Latest check',
+      publicData:'Public data',
+      day:'Report day',
+      first:'First eligible check',
+      succeeded:'Succeeded',
+      failed:'Failed',
+      running:'Running',
+      pending:'Pending',
+      browser:'Only approved public paths count. Each site needs at least 10 observations per UTC day for a figure to appear. Additional privacy rules apply.',
+      accounts:'Daily account totals are rounded down to tens and require at least 10 accounts. Smaller groups may be withheld.',
+      events:'Only voluntary reports count. Each daily group needs at least 10 samples. A missing figure does not mean zero plays.',
+    },
     uptime:'Period availability', checks:'Ready checks / completed checks. Missing checks are excluded.', overlap:'Overlapping events', active:'Active now',
     community: {
       labels:['All discussions', 'Posts', 'Comments', 'Upvotes', 'Downvotes', 'Published changelog entries', 'Posts by board', 'Posts by status', 'View discussions'],
@@ -38,6 +51,19 @@ export const copy = {
     chart:'Time in UTC · vertical scale from zero', ongoing:'Ongoing', frequency:'Collection interval',
   },
   it: {
+    collection: {
+      check:'Ultimo controllo',
+      publicData:'Dati pubblici',
+      day:'Giorno dei dati',
+      first:'Primo controllo possibile',
+      succeeded:'Riuscito',
+      failed:'Fallito',
+      running:'In corso',
+      pending:'In attesa',
+      browser:'Contano solo le pagine pubbliche approvate. Per pubblicare un dato servono almeno 10 osservazioni per sito e giorno UTC. Si applicano ulteriori regole di riservatezza.',
+      accounts:'I totali giornalieri richiedono almeno 10 account e sono arrotondati per difetto alle decine. I gruppi piccoli possono restare riservati.',
+      events:'Contano solo gli invii facoltativi. Servono almeno 10 campioni per gruppo giornaliero. Un dato assente non significa zero ascolti.',
+    },
     uptime:'Disponibilità nel periodo', checks:'Controlli con esito pronto / controlli completati. Sono esclusi quelli mancanti.', overlap:'Eventi sovrapposti', active:'In corso',
     community: {
       labels:['Tutte le discussioni', 'Post', 'Commenti', 'Voti positivi', 'Voti negativi', 'Aggiornamenti pubblicati', 'Post per sezione', 'Post per stato', 'Apri le discussioni'],
@@ -75,6 +101,19 @@ export const copy = {
     chart:'Orario UTC · scala verticale da zero', ongoing:'In corso', frequency:'Intervallo di raccolta',
   },
   fr: {
+    collection: {
+      check:'Dernier contrôle',
+      publicData:'Données publiques',
+      day:'Jour des données',
+      first:'Premier contrôle possible',
+      succeeded:'Réussi',
+      failed:'Échec',
+      running:'En cours',
+      pending:'En attente',
+      browser:'Seules les pages publiques approuvées comptent. Il faut au moins 10 observations par site et par jour UTC pour publier un chiffre. D’autres règles de confidentialité s’appliquent.',
+      accounts:'Les totaux quotidiens exigent au moins 10 comptes et sont arrondis à la dizaine inférieure. Les petits groupes peuvent rester confidentiels.',
+      events:'Seuls les envois volontaires comptent. Il faut au moins 10 échantillons par groupe quotidien. Un chiffre absent ne signifie pas zéro écoute.',
+    },
     uptime:'Disponibilité sur la période', checks:'Contrôles prêts / contrôles terminés. Les contrôles manquants sont exclus.', overlap:'Événements simultanés', active:'En cours',
     community: {
       labels:['Toutes les discussions', 'Publications', 'Commentaires', 'Votes positifs', 'Votes négatifs', 'Notes de version publiées', 'Publications par rubrique', 'Publications par état', 'Voir les discussions'],
@@ -112,6 +151,19 @@ export const copy = {
     chart:'Heure UTC · échelle verticale à partir de zéro', ongoing:'En cours', frequency:'Intervalle de collecte',
   },
   es: {
+    collection: {
+      check:'Último control',
+      publicData:'Datos públicos',
+      day:'Día de los datos',
+      first:'Primer control posible',
+      succeeded:'Correcto',
+      failed:'Fallido',
+      running:'En curso',
+      pending:'Pendiente',
+      browser:'Solo cuentan las páginas públicas aprobadas. Se requieren al menos 10 observaciones por sitio y día UTC para publicar una cifra. Se aplican otras reglas de privacidad.',
+      accounts:'Los totales diarios requieren al menos 10 cuentas y se redondean a la decena inferior. Los grupos pequeños pueden quedar ocultos.',
+      events:'Solo cuentan los envíos voluntarios. Cada grupo diario requiere al menos 10 muestras. La ausencia de una cifra no significa cero reproducciones.',
+    },
     uptime:'Disponibilidad del periodo', checks:'Controles con resultado listo / controles completados. Se excluyen los ausentes.', overlap:'Eventos coincidentes', active:'En curso',
     community: {
       labels:['Todos los debates', 'Publicaciones', 'Comentarios', 'Votos positivos', 'Votos negativos', 'Novedades publicadas', 'Publicaciones por sección', 'Publicaciones por estado', 'Ver debates'],
@@ -340,4 +392,9 @@ const limits = {
 };
 export function localLimit(text,lang) {
   return limits[text]?.[['it','fr','es'].indexOf(lang)];
+}
+
+export function checkLabel(t,status) {
+  if (status==='unavailable' || status==='stale') return t.availability[status];
+  return ['succeeded','failed','running','pending'].includes(status) ? t.collection[status] : '—';
 }

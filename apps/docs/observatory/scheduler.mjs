@@ -1,6 +1,6 @@
 import { hasApp } from './github.mjs';
 import { collectors, definitions } from './model.mjs';
-import { properties, minute, intervals, hour } from './properties.mjs';
+import { properties, minute, intervals, hour, day } from './properties.mjs';
 import { networkResults } from './network.mjs';
 import { rollup, statements } from './buckets.mjs';
 
@@ -23,6 +23,12 @@ export function boundedFetch(transport) {
     }
     return response;
   };
+}
+
+export function firstEventCheck(env) {
+  const start = Date.parse(env.TELEMETRY_READ_FROM);
+  return enabled('events',null,env) && !env.TELEMETRY_DEVELOPMENT && Number.isFinite(start) &&
+    new Date(start).toISOString().slice(0,10)===env.TELEMETRY_READ_FROM ? start+2*day : null;
 }
 
 function enabled(source, p, env) {
@@ -78,7 +84,7 @@ export async function dispatch(env, checks, now, transport = fetch) {
   for (const property of properties) for (const source of property.sources) {
     const next = due.get(source+'/'+property.id);
     if (!enabled(source,property,env) || next > now) continue;
-    if (source==='events' && now<Date.parse(env.TELEMETRY_READ_FROM)+2*86400000) continue;
+    if (source==='events' && now<firstEventCheck(env)) continue;
     if (source.startsWith('github') && github++ >= githubBudget) continue;
     if (source==='browser') {
       if (browserJobs.length<7) browserJobs.push(()=>execute(env,source,property,now,collectors[source],transport));

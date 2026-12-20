@@ -2,7 +2,7 @@ import { dashboard, dashboardCSS, controls } from './dashboard.mjs';
 import { operations, operationsCSS } from './operations.mjs';
 import { repositories, repositoriesCSS } from './repositories.mjs';
 import { geography, geographyCSS } from './geography.mjs';
-import { copy, metricName, localDefinition, localLimit } from './observatory-labels.mjs';
+import { checkLabel, copy, metricName, localDefinition, localLimit } from './observatory-labels.mjs';
 
 const sections = ['overview','music','web','github','network','infrastructure','transparency','community','ecosystem','audience','acquisition','bots','adoption','listening'];
 const periods = ['24h','7d','30d','90d','1y','all'];
@@ -216,11 +216,11 @@ export function renderObservatory({lang, url, snapshot: data, invalidFilters}) {
   }
   const cadence = seconds => seconds % 3600 === 0 ? seconds / 3600 + ' h' : seconds % 60 === 0 ? seconds / 60 + ' min' : seconds + ' s';
   const refreshRates = [...new Set(sources.filter(s=>health.some(h=>h.source===s.id)).map(s=>s.interval))].sort((a,b)=>a-b);
-  const freshness = () => heading(t.sources) + table(t.sources,[t.source,t.property,t.frequency,t.success+' UTC',t.state],
+  const freshness = () => heading(t.sources) + table(t.sources,[t.source,t.property,t.frequency,t.collection.check,t.collection.publicData,t.collection.day+' UTC',t.success+' UTC'],
     sources.flatMap(s => {
       const checks = health.filter(h => h.source === s.id);
-      if (!checks.length) return [[source(s.id),'—',cadence(s.interval),'—','—']];
-      return checks.map(h => [source(s.id),property(h.property),cadence(s.interval),time(h.lastSuccess),state(h.availability)]);
+      if (!checks.length) return [[source(s.id),'—',cadence(s.interval),'—','—','—','—']];
+      return checks.map(h => [source(s.id),property(h.property),cadence(s.interval),checkLabel(t,h.checkStatus),state(h.availability),escape(h.reportDay ?? '—'),time(h.lastSuccess)]);
     }));
   const localized = (translation, original) => translation ? escape(translation) : `<span lang="en">${escape(original)}</span>`;
   const description = m => {
@@ -311,17 +311,22 @@ export function renderObservatory({lang, url, snapshot: data, invalidFilters}) {
   const summary = !compact && !(section==='web' && chosen==='http_top_pages') ? '' :
     section==='github' ? repositories(data,lang,url) : ['network','infrastructure'].includes(section) ?
     operations(data,lang,url) : dashboard(data,lang,url);
-  const withheld = ['ecosystem','audience'].includes(section) ?
-    health.filter(h=>['accounts','browser'].includes(h.source) && h.lastSuccess &&
-      h.availability==='insufficient_data') : [];
-  const coverage = withheld.length ? `<aside class="obs-coverage" role="status">
-    <strong>${source(withheld[0].source)} · ${state('insufficient_data')}</strong>
-    <p>${{
-      en:'The check succeeded. No figures met the publication rules for the latest day.',
-      it:'Controllo riuscito. Per l’ultimo giorno verificato non ci sono dati pubblicabili.',
-      fr:'Vérification réussie. Aucun chiffre publiable pour le dernier jour vérifié.',
-      es:'Comprobación correcta. No hay cifras publicables para el último día comprobado.',
-    }[lang]}</p><ul>${withheld.map(h=>`<li>${property(h.property)} · ${t.success} · ${time(h.lastSuccess)} UTC</li>`).join('')}</ul>
+  const dailySource = {ecosystem:'accounts',audience:'browser',listening:'events'}[section];
+  const checks = health.filter(h=>h.source===dailySource && (!rows.length || h.availability!=='available'));
+  const groups = new Map();
+  for (const h of checks) {
+    const day = h.reportDay ? t.collection.day+' · '+escape(h.reportDay)+' UTC' :
+      h.checkStatus==='pending' && Number.isFinite(h.firstCheckAt) ? t.collection.first+' · '+time(h.firstCheckAt)+' UTC' :
+      Number.isFinite(h.lastSuccess) ? t.success+' · '+time(h.lastSuccess).slice(0,10)+' UTC' : '';
+    const label = [h.checkStatus && t.collection.check+' · '+checkLabel(t,h.checkStatus),
+      t.collection.publicData+' · '+state(h.availability),day].filter(Boolean).join('<br>');
+    if (!groups.has(label)) groups.set(label,[]);
+    groups.get(label).push(property(h.property));
+  }
+  const coverage = groups.size ? `<aside class="obs-coverage" role="status">
+    <strong>${source(dailySource)}</strong>
+    <p>${t.collection[dailySource]}</p>
+    ${[...groups].map(([label,sites])=>`<p><b>${label}</b><br>${sites.join(' · ')}</p>`).join('')}
     </aside>` : '';
   const content = transparency ? definitions() : rows.length ? metrics.map(series).join('') :
     coverage ? '' : `<p role="status">${t.empty}</p>`;
@@ -339,7 +344,7 @@ export function renderObservatory({lang, url, snapshot: data, invalidFilters}) {
   const detail = `${rows.length && !transparency ? `<p>${t.latest}</p>` : ''}${content}`;
   const sourcesPanel = `${freshness()}${limitations.length ? heading(t.limits) + `<ul>${limitations.map(text => `<li>${localized(localLimit(text,lang),text)}</li>`).join('')}</ul>` : ''}`;
   return `<div class="obs">${intro}${alert}${transparency ? '' : filters}
-    <p class="obs-stamp">${t.generated} · ${time(data.generatedAt)} UTC · ${state(data.availability)}${refreshRates.length===1 && !transparency ? ' · '+t.frequency+' '+cadence(refreshRates[0]) : ''}</p>
+    <p class="obs-stamp">${t.generated} · ${time(data.generatedAt)} UTC · ${t.collection.publicData} · ${state(data.availability)}${refreshRates.length===1 && !transparency ? ' · '+t.frequency+' '+cadence(refreshRates[0]) : ''}</p>
     ${section === 'network' ? network : ''}${coverage}${summary}
     ${scope?.startsWith('zone-') ? '' : geography(data,lang,section,chosen || (section==='web' && scope && scope!=='docs' ? 'http_requests' : null))}
     ${compact && rows.length ? `<details class="obs-full"><summary>${ui.series}</summary>${uptime}${detail}</details>` : uptime+detail}
@@ -354,7 +359,7 @@ export const observatoryCSS = dashboardCSS + operationsCSS + repositoriesCSS + g
 .obs .obs-full>summary:hover,.obs .obs-filters>summary:hover,.obs .obs-sources>summary:hover{color:var(--accent)}
 .obs .obs-stamp{font:500 .8rem/1.5 var(--mono);color:var(--soft)}
 .obs .obs-coverage{margin:1.5rem 0;padding-inline-start:1rem;border-inline-start:3px solid var(--accent)}
-.obs .obs-coverage ul{padding-inline-start:1.2rem;font:500 .85rem/1.7 var(--mono)}
+.obs .obs-coverage p+p{overflow-wrap:anywhere;font:500 .85rem/1.7 var(--mono)}
 .obs .portal-hero{margin-bottom:1.5rem}
 
 .obs{font-variant-numeric:tabular-nums;overflow-wrap:anywhere}

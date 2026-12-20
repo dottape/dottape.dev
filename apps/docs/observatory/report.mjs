@@ -32,6 +32,21 @@ function freshness(job, now) {
   return ['available','running'].includes(job.state) ? 'available' : 'partial';
 }
 
+function sourceHealth(source,property,job,now,firstCheckAt) {
+  if (source==='music') return {source,property,lastSuccess:now,checkStatus:'succeeded',availability:'available'};
+  const availability = freshness(job,now);
+  const lastSuccess = job?.success ?? null;
+  const entry = {source,property,lastSuccess,availability,checkStatus:'unavailable'};
+  if (job?.state==='running') entry.checkStatus='running';
+  else if (['failed','limited'].includes(job?.state)) entry.checkStatus='failed';
+  else if (availability==='stale') entry.checkStatus='stale';
+  else if (lastSuccess && ['available','insufficient_data','partial'].includes(job.state)) entry.checkStatus='succeeded';
+  else if (!job && source==='events' && now<firstCheckAt) Object.assign(entry,{checkStatus:'pending',firstCheckAt});
+  const delay = {browser:1,events:2,accounts:0}[source];
+  if (lastSuccess && delay!==undefined) entry.reportDay=new Date(lastSuccess-delay*day).toISOString().slice(0,10);
+  return entry;
+}
+
 function windowStart(period,now) {
   if (period === 'all') return 0;
   const grain = period === '24h' ? 'hour' : 'day';
@@ -93,7 +108,7 @@ async function history(db,ids,selected,grain,start,now,health) {
   return {rows,limited:result.results.length>1500};
 }
 
-export async function report(db, resource, filters, now) {
+export async function report(db, resource, filters, now, firstCheckAt=null) {
   const {period,property,metric,granularity} = filters;
   const overview = resource === 'overview';
   const scoped = categories.includes(resource);
@@ -125,8 +140,7 @@ export async function report(db, resource, filters, now) {
   for (const p of properties.filter(p=>ids.includes(p.id))) for (const source of p.sources) {
     if (!applicableSources.has(source)) continue;
     const job = collector.results.find(r=>r.source===source && r.property===p.id);
-    health.push({source,property:p.id,lastSuccess:source==='music' ? now : job?.success ?? null,
-      availability:source==='music' ? 'available' : freshness(job,now)});
+    health.push(sourceHealth(source,p.id,job,now,firstCheckAt));
   }
   if (['overview','incidents','infrastructure','network'].includes(resource)) {
     const {results} = await db.prepare(`SELECT * FROM obs_incidents WHERE (end IS NULL OR end>=?)
@@ -148,6 +162,7 @@ export async function report(db, resource, filters, now) {
     } catch {
       const entry = health.find(h=>h.source==='music');
       entry.availability='unavailable';
+      entry.checkStatus='failed';
       entry.lastSuccess=null;
     }
   }

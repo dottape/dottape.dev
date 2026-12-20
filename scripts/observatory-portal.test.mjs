@@ -158,3 +158,39 @@ test('suppressed daily sources surface successful synchronization without a nume
     assert.doesNotMatch(visible,/<strong>0|NaN|undefined/);
   }
 });
+
+test('successful browser checks and publishable data are separate, grouped by report day',()=>{
+  const properties=Array.from({length:7},(_,i)=>({id:'site'+i,name:'site'+i+'.example'}));
+  const snapshot={...fixture,properties,rows:[],availability:'insufficient_data',
+    sources:[{id:'browser',name:'Cloudflare Web Analytics',interval:86400}],
+    metrics:[{id:'browser_visits',...definitions.browser_visits}],
+    health:properties.map(({id},i)=>({property:id,source:'browser',checkStatus:'succeeded',
+      availability:'insufficient_data',lastSuccess:now+i*hour,reportDay:'2026-12-14'}))};
+  for (const [lang,t] of Object.entries(copy)) {
+    const page=section=>renderObservatory({lang,url:new URL(origin+'/?section='+section),snapshot});
+    const overview=page('overview').split('<table class="dash-health">')[1].split('</table>')[0];
+    assert.ok(overview.includes(t.collection.succeeded+' 7/7'));
+    assert.ok(overview.includes(t.availability.insufficient_data));
+    assert.doesNotMatch(overview,/0\/7|dash-meter|undefined/);
+    const audience=page('audience').split('<aside class="obs-coverage"')[1].split('</aside>')[0];
+    assert.equal(audience.match(/2026-12-14 UTC/g)?.length,1);
+    assert.ok(audience.includes(t.collection.browser));
+    assert.equal(audience.match(/site\d\.example/g)?.length,7);
+    const transparency=page('transparency');
+    for (const label of [t.collection.check,t.collection.publicData,t.collection.day,'2026-12-14']) assert.ok(transparency.includes(label));
+  }
+});
+
+test('pending listening checks show the first eligible instant without asserting suppression or success',()=>{
+  for (const [lang,t] of Object.entries(copy)) {
+    const snapshot={...fixture,rows:[],availability:'unavailable',
+      sources:[{id:'events',name:'Workers Analytics Engine',interval:86400}],
+      metrics:[{id:'tape_completed',...definitions.tape_completed}],
+      health:[{property:'opt-in',source:'events',checkStatus:'pending',lastSuccess:null,
+        availability:'unavailable',firstCheckAt:now}]};
+    const page=renderObservatory({lang,url:new URL(origin+'/?section=listening'),snapshot});
+    const notice=page.split('<aside class="obs-coverage"')[1].split('</aside>')[0];
+    for (const label of [t.collection.pending,t.collection.first,'2026-12-15 12:00:00 UTC']) assert.ok(notice.includes(label));
+    assert.ok(!notice.includes(t.collection.succeeded));
+  }
+});

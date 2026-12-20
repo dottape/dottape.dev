@@ -1,4 +1,5 @@
 import { communityReport } from './community.mjs';
+import { firstEventCheck } from './scheduler.mjs';
 import { ranges, report } from './report.mjs';
 import { definitions } from './model.mjs';
 import { byProperty, sources } from './properties.mjs';
@@ -20,6 +21,12 @@ const openapi = {
     responses:{200:{description:'Public aggregate snapshot',content:{
       'application/json':{schema:{type:'object',required:['generatedAt','availability','rows','health','metrics','properties','sources','period'],
         properties:{generatedAt:{type:'integer'},
+          health:{type:'array',items:{type:'object',properties:{
+            checkStatus:{type:'string',enum:['succeeded','running','failed','pending','unavailable','stale'],
+              description:'Collector status, independent of publication eligibility.'},
+            availability:{type:'string'},lastSuccess:{type:['integer','null']},
+            reportDay:{type:'string',format:'date',description:'Last successfully checked UTC reporting day.'},
+            firstCheckAt:{type:'integer',description:'Earliest eligible read in Unix milliseconds.'}}}},
           sourceWindows:{type:'object',description:'Source-specific UTC reporting windows. Daily browser reports use complete days.',
             additionalProperties:{type:'object',properties:{start:{type:'integer'},end:{type:'integer'},granularity:{type:'string'}}}},
           milestones:{type:'array',description:'Editorial context outside the measured series.',items:{type:'object',
@@ -90,7 +97,7 @@ export async function observatory(request,env,ctx,now = Date.now()) {
     if (cached) return conditional(cached);
     if (env.OBS_LIMIT && !(await env.OBS_LIMIT.limit({key:resource})).success) return fail(429,{'Retry-After':'60'});
     const data = resource==='openapi.json' ? openapi :
-      resource==='community' ? await communityReport(now,url.origin==='https://dottape.dev',env.COMMUNITY_STATS) : await report(env.REGISTRY,resource,options,now);
+      resource==='community' ? await communityReport(now,url.origin==='https://dottape.dev',env.COMMUNITY_STATS) : await report(env.REGISTRY,resource,options,now,firstEventCheck(env));
     if (!data) return fail(400);
     const {format} = options;
     const body = format==='csv' ? csv(data,resource) : format==='openmetrics' ? exposition(data) : JSON.stringify(data);

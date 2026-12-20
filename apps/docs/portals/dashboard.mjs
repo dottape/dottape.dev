@@ -1,4 +1,4 @@
-import { copy, metricName, localDefinition } from './observatory-labels.mjs';
+import { checkLabel, copy, metricName, localDefinition } from './observatory-labels.mjs';
 import { label } from '../observatory/privacy.mjs';
 
 const labels = {
@@ -75,8 +75,15 @@ export function dashboard(data,lang,url) {
       <path d="M20 0v12m20-12v12m20-12v12m20-12v12m20-12v12m20-12v12m20-12v12m20-12v12m20-12v12" stroke="var(--paper)"/></svg>`;
     const network = nodes && Number.isFinite(ready) ? `<p>${metricName('network_ready',lang)}</p><strong>${ready} / ${nodes}</strong>${gauge(ready,nodes)}` : '';
     const sources = [...new Set(data.health.map(h=>h.source))];
-    const health = sources.map(id=>({name:escape(data.sources.find(s=>s.id===id)?.name ?? id),
-      ok:data.health.filter(h=>h.source===id && h.availability==='available').length,total:data.health.filter(h=>h.source===id).length}));
+    const health = sources.map(id=>{
+      const checks = data.health.filter(h=>h.source===id);
+      const successes = checks.filter(h=>h.checkStatus==='succeeded').length;
+      const status = checks.every(h=>h.checkStatus===checks[0].checkStatus) ? checkLabel(c,checks[0].checkStatus) : c.availability.partial;
+      const publication = checks.every(h=>h.availability===checks[0].availability) ? checks[0].availability : 'partial';
+      return `<tr><th scope="row">${escape(data.sources.find(s=>s.id===id)?.name ?? id)}</th>
+        <td>${successes ? c.collection.succeeded+' '+successes+'/'+checks.length : status}</td>
+        <td>${c.availability[publication] ?? '—'}</td></tr>`;
+    });
     const stocks = [['accounts_registered','accounts'],['catalog_public_tapes','catalog']]
       .filter(([id,key])=>series(id,key).length).map(([id,key])=>reading(id,key,true,'ecosystem')).join('');
     const completed=series('tape_completed','opt-in').length ? reading('tape_completed','opt-in',false,'listening') : '';
@@ -92,7 +99,9 @@ export function dashboard(data,lang,url) {
       ${panel('web',2,list(bySite('http_visits','web'),t[2]+' · '+c.availability.sampled))}
       ${panel('github',3,list(bySite('github_views','github'),metricName('github_views',lang)))}
       ${panel('infrastructure',5,list(bySite('worker_errors','infrastructure'),metricName('worker_errors',lang)))}
-      ${panel('transparency',6,`<p>${c.availability.available} · ${c.sources}</p>`+health.map(h=>`<div class="dash-health"><span>${h.name}</span>${gauge(h.ok,h.total)}${h.ok}/${h.total}</div>`).join(''))}
+      ${panel('transparency',6,health.length ? `<table class="dash-health"><thead><tr>
+        <th scope="col">${c.source}</th><th scope="col">${c.collection.check}</th><th scope="col">${c.collection.publicData}</th>
+        </tr></thead><tbody>${health.join('')}</tbody></table>` : '')}
     </div>`;
   }
   if (section!=='web') return '';
@@ -122,7 +131,9 @@ export const dashboardCSS = `
 .dash-panels{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem clamp(1.25rem,4vw,4rem)}
 .dash-panels>section{min-width:0}
 .dash-meter{display:block;width:100%;height:1.1rem}
-.dash-health{display:grid;grid-template-columns:minmax(0,1fr) 25% 3rem;gap:.75rem;align-items:center;font:.87rem/1.7 var(--mono)}
+.obs .dash-health{table-layout:fixed;font:500 .8rem/1.45 var(--mono)}
+.obs .dash-health :is(th,td){white-space:normal;overflow-wrap:anywhere;padding:.5rem .25rem;vertical-align:top}
+.obs .dash-health th:first-child{width:38%;padding-left:0}
 .zone h3{margin:1rem 0;padding:.6rem 0;border-bottom:1px solid var(--ink);font:600 1.15rem var(--mono)}
 .zone>div,.dash-embed{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem}
 .dash-embed{margin:2rem 0;align-items:center}

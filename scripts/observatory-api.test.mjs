@@ -359,3 +359,35 @@ test('only delayed and rounded eligible tool and listening estimates reach publi
   const overview=await (await get('overview?period=7d')).json();
   assert.equal(overview.rows.filter(r=>r.source==='events').length,2);
 });
+
+test('successful checks can withhold all data and retain the actual UTC reporting day', async t=>{
+  const {env,get,db} = setup(t);
+  const read = async () => (await (await get('overview')).json()).health;
+  assert.equal((await read()).find(h=>h.source==='events').checkStatus,'unavailable');
+  Object.assign(env,{TELEMETRY_ENV:'production',TELEMETRY_PRODUCTION:{},TELEMETRY_READ_DATASET:'test',
+    OBS_CF_ACCOUNT_ID:'a'.repeat(32),TELEMETRY_READ_FROM:'2026-12-15'});
+  const pending = (await read()).find(h=>h.source==='events');
+  assert.equal(pending.checkStatus,'pending');
+  assert.equal(pending.firstCheckAt,Date.parse('2026-12-17'));
+  const insert = db.prepare('INSERT INTO obs_jobs(source,property,attempted,success,due,state) VALUES(?,?,?,?,?,?)');
+  const previous = Date.parse('2026-12-14T23:55:00Z');
+  insert.run('browser','docs',previous,previous,previous+day,'insufficient_data');
+  insert.run('accounts','accounts',now,now,now+day,'insufficient_data');
+  insert.run('browser','player',now,now,now+day,'partial');
+  const checks=await read();
+  assert.deepEqual(checks.find(h=>h.source==='browser' && h.property==='docs'),
+    {source:'browser',property:'docs',lastSuccess:previous,availability:'insufficient_data',checkStatus:'succeeded',reportDay:'2026-12-13'});
+  assert.equal(checks.find(h=>h.source==='accounts').reportDay,'2026-12-15');
+  assert.equal(checks.find(h=>h.source==='browser' && h.property==='player').checkStatus,'succeeded');
+  env.TELEMETRY_READ_FROM='2026-12-12';
+  insert.run('events','opt-in',now,now,now+day,'available');
+  assert.equal((await read()).find(h=>h.source==='events').reportDay,'2026-12-13');
+  for (const [state,status] of [['limited','failed'],['failed','failed'],['running','running'],['unknown','unavailable']]) {
+    db.prepare("UPDATE obs_jobs SET state=? WHERE source='events'").run(state);
+    const item = (await read()).find(h=>h.source==='events');
+    assert.equal(item.checkStatus,status);
+    assert.equal(item.lastSuccess,now);
+  }
+  const stale=(await (await get('overview',{},now+4*day)).json()).health;
+  assert.equal(stale.find(h=>h.source==='accounts').checkStatus,'stale');
+});

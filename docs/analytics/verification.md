@@ -2,6 +2,10 @@
 
 Release record, 20 December 2026. **Implemented** means working in this repository. The production record below identifies deployed features. No plan change, data migration, paid activation, cross-site identifier or legal approval. See [discovery and ADRs](README.md), [operations, evidence and costs](operations.md) and [repository handoffs](handoffs.md).
 
+## Collector status and publication
+
+The source table reports successful checks separately from availability. A completed check may yield no publishable cells. The dashboard never discloses whether a withheld count was zero or below the threshold. For browser data the reporting day is the previous complete UTC day at the last successful check. Accounts use the snapshot day. Optional telemetry leaves a full day for reporting, so the first eligible read of 20 December is on 22 December UTC. Eligibility is not a promise of publication. A failed retry can coexist with older data.
+
 ## Delivery matrix
 
 | # | Deliverable | Status and scope |

@@ -64,7 +64,8 @@ export async function communityReport(now, live, service) {
   const snapshot = live ? await read(now, service).catch(()=>null) : null;
   const availability = snapshot ? 'available' : 'unavailable';
   const rows = snapshot?.rows ?? [];
-  const health = [{property,source,availability,lastSuccess:snapshot?.stamp ?? null}];
+  const health = [{property,source,availability,lastSuccess:snapshot?.stamp ?? null,
+    checkStatus:snapshot ? 'succeeded' : live ? 'failed' : 'unavailable'}];
   const metrics = rows.map(row=>{
     const displayName = row.metric.slice('community_'.length).replaceAll('_',' ').replace('rfc','RFC');
     if (row.metric==='community_members') return {id:row.metric,source,displayName:'Community memberships',
