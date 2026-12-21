@@ -45,6 +45,8 @@ function enumId(values: unknown[]) {
           <h2 id={'title-' + entry.id}><span class="pg-verb">{entry.method}</span><code>{entry.path}</code></h2>
           <p>{entry.method === 'OPTIONS' ? t.preflight : writeDescriptions[entry.id] ?? t.describe(entry.title)}</p>
           {!entry.read && <small>{t.exampleOnly}</small>}
+          {entry.reference && <><h3>cURL</h3><pre><code>{entry.reference}</code></pre>
+            <a href="../guides/register-an-app/">{t.credentials}</a></>}
           {entry.params.length > 0 && <>
             <h3>{t.params}</h3>
             <div class="pg-fields">

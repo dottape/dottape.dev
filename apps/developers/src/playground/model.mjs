@@ -33,7 +33,10 @@ export function operations(spec) {
       const operation = item[key];
       const id = operation.operationId;
       const method = key.toUpperCase();
-      const read = key === 'get' || key === 'head';
+      const read = path.startsWith('/api/') && !operation.security?.length && (key === 'get' || key === 'head');
+      const credential = operation.security?.some(rule => rule.AccountOAuth) ? 'ACCESS_TOKEN'
+        : operation.security?.some(rule => rule.AppKey) ? 'DOTTAPE_API_KEY' : null;
+      const reference = credential ? 'curl -H "Authorization: Bearer $' + credential + '" ' + host + path : null;
       const params = [...(item.parameters ?? []), ...(operation.parameters ?? [])].map(resolve);
       const body = resolve(operation.requestBody)?.content?.['application/json'];
       const example = body?.example ?? body?.schema?.example ?? examples[id];
@@ -44,7 +47,7 @@ export function operations(spec) {
           media: Object.entries(response.content ?? {}).map(([type, media]) => ({ type, schema: resolve(media.schema) })),
         };
       });
-      return { id, path, method, read, params, responses, tag: operation.tags?.[0] ?? 'API',
+      return { id, path, method, read, reference, params, responses, tag: operation.tags?.[0] ?? 'API',
         title: operation.summary ?? responses[0]?.description ?? id,
         body: resolve(body?.schema), example };
     }));

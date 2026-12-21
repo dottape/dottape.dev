@@ -25,6 +25,16 @@ test('the playground exposes each public operation once and resolves response re
   assert.ok(entries.find(entry => entry.id === 'overviewHead').responses.every(r => !r.media.length));
 });
 
+test('app endpoints show credential placeholders without enabling live requests', () => {
+  for (const path of ['/v1/me', '/v1/app', '/v1/catalog']) {
+    const entry = entries.find(item => item.path === path);
+    assert.equal(entry.read, false);
+    assert.ok(entry.reference.endsWith('https://api.dottape.dev' + path));
+    assert.ok(entry.reference.includes(path === '/v1/me' ? '$ACCESS_TOKEN' : '$DOTTAPE_API_KEY'));
+    assert.throws(() => readURL('GET', path, []));
+  }
+});
+
 test('same-origin reads omit blank inputs and encode query strings in URLs and shell samples', () => {
   const values = [['author', "A & B's"], ['node', '']];
   const path = '/api/registry/v1/catalog';
