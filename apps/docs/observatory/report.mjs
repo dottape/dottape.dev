@@ -2,7 +2,7 @@ import { channel } from './privacy.mjs';
 import { provenance } from './provenance.mjs';
 import { snapshot } from '../registry/live.mjs';
 import { definitions } from './model.mjs';
-import { day,hour,intervals,dailySources,byProperty,properties,publicProperties,sources,implementations } from './properties.mjs';
+import { day,intervals,dailySources,byProperty,properties,publicProperties,sources,implementations } from './properties.mjs';
 import { floor,next,aggregate,readBucket } from './buckets.mjs';
 
 export const ranges = { '24h':day, '7d':7*day, '30d':30*day, '90d':90*day, '1y':365*day, all:Infinity };

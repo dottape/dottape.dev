@@ -10,7 +10,7 @@ function setup(t, initial, codec = 'opus') {
   let now = 0;
   let media;
   class MockAudio {
-    constructor() { media = this; }
+    constructor(src) { media = this; if (src !== undefined) this.src = src; }
     currentTime = 0;
     paused = true;
     ended = false;
