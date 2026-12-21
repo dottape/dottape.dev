@@ -1,0 +1,55 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import site from '../apps/docs/worker.mjs';
+import edge from '../apps/api/public.mjs';
+
+const origin = 'https://api.dottape.dev';
+const read = (path, method = 'GET') => edge.fetch(new Request(origin + path, { method }), {
+  BACKEND: { fetch: request => site.fetch(request, {}, {}) },
+});
+
+test('the public contract covers only API operations and resolves all schema references', async () => {
+  const response = await read('/openapi.json');
+  assert.equal(response.status, 200);
+  assert.match(response.headers.get('content-type'), /application\/json/);
+  assert.equal(response.headers.get('access-control-allow-origin'), '*');
+  assert.equal(response.headers.has('set-cookie'), false);
+  const doc = await response.json();
+  assert.equal(doc.openapi, '3.1.0');
+  assert.deepEqual(doc.servers, [{ url: origin }]);
+  const reports = await (await read('/api/analytics/v1/openapi.json')).json();
+  assert.equal(Object.keys(reports.paths).length, 18);
+  const paths = [...Object.keys(reports.paths), '/api/registry/v1/catalog', '/api/finance/summary',
+    '/api/community/thread', ...['weekly','live','metrics','play','delivery','events/v1'].map(p => '/api/analytics/' + p)];
+  assert.deepEqual(Object.keys(doc.paths).sort(), paths.sort());
+  const ids = new Set();
+  for (const [path, methods] of Object.entries(doc.paths)) {
+    if (reports.paths[path]) assert.deepEqual(methods.get, reports.paths[path].get);
+    if (methods.get && path !== '/api/community/thread') {
+      assert.ok(methods.head);
+      assert.equal(methods.head.responses[200].content, undefined);
+    }
+    for (const operation of Object.values(methods)) {
+      assert.ok(operation.operationId && !ids.has(operation.operationId));
+      ids.add(operation.operationId);
+    }
+  }
+  assert.deepEqual(Object.keys(doc.paths['/api/community/thread']), ['get']);
+  assert.ok(doc.paths['/api/analytics/play'].post.requestBody.required);
+  assert.ok(doc.paths['/api/analytics/events/v1'].options);
+  for (const [, ref] of JSON.stringify(doc).matchAll(/"\$ref":"#\/([^"]+)"/g)) {
+    assert.ok(ref.split('/').reduce((value, key) => value?.[key], doc), ref);
+  }
+  const head = await read('/openapi.json', 'HEAD');
+  assert.equal(head.status, 200);
+  assert.equal(await head.text(), '');
+});
+
+test('the public document has one exact read-only route through the gateway', async () => {
+  for (const path of ['/openapi.json/', '/openapi%2ejson', '/api/openapi.json']) {
+    assert.equal((await read(path)).status, 404);
+  }
+  for (const method of ['POST', 'DELETE', 'PUT']) assert.equal((await read('/openapi.json', method)).status, 404);
+  const other = new Request('https://dottape.dev/openapi.json');
+  assert.equal((await edge.fetch(other, {})).status, 404);
+});

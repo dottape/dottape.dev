@@ -14,6 +14,8 @@ export default {
     const url = new URL(request.url);
     const { origin, pathname } = url;
     if (origin === 'https://dottape.dev') return siteGateway(request, env.BACKEND);
+    if (origin === 'https://api.dottape.dev' && pathname === '/openapi.json' &&
+        (request.method === 'GET' || request.method === 'HEAD')) return env.BACKEND.fetch(request);
     if (isProviderCallback(request, url)) {
       // Only the initiating browser host can finish the session.
       const callback = new Request(request);
