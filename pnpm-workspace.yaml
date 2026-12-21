@@ -13,3 +13,5 @@ overrides:
   # SVGO and css-select still request css-what 7. Drop when both use a patched release.
   'css-what@<8.1.0': 8.1.0
   'minimatch@>=11.0.0 <11.0.10': 11.0.19
+  # Wrangler pins Cloudflare 5.2.0. Use the native DOMException implementation on Node 24.
+  'cloudflare@5.2.0>formdata-node': 6.0.3
