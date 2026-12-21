@@ -1,0 +1,42 @@
+---
+import { labels } from '../console/labels.mjs';
+import '../console/style.css';
+interface Props { lang: 'en' | 'it' | 'fr' | 'es' }
+const { lang } = Astro.props;
+const t = labels(lang);
+---
+<div class="dev-console" data-console={lang}>
+  <header class="dc-intro">
+    <h1>{t.title}</h1>
+    <p>{t.intro}</p>
+    <a href="../guides/register-an-app/">{t.guide} <span aria-hidden="true">↗</span></a>
+  </header>
+  <noscript>{t.js}</noscript>
+  <div class="dc-account" hidden>
+    <strong></strong>
+    <button type="button" class="dc-link">{t.logout}</button>
+  </div>
+  <p class="dc-status" role="status" tabindex="-1"></p>
+  <div class="dc-error" hidden>
+    <p role="alert" tabindex="-1"></p>
+    <button type="button">{t.reload}</button>
+  </div>
+  <div class="dc-login" hidden>
+    <p>{t.loginPrompt}</p>
+    <a class="dc-primary" href={'/account/login?lang=' + lang}>{t.login}</a>
+  </div>
+  <div class="dc-workspace"></div>
+  <dialog aria-labelledby="dc-secret-title" aria-describedby="dc-secret-hint">
+    <h2 id="dc-secret-title">{t.secret}</h2>
+    <p id="dc-secret-hint">{t.secretHint}</p>
+    <code tabindex="0" dir="ltr"></code>
+    <p role="status"></p>
+    <div class="dc-actions">
+      <button type="button" data-copy>{t.copy}</button>
+      <button type="button" class="dc-primary" data-saved>{t.saved}</button>
+    </div>
+  </dialog>
+</div>
+<script>
+  import '../console/client.mjs';
+</script>

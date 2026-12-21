@@ -1,0 +1,21 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "dottape-developers",
+  "main": "./worker.mjs",
+  "workers_dev": false,
+  "preview_urls": false,
+  "compatibility_date": "2026-12-14",
+  "compatibility_flags": ["global_fetch_strictly_public"],
+  "routes": [{"pattern":"developers.dottape.dev","custom_domain":true}],
+  "assets": {"directory":"./dist","binding":"ASSETS","run_worker_first":true,"html_handling":"force-trailing-slash"},
+  "services": [{"binding":"ISSUER","service":"dottape-docs","entrypoint":"DevelopersIdentity"}],
+  "d1_databases": [{"binding":"DB","database_name":"dottape-developers","database_id":"local-developers"}],
+  "kv_namespaces": [
+    {"binding":"SANDBOX_OAUTH_KV","id":"local-sandbox"},
+    {"binding":"PRODUCTION_OAUTH_KV","id":"local-production"}
+  ],
+  "ratelimits": [
+    {"name":"REQUEST_LIMIT","namespace_id":"19771","simple":{"limit":120,"period":60}},
+    {"name":"LOGIN_LIMIT","namespace_id":"19772","simple":{"limit":10,"period":60}}
+  ]
+}
