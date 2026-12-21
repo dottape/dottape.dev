@@ -1,14 +1,52 @@
 name: README checks
 on:
   pull_request:
+    paths:
+      - '**/*.md'
+      - '**/*.svg'
+      - 'spec/**'
+      - 'examples/**'
+      - 'conformance/**'
+      - 'translations/**'
+      - 'docs/**'
+      - 'scripts/federation/**'
+      - 'apps/docs/content.mjs'
+      - 'apps/docs/astro.config.mjs'
+      - 'apps/docs/**/wrangler.jsonc'
+      - 'apps/docs/public/**'
+      - 'apps/docs/src/content/**'
+      - 'apps/docs/src/tape/**'
+      - 'mise.toml'
+      - '.github/workflows/readmes.yml'
   push:
     branches: [main]
+    paths:
+      - '**/*.md'
+      - '**/*.svg'
+      - 'spec/**'
+      - 'examples/**'
+      - 'conformance/**'
+      - 'translations/**'
+      - 'docs/**'
+      - 'scripts/federation/**'
+      - 'apps/docs/content.mjs'
+      - 'apps/docs/astro.config.mjs'
+      - 'apps/docs/**/wrangler.jsonc'
+      - 'apps/docs/public/**'
+      - 'apps/docs/src/content/**'
+      - 'apps/docs/src/tape/**'
+      - 'mise.toml'
+      - '.github/workflows/readmes.yml'
   schedule:
     - cron: '41 7 * * 3'
   workflow_dispatch:
 
 permissions:
   contents: read
+
+concurrency:
+  group: readmes-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   readmes:

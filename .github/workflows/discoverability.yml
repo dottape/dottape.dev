@@ -1,8 +1,20 @@
 name: Discoverability
 on:
   pull_request:
+    paths-ignore:
+      - '.github/workflows/readmes.yml'
+      - '.github/ISSUE_TEMPLATE/**'
+      - '.github/PULL_REQUEST_TEMPLATE.md'
+      - 'AGENTS.md'
+      - '.gitignore'
   push:
     branches: [main]
+    paths-ignore:
+      - '.github/workflows/readmes.yml'
+      - '.github/ISSUE_TEMPLATE/**'
+      - '.github/PULL_REQUEST_TEMPLATE.md'
+      - 'AGENTS.md'
+      - '.gitignore'
   schedule:
     - cron: '27 6 * * 2'
   workflow_dispatch:
@@ -10,6 +22,10 @@ on:
 
 permissions:
   contents: read
+
+concurrency:
+  group: discoverability-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   verify:
