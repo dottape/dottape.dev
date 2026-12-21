@@ -5,6 +5,7 @@ const webProducts = new Map([
   ['https://studio.dottape.dev','studio'],
   ['https://unstream.app','unstream'],
 ]);
+export const telemetryURL = 'https://api.dottape.dev/api/analytics/events/v1';
 export const webProduct = origin => webProducts.get(origin);
 const matches = (branch, data) => Object.entries(branch.properties)
   .every(([key, {enum: allowed}]) => allowed.includes(data[key]));
@@ -36,7 +37,7 @@ export async function sendTelemetry(event, choices, browser = globalThis) {
     const key = category(data);
     if (!key || choices?.[key] !== true) return 'skipped';
     if (navigator.onLine === false) return 'offline';
-    const response = await browser.fetch(location.origin + '/api/analytics/events/v1', {
+    const response = await browser.fetch(telemetryURL, {
       method:'POST', mode:'cors', credentials:'omit', referrerPolicy:'no-referrer',
       redirect:'error', cache:'no-store', signal:AbortSignal.timeout(3000),
       headers:{'Content-Type':'application/json'}, body:JSON.stringify(data),

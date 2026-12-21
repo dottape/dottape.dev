@@ -67,7 +67,7 @@ test('one product outcome per real action, with the canonical sender', () => {
     for (const call of calls) {
       assert.equal(call.credentials, 'omit');
       assert.equal(call.referrerPolicy, 'no-referrer');
-      assert.equal(call.url, 'https://' + (product === 'studio' ? 'studio.' : '') + 'dottape.dev/api/analytics/events/v1');
+      assert.equal(call.url, 'https://api.dottape.dev/api/analytics/events/v1');
     }
   }
 });
@@ -102,7 +102,7 @@ test('consented log shows the endpoint and groups outcomes without any payload o
   assert.ok(details.hidden);
   consent(true);
   assert.equal(details.hidden,false);
-  assert.equal(code.textContent,'https://studio.dottape.dev/api/analytics/events/v1');
+  assert.equal(code.textContent,'https://api.dottape.dev/api/analytics/events/v1');
   const report = () => measure(action)('tape_export_succeeded');
   report();
   report();

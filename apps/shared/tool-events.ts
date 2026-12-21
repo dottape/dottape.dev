@@ -1,4 +1,4 @@
-import { category, sendTelemetry, webProduct } from '../../analytics/telemetry.mjs';
+import { category, sendTelemetry, telemetryURL, webProduct } from '../../analytics/telemetry.mjs';
 
 const labels = {
   dottape: {
@@ -65,7 +65,7 @@ export function toolEvents(product: keyof typeof labels, host: Element, browser 
   const heading = document.createElement('summary');
   heading.textContent = copy.title;
   const destination = document.createElement('code');
-  destination.textContent = location.origin + '/api/analytics/events/v1';
+  destination.textContent = telemetryURL;
   const notice = document.createElement('p');
   notice.textContent = copy.note;
   const results = document.createElement('div');
