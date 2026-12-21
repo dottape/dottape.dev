@@ -1,6 +1,6 @@
 # Informativa sulla privacy
 
-20 dicembre 2026 · dottape.dev
+21 dicembre 2026 · dottape.dev
 
 Puoi leggere le RFC e provare il formato senza creare un account. **Chiunque può leggere e copiare i commenti pubblicati.**
 
@@ -75,6 +75,8 @@ Conserviamo i conteggi orari per 32 giorni, quelli giornalieri per 13 mesi e que
 Puoi leggere tutte le RFC senza accedere. Ospitiamo la [bacheca Openheard](https://community.dottape.dev/) per i contributi pubblici. La discussione incorporata si collega a community.dottape.dev e può usare la tua sessione della community.
 
 **Account.** Per fornirti il servizio richiesto trattiamo alias, identificativo, accesso scelto, sessione e dati di verifica. L’accesso via email richiede un indirizzo per ricevere il codice tramite Cloudflare. GitHub può fornire nome utente, immagine, email, identificativo e credenziali di autorizzazione. Conserviamo i token OAuth in forma cifrata. Il collegamento dell’account GitHub è facoltativo. Il tuo indirizzo email resta privato.
+
+Se scegli Apple o Google, il servizio riceve la richiesta di accesso e comunica a DotTape un identificativo stabile e un indirizzo email. Apple può fornire un indirizzo di inoltro privato che recapita i messaggi nella tua casella. Se hai già un account, accedi prima e collega il servizio dal profilo. La sola corrispondenza degli indirizzi email non collega gli account.
 
 **Prenotazione del nome utente.** Se prenoti un nome utente, conserviamo il nome, l’identificativo dell’account e la data e l’ora della prenotazione. Puoi indicare più ruoli, un’email di contatto e un link al tuo sito o profilo per aiutare il team di DotTape a capire chi partecipa e come contattarti per il tuo contributo. Questi dati facoltativi restano privati. Puoi modificarli o eliminarli dalla pagina di prenotazione. Conserviamo il nome finché l’account è attivo. La prenotazione non ti iscrive a una newsletter.
 

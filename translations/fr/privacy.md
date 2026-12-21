@@ -1,6 +1,6 @@
 # Politique de confidentialité
 
-20 décembre 2026 · dottape.dev
+21 décembre 2026 · dottape.dev
 
 Vous pouvez lire les propositions et essayer le format sans compte. **Tout le monde peut lire et copier un commentaire publié.**
 
@@ -75,6 +75,8 @@ Nous conservons les décomptes horaires pendant 32 jours, les décomptes quotidi
 Vous pouvez lire toutes les RFC sans vous connecter. Nous hébergeons [Openheard](https://community.dottape.dev/) pour les contributions publiques. La discussion intégrée se connecte à community.dottape.dev et peut utiliser votre session.
 
 **Compte.** Pour fournir le service demandé, nous traitons votre pseudonyme, votre identifiant, le mode de connexion, la session et les données de vérification. La connexion par courriel nécessite une adresse pour envoyer le code via Cloudflare. GitHub peut fournir un nom d’utilisateur, une image, une adresse électronique, un identifiant et des données d’autorisation. Nous chiffrons les jetons OAuth conservés. Vous pouvez choisir d’associer votre compte GitHub. Votre adresse électronique reste privée.
+
+Si vous choisissez Apple ou Google, le service reçoit votre demande de connexion et transmet à DotTape un identifiant stable et une adresse électronique. Apple peut fournir une adresse de relais privé qui transfère les messages vers votre boîte de réception. Si vous avez déjà un compte, connectez-vous puis associez le service depuis votre profil. Une adresse identique ne suffit pas pour associer les comptes.
 
 **Réservation d’un identifiant.** Si vous réservez un nom, nous enregistrons ce nom, l’identifiant du compte, la date et l’heure de la réservation. Vous pouvez indiquer plusieurs rôles, une adresse de contact et un lien vers votre site ou profil pour aider l’équipe DotTape à comprendre qui participe et à vous contacter au sujet de votre contribution. Ces renseignements facultatifs restent privés. Vous pouvez les modifier ou les effacer sur la page de réservation. Nous conservons le nom tant que le compte est actif. La réservation ne vous inscrit à aucune lettre d’information.
 

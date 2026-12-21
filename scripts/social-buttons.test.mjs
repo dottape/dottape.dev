@@ -52,3 +52,11 @@ test('the UI Worker owns provider images and no account database or provider sec
   assert.equal(config.d1_databases, undefined);
   assert.equal(config.vars?.APPLE_PRIVATE_KEY, undefined);
 });
+
+test('all public privacy notices cover both identity providers and the private relay option', () => {
+  for (const [dir, relay] of [['docs', 'private relay'], ['translations/it', 'inoltro privato'],
+    ['translations/fr', 'relais privé'], ['translations/es', 'retransmisión privada']]) {
+    const notice = readFileSync(new URL('../' + dir + '/privacy.md', import.meta.url), 'utf8');
+    assert.ok(notice.split('\n').some(line => line.includes('Google') && line.includes('Apple') && line.includes(relay)), dir);
+  }
+});
