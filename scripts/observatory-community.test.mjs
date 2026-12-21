@@ -116,7 +116,7 @@ test('the production Worker reads through the dedicated binding without forwardi
 
 test('stats proxy forwards only the conditional public request',async t=>{
   t.mock.method(globalThis,'fetch',async(address,{headers})=>{
-    assert.equal(address,'https://dottape.dev'+path);
+    assert.equal(address,'https://api.dottape.dev'+path);
     assert.deepEqual([...headers],[['if-none-match','"test"']]);
     return new Response(null,{status:304});
   });
