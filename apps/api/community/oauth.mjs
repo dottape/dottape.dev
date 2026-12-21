@@ -15,6 +15,8 @@ const preferenceScope = 'unstream:preferences';
 const extendedScopes = [...scopes, preferenceScope];
 const resources = [resource, preferences];
 const community = 'community-web';
+const developers = 'developers-web';
+const portal = 'https://developers.dottape.dev';
 // Keep these in sync with oauth-provider.sql and oauth-desktop.sql.
 // In particular, a loopback port belongs to one client, never to the whole host.
 const nativeClients = new Map([
@@ -25,11 +27,12 @@ const nativeClients = new Map([
   ['unstream-linux', { name: 'Unstream Linux', redirect: 'http://127.0.0.1:46252/oauth/callback' }],
 ]);
 export const isNativeClient = id => nativeClients.has(id);
-export function isNativeCallback(target) {
-  return !target.hash && [...nativeClients.values()].some(client => target.href.split('?')[0] === client.redirect);
-}
 const clients = new Map(nativeClients);
-clients.set(community, { name: 'Community', redirect: resource + '/account/return' });
+clients.set(community, { name: 'Community', redirect: resource + '/account/return', audience: resource });
+clients.set(developers, { name: 'DotTape Developers', redirect: portal + '/account/return', audience: portal });
+export function isRegisteredCallback(target) {
+  return !target.hash && [...clients.values()].some(client => target.href.split('?')[0] === client.redirect);
+}
 const opaque = () => btoa(String.fromCharCode(...crypto.getRandomValues(new Uint8Array(32)))).replaceAll('+', '-').replaceAll('/', '_').replace(/=+$/, '');
 const tokenPattern = /^dt_[A-Za-z0-9_-]{43}$/;
 const fail = (status = 400) => new Response(null, { status });
@@ -46,7 +49,7 @@ export function server(env) {
   const provider = oauthProvider({
     loginPage: pages + 'login', consentPage: pages + 'consent',
     disableJwtPlugin: true, grantTypes: ['authorization_code'], allowDynamicClientRegistration: false,
-    scopes: extendedScopes, resources, enforcePerClientResources: true,
+    scopes: extendedScopes, resources: [...resources, portal], enforcePerClientResources: true,
     prefix: { opaqueAccessToken: 'dt_' }, generateOpaqueAccessToken: opaque,
     storeTokens: 'hashed', accessTokenExpiresIn: 7 * 86400, codeExpiresIn: 600,
   });
@@ -109,37 +112,63 @@ export async function introspect(env, token) {
     audience: resource, client_id: proof.client_id, scope: scopes.join(' '), expires_at: proof.exp };
 }
 
-// Community keeps only the identifier of the exact access grant. Check the
+// A web client keeps only the identifier of the exact access grant. Check the
 // live grant and consent together so that reapproval cannot revive a revoked session.
-export async function communityActive(env, input) {
-  const { grantId, subject } = input ?? {};
-  if (![grantId, subject].every(value => typeof value === 'string' && value.length > 0 && value.length <= 256)) return false;
-  const row = await env.DB.prepare(`SELECT 1 FROM oauthAccessToken AS token
+async function webGrant(env, clientId, grantId) {
+  if (typeof grantId !== 'string' || !grantId || grantId.length > 256) return null;
+  return env.DB.prepare(`SELECT token.userId, user.email FROM oauthAccessToken AS token
     JOIN oauthConsent AS consent ON consent.clientId = token.clientId AND consent.userId = token.userId
     JOIN oauthClient AS client ON client.clientId = token.clientId AND client.disabled = 0
     JOIN oauthClientResource AS binding ON binding.clientId = token.clientId AND binding.resourceId = ?
     JOIN oauthResource AS audience ON audience.identifier = binding.resourceId AND audience.disabled = 0
     JOIN user ON user.id = token.userId AND user.emailVerified = 1
-    WHERE token.id = ? AND token.userId = ? AND token.clientId = ? AND token.revoked IS NULL
+    WHERE token.id = ? AND token.clientId = ? AND token.revoked IS NULL
       AND julianday(token.expiresAt) > julianday('now')
       AND json(token.scopes) = '["profile"]' AND json(consent.scopes) = '["profile"]'
       AND json(token.resources) = json_array(binding.resourceId)
       AND json(consent.resources) = json_array(binding.resourceId) LIMIT 1`)
-    .bind(resource, grantId, subject, community).first();
-  return Boolean(row);
+    .bind(clients.get(clientId).audience, grantId, clientId).first();
+}
+
+export async function communityActive(env, input) {
+  const row = await webGrant(env, community, input?.grantId);
+  return Boolean(row && row.userId === input?.subject);
+}
+
+// Keep the portal identifier stable across grants without disclosing the account ID.
+async function developerSubject(userId) {
+  const bytes = new TextEncoder().encode(portal + '/' + userId);
+  const digest = new Uint8Array(await crypto.subtle.digest('SHA-256', bytes));
+  return btoa(String.fromCharCode(...digest)).replaceAll('+', '-').replaceAll('/', '_').replace(/=+$/, '');
+}
+
+// webGrant checks the verified account on every call, including after a reviewer change.
+function reviewer(env, email) {
+  return Boolean(email && email.toLowerCase() === env.MODERATOR_EMAIL?.trim().toLowerCase());
+}
+
+export async function developersActive(env, input) {
+  if (input?.requireReviewer !== undefined && typeof input.requireReviewer !== 'boolean') return false;
+  const row = await webGrant(env, developers, input?.grantId);
+  return Boolean(row && await developerSubject(row.userId) === input?.subject &&
+    (!input.requireReviewer || reviewer(env, row.email)));
 }
 
 // Private service binding only. The client, callback and resource are fixed
 // by the issuer. Neither the bearer token nor its digest leaves this Worker.
-export async function communityExchange(env, input, ip) {
+export const communityExchange = (env, input, ip) => webExchange(env, community, input, ip);
+export const developersExchange = (env, input, ip) => webExchange(env, developers, input, ip);
+
+async function webExchange(env, clientId, input, ip) {
+  const client = clients.get(clientId);
   const { code, verifier } = input ?? {};
   if (typeof code !== 'string' || !code || code.length > 1024 || typeof verifier !== 'string' ||
       !/^[A-Za-z0-9._~-]{43,128}$/.test(verifier) || Object.keys(input).some(k => k !== 'code' && k !== 'verifier')) return null;
   const { instance, provider } = server(env);
   const result = await instance.handler(new Request(issuer + '/oauth2/token', {
     method: 'POST', headers: { 'cf-connecting-ip': ip, 'content-type': 'application/x-www-form-urlencoded' },
-    body: new URLSearchParams({ client_id: community, grant_type: 'authorization_code', resource,
-      redirect_uri: clients.get(community).redirect, code, code_verifier: verifier }),
+    body: new URLSearchParams({ client_id: clientId, grant_type: 'authorization_code', resource: client.audience,
+      redirect_uri: client.redirect, code, code_verifier: verifier }),
   }));
   if (!result.ok) return null;
   const payload = await result.json();
@@ -147,14 +176,18 @@ export async function communityExchange(env, input, ip) {
   const context = await instance.$context;
   const api = getOAuthProviderApi({ context }, provider.options);
   const proof = await api.requireActiveAccessToken(payload.access_token).catch(() => null);
-  if (!proof?.active || proof.iss !== issuer || proof.client_id !== community || !proof.sub ||
-      proof.scope !== 'profile' || !matches([proof.aud].flat(), [resource]) || !(proof.exp > Date.now() / 1000)) return null;
+  if (!proof?.active || proof.iss !== issuer || proof.client_id !== clientId || !proof.sub ||
+      proof.scope !== 'profile' || !matches([proof.aud].flat(), [client.audience]) || !(proof.exp > Date.now() / 1000)) return null;
   const hash = await api.hashToken(payload.access_token.slice(3), 'access_token');
   const access = await context.adapter.findOne({ model: 'oauthAccessToken', where: [{ field: 'token', value: hash }] });
-  if (!access || !await communityActive(env, { grantId: access.id, subject: proof.sub })) return null;
+  if (!access || (await webGrant(env, clientId, access.id))?.userId !== proof.sub) return null;
   const member = await context.internalAdapter.findUserById(proof.sub);
-  return member?.emailVerified ? { issuer: site, subject: member.id, email: member.email,
-    alias: member.name || 'Listener', grantId: access.id } : null;
+  if (!member?.emailVerified) return null;
+  const profile = { alias: member.name || 'Listener', grantId: access.id };
+  if (clientId === developers) {
+    return { ...profile, issuer, subject: await developerSubject(member.id), reviewer: reviewer(env, member.email) };
+  }
+  return { ...profile, issuer: site, subject: member.id, email: member.email };
 }
 
 export async function oauthExchange(env, action, fields, ip) {
@@ -205,7 +238,7 @@ function authorization(params) {
   const query = Object.fromEntries(keys.map(key => [key, params.get(key)]));
   const client = clients.get(query.client_id);
   if (!client || client.redirect !== query.redirect_uri || query.response_type !== 'code' ||
-      (query.client_id === community ? query.scope !== 'profile' : !grantScopes(query.scope)) ||
+      (client.audience ? query.scope !== 'profile' : !grantScopes(query.scope)) ||
       query.code_challenge_method !== 'S256' || !/^[A-Za-z0-9_-]{43}$/.test(query.code_challenge) ||
       !/^[A-Za-z0-9._~-]{22,128}$/.test(query.state)) return null;
   return query;
@@ -273,7 +306,8 @@ async function dispatch(request, env, nonce, hosted) {
     if ((!interrupted && request.method !== 'GET') || [...url.searchParams.keys()].some(k => !keys.includes(k) && k !== 'screen_hint') ||
         (url.searchParams.has('screen_hint') && (url.searchParams.get('screen_hint') !== 'signup' || url.searchParams.getAll('screen_hint').length !== 1))) return fail();
     if (!interrupted) {
-      const result = await instance.api.oauth2Authorize({ query: { ...query, resource: grantScopes(query.scope) === extendedScopes ? resources : resource, prompt: 'consent' }, headers, asResponse: true });
+      const audience = clients.get(query.client_id).audience ?? (grantScopes(query.scope) === extendedScopes ? resources : resource);
+      const result = await instance.api.oauth2Authorize({ query: { ...query, resource: audience, prompt: 'consent' }, headers, asResponse: true });
       const target = result.headers.get('location') ?? (await result.json()).url;
       const response = approvedRedirect(target, query);
       if (url.searchParams.get('screen_hint') === 'signup' && response.headers.get('location')?.startsWith(pages + 'login?')) {
@@ -353,7 +387,8 @@ async function dispatch(request, env, nonce, hosted) {
     const grants = [...new Set(consents.map(c => c.clientId))].filter(id => clients.has(id)).map(clientId => ({ clientId, name: clients.get(clientId).name }));
     return page('profile', { account, grants, linked: member.linkedProviders });
   }
-  if (!action || action === 'language') return page('consent', { account, community: query.client_id === community, preferences: grantScopes(query.scope) === extendedScopes });
+  if (!action || action === 'language') return page('consent', { account, community: query.client_id === community, developers: query.client_id === developers,
+    preferences: grantScopes(query.scope) === extendedScopes });
   if (!['allow', 'deny'].includes(action)) return fail();
   headers.set('origin', site);
   const result = await instance.api.oauth2Consent({ body: { accept: action === 'allow', oauth_query: url.search.slice(1) }, headers, asResponse: true });

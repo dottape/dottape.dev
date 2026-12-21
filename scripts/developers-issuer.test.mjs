@@ -1,0 +1,184 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { createHash, randomBytes } from 'node:crypto';
+import { communityDB } from './helpers/community-db.mjs';
+import { identityPage } from '../apps/api/community/identity-page.mjs';
+import { communityActive, communityExchange, developersActive, developersExchange, oauthExchange } from '../apps/api/community/oauth.mjs';
+
+const issuer = 'https://auth.dottape.dev';
+const account = 'https://account.dottape.dev';
+const portal = 'https://developers.dottape.dev';
+const client = 'developers-web';
+const ip = '192.0.2.34';
+const random = () => randomBytes(32).toString('base64url');
+
+function fixture(t) {
+  const { db, DB } = communityDB(t);
+  for (const migration of ['oauth-provider', 'oauth-preferences', 'oauth-community', 'usernames', 'passkeys',
+    'oauth-developers', 'oauth-developers']) {
+    db.exec(readFileSync(new URL('../apps/docs/community/' + migration + '.sql', import.meta.url), 'utf8'));
+  }
+  const mail = [];
+  const env = { DB, BETTER_AUTH_SECRET: random(), COMMUNITY_PILOT_RFC: '0006',
+    LOGIN_MAIL: { async sendLoginCode(to, code) { mail.push({ to, code }); return true; } } };
+  const jars = new Map([[issuer, new Map()], [account, new Map()]]);
+  const verifier = random(), state = random();
+  const authorize = (changes = {}) => issuer + '/oauth/authorize?' + new URLSearchParams({
+    response_type: 'code', client_id: client, redirect_uri: portal + '/account/return', scope: 'profile', state,
+    code_challenge_method: 'S256', code_challenge: createHash('sha256').update(verifier).digest('base64url'),
+    ...changes,
+  });
+
+  async function visit(url, fields) {
+    for (let hop = 0; hop < 12; hop++) {
+      const origin = new URL(url).origin;
+      const cookies = jars.get(origin);
+      assert.ok(cookies);
+      const headers = { 'cf-connecting-ip': ip, 'accept-language': 'en', accept: 'text/html',
+        cookie: [...cookies].map(([key, value]) => key + '=' + value).join('; ') };
+      if (fields) headers.origin = fields.token ? issuer : origin;
+      const response = await identityPage(new Request(url, { method: fields ? 'POST' : 'GET', headers,
+        body: fields ? new URLSearchParams(fields) : undefined }), env);
+      for (const header of response.headers.getSetCookie()) {
+        assert.doesNotMatch(header, /;\s*domain=/i);
+        const [key, value] = header.split(';')[0].split(/=(.*)/);
+        if (!value || /;\s*max-age=0/i.test(header)) cookies.delete(key);
+        else cookies.set(key, value);
+      }
+      if (![302, 303].includes(response.status)) {
+        const html = await response.text();
+        const token = html.match(/name="token" value="([^"]+)"/)?.[1];
+        if (!token) return { url, status: response.status, html };
+        assert.equal(origin, issuer);
+        assert.ok(html.includes('action="' + account + '/"'));
+        url = account + '/';
+        fields = { token };
+        continue;
+      }
+      const target = new URL(response.headers.get('location'), url);
+      if (target.origin === portal) {
+        assert.equal(target.pathname, '/account/return');
+        assert.equal(target.searchParams.get('iss'), issuer);
+        assert.equal(target.searchParams.get('state'), state);
+        assert.ok([...target.searchParams.keys()].every(k => ['code', 'state', 'iss', 'error'].includes(k)));
+        return target.searchParams;
+      }
+      url = target.href;
+      fields = undefined;
+    }
+    assert.fail('Unexpected redirect loop');
+  }
+
+  function submit(page, action, fields = {}) {
+    assert.equal(page.status, 200);
+    const csrf = page.html.match(/name="csrf" value="([^"]+)"/)?.[1];
+    assert.ok(csrf);
+    return visit(page.url, { action, csrf, ...fields });
+  }
+
+  async function consent() {
+    const email = 'builder@example.test';
+    const login = await visit(authorize());
+    const otp = await submit(login, 'send', { email });
+    const { code } = mail[0];
+    const name = await submit(otp, 'verify', { email, code });
+    return submit(name, 'register', { email, code, alias: 'Local builder' });
+  }
+  async function grant(page) {
+    const callback = await submit(page, 'allow');
+    assert.ok(callback.get('code'));
+    return { code: callback.get('code'), verifier };
+  }
+  return { db, env, mail, visit, submit, authorize, consent, grant };
+}
+
+test('developer consent yields a profile-only private grant, with no email or bearer token', async t => {
+  const { env, db, mail, visit, authorize, consent, grant } = fixture(t);
+  const page = await consent();
+  assert.equal(page.url, issuer + '/consent');
+  assert.match(page.html, /DotTape Developers/);
+  assert.doesNotMatch(page.html, /verified email address|Unstream board|unstream:preferences/);
+  const input = await grant(page);
+  assert.equal((await oauthExchange(env, 'token', { client_id: client, code: input.code }, ip)).status, 400);
+  const proof = await developersExchange(env, input, ip);
+  assert.deepEqual(Object.keys(proof).sort(), ['alias', 'grantId', 'issuer', 'reviewer', 'subject']);
+  assert.equal(proof.issuer, issuer);
+  assert.equal(proof.alias, 'Local builder');
+  assert.equal(proof.reviewer, false);
+  assert.equal(await developersActive(env, { ...proof, requireReviewer: true }), false);
+  assert.match(proof.subject, /^[A-Za-z0-9_-]{43}$/);
+  const row = db.prepare('SELECT userId, clientId, resources, scopes FROM oauthAccessToken WHERE id = ?').get(proof.grantId);
+  assert.notEqual(proof.subject, row.userId);
+  assert.equal(row.clientId, client);
+  assert.deepEqual(JSON.parse(row.resources), [portal]);
+  assert.deepEqual(JSON.parse(row.scopes), ['profile']);
+  assert.equal(await developersActive(env, proof), true);
+  assert.equal(await developersActive(env, { ...proof, subject: random() }), false);
+  assert.equal(await communityActive(env, { grantId: proof.grantId, subject: row.userId }), false);
+  const again = await developersExchange(env, await grant(await visit(authorize())), ip);
+  assert.equal(again.subject, proof.subject);
+  assert.equal(mail.length, 1);
+  assert.equal(await developersExchange(env, input, ip), null);
+  assert.equal(await developersActive(env, proof), false);
+});
+
+test('developer web login rejects other audiences, scopes, redirects and PKCE methods', async t => {
+  const { visit, authorize, mail } = fixture(t);
+  for (const change of [{ client_id: 'community-web' }, { redirect_uri: portal + '/account/return/extra' },
+    { redirect_uri: 'https://community.dottape.dev/account/return' }, { resource: portal },
+    { scope: 'profile community:read community:write' }, { code_challenge_method: 'plain' }]) {
+    assert.equal((await visit(authorize(change))).status, 400);
+  }
+  assert.equal(mail.length, 0);
+});
+
+test('developer codes require the same verifier and cannot be exchanged by Community', async t => {
+  const { env, visit, authorize, consent, grant } = fixture(t);
+  const first = await grant(await consent());
+  assert.equal(await communityExchange(env, first, ip), null);
+  const second = await grant(await visit(authorize()));
+  assert.equal(await developersExchange(env, { ...second, verifier: random() }, ip), null);
+});
+
+test('denial and grant revocation block the portal even with an existing issuer session', async t => {
+  const { env, db, visit, submit, authorize, consent, grant } = fixture(t);
+  const denied = await submit(await consent(), 'deny');
+  assert.equal(denied.get('error'), 'access_denied');
+  assert.equal(denied.has('code'), false);
+  const proof = await developersExchange(env, await grant(await visit(authorize())), ip);
+  assert.equal(await developersActive(env, proof), true);
+  db.prepare('UPDATE oauthClient SET disabled = 1 WHERE clientId = ?').run(client);
+  assert.equal(await developersActive(env, proof), false);
+  db.prepare('UPDATE oauthClient SET disabled = 0 WHERE clientId = ?').run(client);
+  db.prepare('DELETE FROM oauthConsent WHERE clientId = ?').run(client);
+  assert.equal(await developersActive(env, proof), false);
+});
+
+test('reviewer access follows the current verified moderator and can be revoked in the account', async t => {
+  const { env, db, visit, submit, consent, grant, authorize } = fixture(t);
+  env.MODERATOR_EMAIL = ' BUILDER@example.test ';
+  const proof = await developersExchange(env, await grant(await consent()), ip);
+  assert.equal(proof.reviewer, true);
+  const review = { grantId: proof.grantId, subject: proof.subject, requireReviewer: true };
+  assert.equal(await developersActive(env, review), true);
+  env.MODERATOR_EMAIL = 'different@example.test';
+  assert.equal(await developersActive(env, review), false);
+  assert.equal(await developersActive(env, { ...review, requireReviewer: false }), true);
+  env.MODERATOR_EMAIL = 'builder@example.test';
+  db.prepare('UPDATE user SET emailVerified = 0').run();
+  assert.equal(await developersActive(env, review), false);
+  db.prepare('UPDATE user SET emailVerified = 1').run();
+  assert.equal(await developersActive(env, review), true);
+  const profile = await visit(account + '/');
+  assert.match(profile.html, /name="client_id" value="developers-web"/);
+  const updated = await submit(profile, 'revoke', { client_id: client });
+  assert.doesNotMatch(updated.html, /name="client_id" value="developers-web"/);
+  assert.equal(await developersActive(env, proof), false);
+  const renewed = await developersExchange(env, await grant(await visit(authorize())), ip);
+  assert.equal(renewed.subject, proof.subject);
+  assert.equal(await developersActive(env, review), false);
+  assert.equal(await developersActive(env, renewed), true);
+  db.prepare('UPDATE oauthAccessToken SET expiresAt = ? WHERE id = ?').run(new Date(0).toISOString(), renewed.grantId);
+  assert.equal(await developersActive(env, renewed), false);
+});
