@@ -80,12 +80,15 @@ export async function dispatch(env, checks, now, transport = fetch) {
   // Three ticks cover nine hosts, seven Workers and two occasional zone reports.
   const cloudflareBudget = 6;
   const browserJobs = [];
-  let github = 0, cf = 0;
+  let github = 0, anonymous = 0, cf = 0;
   for (const property of properties) for (const source of property.sources) {
     const next = due.get(source+'/'+property.id);
     if (!enabled(source,property,env) || next > now) continue;
     if (source==='events' && now<firstEventCheck(env)) continue;
-    if (source.startsWith('github') && github++ >= githubBudget) continue;
+    if (source.startsWith('github')) {
+      if (github >= githubBudget || (property.publicOnly && anonymous++ >= 1)) continue;
+      github++;
+    }
     if (source==='browser') {
       if (browserJobs.length<7) browserJobs.push(()=>execute(env,source,property,now,collectors[source],transport));
       continue;

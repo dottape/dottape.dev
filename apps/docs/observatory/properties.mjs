@@ -23,6 +23,7 @@ const sites = [
   ['player', 'unstream.app', 'unstream-web'],
   ['tapes', 'tapes.dottape.dev', 'dottape-demo-node'], ['distribution', 'tapes.unstream.app', 'unstream-demo-node'],
 ];
+export const kitIds = ['tapekit-swift','tapekit-kotlin','tapekit-qt','tapekit-js','account-kit'];
 export const properties = [
   { id:'opt-in', name:'Unstream · Studio · Playground', category:'ecosystem', sources:['events'] },
   { id:'accounts', name:'.tape Accounts', category:'ecosystem', sources:['accounts'] },
@@ -44,6 +45,9 @@ export const properties = [
     ({ id: 'service-' + id, name, worker, category: 'infrastructure', sources: ['cloudflare-workers'] })),
   ...['dottape/dottape.dev','dottape/node-cloudflare','dottape/.github'].map((repo,i) =>
     ({ id: ['standard','node-template','organization'][i], name: repo, repo, discussions:repo==='dottape/dottape.dev', category: 'github', sources: ['github','github-traffic'] })),
+  ...kitIds.map(id => ({
+    id, name:'dottape/'+id, repo:'dottape/'+id, category:'github', sources:['github'], publicOnly:true,
+  })),
   ...['GitHub','Cloudflare'].map(name => ({ id: name.toLowerCase(), name, category: 'infrastructure', sources: ['provider-status'] })),
 ];
 export const byProperty = new Map(properties.map(p => [p.id, p]));
