@@ -40,7 +40,10 @@ async function newKey(stage) {
 function pendingConsent(db, subject, id) {
   return db.prepare(`SELECT t.id, a.name, c.stage, c.callback FROM consents t
     JOIN clients c ON c.client_id=t.client_id JOIN apps a ON a.id=c.app_id
-    WHERE t.id=? AND t.subject=? AND t.expires>unixepoch() AND c.enabled=1`).bind(id, subject).first();
+    WHERE t.id=? AND t.subject=? AND t.expires>unixepoch() AND c.enabled=1
+      AND (c.stage='production' OR a.owner=t.subject OR EXISTS (
+        SELECT 1 FROM sandbox_testers WHERE app_id=a.id AND subject=t.subject
+      ))`).bind(id, subject).first();
 }
 
 app.openapi(createRoute({
@@ -52,18 +55,48 @@ app.openapi(createRoute({
   const { subject, alias } = session;
   const { consent } = c.req.valid('query');
   const owned = await env.DB.prepare(`SELECT a.id, a.name, a.stage, a.purpose,
+    (SELECT json_group_array(username ORDER BY username) FROM sandbox_testers WHERE app_id=a.id) AS testers,
     s.client_id AS sid, s.callback AS scb, s.enabled AS se, s.key_hash IS NOT NULL AS sk,
     p.client_id AS pid, p.callback AS pcb, p.enabled AS pe, p.key_hash IS NOT NULL AS pk
     FROM apps a JOIN clients s ON s.app_id=a.id AND s.stage='sandbox'
     LEFT JOIN clients p ON p.app_id=a.id AND p.stage='production'
     WHERE a.owner=? ORDER BY a.created DESC, a.id`).bind(subject).all();
-  const apps = owned.results.map(({ id, name, stage, purpose, sid, scb, se, sk, pid, pcb, pe, pk }) => ({
-    id, name, stage, purpose: purpose ?? '',
+  const apps = owned.results.map(({ id, name, stage, purpose, testers, sid, scb, se, sk, pid, pcb, pe, pk }) => ({
+    id, name, stage, purpose: purpose ?? '', testers: JSON.parse(testers),
     sandbox: { clientId: sid, callback: scb, enabled: Boolean(se), hasKey: Boolean(sk) },
     production: pcb ? { clientId: pid, callback: pcb, enabled: Boolean(pe), hasKey: Boolean(pk) } : null,
   }));
   return c.json({ user: { alias }, apps, organizations: session.organizations ?? [],
     consent: consent ? await pendingConsent(env.DB, subject, consent) : null });
+});
+
+action('tester', z.strictObject({
+  id, username: z.string().regex(/^[a-z][a-z0-9_]{2,23}$/), add: z.boolean(),
+}), async (c, {id,username,add}) => {
+  const { env, session } = c.env;
+  const { DB } = env;
+  if (!add) {
+    const [removed] = await DB.batch([
+      DB.prepare(`DELETE FROM sandbox_testers WHERE app_id=? AND username=?
+        AND EXISTS(SELECT 1 FROM apps WHERE id=? AND owner=?)`).bind(id,username,id,session.subject),
+      DB.prepare(`DELETE FROM consents WHERE client_id IN
+        (SELECT client_id FROM clients c JOIN apps a ON a.id=c.app_id WHERE a.id=? AND a.owner=? AND c.stage='sandbox')
+        AND subject NOT IN (SELECT subject FROM sandbox_testers WHERE app_id=?) AND subject<>?`)
+        .bind(id,session.subject,id,session.subject),
+    ]);
+    return removed.meta.changes ? ok(c) : fail(c,'not_found',404);
+  }
+  const owner = await DB.prepare(`SELECT 1 FROM apps a JOIN clients c ON c.app_id=a.id
+    WHERE a.id=? AND a.owner=? AND c.stage='sandbox' AND c.enabled=1`).bind(id,session.subject).first();
+  if (!owner) return fail(c,'not_found',404);
+  const subject = await env.ISSUER.developersTester({subject:session.subject,grantId:session.grantId,username});
+  if (!subject) return fail(c,'not_found',404);
+  if (subject === session.subject) return fail(c,'conflict',409);
+  const inserted = await DB.prepare(`INSERT INTO sandbox_testers(app_id,subject,username,membership)
+    SELECT a.id,?,?,? FROM apps a JOIN clients c ON c.app_id=a.id
+    WHERE a.id=? AND a.owner=? AND c.stage='sandbox' AND c.enabled=1
+    ON CONFLICT DO NOTHING`).bind(subject,username,crypto.randomUUID(),id,session.subject).run();
+  return inserted.meta.changes ? ok(c) : fail(c,'conflict',409);
 });
 
 action('create', z.strictObject({ name: z.string().trim().min(2).max(60), callback: callback(true) }),

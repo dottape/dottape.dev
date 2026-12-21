@@ -7,6 +7,12 @@ description: "Lee un catálogo de ejemplo con una clave de servidor y solicita u
 
 Inicia sesión con tu cuenta .tape en [Aplicaciones](/es/apps/). Introduce un nombre y una URL de retorno. Para este ejemplo, ejecuta la aplicación en `http://localhost:3000` y registra `http://localhost:3000/callback`. En otros casos, usa HTTPS. Solo el entorno de prueba acepta HTTP en `localhost` y `127.0.0.1`. La URL debe coincidir exactamente, incluidos el puerto y la barra final. Evita fragmentos, comodines y credenciales en la URL.
 
+## Elige quién puede probar la aplicación
+
+Solo tú y las personas que añadas podéis iniciar sesión en la aplicación de prueba. En Mis aplicaciones, abre la ficha y añade el nombre de usuario .tape confirmado de la persona. Comparte la versión de prueba o el enlace de acceso. Cada persona inicia sesión con su cuenta y autoriza el perfil de prueba. Mantén en privado la clave del servidor.
+
+Al quitar a alguien, pierde el acceso de inmediato. Si lo añades de nuevo tendrá que volver a iniciar sesión. El permiso solo se aplica a esta aplicación y no permite administrarla. La producción requiere la revisión que se describe más adelante.
+
 ## Llama a la API desde el servidor
 
 Copia la clave cuando aparezca y guárdala como `DOTTAPE_API_KEY` en el almacén de secretos del servidor. Mantenla fuera de navegadores, aplicaciones móviles, registros y repositorios. Cárgala en una terminal segura para estas pruebas.

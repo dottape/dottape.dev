@@ -1,7 +1,7 @@
 import { identityPage } from './community/identity-page.mjs';
 import { providerRelay } from './community/provider-return.mjs';
 import { passkeyRequest } from './community/passkeys.mjs';
-import { communityActive, communityExchange, developersActive, developersExchange, developersOwned, introspect, introspectPreferences, oauthExchange } from './community/oauth.mjs';
+import { communityActive, communityExchange, developersActive, developersExchange, developersOwned, developersTester, introspect, introspectPreferences, oauthExchange } from './community/oauth.mjs';
 import blueprint from '../docs/src/styles/blueprint.css';
 import { WorkerEntrypoint } from 'cloudflare:workers';
 import site from '../docs/worker.mjs';
@@ -12,6 +12,7 @@ import { providers, profile, start, redeem } from './community/mobile.mjs';
 export class DevelopersIdentity extends WorkerEntrypoint {
   async developersExchange(input, ip) { return developersExchange(this.env, input, ip); }
   async developersActive(input) { return developersActive(this.env, input); }
+  async developersTester(input) { return developersTester(this.env, input); }
   async developersOwned(input) { return developersOwned(this.env, input); }
 }
 

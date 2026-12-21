@@ -28,3 +28,8 @@ CREATE TABLE IF NOT EXISTS decisions (
   app_id TEXT NOT NULL REFERENCES apps(id), revision TEXT NOT NULL, approved INTEGER NOT NULL,
   reviewer TEXT, decided INTEGER NOT NULL DEFAULT (unixepoch()), PRIMARY KEY(app_id,revision)
 );
+CREATE TABLE IF NOT EXISTS sandbox_testers (
+  app_id TEXT NOT NULL REFERENCES apps(id) ON DELETE CASCADE,
+  subject TEXT NOT NULL, username TEXT NOT NULL, membership TEXT NOT NULL UNIQUE,
+  PRIMARY KEY(app_id,subject), UNIQUE(app_id,username)
+);

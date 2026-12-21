@@ -161,6 +161,8 @@ test('consent details require the correct subject, unexpired state and an enable
   const { id } = await register();
   db.exec("INSERT INTO consents VALUES ('abc','reviewer','sandbox-1','sensitive',unixepoch()+60),('past','reviewer','sandbox-1','sensitive',unixepoch()-1)");
   const query = () => send('session?consent=abc', undefined, reviewer);
+  assert.equal((await query()).consent, null);
+  db.prepare("INSERT INTO sandbox_testers VALUES (?, 'reviewer', 'tester', 'first')").run(id);
   assert.deepEqual((await query()).consent, { id: 'abc', name: app.name, stage: 'sandbox', callback: app.callback });
   assert.equal((await send('session?consent=abc')).consent, null);
   assert.equal((await send('consent', { id: 'past', accept: true }, reviewer)).status, 409);
@@ -194,4 +196,33 @@ test('expired review leases can be reclaimed without letting a late approval ove
   assert.equal(view.stage, 'rejected');
   assert.equal(view.production.enabled, false);
   assert.equal(view.production.clientId, null);
+});
+
+test('only an app owner can add and remove verified sandbox testers by handle', async t => {
+  const { env, send, register, db } = fixture(t);
+  const {id} = await register();
+  await register();
+  let calls = 0;
+  env.ISSUER = { developersTester: async proof => {
+    calls++;
+    assert.equal(proof.subject,owner.subject);
+    assert.equal(proof.grantId,owner.grantId);
+    return {builder:owner.subject,listener:'listener-id'}[proof.username] ?? null;
+  } };
+  const add = {id,username:'listener',add:true};
+  assert.equal((await send('tester',add,reviewer)).status,404);
+  assert.equal(calls,0);
+  assert.equal((await send('tester',{...add,username:'unknown'})).status,404);
+  assert.equal((await send('tester',{...add,username:'builder'})).status,409);
+  assert.equal((await send('tester',{...add,username:'a@b.c'})).status,400);
+  assert.equal((await send('tester',add)).status,200);
+  assert.equal((await send('tester',add)).status,409);
+  const ownerApps = (await send('session')).apps;
+  assert.deepEqual(ownerApps.find(a => a.id === id).testers,['listener']);
+  assert.deepEqual(ownerApps.find(a => a.id !== id).testers,[]);
+  assert.deepEqual((await send('session',undefined,{...reviewer,subject:'listener-id'})).apps,[]);
+  const remove = {...add,add:false};
+  assert.equal((await send('tester',remove,reviewer)).status,404);
+  assert.equal((await send('tester',remove)).status,200);
+  assert.equal(db.prepare('SELECT count(*) n FROM sandbox_testers').get().n,0);
 });

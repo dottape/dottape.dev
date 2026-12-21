@@ -151,6 +151,16 @@ export async function developersActive(env, input) {
   return Boolean(await developerAccount(env, input));
 }
 
+// Resolve an exact confirmed handle privately. The portal never receives an account ID or email.
+export async function developersTester(env, input) {
+  const username = input?.username;
+  if (typeof username !== 'string' || !/^[a-z][a-z0-9_]{2,23}$/.test(username) ||
+      !await developerAccount(env, input)) return null;
+  const account = await env.DB.prepare(`SELECT u.id FROM community_usernames n
+    JOIN user u ON u.id=n.account_id AND u.emailVerified=1 WHERE n.username=?`).bind(username).first();
+  return account ? developerSubject(account.id) : null;
+}
+
 export async function developersOwned(env, input) {
   const userId = await developerAccount(env, input);
   if (!userId) return [];
