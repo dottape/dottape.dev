@@ -21,7 +21,7 @@ test('only an exact local public archive permits a fixed, credential-free catalo
   assert.equal(await publicMatch({ size: 12 }, pin.edition, signal), undefined);
   assert.equal(calls.length, 0);
   assert.equal(await publicMatch(file, pin.edition, signal), pin.edition);
-  assert.deepEqual(calls, [['/api/registry/v1/catalog', {
+  assert.deepEqual(calls, [['https://api.dottape.dev/api/registry/v1/catalog', {
     credentials: 'omit', referrerPolicy: 'no-referrer', redirect: 'error', cache: 'no-store', signal,
   }]]);
 });

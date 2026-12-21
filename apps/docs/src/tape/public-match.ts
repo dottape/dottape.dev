@@ -12,7 +12,7 @@ export async function publicMatch(file: Blob, edition: string, signal: AbortSign
     const digest = await crypto.subtle.digest('SHA-256', bytes);
     const archive = Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2, '0')).join('');
     if (archive !== pin.archive || signal.aborted) return;
-    const response = await fetch('/api/registry/v1/catalog', {
+    const response = await fetch('https://api.dottape.dev/api/registry/v1/catalog', {
       credentials: 'omit', referrerPolicy: 'no-referrer', redirect: 'error', cache: 'no-store', signal,
     });
     if (response.status !== 200 || response.redirected) return;

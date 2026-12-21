@@ -77,7 +77,7 @@ async function body(request) {
   return new URLSearchParams(text);
 }
 
-async function clean(response, env, origin, initial) {
+async function clean(response, env, origin) {
   const location = response.headers.get('location');
   if (!location) return response;
   const target = new URL(location, site);
@@ -95,7 +95,7 @@ async function clean(response, env, origin, initial) {
     }
     const path = { login: '/sign-in', consent: '/consent', authorize: '/resume' }[route];
     if (!path || !target.search) return fail();
-    next.headers.set('location', (initial && route === 'login' ? site : issuer) + path);
+    next.headers.set('location', issuer + path);
     return flow(next, target.search.slice(1));
   }
   if (target.origin === 'https://community.dottape.dev' && target.pathname === '/account/return') return flow(next, '');
@@ -115,7 +115,7 @@ async function dispatch(request, env) {
   if (path.startsWith('/api/community/passkey/')) return passkeyRequest(request, env, false, origin);
   if (path === '/return/google' || path === '/return/apple') {
     if (post) return fail(405);
-    return clean(await providerReturn(request, env), env, origin, false);
+    return clean(await providerReturn(request, env), env, origin);
   }
   const initial = origin === issuer && path === '/oauth/authorize';
   if (search && !initial) return fail();
@@ -151,7 +151,7 @@ async function dispatch(request, env) {
   } else if (path === '/profile' && !post) {
     return redirect(account + '/');
   } else if (path === '/account' && !post) {
-    const response = await verifiedIdentity(request, env) ? await transfer(request, env, account + '/') : redirect(site + '/sign-in');
+    const response = await verifiedIdentity(request, env) ? await transfer(request, env, account + '/') : redirect(issuer + '/sign-in');
     return flow(response, '');
   } else {
     if (!['/sign-in', '/consent', '/resume'].includes(path) || (path === '/resume' && post)) return fail(404);
@@ -170,7 +170,7 @@ async function dispatch(request, env) {
   const interrupted = !post && page === 'profile' && request.headers.get('cookie')?.split(/;\s*/).includes('__Host-dottape-interrupted=1');
   const virtual = new Request(pages + page + (interrupted ? '?error=interrupted' : ''), request);
   if (post) virtual.headers.set('origin', site);
-  const result = await clean(await oauthPage(virtual, env, { hosted: true }), env, origin, initial);
+  const result = await clean(await oauthPage(virtual, env, { hosted: true }), env, origin);
   if (interrupted) result.headers.append('set-cookie', secured('__Host-dottape-interrupted', '', 0));
   return result;
 }
