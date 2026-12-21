@@ -49,7 +49,7 @@ async function setup(t, stage = 'sandbox') {
   } };
   const register = async target => {
     const id = await createClient(env, target, 'Reader', callback);
-    db.prepare("INSERT INTO apps (id,owner,name,stage) VALUES (?,'owner','Reader',?)").run(id, target);
+    db.prepare("INSERT INTO apps (id,owner,name,stage) VALUES (?,?,'Reader',?)").run(id, session.subject, target);
     db.prepare('INSERT INTO clients (app_id,stage,client_id,callback,enabled) VALUES (?, ?, ?, ?, 1)')
       .run(id, target, id, callback);
     return id;
@@ -245,4 +245,34 @@ test('Worker binds the account flow to this browser and gates live sandbox and p
   assert.equal((await post('create',input)).status,401);
   await post('logout',{});
   assert.equal(db.prepare('SELECT count(*) n FROM sessions').get().n,0);
+});
+
+test('sandbox membership is app-specific and re-adding a tester cannot revive old codes or tokens', async t => {
+  const { env, session, id, db, authorize, prompt, code, token, me, register } = await setup(t);
+  db.prepare('UPDATE apps SET owner=? WHERE id=?').run(random(),id);
+  const denied = async () => {
+    const response = await authorize();
+    assert.equal(response.status,303);
+    const target = new URL(response.headers.get('Location'));
+    assert.equal(target.href.split('?')[0],callback);
+    assert.equal(target.searchParams.get('error'),'access_denied');
+    assert.equal(target.searchParams.has('code'),false);
+  };
+  await denied();
+  const add = app => db.prepare('INSERT INTO sandbox_testers VALUES (?,?,?,?)').run(app,session.subject,'listener',random());
+  add(await register('sandbox'));
+  await denied();
+  add(id);
+  const handle = await prompt();
+  const old = await code();
+  const { access_token } = await (await token(await code())).json();
+  assert.equal((await me(access_token)).status,200);
+  db.prepare('DELETE FROM sandbox_testers WHERE app_id=?').run(id);
+  assert.equal((await me(access_token)).status,401);
+  await denied();
+  add(id);
+  assert.equal((await token(old)).status,400);
+  assert.equal(await consent(env,session,handle,true),null);
+  assert.equal((await me(access_token)).status,401);
+  assert.equal((await token(await code())).status,200);
 });

@@ -7,6 +7,12 @@ description: "Lisez un exemple de catalogue avec une clé serveur et demandez un
 
 Connectez-vous avec votre compte .tape dans [Applications](/fr/apps/). Indiquez un nom et une URL de retour. Pour cet exemple, lancez votre application sur `http://localhost:3000` et enregistrez `http://localhost:3000/callback`. Utilisez HTTPS ailleurs. Seul l’environnement de test accepte HTTP sur `localhost` et `127.0.0.1`. L’URL doit correspondre exactement, y compris le port et la barre oblique finale. Évitez les fragments, les caractères génériques et les identifiants dans l’URL.
 
+## Choisir les testeurs
+
+Seuls le propriétaire et les testeurs ajoutés peuvent se connecter à l’application de test. Dans Mes applications, ouvrez la fiche et ajoutez le nom d’utilisateur .tape confirmé du testeur. Partagez la version de test ou son lien de connexion. Le testeur se connecte avec son compte et autorise le profil de test. Gardez la clé du serveur privée.
+
+Le retrait coupe immédiatement l’accès. Si vous ajoutez à nouveau le testeur, il devra se reconnecter. L’accès concerne uniquement cette application et ne donne aucun droit de gestion. La production nécessite l’examen décrit plus loin.
+
 ## Appelez l’API depuis votre serveur
 
 Copiez la clé dès son affichage et conservez-la sous le nom `DOTTAPE_API_KEY` dans le coffre de secrets du serveur. Gardez-la hors des navigateurs, applications mobiles, journaux et dépôts de code. Chargez-la dans un terminal sécurisé pour ces tests.

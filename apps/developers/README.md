@@ -12,6 +12,12 @@ The account issuer accepts only the registered developers-web client. The privat
 
 Third-party credentials live outside the first-party identity database. The sandbox and production each have their own Cloudflare OAuth provider, KV namespace, public clients, exact redirects and server-key hashes. Sandbox profiles use a synthetic name. Production requires a decision for a specific revision through the private backoffice Gateway binding to DevelopersAdmin. A previously rejected request needs a new revision. Decisions are recorded in D1. The developer can issue a key after approval. Revocation of the underlying account grant invalidates profile reads. KV updates can take time to propagate. D1 disables clients immediately.
 
+## Sandbox access
+
+The owner can add a verified .tape handle to one app. The issuer resolves that exact handle through a private, grant-bound method. D1 binds the entry to the stable account subject. A tester can authorize the app but cannot manage its keys. Check membership at authorization, consent, token exchange and profile reads. A new membership gets a fresh identifier to keep earlier codes and tokens revoked. Server keys are independent of end-user OAuth and must never ship in mobile clients. Prefer claimed HTTPS redirects and check domain ownership for native schemes during production review.
+
+For existing installations, reapply the additive schema.sql before switching the portal version and deploy the issuer method first.
+
 ## Release order
 
 1. Run `mise run verify`. Deploy the issuer using the documented dottape-docs production generator, binding checks and cron verification. Apply apps/docs/community/oauth-developers.sql then oauth-organizations.sql in an atomic batch on dottape-community. Verify the seven first-party client references and both owner memberships.

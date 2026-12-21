@@ -7,6 +7,12 @@ description: "Leggi un catalogo di esempio con una chiave server e richiedi un p
 
 Accedi con il tuo account .tape in [App](/it/apps/). Inserisci il nome e l’URL di callback. Per questo esempio avvia l’app su `http://localhost:3000` e registra `http://localhost:3000/callback`. Per i siti remoti usa HTTPS. Solo la sandbox accetta HTTP su `localhost` e `127.0.0.1`. La callback deve coincidere esattamente, inclusi la porta e l’eventuale barra finale. Evita frammenti, caratteri jolly e credenziali nell’URL.
 
+## Scegli i tester della sandbox
+
+Solo tu e i tester che aggiungi potete accedere all’app in sandbox. In Le mie app apri la scheda dell’app e aggiungi lo username .tape confermato del tester. Condividi la versione di prova o il link di accesso. Il tester entra con il suo account e autorizza il profilo di prova. Tieni privata la chiave del server.
+
+La rimozione blocca subito l’accesso. Se aggiungi di nuovo il tester dovrà ripetere il login. L’abilitazione vale solo per questa app e non concede permessi di gestione. Per la produzione serve la revisione descritta più avanti.
+
 ## Chiama l’API dal server
 
 Copia la chiave appena appare e salvala come `DOTTAPE_API_KEY` nell’archivio dei segreti del server. Tienila fuori da browser, app mobili, log e repository. Caricala in una shell sicura per queste prove.

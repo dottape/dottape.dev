@@ -7,6 +7,12 @@ description: "Read a sample catalog with a server key and request a profile with
 
 Sign in with your .tape account in [Apps](/apps/). Enter a name and a callback URL. For this example, serve the app at `http://localhost:3000` and register `http://localhost:3000/callback`. Use HTTPS for remote websites. Only the sandbox accepts HTTP on `localhost` and `127.0.0.1`. The callback must match exactly, including the port and trailing slash. Avoid fragments, wildcards and embedded credentials.
 
+## Choose sandbox testers
+
+Only you and the testers you add can sign in to a sandbox app. In My apps, open the app and add the tester’s confirmed .tape username. Share the test build or its sign-in link. The tester signs in with their own account and consents to a sandbox profile. Keep the server key private.
+
+Removing the tester blocks their access immediately. If you add them again, they must sign in again. Access applies only to this app and grants no management rights. Production access follows the separate review below.
+
 ## Call the API from your server
 
 Copy the key once and store it as `DOTTAPE_API_KEY` in your server’s secret store. Keep it out of browsers, mobile apps, logs and source control. Load it in a trusted shell to run these checks.

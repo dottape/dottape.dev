@@ -50,6 +50,22 @@ async function enabled(db, stage, id, callback) {
   return row && (callback === undefined || (row.callback === callback && validCallback(callback, stage === 'sandbox')));
 }
 
+// A new membership must never restore a code or token issued before removal.
+async function access(env, stage, clientId, subject) {
+  if (stage === 'production') return 'production';
+  const row = await env.DB.prepare(`SELECT CASE WHEN a.owner=? THEN 'owner' ELSE t.membership END AS access
+    FROM clients c JOIN apps a ON c.app_id=a.id
+    LEFT JOIN sandbox_testers t ON t.app_id=a.id AND t.subject=?
+    WHERE c.stage='sandbox' AND c.client_id=? AND c.enabled=1`).bind(subject,subject,clientId).first();
+  return row?.access ?? null;
+}
+
+async function currentAccess(env, stage, token) {
+  if (stage === 'production') return true;
+  return Boolean(token?.props?.membership &&
+    token.props.membership === await access(env,stage,token.clientId,token.props.subject));
+}
+
 function parse(params, schema, resource) {
   const fields = Object.fromEntries(params);
   if (Object.keys(fields).length !== params.size || fields.resource !== undefined && fields.resource !== resource) return null;
@@ -64,9 +80,14 @@ async function authorize(request, url, env, stage, session, { api, resource }) {
   if (!fields || !await enabled(env.DB, stage, fields.client_id, fields.redirect_uri)) return invalid();
   const auth = await api.parseAuthRequest(request);
   if (!session) return redirect('/account/login?next=' + encodeURIComponent(url.pathname + url.search));
+  const membership = await access(env,stage,auth.clientId,session.subject);
+  if (!membership) {
+    const denied = authorizationErrorRedirect(auth, 'access_denied');
+    return matchesReturn(auth.redirectUri, denied, true) ? Response.redirect(denied,303) : invalid();
+  }
   const id = crypto.randomUUID();
   await env.DB.prepare('INSERT INTO consents (id,subject,client_id,request,expires) VALUES (?,?,?,?,unixepoch()+600)')
-    .bind(id, session.subject, auth.clientId, JSON.stringify({ stage, ...auth })).run();
+    .bind(id, session.subject, auth.clientId, JSON.stringify({ stage, membership, ...auth })).run();
   const prefix = ['it', 'es', 'fr'].includes(session.lang) ? '/' + session.lang : '';
   return redirect(prefix + '/apps/?consent=' + id);
 }
@@ -76,7 +97,8 @@ export async function consent(env, session, id, accept) {
   const row = await env.DB.prepare(`DELETE FROM consents WHERE id=? AND subject=? AND expires>unixepoch()
     RETURNING client_id,request`).bind(id, session.subject).first();
   if (!row) return null;
-  const { stage, ...request } = JSON.parse(row.request);
+  const { stage, membership, ...request } = JSON.parse(row.request);
+  if (!membership || membership !== await access(env,stage,row.client_id,session.subject)) return null;
   if (request.clientId !== row.client_id || !await enabled(env.DB, stage, row.client_id, request.redirectUri)) return null;
   const checkedReturn = url => matchesReturn(request.redirectUri, url, stage === 'sandbox') ? url : null;
   if (!accept) return checkedReturn(authorizationErrorRedirect(request, 'access_denied'));
@@ -88,7 +110,7 @@ export async function consent(env, session, id, accept) {
   const { api } = provider(env, stage);
   const { redirectTo } = await api.completeAuthorization({
     request, userId, metadata: {}, scope: ['profile'],
-    props: { subject: session.subject, grantId: session.grantId, alias },
+    props: { membership, subject: session.subject, grantId: session.grantId, alias },
   });
   return checkedReturn(redirectTo);
 }
@@ -105,13 +127,19 @@ async function exchange(request, env, ctx, stage, { server, resource, bindings }
   const params = new URLSearchParams(await new Blob(chunks).text());
   const fields = parse(params, tokenForm, resource);
   if (!fields || !await enabled(env.DB, stage, fields.client_id, fields.redirect_uri)) return invalid();
-  return server.fetch(new Request(request.url, { method: 'POST', body: params }), bindings, ctx);
+  const response = await server.fetch(new Request(request.url, { method: 'POST', body: params }), bindings, ctx);
+  if (stage === 'sandbox' && fields.code && response.ok) {
+    const { access_token } = await response.clone().json();
+    const token = await server.validateToken(resource, access_token, bindings);
+    if (!await currentAccess(env, stage, token)) return Response.json({ error:'invalid_grant' }, {status:400});
+  }
+  return response;
 }
 
 async function profile(request, env, stage, { server, resource, bindings }) {
   const bearer = /^Bearer (\S{1,1024})$/i.exec(request.headers.get('authorization'))?.[1];
   const token = bearer && await server.validateToken(resource, bearer, bindings);
-  if (!token || !token.scope.includes('profile') || !await enabled(env.DB, stage, token.clientId) ||
+  if (!token || !await currentAccess(env, stage, token) || !token.scope.includes('profile') || !await enabled(env.DB, stage, token.clientId) ||
     !await env.ISSUER.developersActive({ subject: token.props.subject, grantId: token.props.grantId })) {
     return Response.json({ error: 'invalid_token' }, { status: 401, headers: { 'WWW-Authenticate': 'Bearer' } });
   }

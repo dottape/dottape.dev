@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import { createHash, randomBytes } from 'node:crypto';
 import { communityDB } from './helpers/community-db.mjs';
 import { identityPage } from '../apps/api/community/identity-page.mjs';
-import { communityActive, communityExchange, developersActive, developersExchange, developersOwned, oauthExchange } from '../apps/api/community/oauth.mjs';
+import { communityActive, communityExchange, developersActive, developersExchange, developersOwned, developersTester, oauthExchange } from '../apps/api/community/oauth.mjs';
 
 const issuer = 'https://auth.dottape.dev';
 const account = 'https://account.dottape.dev';
@@ -206,4 +206,21 @@ test('the private ownership list follows live membership, client status and gran
   assert.equal((await developersOwned(env, renewed)).length, 7);
   db.exec('UPDATE user SET emailVerified=0');
   assert.deepEqual(await developersOwned(env, renewed), []);
+});
+
+test('private tester resolution is exact, verified and subject to live grant revocation', async t => {
+  const { db, env, consent, grant } = fixture(t);
+  const proof = await developersExchange(env, await grant(await consent()), ip);
+  db.exec(`INSERT INTO community_usernames(account_id,username,claimed_at) SELECT id,'builder',unixepoch() FROM user;
+    INSERT INTO user(id,name,email,emailVerified,createdAt,updatedAt) VALUES ('other','Tester','other@example.test',0,CURRENT_TIMESTAMP,CURRENT_TIMESTAMP);
+    INSERT INTO community_usernames(account_id,username,claimed_at) VALUES ('other','tester',unixepoch());`);
+  const lookup = username => developersTester(env, {...proof,username});
+  for (const invalid of ['tester','test','Builder','builder%','unknown','other@example.test',null]) {
+    assert.equal(await lookup(invalid),null);
+  }
+  assert.equal(await lookup('builder'),proof.subject);
+  db.exec("UPDATE user SET emailVerified=1 WHERE id='other'");
+  assert.equal(await lookup('tester'),createHash('sha256').update(portal + '/other').digest('base64url'));
+  db.exec("UPDATE oauthAccessToken SET revoked=CURRENT_TIMESTAMP");
+  assert.equal(await lookup('tester'),null);
 });

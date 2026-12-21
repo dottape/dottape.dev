@@ -1,3 +1,4 @@
+import { validCallback, matchesReturn } from '../../callback.mjs';
 import { labels } from './labels.mjs';
 
 const root = document.querySelector('[data-console]');
@@ -76,18 +77,6 @@ function field(name, label, min, max) {
   return wrapper;
 }
 
-function validCallback(value, sandbox) {
-  try {
-    if (!/^https?:\/\//i.test(value) || /[\s\\#]/.test(value) || !value.split('/')[2] || value.split('/')[2].includes('@')) return false;
-    const url = new URL(value);
-    const local = ['localhost', '127.0.0.1'].includes(url.hostname);
-    if (url.protocol === 'https:') return sandbox || (!local && url.hostname !== '[::1]');
-    return sandbox && local && url.protocol === 'http:';
-  } catch {
-    return false;
-  }
-}
-
 function registration(app) {
   const form = element('form');
   form.method = 'post';
@@ -95,7 +84,8 @@ function registration(app) {
   else form.append(field('name', t.name, 2, 60));
   form.append(field('callback', t.callback, 1, 512));
   if (app) form.append(field('purpose', t.purpose, 10, 500));
-  else form.append(element('small', t.local));
+  form.append(element('small', t.mobile));
+  if (!app) form.append(element('small', t.local));
   form.append(actions(button(app ? t.send : t.createButton, null, true)));
   form.addEventListener('submit', event => {
     event.preventDefault();
@@ -133,11 +123,38 @@ function clientPanel(app, stage) {
   return panel;
 }
 
+function testers(app) {
+  const box = element('section', undefined, 'dc-client');
+  box.append(element('h4', t.testers), element('p', t.testersHelp));
+  for (const username of app.testers) {
+    const remove = button(t.remove, () => {
+      if (confirm(t.remove + ' @' + username + '?')) submit('tester', { id:app.id, username, add:false }, t.removed);
+    });
+    remove.setAttribute('aria-label', t.remove + ' @' + username);
+    box.append(actions(element('code', '@' + username), remove));
+  }
+  const form = element('form');
+  form.method = 'post';
+  form.append(field('username', t.handle, 3, 25), actions(button(t.add, null, true)));
+  const input = form.elements.namedItem('username');
+  input.autocapitalize = 'none';
+  input.spellcheck = false;
+  input.pattern = '@?[a-zA-Z][a-zA-Z0-9_]{2,23}';
+  form.addEventListener('submit', event => {
+    event.preventDefault();
+    const username = input.value.toLowerCase().replace(/^@/, '');
+    submit('tester', { id:app.id, username, add:true }, t.added);
+  });
+  box.append(form);
+  return box;
+}
+
 function application(app) {
   const row = element('article');
   const heading = element('h3', app.name);
   heading.append(element('span', t[app.stage], 'dc-state'));
   row.append(heading, clientPanel(app, 'sandbox'));
+  if (app.sandbox.enabled) row.append(testers(app));
   if (app.stage === 'production' && app.production) row.append(clientPanel(app, 'production'));
   if (app.stage === 'pending' || app.stage === 'rejected') {
     if (app.production) row.append(details([[t.callback, app.production.callback]]));
@@ -251,15 +268,12 @@ async function submit(action, body, notice, request) {
     if (response.status === 401 || data.error === 'unauthorized') return signedOut();
     if (!response.ok || !data.ok) {
       const messages = { invalid: t.invalid, forbidden: t.forbidden, limit: t.limit,
-        conflict: t.conflict, not_found: request ? t.expired : t.conflict };
+        conflict: t.conflict, not_found: request ? t.expired : action === 'tester' ? t.noTester : t.conflict };
       return fail(Object.hasOwn(messages, data.error) ? messages[data.error] : t.failure);
     }
     if (request) {
-      const redirect = new URL(data.redirect);
-      const callback = new URL(request.callback);
-      if (redirect.origin !== callback.origin || redirect.pathname !== callback.pathname ||
-          !validCallback(redirect.href, request.stage === 'sandbox')) throw new Error();
-      location.assign(redirect.href);
+      if (!matchesReturn(request.callback, data.redirect, request.stage === 'sandbox')) throw new Error();
+      location.assign(data.redirect);
       return;
     }
     if (action === 'logout') return signedOut();
