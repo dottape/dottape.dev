@@ -2,6 +2,12 @@
 
 Hono handles the API on both the original site and `https://api.dottape.dev`. Keep the existing `/api/` prefix. For example, the public catalog lives at `https://api.dottape.dev/api/registry/v1/catalog`. Public paths cover registry reads, analytics, finance and anonymous community thread reads. Account operations remain on their initiating hosts. The site still accepts the original URLs for installed clients and same-origin submissions.
 
+## OpenAPI contracts
+
+Read [the public OpenAPI 3.1 document](https://api.dottape.dev/openapi.json) for the catalog, finance, analytics and anonymous discussions. The [Analytics document](https://stats.dottape.dev/api/analytics/v1/openapi.json) retains its own server and report subset. The document versions describe the HTTP interfaces independently of the cassette format.
+
+Register each public operation with a Zod contract and a stable operation ID. Keep host-only operations hidden. Body handlers check the original request, enforce byte limits and then apply their Zod schema. The same handlers support direct calls from other Workers. Exercise response schemas with representative payloads in the contract tests. The public gateway accepts only GET and HEAD for the document.
+
 ## Deployment boundaries
 
 - The backend runs in the existing **dottape-docs** deployment. Its private release configuration owns D1, identity secrets, rate limits, email, the analytics dataset and scheduled checks. Reuse that configuration with the existing site entry point. Never replace it with an asset-only deployment.
