@@ -1,6 +1,6 @@
 import { proofKey, prove, renewal } from './managed.mjs';
-import { demos, nodes } from './pins.mjs';
-import { get, health } from './probes.mjs';
+import { demos, nodes } from '../../docs/registry/pins.mjs';
+import { get, health } from '../../docs/registry/probes.mjs';
 
 const hour = 3600000;
 const hex = data => Array.from(new Uint8Array(data), n => n.toString(16).padStart(2, '0')).join('');

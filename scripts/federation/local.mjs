@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { registry } from './registry.mjs';
 import { localTransport } from './probe.mjs';
-import { openAnalytics, openMetrics } from '../../apps/docs/analytics.mjs';
+import { openAnalytics, openMetrics } from '../../apps/api/analytics.mjs';
 
 const [command, dbPath, ...args] = process.argv.slice(2);
 if (!dbPath) throw new Error('Provide an isolated local SQLite path.');

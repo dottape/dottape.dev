@@ -139,3 +139,10 @@ test('Hono does not create percent-encoded aliases for exact legacy routes', asy
     assert.equal((await send(origin, 'registry/v1/catalog?author=two%20words')).status, 503);
   }
 });
+
+test('Hono registers API handlers from its own workspace', () => {
+  const routes = readFileSync(new URL('../apps/api/routes.mjs', import.meta.url), 'utf8');
+  for (const [, path] of routes.matchAll(/from ['"]([^'"]+)['"]/g)) {
+    assert.ok(path.startsWith('./'), 'Route handler outside apps/api: ' + path);
+  }
+});

@@ -1,4 +1,4 @@
-import { get } from './probes.mjs';
+import { get } from '../../docs/registry/probes.mjs';
 
 const utf8 = new TextEncoder();
 const digest = /^[a-f0-9]{64}$/;

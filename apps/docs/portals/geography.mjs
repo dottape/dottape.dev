@@ -1,4 +1,4 @@
-import { label } from '../observatory/privacy.mjs';
+import { label } from '../../api/observatory/privacy.mjs';
 import { paths } from './world.mjs';
 import { copy, localDefinition, metricName } from './observatory-labels.mjs';
 

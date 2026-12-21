@@ -1,4 +1,4 @@
-import { nodes } from '../registry/pins.mjs';
+import { nodes } from '../../docs/registry/pins.mjs';
 
 export const minute = 60000, hour = 60 * minute, day = 24 * hour;
 export const dailySources = ['events','github-traffic','referrals','cloudflare-zone','accounts','catalog','browser'];

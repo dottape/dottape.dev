@@ -1,6 +1,6 @@
 import { allTimeMetrics, snapshot } from './live.mjs';
 import { openAnalytics, analyticsResponse } from '../analytics.mjs';
-import { demos, nodes, players, playGrant } from './pins.mjs';
+import { demos, nodes, players, playGrant } from '../../docs/registry/pins.mjs';
 import { authentic, proofKey } from './managed.mjs';
 
 const day = 86400000;

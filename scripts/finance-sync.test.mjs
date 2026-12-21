@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { communityDB } from './helpers/community-db.mjs';
-import { summary, syncFinance } from '../apps/docs/finance/sync.mjs';
+import { summary, syncFinance } from '../apps/api/finance/sync.mjs';
 import { reportLines } from '../apps/docs/finance/display.mjs';
 import { publicSource } from '../apps/docs/content.mjs';
 import worker from '../apps/docs/worker.mjs';

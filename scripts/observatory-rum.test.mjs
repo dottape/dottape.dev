@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { collectRum, definitions } from '../apps/docs/observatory/rum.mjs';
-import { day } from '../apps/docs/observatory/properties.mjs';
+import { collectRum, definitions } from '../apps/api/observatory/rum.mjs';
+import { day } from '../apps/api/observatory/properties.mjs';
 
 const env = {OBS_CF_TOKEN:'secret', OBS_CF_ACCOUNT_ID:'account', OBS_RUM_DOTTAPE:'zone-tag', OBS_RUM_UNSTREAM:'player-tag'};
 const now = Date.parse('2027-01-01T22:10:00Z'), start = Date.parse('2026-12-31T00:00:00Z');

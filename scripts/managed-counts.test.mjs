@@ -1,11 +1,11 @@
-import { live, snapshot } from '../apps/docs/registry/live.mjs';
+import { live, snapshot } from '../apps/api/registry/live.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createHmac } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { communityDB } from './helpers/community-db.mjs';
-import { collect, weekly, prune } from '../apps/docs/registry/counts.mjs';
-import { refreshRegistry } from '../apps/docs/registry/monitor.mjs';
+import { collect, weekly, prune } from '../apps/api/registry/counts.mjs';
+import { refreshRegistry } from '../apps/api/registry/monitor.mjs';
 import { demos, nodes, players } from '../apps/docs/registry/pins.mjs';
 
 const demo = demos[0];

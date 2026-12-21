@@ -1,8 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { byProperty, kitIds } from '../apps/docs/observatory/properties.mjs';
-import { collectGithub, collectTraffic, definitions } from '../apps/docs/observatory/github.mjs';
-import { collectStatus } from '../apps/docs/observatory/status.mjs';
+import { byProperty, kitIds } from '../apps/api/observatory/properties.mjs';
+import { collectGithub, collectTraffic, definitions } from '../apps/api/observatory/github.mjs';
+import { collectStatus } from '../apps/api/observatory/status.mjs';
 
 const now = Date.parse('2026-12-15T12:00:00Z');
 const property = { repo: 'another-org/example' };
@@ -119,7 +119,7 @@ test('unknown provider states and unavailable history remain partial, never heal
 });
 
 test('the reporting App requests short read grants for a single public repository, independently of the bot', async () => {
-  const { grant } = await import('../apps/docs/observatory/github.mjs');
+  const { grant } = await import('../apps/api/observatory/github.mjs');
   const keys = await crypto.subtle.generateKey({
     name:'RSASSA-PKCS1-v1_5',hash:'SHA-256',modulusLength:2048,publicExponent:new Uint8Array([1,0,1]),
   },true,['sign','verify']);

@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { communityDB } from './helpers/community-db.mjs';
-import { expireApplications } from '../apps/docs/registry/applications.mjs';
+import { expireApplications } from '../apps/api/registry/applications.mjs';
 import worker from '../apps/docs/worker.mjs';
 
 const origin = 'https://dottape.dev';

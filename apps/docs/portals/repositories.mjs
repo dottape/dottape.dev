@@ -1,5 +1,5 @@
 import { copy, localDefinition, metricName } from './observatory-labels.mjs';
-import { kitIds } from '../observatory/properties.mjs';
+import { kitIds } from '../../api/observatory/properties.mjs';
 
 const labels = {
   en: {

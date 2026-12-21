@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readBilling } from '../apps/docs/finance/cloudflare.mjs';
+import { readBilling } from '../apps/api/finance/cloudflare.mjs';
 
 const env = {
   CF_BILLING_ACCOUNT_ID: 'a'.repeat(32),

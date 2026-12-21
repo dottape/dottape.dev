@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { collectHttp, collectWorkers, definitions } from '../apps/docs/observatory/cloudflare.mjs';
+import { collectHttp, collectWorkers, definitions } from '../apps/api/observatory/cloudflare.mjs';
 
 const now = Date.parse('2026-12-15T12:06:00Z');
 const start = Date.parse('2026-12-15T11:30:00Z');
@@ -190,7 +190,7 @@ test('a capped document list is withheld instead of publishing incomplete rankin
 });
 
 test('community traffic uses the DotTape zone without reading path dimensions, including on retry', async () => {
-  const {byProperty} = await import('../apps/docs/observatory/properties.mjs');
+  const {byProperty} = await import('../apps/api/observatory/properties.mjs');
   const property = byProperty.get('community-site');
   assert.equal(byProperty.get('service-community-site').worker,'dottape-openheard');
   assert.equal(byProperty.get('player').zoneKey,'OBS_ZONE_UNSTREAM');
@@ -210,7 +210,7 @@ test('community traffic uses the DotTape zone without reading path dimensions, i
 });
 
 test('verified categories use only a complete provider breakdown, with complementary suppression',async()=>{
-  const {sanitize} = await import('../apps/docs/observatory/privacy.mjs');
+  const {sanitize} = await import('../apps/api/observatory/privacy.mjs');
   const batch = async bot => {
     const result = await collectHttp({property,env,now,fetch:async()=>response({...http,bot})});
     return sanitize(result.observations,'cloudflare-http',definitions).filter(o=>o.metric.startsWith('bot_'));

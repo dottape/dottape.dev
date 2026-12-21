@@ -1,5 +1,5 @@
 import { checkLabel, copy, metricName, localDefinition } from './observatory-labels.mjs';
-import { label } from '../observatory/privacy.mjs';
+import { label } from '../../api/observatory/privacy.mjs';
 
 const labels = {
   en:['Network traffic by domain','Includes subdomains and bots. Unique IPs refer to the last complete UTC day available. HTML responses cover the published days.','HTTP entries by host','Published HTML requests per page. Each quarter hour needs at least 10 requests to that page.','Open the full series','Advanced filters','Source status and coverage','All sites','Published data only. Gaps are not zero.','No published pages for this period.','All metrics','Compare sites'],

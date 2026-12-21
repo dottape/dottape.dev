@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { observatory } from '../apps/docs/observatory/api.mjs';
+import { observatory } from '../apps/api/observatory/api.mjs';
 import { renderObservatory, reportQuery } from '../apps/docs/portals/observatory.mjs';
 import { copy } from '../apps/docs/portals/observatory-labels.mjs';
 import portal from '../apps/docs/portals/worker.mjs';

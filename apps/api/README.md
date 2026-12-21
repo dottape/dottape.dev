@@ -25,3 +25,7 @@ The DotTape primary App ID is `dev.dottape.app`. Its web Services ID is `dev.dot
 Set the issuer secrets `COMMUNITY_APPLE_LOGIN=true`, `APPLE_CLIENT_ID=dev.dottape.web`, `APPLE_TEAM_ID`, `APPLE_KEY_ID` and the unmodified PKCS#8 PEM in `APPLE_PRIVATE_KEY`. Never store the key in the repository or browser Worker. Each exchange uses a new five-minute ES256 client credential. A pre-signed `APPLE_CLIENT_SECRET` takes precedence for legacy deployments and requires manual renewal. Google keeps its existing independent switch and credentials.
 
 Login never creates an account. Signup is explicit. Linking requires a verified session less than ten minutes old. The provider subject binds the account, even when the relay email differs. An Apple signup starts with the public alias Listener. The callback validates the exchanged token against Apple's signing keys and the nonce derived from the browser-bound OAuth state.
+
+## Handler ownership
+
+Keep the Hono route table and its request handlers together in this workspace. The site imports the same catalog, billing, referral and scheduled collection modules for server rendering and scheduled work. Studio reuses the event collector while keeping its own same-origin check. Shared display helpers, the pinned demo list, SQL history and the isolated admission verifier keep their existing paths. Moving a handler must preserve its method, validation, conditional responses and binding requirements on both supported hosts.
