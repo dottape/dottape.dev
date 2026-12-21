@@ -20,12 +20,12 @@ test('the public contract covers only API operations and resolves all schema ref
   const reports = await (await read('/api/analytics/v1/openapi.json')).json();
   assert.equal(Object.keys(reports.paths).length, 18);
   const paths = [...Object.keys(reports.paths), '/api/registry/v1/catalog', '/api/finance/summary',
-    '/api/community/thread', ...['weekly','live','metrics','play','delivery','events/v1'].map(p => '/api/analytics/' + p)];
+    '/api/community/thread', '/v1/me', '/v1/app', '/v1/catalog', ...['weekly','live','metrics','play','delivery','events/v1'].map(p => '/api/analytics/' + p)];
   assert.deepEqual(Object.keys(doc.paths).sort(), paths.sort());
   const ids = new Set();
   for (const [path, methods] of Object.entries(doc.paths)) {
     if (reports.paths[path]) assert.deepEqual(methods.get, reports.paths[path].get);
-    if (methods.get && path !== '/api/community/thread') {
+    if (methods.get && path.startsWith('/api/') && path !== '/api/community/thread') {
       assert.ok(methods.head);
       assert.equal(methods.head.responses[200].content, undefined);
     }
@@ -34,6 +34,15 @@ test('the public contract covers only API operations and resolves all schema ref
       ids.add(operation.operationId);
     }
   }
+  for (const path of ['/v1/me', '/v1/app', '/v1/catalog']) {
+    assert.deepEqual(Object.keys(doc.paths[path]), ['get']);
+    assert.deepEqual(doc.paths[path].get.security, path === '/v1/me' ? [{ AccountOAuth: ['profile'] }] : [{ AppKey: [] }]);
+  }
+  const { AccountOAuth, AppKey } = doc.components.securitySchemes;
+  assert.equal(AppKey.scheme, 'bearer');
+  assert.equal(AccountOAuth.flows.authorizationCode.authorizationUrl, 'https://auth.dottape.dev/oauth/authorize');
+  assert.equal(AccountOAuth.flows.authorizationCode.tokenUrl, 'https://auth.dottape.dev/oauth/token');
+  assert.deepEqual(doc.paths['/v1/catalog'].get.responses[200].content, doc.paths['/api/registry/v1/catalog'].get.responses[200].content);
   assert.deepEqual(Object.keys(doc.paths['/api/community/thread']), ['get']);
   assert.ok(doc.paths['/api/analytics/play'].post.requestBody.required);
   assert.ok(doc.paths['/api/analytics/events/v1'].options);

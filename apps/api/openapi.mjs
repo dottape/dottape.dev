@@ -1,3 +1,4 @@
+import { registerAppContracts } from './app-contracts.mjs';
 import { threadRoute } from './community/routes.mjs';
 
 export const documentPath = '/openapi.json';
@@ -12,6 +13,9 @@ export function serveOpenAPI(app) {
       ...route, method: 'head', operationId: route.operationId + 'Head', responses,
     });
   }
+
+  // The gateway serves these GET-only resources separately from the site's Hono handlers.
+  registerAppContracts(app.openAPIRegistry);
 
   let document;
   app.openapi({ method: 'get', path: documentPath, hide: true }, c => {

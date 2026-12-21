@@ -203,7 +203,7 @@ test('only an explicitly configured HTTPS loopback site can exercise local accou
 test('OpenAPIHono keeps host-only operations out of the public registry', async () => {
   const doc = app.getOpenAPI31Document({ openapi: '3.1.0', info: { title: 'DotTape', version: '1' } });
   assert.deepEqual(Object.keys(doc.paths).filter(path => !path.startsWith('/api/analytics/')).sort(),
-    ['/api/community/thread', '/api/finance/summary', '/api/registry/v1/catalog']);
+    ['/api/community/thread', '/api/finance/summary', '/api/registry/v1/catalog', '/v1/app', '/v1/catalog', '/v1/me']);
   assert.ok(!doc.paths['/api/analytics/meta']);
   const { threadRoute } = await import('../apps/api/community/routes.mjs');
   const response = await send(api, 'community/thread');
