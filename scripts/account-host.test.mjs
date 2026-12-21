@@ -1,12 +1,14 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { createHash, randomBytes } from 'node:crypto';
+import { createHash, generateKeyPairSync, randomBytes, sign, verify } from 'node:crypto';
 import { communityDB } from './helpers/community-db.mjs';
+import { providerRelay } from '../apps/api/community/provider-return.mjs';
 import { identityPage } from '../apps/api/community/identity-page.mjs';
 import { communityActive, communityExchange, introspect, introspectPreferences, oauthExchange } from '../apps/api/community/oauth.mjs';
 import worker from '../apps/docs/worker.mjs';
 
+const apple = 'https://appleid.apple.com';
 const site = 'https://dottape.dev';
 const issuer = 'https://auth.dottape.dev';
 const account = 'https://account.dottape.dev/';
@@ -75,6 +77,7 @@ function fixture(t, client = client_id, callbackUri = redirect_uri, requested = 
         const location = res.headers.get('location');
         assert.ok(location);
         const next = new URL(location, url);
+        if (next.origin === apple) return { provider: next };
         if (next.href.split('?')[0] === webRedirect) {
           assert.equal(next.searchParams.get('state'), webState);
           assert.equal(next.searchParams.get('iss'), issuer);
@@ -261,6 +264,131 @@ test('direct account signup and logout span isolated host-only cookie jars', asy
   assert.match(login.html, /name="email"/);
   assert.doesNotMatch(login.html, /Local reader/);
   assert.equal(mail.length, 1);
+});
+
+function appleFixture(t) {
+  const browser = fixture(t);
+  const { env, visit, submit } = browser;
+  const signing = generateKeyPairSync('ec', { namedCurve: 'P-256' });
+  Object.assign(env, { COMMUNITY_APPLE_LOGIN: 'true', APPLE_CLIENT_ID: 'dev.dottape.web',
+    APPLE_TEAM_ID: 'TEAM123456', APPLE_KEY_ID: 'SIGN123456',
+    APPLE_PRIVATE_KEY: signing.privateKey.export({ format: 'pem', type: 'pkcs8' }),
+  });
+  const { privateKey, publicKey } = generateKeyPairSync('rsa', { modulusLength: 2048 });
+  const kid = crypto.randomUUID();
+  const encode = value => Buffer.from(JSON.stringify(value)).toString('base64url');
+  let claims;
+  t.mock.method(globalThis, 'fetch', async (url, init) => {
+    if (String(url) === apple + '/auth/keys') {
+      return Response.json({ keys: [{ ...publicKey.export({ format: 'jwk' }), alg: 'RS256', kid }] });
+    }
+    assert.equal(String(url), apple + '/auth/token');
+    const iat = Math.floor(Date.now() / 1000);
+    const body = new URLSearchParams(init.body);
+    assert.equal(body.get('client_id'), env.APPLE_CLIENT_ID);
+    assert.equal(body.get('redirect_uri'), site + '/api/community/auth/callback/apple');
+    const [header, payload, signature] = body.get('client_secret').split('.');
+    assert.ok(verify('sha256', Buffer.from(header + '.' + payload), {
+      key: signing.publicKey, dsaEncoding: 'ieee-p1363',
+    }, Buffer.from(signature, 'base64url')));
+    const decode = part => JSON.parse(Buffer.from(part, 'base64url'));
+    assert.deepEqual(decode(header), { alg: 'ES256', kid: env.APPLE_KEY_ID });
+    const jwt = decode(payload);
+    assert.equal(jwt.sub, env.APPLE_CLIENT_ID);
+    assert.equal(jwt.iss, env.APPLE_TEAM_ID);
+    assert.equal(jwt.aud, apple);
+    assert.ok(jwt.iat <= iat && jwt.exp > iat && jwt.exp <= iat + 300);
+    const input = encode({ alg: 'RS256', kid }) + '.' + encode({
+      iss: apple, aud: env.APPLE_CLIENT_ID, sub: 'apple-subject', iat, exp: iat + 120,
+      email_verified: 'true', ...claims,
+    });
+    return Response.json({ access_token: 'synthetic', token_type: 'bearer', expires_in: 300,
+      id_token: input + '.' + sign('sha256', Buffer.from(input), privateKey).toString('base64url') });
+  });
+
+  async function complete(page, intent, address, overrides = {}) {
+    const { provider } = await submit(page, intent + '-apple');
+    assert.equal(provider?.pathname, '/auth/authorize');
+    const params = provider.searchParams;
+    assert.equal(params.get('client_id'), env.APPLE_CLIENT_ID);
+    assert.equal(params.get('response_mode'), 'form_post');
+    const callback = params.get('redirect_uri');
+    assert.equal(callback, site + '/api/community/auth/callback/apple');
+    assert.ok(params.get('nonce'));
+    assert.equal(params.get('scope'), 'email');
+    claims = { email: address, nonce: params.get('nonce'), ...overrides };
+    const state = params.get('state'), code = random();
+    const relay = await providerRelay(new Request(callback, {
+      method: 'POST', headers: { origin: apple },
+      body: new URLSearchParams({ state, code, id_token: 'untrusted', user: JSON.stringify({ email: 'other@example.test' }) }),
+    }), env);
+    assert.equal(relay.status, 303);
+    const location = relay.headers.get('location');
+    assert.equal(location, new URL(page.url).origin + '/return/apple?state=' + state + '&code=' + code);
+    const result = await visit(location);
+    assert.equal((await browser.request(location)).status, 400);
+    return result;
+  }
+  return { ...browser, complete };
+}
+
+test('hosted Apple login needs explicit signup and recognizes a returning private relay user', async t => {
+  const { db, visit, submit, complete, mail } = appleFixture(t);
+  const relay = 'private@privaterelay.appleid.com';
+  const guest = await complete(await visit(account), 'login', relay);
+  assert.equal(db.prepare('SELECT count(*) n FROM user').get().n, 0);
+  const profile = await complete(guest, 'signup', relay);
+  assert.equal(db.prepare('SELECT name FROM user').get().name, 'Listener');
+  assert.equal(profile.url, account);
+  assert.ok(profile.html.includes(relay));
+  assert.doesNotMatch(profile.html, /value="link-apple"/);
+  await submit(profile, 'logout');
+  const returning = await complete(await visit(account), 'login', relay);
+  assert.equal(returning.url, account);
+  assert.ok(returning.html.includes(relay));
+  assert.equal(db.prepare('SELECT count(*) n FROM user').get().n, 1);
+  assert.equal(mail.length, 0);
+});
+
+test('hosted Apple signup cannot merge by email and fresh linking preserves the existing profile', async t => {
+  const { db, visit, submit, signup, complete, mail } = appleFixture(t);
+  const profile = await signup(await visit(account));
+  const { id } = db.prepare('SELECT id FROM user').get();
+  await submit(profile, 'logout');
+  const guest = await complete(await visit(account), 'signup', email);
+  assert.equal(guest.url, issuer + '/sign-in');
+  assert.equal(db.prepare("SELECT count(*) n FROM account WHERE providerId='apple'").get().n, 0);
+  db.exec('UPDATE community_cooldowns SET sent = sent - 61');
+  const otp = await submit(guest, 'send', { email });
+  const owner = await submit(otp, 'verify', { email, code: mail.at(-1).code });
+  checkProfile(owner);
+  const relay = 'different@privaterelay.appleid.com';
+  const linked = await complete(owner, 'link', relay);
+  checkProfile(linked);
+  assert.doesNotMatch(linked.html, /value="link-apple"/);
+  assert.equal(db.prepare("SELECT userId FROM account WHERE providerId='apple' AND accountId='apple-subject'").get().userId, id);
+  await submit(linked, 'logout');
+  checkProfile(await complete(await visit(account), 'login', relay));
+  assert.equal(db.prepare('SELECT count(*) n FROM user').get().n, 1);
+});
+
+test('Apple signup refuses a mismatched nonce or an unverified email', async t => {
+  const { db, visit, complete } = appleFixture(t);
+  for (const claims of [{ nonce: 'another-attempt' }, { email_verified: 'false' }]) {
+    const guest = await complete(await visit(account), 'signup', email, claims);
+    assert.equal(guest.url, issuer + '/sign-in');
+    assert.equal(db.prepare('SELECT count(*) n FROM user').get().n, 0);
+  }
+});
+
+test('a stale hosted profile must sign in again before linking Apple', async t => {
+  const { db, visit, signup, submit } = appleFixture(t);
+  const profile = await signup(await visit(account));
+  db.exec('UPDATE session SET createdAt = createdAt - 601000');
+  const guest = await submit(profile, 'link-apple');
+  assert.equal(guest.url, issuer + '/sign-in');
+  assert.match(guest.html, /value="login-apple"/);
+  assert.equal(db.prepare("SELECT count(*) n FROM account WHERE providerId='apple'").get().n, 0);
 });
 
 test('a prior apex session is adopted once without another email and handoff tokens cannot be replayed', async t => {

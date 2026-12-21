@@ -32,7 +32,7 @@ const copy = {
     sendBlocked: 'Al momento non possiamo inviare un altro codice. Se ne hai già ricevuto uno, puoi usarlo qui.',
     preferences: 'Sincronizzare su Unstream la mano preferita, il tema e i progressi della configurazione iniziale del profilo. I comandi di riproduzione restano sul singolo dispositivo.',
     interrupted: 'Accesso interrotto. Se hai già un account .tape, accedi come al solito e collega il nuovo metodo dal profilo.',
-    login: 'Accedi con', signup: 'Registrati con', link: 'Collega', linked: 'Collegato',
+    login: 'Accedi con', signup: 'Registrati con', appleSignup: 'Iscriviti con Apple', link: 'Collega', linked: 'Collegato',
     existing: 'Hai già un account .tape? Accedi prima a quell’account, poi collega il nuovo metodo di accesso dal profilo.',
     consent: 'Autorizza', identity: 'Accesso come', allow: 'Consenti accesso', deny: 'Nega accesso',
     read: 'Leggere il tuo profilo pubblico e la bacheca di Unstream.',
@@ -51,7 +51,7 @@ const copy = {
     sendBlocked: 'Impossible d’envoyer un autre code pour le moment. Si vous en avez déjà reçu un, vous pouvez l’utiliser ici.',
     preferences: 'Synchroniser sur Unstream votre main préférée, le thème et la progression de la configuration initiale du profil. Les réglages de lecture restent sur chaque appareil.',
     interrupted: 'Connexion interrompue. Si vous avez déjà un compte .tape, connectez-vous comme d’habitude et associez la nouvelle méthode dans votre profil.',
-    login: 'Se connecter avec', signup: 'S’inscrire avec', link: 'Associer', linked: 'Associé',
+    login: 'Se connecter avec', appleLogin: 'Connexion avec Apple', signup: 'S’inscrire avec', link: 'Associer', linked: 'Associé',
     existing: 'Vous avez déjà un compte .tape ? Connectez-vous d’abord à ce compte, puis associez un autre mode de connexion dans votre profil.',
     consent: 'Autoriser', identity: 'Compte utilisé', allow: 'Autoriser l’accès', deny: 'Refuser l’accès',
     read: 'Consulter votre profil public et le tableau Unstream.',
@@ -98,6 +98,16 @@ a,.plain{color:inherit;text-underline-offset:.22em}
 form{margin:0}
 form.fields{display:grid;gap:1rem;margin-block:1.5rem}
 .actions{justify-content:flex-start;margin-block:1rem}
+.providers{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,15rem),1fr));gap:.75rem;margin-block:1rem}
+.providers form:only-child,.provider{max-width:320px}
+.provider{display:flex;align-items:center;justify-content:center;gap:12px;width:100%;min-height:48px}
+.google{background:white;border:1px solid #747775;border-radius:4px;padding:8px 12px;color:#1f1f1f;font:500 14px/20px "Google Sans",Arial,sans-serif}
+.google:hover{background:#f2f2f2}
+.apple{padding:0;border:0;background:#000;color:#fff}
+.apple img{width:100%;height:auto}
+.provider:active{opacity:.85}
+summary{cursor:pointer;font-weight:600;text-decoration:underline;text-underline-offset:.22em;padding-block:.5rem}
+details{margin-bottom:1rem}
 label{font-weight:600}
 input{display:block;width:100%;min-width:0;margin-top:.5rem;min-height:var(--field-height);padding:.7rem;border:var(--plate-rule);border-radius:0;font:1rem var(--mono);background:var(--paper);color:var(--ink)}
 input[name=code]{letter-spacing:.25em}
@@ -127,8 +137,19 @@ export function render({ lang, screen, blueprint, csrf, nonce, account, client, 
       form(hidden('lang', id) + button('language', id, 'plain',
         ` lang="${id}" aria-label="${name}"${lang === id ? ' aria-current="page"' : ''}`))).join('')}</nav>` : '';
   const methods = Object.keys(providersByName).filter(id => providers.includes(id));
-  const buttons = action => `<div class="actions">${methods.map(id => form(button(
-    action + '-' + id, t[action] + ' ' + providersByName[id], 'dt-action secondary'))).join('')}</div>`;
+  // Serve provider artwork from DotTape so displaying a form contacts neither provider.
+  const brands = 'https://auth.dottape.dev/brands/';
+  function providerButton(action, id) {
+    const label = t[action] + ' ' + providersByName[id];
+    if (id === 'google') return button(action + '-google',
+      `<img src="${brands}google.svg" width="20" height="20" alt="">${label}`, 'provider google');
+    if (action === 'link') return button('link-apple', label, 'dt-action secondary');
+    const asset = action === 'signup' ? 'sign-up' : 'sign-in';
+    const alt = (action === 'signup' ? t.appleSignup : t.appleLogin) || label;
+    return button(action + '-apple',
+      `<img src="${brands}apple/${asset}-${lang}.png" width="320" height="48" alt="${alt}">`, 'provider apple');
+  }
+  const buttons = action => `<div class="providers">${methods.map(id => form(providerButton(action, id))).join('')}</div>`;
   const identity = account ? `<p>${t.identity} <strong>${escape(account.alias)}</strong>
     ${account.username ? ' · ' + escape(account.username) : ''}<br>${escape(account.email)}</p>` : '';
   const passkeys = passkeyView({ lang, screen, nonce });
@@ -136,10 +157,16 @@ export function render({ lang, screen, blueprint, csrf, nonce, account, client, 
   switch (screen) {
     case 'login':
       title = signup ? t.new : t.title;
-      content = passkeys + `<p>${t.intro}</p>` + form(`<label>${t.email}<input type="email" name="email" maxlength="254"
+      content = '';
+      if (methods.length) {
+        const registration = `<p>${t.existing}</p>` + buttons('signup');
+        content = signup
+          ? registration + `<details><summary>${t.title}</summary>${buttons('login')}</details>`
+          : buttons('login') + `<details><summary>${t.new}</summary>${registration}</details>`;
+      }
+      content += passkeys + `<p>${t.intro}</p>` + form(`<label>${t.email}<input type="email" name="email" maxlength="254"
         value="${escape(email)}" autocomplete="email" autocapitalize="none" required></label>
         ${button('send', t.send)}${button('existing', t.haveCode, 'dt-action secondary')}`, 'fields');
-      if (methods.length) content += buttons('login') + `<details${signup ? ' open' : ''}><summary>${t.new}</summary><p>${t.existing}</p>${buttons('signup')}</details>`;
       break;
     case 'otp':
       title = t.verify;
@@ -174,7 +201,7 @@ export function render({ lang, screen, blueprint, csrf, nonce, account, client, 
       const accounts = Object.entries(providersByName).map(([id, name]) => {
         if (linked.includes(id)) return `<div class="row"><strong>${name}</strong><span>${t.linked}</span></div>`;
         if (!providers.includes(id)) return '';
-        return form(button('link-' + id, t.link + ' ' + name, 'dt-action secondary'), 'actions');
+        return form(providerButton('link', id), 'actions');
       }).join('');
       const apps = grants.map(grant => `<div class="row"><strong>${escape(grant.name)}</strong>${form(
         hidden('client_id', grant.clientId) + button('revoke', t.revoke, 'plain'))}</div>`).join('');

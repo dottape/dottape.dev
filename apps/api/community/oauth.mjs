@@ -376,6 +376,6 @@ export async function oauthPage(request, env) {
   response.headers.set('Referrer-Policy', 'same-origin');
   response.headers.set('Cache-Control', 'private, no-store');
   response.headers.set('X-Frame-Options', 'DENY');
-  response.headers.set('Content-Security-Policy', `default-src 'none'; script-src 'nonce-${nonce}'; connect-src 'self'; img-src 'self'; style-src 'unsafe-inline'; frame-ancestors 'none'; base-uri 'none'`);
+  response.headers.set('Content-Security-Policy', `default-src 'none'; script-src 'nonce-${nonce}'; connect-src 'self'; img-src 'self' https://auth.dottape.dev/brands/; style-src 'unsafe-inline'; frame-ancestors 'none'; base-uri 'none'`);
   return response;
 }

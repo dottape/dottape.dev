@@ -1,6 +1,6 @@
 # Privacy notice
 
-20 December 2026 · dottape.dev
+21 December 2026 · dottape.dev
 
 You can read proposals and try the format without an account. **Anyone can read and copy a published comment.**
 
@@ -75,6 +75,8 @@ We keep hourly counts for 32 days, daily counts for 13 months and up to 52 compl
 You can read every RFC without signing in. We host the [Openheard board](https://community.dottape.dev/) for public feedback. The embedded discussion connects to community.dottape.dev and can use your community session.
 
 **Accounts.** To provide the service you request, we process your alias, identifier, login method, session and verification information. Email access requires an address to deliver a code via Cloudflare. GitHub may provide a username, image, email, identifier and authorization credentials. We encrypt stored OAuth tokens. Linking your GitHub account is optional. Your email address stays private.
+
+If you choose Apple or Google, the provider receives your sign-in request and shares a stable identifier and an email address with DotTape. Apple can supply a private relay address that forwards messages to your inbox. If you already have an account, sign in first and link the provider from your profile. Matching email addresses alone never link accounts.
 
 **Username reservation.** If you reserve a username, we store the name, your account ID and the time of your claim. You can optionally share several roles, a contact email and a website or profile link with the DotTape team to help us understand who is taking part and how to reach you about your contribution. These details stay private. You can edit or remove them on the reservation page. We keep your reservation while the account is active. This does not sign you up for a newsletter.
 
