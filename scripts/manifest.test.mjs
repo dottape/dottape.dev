@@ -80,7 +80,7 @@ test('Malformed or ambiguous JSON fails before edition hashing', async () => {
   const files = sample();
   const valid = read(files, manifest);
   for (const [source, error] of [
-    [valid.replace('{', '{"titl\\u0065":"hidden",'), /Duplicate key/],
+    ['{"titl\\u0065":"hidden",' + valid.slice(valid.indexOf('{') + 1), /Duplicate key/],
     [valid.replace('Leaving', '\\ud800'), /Unicode/],
     [valid.replace('900000', '900000.0'), /integer/],
     [valid.replace('900000', '9e5'), /integer/],

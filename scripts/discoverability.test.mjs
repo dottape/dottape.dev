@@ -159,3 +159,15 @@ test('offline audit validates static HTML and reports blocking regressions', asy
   }
   assert.ok(bad.data.checks.some(c => c.name === 'Simulated GPTBot' && c.status === 'NOT RUN'));
 });
+
+test('HTML is parsed once and inert markup does not contribute metadata or visible content', () => {
+  const html = '<html lang="en"><head><title>A &amp;lt; B</title>' +
+    '<script data-code=">">const x = "<meta name=description content=fake>"</script >' +
+    '<meta name="description" content="a &amp;quot; b"></head><body>' +
+    '<template><a href="/hidden">Hidden</a></template><main><h1>Title</h1>' +
+    '<a href="/real?a=1&amp;b=2">Visible</a></main></body></html>';
+  const doc = inspect(html, '/');
+  assert.equal(doc.title, 'A &lt; B');
+  assert.equal(doc.description, 'a &quot; b');
+  assert.deepEqual(doc.hrefs, ['/real?a=1&b=2']);
+});

@@ -1,3 +1,4 @@
+import { assertNoElements } from './helpers/markup.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { renderObservatory, reportQuery } from '../apps/docs/portals/observatory.mjs';
@@ -53,7 +54,8 @@ test('dimension rows, provider messages and unavailable data cannot inject activ
   assert.match(page,/&lt;img src=x&gt;/);
   assert.match(page,/&lt;script&gt;/);
   assert.match(page,/Non disponibile/);
-  assert.doesNotMatch(page, /<script|<img|javascript:|<td>0<\/td>|role="img"/);
+  assertNoElements(page, 'script', 'img');
+  assert.doesNotMatch(page, /javascript:|<td>0<\/td>|role="img"/);
   assert.match(page,/<details open>/);
 });
 

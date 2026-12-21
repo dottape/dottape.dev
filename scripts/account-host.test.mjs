@@ -338,6 +338,26 @@ test('the mobile profile ticket is client-bound, single use and limited to readi
   await denied(await present(env, ticket));
 });
 
+test('profile tickets require exact scope and resource arrays on both stored grants', async t => {
+  const { env, db, appToken } = fixture(t);
+  const token = await appToken();
+  for (const table of ['oauthConsent', 'oauthAccessToken']) {
+    for (const field of ['resources', 'scopes']) {
+      const original = db.prepare('SELECT ' + field + ' AS value FROM ' + table).get().value;
+      const update = db.prepare('UPDATE ' + table + ' SET ' + field + ' = ?');
+      const values = JSON.parse(original);
+      for (const invalid of [values.join(' ') + '.invalid', {}, [...values, null], values.map(v => v + '.invalid')]) {
+        const ticket = await ticketFor(env, token);
+        update.run(JSON.stringify(invalid));
+        await denied(await present(env, ticket));
+        if (table === 'oauthConsent') assert.equal(await introspect(env, token), null);
+        update.run(original);
+      }
+    }
+  }
+  assert.equal((await present(env, await ticketFor(env, token))).status, 200);
+});
+
 test('a ticket issued before grant revocation cannot open the mobile profile', async t => {
   const { env, appToken } = fixture(t);
   const token = await appToken();

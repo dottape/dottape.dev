@@ -1,15 +1,51 @@
 import { canonical, type Config } from './config.ts';
 import { digest } from './http.ts';
 
-const decode = (s: string) => s.replaceAll('&amp;', '&').replaceAll('&quot;', '"').replaceAll('&#39;', "'");
-const plain = (s: string) => decode(s.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim());
-const attrs = (tag: string) => Object.fromEntries([...tag.matchAll(/([\w:-]+)\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))/g)]
-  .map(([, key, a, b, c]) => [key.toLowerCase(), decode(a ?? b ?? c)]));
+import { parse, type DefaultTreeAdapterTypes as Tree } from 'parse5';
+
+// Walk static HTML in document order without running scripts or loading resources.
+function readHtml(html: string) {
+  const elements: { name: string; attrs: Record<string, string> }[] = [];
+  const titles: string[] = [];
+  const data: string[] = [];
+  const content: string[] = [];
+  const headings: Tree.Element[] = [];
+  const pending: { node: Tree.ChildNode; inMain: boolean }[] = [];
+  function enqueue(parent: Tree.ParentNode, inMain: boolean) {
+    for (let i = parent.childNodes.length - 1; i >= 0; i--) {
+      pending.push({ node: parent.childNodes[i], inMain });
+    }
+  }
+  enqueue(parse(html), false);
+  while (pending.length) {
+    const { node, inMain } = pending.pop()!;
+    if ('value' in node && inMain) content.push(node.value);
+    if (!('tagName' in node)) continue;
+    const name = node.tagName;
+    if (['template', 'noscript', 'style'].includes(name)) continue;
+    const attrs = Object.fromEntries(node.attrs.map(a => [a.name, a.value]));
+    elements.push({ name, attrs });
+    if (name === 'script' || name === 'title') {
+      const body = node.childNodes.map(n => 'value' in n ? n.value : '').join('');
+      if (name === 'title' && node.namespaceURI === 'http://www.w3.org/1999/xhtml') titles.push(body.trim());
+      if (name === 'script' && attrs.type === 'application/ld+json') data.push(body);
+      continue;
+    }
+    if (inMain && name === 'h1') headings.push(node);
+    enqueue(node, (inMain || name === 'main') && name !== 'svg');
+  }
+  const tags = (name: string) => elements.filter(el => el.name === name).map(el => el.attrs);
+  const ids = new Set(elements.map(el => el.attrs.id).filter(Boolean));
+  return { elements, tags, ids, headings, data, titles, content: content.join(' ').replace(/\s+/g, ' ').trim() };
+}
 
 export function structuredData(html: string, url: string) {
+  return validSchema(readHtml(html).data, url);
+}
+
+function validSchema(scripts: string[], url: string) {
   try {
-    const nodes = [...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)].flatMap(([, tag, body]) => {
-      if (attrs(tag).type !== 'application/ld+json') return [];
+    const nodes = scripts.flatMap(body => {
       const data = JSON.parse(body);
       if (data['@context'] !== 'https://schema.org') throw Error();
       return data['@graph'] ?? [data];
@@ -23,25 +59,22 @@ export function structuredData(html: string, url: string) {
 
 // Inspect the static Astro output without running page scripts or downloading embeds.
 export function inspect(html: string, path: string) {
-  const clean = html.replace(/<!--[\s\S]*?-->|<(script|style|template|noscript)\b[^>]*>[\s\S]*?<\/\1>/gi, '');
-  const main = clean.match(/<main\b[^>]*>([\s\S]*?)<\/main>/i)?.[1] ?? '';
-  const content = plain(main);
-  const tags = (name: string) => [...clean.matchAll(new RegExp('<' + name + '\\b[^>]*>', 'gi'))].map(m => attrs(m[0]));
+  const { tags, ids, headings, data, titles, content } = readHtml(html);
   const metadata = tags('meta');
   const get = (key: string) => metadata.find(t => (t.name || t.property)?.toLowerCase() === key)?.content;
   const links = tags('link');
   const canonicals = links.filter(t => t.rel === 'canonical');
   return {
-    main: /<h1\b/i.test(main) && content.length >= 40,
+    main: headings.length > 0 && content.length >= 40,
     fingerprint: digest(content),
-    title: plain(clean.match(/<title\b[^>]*>(.*?)<\/title>/is)?.[1] ?? ''),
+    title: titles[0] ?? '',
     description: get('description')?.trim(), lang: tags('html')[0]?.lang,
     canonical: canonicals.length === 1 ? canonicals[0].href : undefined,
     robots: metadata.filter(t => /^(robots|googlebot|bingbot)$/i.test(t.name)).map(t => t.content).join(','),
     image: get('og:image'),
     social: Boolean(get('og:title') && get('og:description') && get('og:url') === canonical + path && get('twitter:card')),
-    structured: structuredData(html, canonical + path),
-    ids: new Set([...clean.matchAll(/\sid=["']([^"']+)["']/gi)].map(m => m[1])),
+    structured: validSchema(data, canonical + path),
+    ids,
     hrefs: tags('a').map(t => t.href).filter(Boolean),
     markdown: links.find(t => t.type === 'text/markdown' && t.rel === 'alternate')?.href,
   };

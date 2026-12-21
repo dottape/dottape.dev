@@ -1,3 +1,4 @@
+import { assertNoElements } from './helpers/markup.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { geography, geographyCSS } from '../apps/docs/portals/geography.mjs';
@@ -25,7 +26,8 @@ test('the map shades only published countries and shows exact sums independently
   assert.ok(page.includes('<title>Germany · 0</title>') && !page.includes('id="geo-US"'));
   assert.ok(page.includes('<td>30</td>') && page.includes('<strong>57</strong>'));
   assert.ok(page.includes('Table only') && !page.includes('id="geo-ZZ"'));
-  assert.ok(page.includes('<strong>16</strong>') && page.includes('github.com'));
+  assert.ok(page.includes('<strong>16</strong>'));
+  assert.match(page, /<th scope="row">github\.com<svg /);
   assert.equal(page.match(/<table /g).length,2);
   assert.equal(page.match(/role="region"/g).length,2);
   assert.ok(page.includes('Partial coverage') && page.includes('role="img"'));
@@ -58,7 +60,8 @@ test('only approved external domains with a single published dimension can appea
   ],'en','web','web_referrals');
   assert.match(page,/<td>50<\/td>/);
   assert.match(page,/section=web&amp;metric=web_referrals&amp;period=7d/);
-  assert.doesNotMatch(page,/private.example|stats.dottape.dev|secret|linkedin.com|reddit.com|<script>|geo-world|x\.com/);
+  assertNoElements(page, 'script');
+  assert.doesNotMatch(page,/private\.example|stats\.dottape\.dev|secret|linkedin\.com|reddit\.com|geo-world|x\.com/);
 });
 
 test('empty states, country names and controls are localized with no imputed counts or unavailable charts', () => {

@@ -59,7 +59,7 @@ test('closed vocabulary rejects metadata, private content, replay IDs and wrong 
   for (const data of [{...native,platform:'android'},{...native,event:'playback_paused'},
     {...native,completionPolicyVersion:2},{...native,completionPolicyVersion:undefined},
     {...web,completionPolicyVersion:1},{...web,product:'studio'},[native],'null','{}','{',
-    JSON.stringify(native).replace('{','{"event":"private",'),new Uint8Array([0xff])]) {
+    '{"event":"private",' + JSON.stringify(native).slice(1),new Uint8Array([0xff])]) {
     assert.equal((await submit(data)).status,400);
   }
   assert.equal((await submit(' '.repeat(513))).status,413);

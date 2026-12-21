@@ -8,3 +8,6 @@ allowBuilds:
 # Starlight 0.43.3 uses markdown-satteri 0.4.x. MDX 8.2 requires 0.5.x.
 overrides:
   '@astrojs/starlight@0.43.3>@astrojs/mdx': 8.1.6
+  # SVGO and css-select still request css-what 7. Drop when both use a patched release.
+  'css-what@<8.1.0': 8.1.0
+  'minimatch@>=11.0.0 <11.0.10': 11.0.19
