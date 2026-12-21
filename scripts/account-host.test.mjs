@@ -7,8 +7,13 @@ import { providerRelay } from '../apps/api/community/provider-return.mjs';
 import { identityPage } from '../apps/api/community/identity-page.mjs';
 import { communityActive, communityExchange, introspect, introspectPreferences, oauthExchange } from '../apps/api/community/oauth.mjs';
 import worker from '../apps/docs/worker.mjs';
+import ingress from '../apps/api/public.mjs';
+
+const apiReturn = (request, env) => ingress.fetch(request, { BACKEND: { fetch: req => worker.fetch(req, env) } });
 
 const apple = 'https://appleid.apple.com';
+const google = 'https://accounts.google.com';
+const apiCallback = 'https://api.dottape.dev/auth/callback/';
 const site = 'https://dottape.dev';
 const issuer = 'https://auth.dottape.dev';
 const account = 'https://account.dottape.dev/';
@@ -77,7 +82,7 @@ function fixture(t, client = client_id, callbackUri = redirect_uri, requested = 
         const location = res.headers.get('location');
         assert.ok(location);
         const next = new URL(location, url);
-        if (next.origin === apple) return { provider: next };
+        if (next.origin === apple || next.origin === google) return { provider: next };
         if (next.href.split('?')[0] === webRedirect) {
           assert.equal(next.searchParams.get('state'), webState);
           assert.equal(next.searchParams.get('iss'), issuer);
@@ -266,6 +271,82 @@ test('direct account signup and logout span isolated host-only cookie jars', asy
   assert.equal(mail.length, 1);
 });
 
+for (const legacy of ['apple', 'google']) {
+  test('hosted ' + legacy + ' rollback leaves the other provider on the API host', async t => {
+    const { env, visit, submit } = fixture(t);
+    Object.assign(env, {
+      COMMUNITY_GOOGLE_LOGIN: 'true', GOOGLE_CLIENT_ID: 'web-google', GOOGLE_CLIENT_SECRET: random(),
+      COMMUNITY_APPLE_LOGIN: 'true', APPLE_CLIENT_ID: 'dev.dottape.web', APPLE_CLIENT_SECRET: random(),
+      [legacy.toUpperCase() + '_API_CALLBACK']: 'false',
+    });
+    for (const id of ['apple', 'google']) {
+      const result = await submit(await visit(account), 'login-' + id);
+      assert.ok(result.provider, id + ' start returned ' + result.status);
+      const base = id === legacy ? site + '/api/community/auth/callback/' : apiCallback;
+      assert.equal(result.provider.searchParams.get('redirect_uri'), base + id);
+    }
+  });
+}
+
+test('hosted Google login, registration and linking bind the token exchange to the new callback', async t => {
+  const { env, visit, submit, signup, db, request: browserRequest } = fixture(t);
+  Object.assign(env, { COMMUNITY_GOOGLE_LOGIN: 'true', GOOGLE_CLIENT_ID: 'web-google', GOOGLE_CLIENT_SECRET: random() });
+  const { privateKey, publicKey } = generateKeyPairSync('rsa', { modulusLength: 2048 });
+  const kid = crypto.randomUUID();
+  const encode = value => Buffer.from(JSON.stringify(value)).toString('base64url');
+  let subject = 'google-one', nonce;
+  const exchanges = [];
+  t.mock.method(globalThis, 'fetch', async (url, init) => {
+    if (String(url) === 'https://www.googleapis.com/oauth2/v3/certs') {
+      return Response.json({ keys: [{ ...publicKey.export({ format: 'jwk' }), alg: 'RS256', kid }] });
+    }
+    assert.equal(String(url), 'https://oauth2.googleapis.com/token');
+    exchanges.push(new URLSearchParams(init.body).get('redirect_uri'));
+    const iat = Math.floor(Date.now() / 1000);
+    const input = encode({ alg: 'RS256', kid }) + '.' + encode({
+      iss: google, aud: env.GOOGLE_CLIENT_ID, sub: subject, iat, exp: iat + 120,
+      email: subject + '@example.test', email_verified: true, nonce,
+    });
+    return Response.json({ access_token: 'synthetic', token_type: 'bearer', expires_in: 300,
+      id_token: input + '.' + sign('sha256', Buffer.from(input), privateKey).toString('base64url') });
+  });
+  async function complete(page, intent, legacy = false) {
+    if (legacy) env.GOOGLE_API_CALLBACK = 'false';
+    else delete env.GOOGLE_API_CALLBACK;
+    const { provider } = await submit(page, intent + '-google');
+    assert.equal(provider.origin, google);
+    const callback = provider.searchParams.get('redirect_uri');
+    assert.equal(callback, legacy ? site + '/api/community/auth/callback/google' : apiCallback + 'google');
+    nonce = provider.searchParams.get('nonce') ?? undefined;
+    const params = new URLSearchParams({ state: provider.searchParams.get('state'), code: random() });
+    // Changing the rollout flag during authorization must not change the exchange.
+    env.GOOGLE_API_CALLBACK = legacy ? 'true' : 'false';
+    const other = legacy ? apiCallback + 'google' : site + '/api/community/auth/callback/google';
+    assert.equal((await providerRelay(new Request(other + '?' + params), env)).status, 400);
+    const relay = await (legacy ? providerRelay : apiReturn)(new Request(callback + '?' + params), env);
+    assert.equal(relay.status, 303);
+    const location = relay.headers.get('location');
+    assert.equal(location, new URL(page.url).origin + '/return/google?' + params);
+    const result = await visit(location);
+    assert.equal(exchanges.at(-1), callback);
+    assert.equal((await browserRequest(location)).status, 400);
+    return result;
+  }
+  const created = await complete(await visit(account), 'signup');
+  assert.equal(created.url, account);
+  await submit(created, 'logout');
+  const returning = await complete(await visit(account), 'login', true);
+  assert.equal(returning.url, account);
+  await submit(returning, 'logout');
+  subject = 'google-two';
+  const owner = await signup(await visit(account));
+  const linked = await complete(owner, 'link');
+  checkProfile(linked);
+  assert.doesNotMatch(linked.html, /value="link-google"/);
+  assert.equal(db.prepare('SELECT count(*) n FROM user').get().n, 2);
+  assert.equal(exchanges.length, 3);
+});
+
 function appleFixture(t) {
   const browser = fixture(t);
   const { env, visit, submit } = browser;
@@ -286,7 +367,7 @@ function appleFixture(t) {
     const iat = Math.floor(Date.now() / 1000);
     const body = new URLSearchParams(init.body);
     assert.equal(body.get('client_id'), env.APPLE_CLIENT_ID);
-    assert.equal(body.get('redirect_uri'), site + '/api/community/auth/callback/apple');
+    assert.equal(body.get('redirect_uri'), apiCallback + 'apple');
     const [header, payload, signature] = body.get('client_secret').split('.');
     assert.ok(verify('sha256', Buffer.from(header + '.' + payload), {
       key: signing.publicKey, dsaEncoding: 'ieee-p1363',
@@ -313,12 +394,12 @@ function appleFixture(t) {
     assert.equal(params.get('client_id'), env.APPLE_CLIENT_ID);
     assert.equal(params.get('response_mode'), 'form_post');
     const callback = params.get('redirect_uri');
-    assert.equal(callback, site + '/api/community/auth/callback/apple');
+    assert.equal(callback, apiCallback + 'apple');
     assert.ok(params.get('nonce'));
     assert.equal(params.get('scope'), 'email');
     claims = { email: address, nonce: params.get('nonce'), ...overrides };
     const state = params.get('state'), code = random();
-    const relay = await providerRelay(new Request(callback, {
+    const relay = await apiReturn(new Request(callback, {
       method: 'POST', headers: { origin: apple },
       body: new URLSearchParams({ state, code, id_token: 'untrusted', user: JSON.stringify({ email: 'other@example.test' }) }),
     }), env);

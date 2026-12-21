@@ -252,7 +252,7 @@ async function clearGrant(instance, headers, clientId, account) {
   return redirect(pages + 'profile');
 }
 
-async function dispatch(request, env, nonce) {
+async function dispatch(request, env, nonce, hosted) {
   const url = new URL(request.url);
   const route = url.pathname.slice('/api/community/oauth/'.length);
   if (url.origin !== site || !['authorize','profile','login','consent'].includes(route) || url.search.length > 4096) return fail();
@@ -307,7 +307,7 @@ async function dispatch(request, env, nonce) {
   if (social) {
     const [, intent, provider] = social;
     if (!modes.includes(provider) || (intent === 'link' ? !identity || route !== 'profile' : !!identity || route === 'consent')) return fail(403);
-    const result = await auth((intent === 'link' ? 'link-' : '') + provider, request, env, {}, '0006', null, { resume, intent });
+    const result = await auth((intent === 'link' ? 'link-' : '') + provider, request, env, {}, '0006', null, { resume, intent, apiCallback: hosted && env[provider.toUpperCase() + '_API_CALLBACK'] !== 'false' });
     if (!result.ok) return result.status === 401 ? cookies(redirect(resume), await auth('logout', request, env, {})) : fail(result.status);
     const target = new URL((await result.json()).url);
     if (target.origin !== (provider === 'google' ? 'https://accounts.google.com' : 'https://appleid.apple.com')) return fail(503);
@@ -370,9 +370,9 @@ async function dispatch(request, env, nonce) {
   return approved;
 }
 
-export async function oauthPage(request, env) {
+export async function oauthPage(request, env, { hosted = false } = {}) {
   const nonce = opaque();
-  const response = await dispatch(request, env, nonce);
+  const response = await dispatch(request, env, nonce, hosted);
   response.headers.set('Referrer-Policy', 'same-origin');
   response.headers.set('Cache-Control', 'private, no-store');
   response.headers.set('X-Frame-Options', 'DENY');

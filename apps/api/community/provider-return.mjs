@@ -1,4 +1,4 @@
-import { auth } from './auth.mjs';
+import { apiCallback, auth } from './auth.mjs';
 
 const apex = 'https://dottape.dev';
 const callback = apex + '/api/community/auth/callback/';
@@ -22,13 +22,17 @@ async function marker(provider, state) {
 export async function rememberProvider(env, targetURL, origin) {
   const provider = providers.get(targetURL.origin + targetURL.pathname);
   const state = stateOf(targetURL.searchParams);
+  const redirect = targetURL.searchParams.get('redirect_uri');
   if (!provider || !hosts.has(origin) || !state ||
-      targetURL.searchParams.get('redirect_uri') !== callback + provider) return false;
+      ![callback + provider, apiCallback + provider].includes(redirect)) return false;
+  // Old markers contain just the origin. Keep each exchange bound to the URI
+  // used at authorization, even if the provider switches during a session.
+  const value = redirect === apiCallback + provider ? origin + '/api' : origin;
   const id = await marker(provider, state);
   const now = new Date();
   const expires = new Date(now.getTime() + 300_000);
   await env.DB.prepare(`INSERT INTO verification (id, identifier, value, expiresAt, createdAt, updatedAt)
-    VALUES (?, ?, ?, ?, ?, ?)`).bind(id, id, origin, expires.toISOString(), now.toISOString(), now.toISOString()).run();
+    VALUES (?, ?, ?, ?, ?, ?)`).bind(id, id, value, expires.toISOString(), now.toISOString(), now.toISOString()).run();
   return true;
 }
 
@@ -60,8 +64,12 @@ function parameters(fields) {
 
 export async function providerRelay(request, env) {
   const url = new URL(request.url);
-  const provider = /^\/api\/community\/auth\/callback\/(google|apple)$/.exec(url.pathname)?.[1];
-  if (!provider || url.origin !== apex || !env.DB) return null;
+  const address = url.origin + url.pathname;
+  const api = address.startsWith(apiCallback);
+  const base = api ? apiCallback : callback;
+  const provider = [...providers.values()].find(id => address === base + id);
+  if (!provider || !env.DB) return null;
+  if (api && request.method !== (provider === 'apple' ? 'POST' : 'GET')) return null;
   let fields;
   if (request.method === 'GET') fields = url.searchParams;
   else if (provider === 'apple' && request.method === 'POST' && !url.search) {
@@ -74,8 +82,9 @@ export async function providerRelay(request, env) {
     .bind(await marker(provider, state)).first();
   if (!row) return null;
   const query = parameters(fields);
-  if (!query || !hosts.has(row.value) || !(Date.parse(row.expiresAt) > Date.now())) return invalid();
-  return new Response(null, { status: 303, headers: { ...headers, location: row.value + '/return/' + provider + '?' + query } });
+  const origin = [...hosts].find(host => row.value === (api ? host + '/api' : host));
+  if (!query || !origin || !(Date.parse(row.expiresAt) > Date.now())) return invalid();
+  return new Response(null, { status: 303, headers: { ...headers, location: origin + '/return/' + provider + '?' + query } });
 }
 
 export async function providerReturn(request, env) {
@@ -88,12 +97,12 @@ export async function providerReturn(request, env) {
   // Do not burn the marker when a newer tab replaced this host's state cookie.
   if (request.method !== 'GET' || !state || !query ||
       !cookies.split(/;\s*/).some(c => c.startsWith('__Secure-dottape.state=' + state + '.'))) return invalid();
-  const row = await env.DB.prepare('DELETE FROM verification WHERE id = ? AND value = ? AND expiresAt > ? RETURNING id')
-    .bind(await marker(provider, state), url.origin, new Date().toISOString()).first();
+  const row = await env.DB.prepare('DELETE FROM verification WHERE id = ? AND value IN (?, ?) AND expiresAt > ? RETURNING value')
+    .bind(await marker(provider, state), url.origin, url.origin + '/api', new Date().toISOString()).first();
   if (!row) return invalid();
   const incoming = new Request(callback + provider + '?' + query, {
     headers: { cookie: cookies, 'cf-connecting-ip': request.headers.get('cf-connecting-ip') || '',
       'user-agent': request.headers.get('user-agent') || '' },
   });
-  return auth('auth/callback/' + provider, incoming, env);
+  return auth('auth/callback/' + provider, incoming, env, {}, undefined, null, { apiCallback: row.value !== url.origin });
 }

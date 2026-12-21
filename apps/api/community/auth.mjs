@@ -3,6 +3,7 @@ import { walletPlugin, wallet } from './wallet.mjs';
 import { betterAuth } from 'better-auth';
 import { emailOTP } from 'better-auth/plugins/email-otp';
 
+export const apiCallback = 'https://api.dottape.dev/auth/callback/';
 export const githubLogin = env => Boolean(env.GITHUB_CLIENT_ID && env.GITHUB_CLIENT_SECRET);
 export const walletLogin = env => env.COMMUNITY_WALLET_LOGIN === 'true';
 export function socialProviders(env) {
@@ -156,6 +157,12 @@ export async function auth(action, request, env, data, rfc, mobile, federation) 
   }
   if (apple && action === 'auth/callback/apple' && request.method === 'GET') {
     apple.getUserInfo = appleUserInfo({ ...apple }, new URL(request.url).searchParams.get('state'));
+  }
+  // Better Auth uses this same URI for provider authorization and code redemption.
+  if (federation?.apiCallback) {
+    const provider = callback?.[1] ?? action.replace(/^link-/, '');
+    if (!config.socialProviders[provider]) return error(503, 'unavailable');
+    config.socialProviders[provider].redirectURI = apiCallback + provider;
   }
   const instance = betterAuth(config);
   if (action.startsWith('auth/callback/')) return instance.handler(request);
