@@ -13,3 +13,13 @@ run = "pnpm dev"
 [tasks.verify]
 description = "Check sources, build the static site and test the output"
 run = "pnpm verify"
+
+[tasks.build-opt-in]
+description = "Build and verify production Playground and Studio with optional event controls"
+run = """
+set -e
+PUBLIC_TOOL_ANALYTICS=dottape pnpm exec nx run docs:build --skip-nx-cache
+node scripts/check-site.mjs
+PUBLIC_TOOL_ANALYTICS=studio pnpm --dir apps/studio build
+node scripts/check-tool-build.mjs
+"""
