@@ -1,3 +1,4 @@
+import { validCallback, matchesReturn } from './callback.mjs';
 import { OAuthAuthorizationServer, AuthorizationError, authorizationErrorRedirect } from '@cloudflare/workers-oauth-provider';
 import { z } from '@hono/zod-openapi';
 
@@ -27,17 +28,14 @@ function provider(env, stage) {
   const server = new OAuthAuthorizationServer({
     issuer, authorizeEndpoint: issuer + '/oauth/authorize', tokenEndpoint: issuer + '/oauth/token',
     resources: [resource], scopesSupported: ['profile'], refreshTokenTTL: 0, accessTokenTTL: 3600,
+    allowPrivateUseRedirectUris: true,
     clientIdMetadataDocumentEnabled: false, allowTokenExchangeGrant: false, disallowPublicClientRegistration: true,
   });
   return { server, resource, bindings, api: server.getOAuthApi(bindings) };
 }
 
 export async function createClient(env, stage, name, callback) {
-  const url = new URL(callback);
-  const local = stage === 'sandbox' && url.protocol === 'http:' && ['localhost', '127.0.0.1'].includes(url.hostname);
-  if (!/^https?:\/\//i.test(callback) || /[\s\\#*]/.test(callback) || callback.length > 512 ||
-    callback.split('/')[2].includes('@') || !callback.split('/')[2] || url.username || url.password ||
-    (url.protocol !== 'https:' && !local)) throw new Error('Invalid callback');
+  if (!validCallback(callback, stage === 'sandbox')) throw new Error('Invalid callback');
   const { api } = provider(env, stage);
   const client = await api.createClient({
     clientName: name, redirectUris: [callback], grantTypes: ['authorization_code'],
@@ -49,7 +47,7 @@ export async function createClient(env, stage, name, callback) {
 async function enabled(db, stage, id, callback) {
   const row = await db.prepare('SELECT callback FROM clients WHERE stage=? AND client_id=? AND enabled=1')
     .bind(stage, id).first();
-  return row && (callback === undefined || row.callback === callback);
+  return row && (callback === undefined || (row.callback === callback && validCallback(callback, stage === 'sandbox')));
 }
 
 function parse(params, schema, resource) {
@@ -80,7 +78,8 @@ export async function consent(env, session, id, accept) {
   if (!row) return null;
   const { stage, ...request } = JSON.parse(row.request);
   if (request.clientId !== row.client_id || !await enabled(env.DB, stage, row.client_id, request.redirectUri)) return null;
-  if (!accept) return authorizationErrorRedirect(request, 'access_denied');
+  const checkedReturn = url => matchesReturn(request.redirectUri, url, stage === 'sandbox') ? url : null;
+  if (!accept) return checkedReturn(authorizationErrorRedirect(request, 'access_denied'));
   // The provider includes userId in opaque codes and tokens. Never use the portal subject there.
   const input = new TextEncoder().encode(JSON.stringify([stage, row.client_id, session.subject]));
   const digest = new Uint8Array(await crypto.subtle.digest('SHA-256', input));
@@ -91,7 +90,7 @@ export async function consent(env, session, id, accept) {
     request, userId, metadata: {}, scope: ['profile'],
     props: { subject: session.subject, grantId: session.grantId, alias },
   });
-  return redirectTo;
+  return checkedReturn(redirectTo);
 }
 
 async function exchange(request, env, ctx, stage, { server, resource, bindings }) {
