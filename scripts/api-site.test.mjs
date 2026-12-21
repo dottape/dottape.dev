@@ -95,7 +95,10 @@ test('browser forms and consent reporting use only the private site entry point'
 });
 
 test('public privacy notices name the current event endpoint in every language', () => {
+  const endpoint = 'https://api.dottape.dev/api/analytics/events/v1';
   for (const dir of ['docs','translations/it','translations/fr','translations/es']) {
-    assert.ok(readFileSync(dir+'/privacy.md','utf8').includes('https://api.dottape.dev/api/analytics/events/v1'),dir);
+    const notice = readFileSync(dir+'/privacy.md','utf8');
+    const urls = [...notice.matchAll(/`(https?:\/\/[^\s`]+\/api\/analytics\/events\/[^\s`]+)`/g)];
+    assert.deepEqual(urls.map(match => match[1]), [endpoint, endpoint], dir);
   }
 });
