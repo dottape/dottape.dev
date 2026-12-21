@@ -1,0 +1,9 @@
+{
+  "name": "dottape-api",
+  "main": "./public.mjs",
+  "compatibility_date": "2026-12-14",
+  "workers_dev": false,
+  "preview_urls": false,
+  "routes": [{ "pattern": "api.dottape.dev", "custom_domain": true }],
+  "services": [{ "binding": "BACKEND", "service": "dottape-docs" }]
+}
