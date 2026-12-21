@@ -4,6 +4,12 @@ Follow the [DotTape roadmap](https://community.dottape.dev/roadmap?board=dottape
 
 The [v0.2 working draft](/spec/v0.2/) is ready for [community review](/open-questions/). Milestones M0–M2 document the earlier v0.1 work on WAV tapes and the browser reader. Public release and deployment require separate decisions.
 
+## Developer portal · 21 December 2026
+
+The [developer portal](https://developers.dottape.dev/) offers public [kit guides](https://developers.dottape.dev/guides/) and an [API playground](https://developers.dottape.dev/playground/) generated from OpenAPI. Sign in with your .tape account to [register an app](https://developers.dottape.dev/apps/). The sandbox is available immediately to you and the testers you add. Production access requires manual review.
+
+**Data and permissions** — Before granting access, you can see why the app needs the data and who will receive it. You can share just an ID specific to the app and environment, add your alias if requested, or decline. Access is read-only. Apps cannot edit data or publish on your behalf. You can revoke access at any time under Connected apps.
+
 ## Open Analytics · 20 December 2026
 
 With your permission, Studio reports successful exports and Playground reports validation results. You can inspect and clear the [local transmission log](/privacy/). The main listening measure in [Open Analytics](/open-analytics/) is completed tapes. Unstream Web counts public and private tapes together without identifying them. Each playable side must end naturally with at least 90% coverage. Reporting is optional and independent of the file format.

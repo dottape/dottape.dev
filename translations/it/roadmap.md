@@ -4,6 +4,12 @@ Segui la [roadmap di DotTape](https://community.dottape.dev/roadmap?board=dottap
 
 La [bozza di lavoro v0.2](/spec/v0.2/) è aperta alla [revisione della community](/open-questions/). Le tappe da M0 a M2 documentano il lavoro svolto per la v0.1 sulle cassette WAV e sul lettore nel browser. Rilascio pubblico e messa online richiedono decisioni separate.
 
+## Portale sviluppatori · 21 dicembre 2026
+
+Sul [portale sviluppatori](https://developers.dottape.dev/it/) puoi consultare le [guide ai kit](https://developers.dottape.dev/it/guides/) e usare il [playground API](https://developers.dottape.dev/it/playground/) generato da OpenAPI senza accedere. Per [registrare un’app](https://developers.dottape.dev/it/apps/) accedi con il tuo account .tape. La sandbox è subito disponibile per te e per i tester che aggiungi. L’accesso alla produzione richiede un’approvazione manuale.
+
+**Dati e permessi** — Prima di autorizzare l’app puoi vedere a cosa servono i dati e chi li riceverà. Puoi condividere solo un ID specifico per app e ambiente, aggiungere l’alias se richiesto o negare l’accesso. I permessi sono di sola lettura. L’app non può modificare dati o pubblicare per tuo conto. Puoi revocare l’accesso in qualsiasi momento da App collegate.
+
 ## Open Analytics · 20 dicembre 2026
 
 Con il tuo consenso, Studio comunica le esportazioni riuscite e Playground gli esiti delle verifiche. Puoi consultare e cancellare il [registro locale degli invii](/privacy/). In [Open Analytics](/open-analytics/) la misura principale dell’ascolto è il numero di cassette completate. Unstream Web conta insieme cassette pubbliche e private senza identificarle. Ogni lato riproducibile deve terminare naturalmente con una copertura di almeno il 90%. L’invio è facoltativo e indipendente dal formato.

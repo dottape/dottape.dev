@@ -4,6 +4,12 @@ Consulta la [hoja de ruta de DotTape](https://community.dottape.dev/roadmap?boar
 
 El [borrador de trabajo v0.2](/spec/v0.2/) está abierto a la [revisión de la comunidad](/open-questions/). Los hitos M0 a M2 documentan el trabajo previo sobre las cintas WAV de la v0.1 y el reproductor del navegador. La publicación y el despliegue requieren decisiones separadas.
 
+## Portal para desarrolladores · 21 de diciembre de 2026
+
+En el [portal para desarrolladores](https://developers.dottape.dev/es/) puedes consultar las [guías de los kits](https://developers.dottape.dev/es/guides/) y usar el [playground de la API](https://developers.dottape.dev/es/playground/) generado a partir de OpenAPI sin iniciar sesión. Para [registrar una aplicación](https://developers.dottape.dev/es/apps/), inicia sesión con tu cuenta .tape. El entorno de pruebas está disponible de inmediato para ti y para las personas que añadas como probadores. El acceso a producción requiere aprobación manual.
+
+**Datos y permisos** — Antes de autorizar el acceso puedes ver para qué se usarán los datos y quién los recibirá. Puedes compartir solo un identificador específico de la aplicación y del entorno, añadir tu alias si se solicita o denegar el acceso. Los permisos son de solo lectura. La aplicación no puede modificar datos ni publicar en tu nombre. Puedes revocar el acceso en cualquier momento en Aplicaciones conectadas.
+
 ## Open Analytics · 20 de diciembre de 2026
 
 Con tu permiso, Studio comunica las exportaciones correctas y Playground los resultados de las verificaciones. Puedes consultar y borrar el [registro local de envíos](/privacy/). El principal indicador de escucha en [Open Analytics](/open-analytics/) es el número de cintas completadas. Unstream Web cuenta juntas las cintas públicas y privadas sin identificarlas. Cada cara reproducible debe terminar de forma natural tras reproducirse al menos el 90 % de su contenido. El envío es opcional e independiente del formato.

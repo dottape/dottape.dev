@@ -18,6 +18,7 @@ const url = (path: string) => localPath(path, lang);
     <a href={url('/playground/')} aria-current={Astro.url.pathname === url('/playground/') ? "page" : undefined}>Playground</a>
     <a href={url('/roadmap/')}>{t('Roadmap')}</a>
     <a href={`https://network.dottape.dev${url('/')}`}>Network</a>
+    <a href={'https://developers.dottape.dev' + url('/')}>{t('Developers')}</a>
     <a class="community" href={url('/community/')}>{t('Community')} <span aria-hidden="true">→</span></a>
   </nav>
   <div class="preferences">
@@ -51,7 +52,7 @@ const url = (path: string) => localPath(path, lang);
     header { gap: 1.15rem; }
     nav { font-size: .74rem; gap: 1rem; }
   }
-  @media (max-width: 1200px) {
+  @media (max-width: 1320px) {
     header { flex-wrap: wrap; padding: 1rem 0; gap: .8rem; }
     nav { order: 1; width: 100%; justify-content: space-between; font-size: clamp(.55rem, 2.5vw, .72rem); gap: .3rem; flex-wrap: wrap; }
   }

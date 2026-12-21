@@ -34,6 +34,7 @@ export const pages = {
   community: 'docs/rfc-review.md',
   privacy: 'docs/privacy.md',
   roadmap: 'docs/roadmap.md',
+  changelog: 'docs/changelog.md',
   decisions: 'docs/decisions.md',
   'adr/0001': 'docs/adr/0001-documentation.md',
   'adr/0002': 'docs/adr/0002-packaging.md',

@@ -69,7 +69,7 @@ export default defineConfig({
         ] },
         { ...label('The project', 'Il progetto', 'Le projet', 'El proyecto'), items: [
           'principles', 'governance', { slug: 'open-finance', label: 'Open Finance' }, { slug: 'open-analytics', label: 'Open Analytics' },
-          'contributors', { link: '/founding-contributors/', label: 'Founding Contributors' }, 'roadmap', 'privacy',
+          'contributors', { link: '/founding-contributors/', label: 'Founding Contributors' }, 'roadmap', 'changelog', 'privacy',
         ] },
         { ...label('Design review', 'Revisione del progetto', 'Revue de conception', 'Revisión del diseño'), items: [
           'decisions', 'open-questions',

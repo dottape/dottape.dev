@@ -105,10 +105,16 @@ const descriptions = {
     'Conoce a los Founding Contributors de DotTape. Una pregunta de Adana sobre cómo escuchar una cinta dio lugar a un nuevo botón en Studio tras la descarga.',
   ],
   roadmap: [
-    'Track DotTape milestones for the experimental file and validator, proposed playback reviews and the steps toward an interoperable release.',
-    'Segui le tappe di DotTape per il file e il validatore sperimentali, i test di riproduzione proposti e il percorso verso una versione interoperabile.',
-    'Suivez les étapes de DotTape pour le fichier expérimental et le validateur, les essais de lecture proposés et les travaux vers une version interopérable.',
-    'Sigue los hitos de DotTape para el archivo experimental y el validador, las pruebas de reproducción propuestas y el camino hacia una versión interoperable.',
+    'Follow DotTape milestones for the format, playback and developer tools. See what is available today and what still needs community review.',
+    'Segui le tappe di DotTape per il formato, la riproduzione e gli strumenti di sviluppo. Scopri cosa è disponibile e cosa è ancora in discussione.',
+    'Suivez les étapes de DotTape pour le format, la lecture et les outils de développement. Découvrez les nouveautés et les propositions en discussion.',
+    'Sigue los hitos de DotTape para el formato, la reproducción y las herramientas de desarrollo. Consulta las novedades y las propuestas en debate.',
+  ],
+  changelog: [
+    'Explore recent DotTape releases, from developer guides and app registration to optional reports in Studio and Playground.',
+    'Scopri le novità di DotTape, dalle guide e dalla registrazione delle app ai dati facoltativi di Studio e Playground.',
+    'Découvrez les nouveautés de DotTape, des guides et de l’enregistrement des applications aux rapports facultatifs de Studio et Playground.',
+    'Descubre las novedades de DotTape, desde las guías y el registro de aplicaciones hasta los informes opcionales de Studio y Playground.',
   ],
   decisions: [
     'See which parts of DotTape v0.2 are approved for prototypes and which questions still need community review and interoperability tests.',
