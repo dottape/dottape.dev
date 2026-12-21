@@ -33,3 +33,14 @@ CREATE TABLE IF NOT EXISTS sandbox_testers (
   subject TEXT NOT NULL, username TEXT NOT NULL, membership TEXT NOT NULL UNIQUE,
   PRIMARY KEY(app_id,subject), UNIQUE(app_id,username)
 );
+CREATE TABLE IF NOT EXISTS disclosures (
+  app_id TEXT NOT NULL REFERENCES apps(id), revision TEXT PRIMARY KEY NOT NULL,
+  scopes TEXT NOT NULL CHECK (json(scopes) IN ('["profile"]','["profile","alias"]')),
+  sharing TEXT NOT NULL CHECK (length(trim(sharing)) BETWEEN 5 AND 500)
+);
+CREATE TABLE IF NOT EXISTS grants (
+  id TEXT PRIMARY KEY NOT NULL, client_id TEXT NOT NULL REFERENCES clients(client_id),
+  subject TEXT NOT NULL, scopes TEXT NOT NULL CHECK (json_type(scopes)='array'),
+  created INTEGER NOT NULL DEFAULT (unixepoch()), revoked INTEGER
+);
+CREATE UNIQUE INDEX IF NOT EXISTS grants_active ON grants(subject,client_id) WHERE revoked IS NULL;

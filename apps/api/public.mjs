@@ -16,6 +16,16 @@ export default {
     if (origin === 'https://dottape.dev') return siteGateway(request, env.BACKEND);
     if (origin === 'https://api.dottape.dev' && pathname === '/openapi.json' &&
         (request.method === 'GET' || request.method === 'HEAD')) return env.BACKEND.fetch(request);
+    if (origin === 'https://api.dottape.dev' && ['/v1/app','/v1/catalog','/v1/me'].includes(pathname)) {
+      if (request.method !== 'GET' && !(request.method === 'OPTIONS' && pathname === '/v1/me')) {
+        return new Response(null, {status:405});
+      }
+      const headers = new Headers();
+      for (const name of ['authorization','cf-connecting-ip']) {
+        if (request.headers.has(name)) headers.set(name,request.headers.get(name));
+      }
+      return env.APP_RESOURCES.fetch(new Request(url, {method:request.method,headers}));
+    }
     if (isProviderCallback(request, url)) {
       // Only the initiating browser host can finish the session.
       const callback = new Request(request);

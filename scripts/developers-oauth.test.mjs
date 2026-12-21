@@ -1,3 +1,7 @@
+import { oauthGateway } from '../apps/auth/oauth.mjs';
+import gateway from '../apps/api/public.mjs';
+const issuer = 'https://auth.dottape.dev';
+const apiOrigin = 'https://api.dottape.dev';
 import test from 'node:test';
 import { readFileSync } from 'node:fs';
 import assert from 'node:assert/strict';
@@ -16,7 +20,7 @@ const hooks = registerHooks({
   },
 });
 const { createClient, oauthFetch, consent } = await import('../apps/developers/oauth.mjs');
-const { default: worker, DevelopersAdmin } = await import('../apps/developers/worker.mjs');
+const { default: worker, DevelopersAdmin, AppAuthorization, AppResources } = await import('../apps/developers/worker.mjs');
 hooks.deregister();
 
 const origin = 'https://developers.dottape.dev';
@@ -52,12 +56,16 @@ async function setup(t, stage = 'sandbox') {
     db.prepare("INSERT INTO apps (id,owner,name,stage) VALUES (?,?,'Reader',?)").run(id, session.subject, target);
     db.prepare('INSERT INTO clients (app_id,stage,client_id,callback,enabled) VALUES (?, ?, ?, ?, 1)')
       .run(id, target, id, callback);
+    if (target === 'production') {
+      db.prepare('UPDATE apps SET revision=? WHERE id=?').run(id,id);
+      db.prepare('INSERT INTO disclosures VALUES (?,?,?,?)').run(id,id,'["profile","alias"]','For the reader only');
+    }
     return id;
   };
   const id = await register(stage);
   const verifier = random(), state = random();
-  const send = (path, init = {}, user = session) => oauthFetch(new Request(origin + path, init), env, {}, user);
-  const authorize = (changes = {}, user = session) => send('/' + stage + '/oauth/authorize?' + new URLSearchParams({
+  const send = (path, init = {}, user = session) => oauthFetch(new Request((path.startsWith('/v1/') ? apiOrigin : issuer) + path, init), env, {}, user);
+  const authorize = (changes = {}, user = session) => send('/oauth/authorize?' + new URLSearchParams({
     response_type: 'code', client_id: id, redirect_uri: callback, scope: 'profile', state,
     code_challenge_method: 'S256', code_challenge: createHash('sha256').update(verifier).digest('base64url'), ...changes,
   }), {}, user);
@@ -72,26 +80,26 @@ async function setup(t, stage = 'sandbox') {
     const target = new URL(await consent(env, session, await prompt(changes), true));
     assert.equal(target.href.split('?')[0], callback);
     assert.equal(target.searchParams.get('state'), state);
-    assert.equal(target.searchParams.get('iss'), origin + '/' + stage);
+    assert.equal(target.searchParams.get('iss'), issuer);
     return target.searchParams.get('code');
   };
-  const post = (body, target = stage) => send('/' + target + '/oauth/token', {
+  const post = body => send(body.token ? '/oauth/revoke' : '/oauth/token', {
     method: 'POST', body: new URLSearchParams(body), headers: { origin: 'https://reader.example.test' },
   }, null);
   const token = (value, changes = {}) => post({ grant_type: 'authorization_code', client_id: id,
     code: value, redirect_uri: callback, code_verifier: verifier, ...changes });
-  const me = (value, target = stage) => send('/' + target + '/v1/me', { headers: { authorization: 'Bearer ' + value } }, null);
+  const me = value => send('/v1/me', { headers: { authorization: 'Bearer ' + value } }, null);
   return { env, session, id, db, send, authorize, prompt, code, post, token, me, register };
 }
 
 for (const stage of ['sandbox', 'production']) {
   test(stage + ' exposes only an app-specific subject and the permitted alias', async t => {
     const { env, session, id, token, code, me, post, register } = await setup(t, stage);
-    const response = await token(await code());
+    const response = await token(await code({ scope: 'profile alias' }));
     assert.equal(response.status, 200);
     assert.equal(response.headers.get('access-control-allow-credentials'), null);
     const data = await response.json();
-    assert.equal(data.scope, 'profile');
+    assert.equal(data.scope, 'profile alias');
     assert.equal(data.expires_in, 3600);
     assert.equal(data.refresh_token, undefined);
     assert.ok(!data.access_token.includes(session.subject));
@@ -101,7 +109,7 @@ for (const stage of ['sandbox', 'production']) {
     assert.deepEqual(Object.keys(body).sort(), ['alias', 'subject']);
     assert.notEqual(body.subject, session.subject);
     assert.equal(body.alias === session.alias, stage === 'production');
-    assert.equal((await me(data.access_token, stage === 'sandbox' ? 'production' : 'sandbox')).status, 401);
+    assert.equal((await me(data.access_token + 'forged')).status, 401);
     const other = await register(stage);
     const second = await (await token(await code({ client_id: other }), { client_id: other })).json();
     assert.notEqual((await (await me(second.access_token)).json()).subject, body.subject);
@@ -114,20 +122,20 @@ for (const stage of ['sandbox', 'production']) {
 
 test('discovery and consent use the correct stage, exact callback, caller and one-time transaction', async t => {
   const { env, session, send, authorize, prompt, db } = await setup(t);
-  const metadata = await (await send('/.well-known/oauth-authorization-server/sandbox')).json();
-  assert.equal(metadata.issuer, origin + '/sandbox');
+  const metadata = await (await oauthGateway(new Request(issuer + '/.well-known/oauth-authorization-server'),{})).json();
+  assert.equal(metadata.issuer, issuer);
   assert.deepEqual(metadata.grant_types_supported, ['authorization_code']);
   assert.deepEqual(metadata.token_endpoint_auth_methods_supported, ['none']);
   assert.equal(metadata.registration_endpoint, undefined);
   assert.deepEqual(metadata.code_challenge_methods_supported, ['S256']);
-  assert.deepEqual(metadata.scopes_supported, ['profile']);
+  assert.ok(['profile','alias'].every(scope => metadata.scopes_supported.includes(scope)));
   assert.deepEqual(metadata.response_types_supported, ['code']);
   assert.equal(await send('/sandbox/oauth/register'), null);
   assert.equal(await send('/apps/'), null);
   const login = await authorize({}, null);
   const url = new URL(login.headers.get('location'), origin);
   assert.equal(url.pathname, '/account/login');
-  assert.match(url.searchParams.get('next'), /^\/sandbox\/oauth\/authorize\?/);
+  assert.match(url.searchParams.get('next'), /^\/account\/authorize\?/);
   const handle = await prompt();
   assert.equal(await consent(env, { ...session, subject: random() }, handle, true), null);
   const denied = new URL(await consent(env, session, handle, false));
@@ -174,7 +182,7 @@ test('invalid callbacks, unsupported grants, weak PKCE, replay and scope escalat
   assert.equal((await token(once)).status, 200);
   assert.equal((await token(once)).status, 400);
   assert.equal((await post({ grant_type: 'refresh_token', client_id: id, refresh_token: random() })).status, 400);
-  for (const path of ['/sandbox/oauth/token', '/sandbox/v1/me']) {
+  for (const path of ['/oauth/token', '/oauth/revoke', '/v1/me']) {
     const r = await send(path, { method: 'OPTIONS' });
     assert.equal(r.status, 204);
     assert.equal(r.headers.get('access-control-allow-origin'), '*');
@@ -226,12 +234,16 @@ test('Worker binds the account flow to this browser and gates live sandbox and p
   const input = {name:'Reader',callback};
   assert.equal((await post('create',input,'https://other.example')).status,403);
   const { key } = await (await post('create',input)).json();
-  const api = (stage, key, path = 'app') => get('/' + stage + '/v1/' + path,{ Authorization:'Bearer ' + key });
-  const result = await (await api('sandbox',key)).json();
+  const binding = Type => Object.assign(Object.create(Type.prototype), {env,ctx});
+  const api = (key, path = 'app') => gateway.fetch(new Request(apiOrigin + '/v1/' + path, {
+    headers:{ Authorization:'Bearer ' + key, Cookie:cookie },
+  }), {APP_RESOURCES:binding(AppResources)});
+  const result = await (await api(key)).json();
+  assert.equal(result.stage,'sandbox');
   assert.equal(result.name,'Reader');
-  assert.equal((await api('production',key)).status,401);
-  assert.equal((await (await api('sandbox',key,'catalog')).json()).editions[0].title,'Sandbox demo');
-  assert.equal((await post('request',{id:result.id,callback:'https://production.example/callback',purpose:'Read a profile'})).status,200);
+  assert.equal((await api(key.replace('sandbox','production'))).status,401);
+  assert.equal((await (await api(key,'catalog')).json()).editions[0].title,'Sandbox demo');
+  assert.equal((await post('request',{id:result.id,callback:'https://production.example/callback',purpose:'Read a profile',scopes:['profile','alias'],sharing:'Only within Reader'})).status,200);
   const admin = Object.create(DevelopersAdmin.prototype);
   admin.env = env;
   const {apps:[pending]} = await admin.inventory(1);
@@ -239,8 +251,38 @@ test('Worker binds the account flow to this browser and gates live sandbox and p
   assert.equal((await post('review',{})).status,404);
   assert.deepEqual(await admin.decide({id:result.id,revision:pending.revision,reviewer:random(),approve:true}),{ok:true});
   const {key:production} = await (await post('rotate',{id:result.id,stage:'production'})).json();
-  assert.equal((await api('production',production)).status,200);
-  assert.equal((await api('sandbox',production)).status,401);
+  assert.equal((await (await api(production)).json()).stage,'production');
+  assert.equal((await api(production,'me')).status,401);
+  const auth = { OAUTH_LIMIT:limit, APP_AUTH:binding(AppAuthorization) };
+  const verifier = random(), state = random();
+  const args = new URLSearchParams({
+    response_type:'code',client_id:result.clientId,redirect_uri:callback,scope:'alias profile',state,
+    code_challenge_method:'S256',code_challenge:createHash('sha256').update(verifier).digest('base64url'),
+  });
+  const start = await oauthGateway(new Request(issuer + '/oauth/authorize?' + args), auth);
+  const target = new URL(start.headers.get('Location'));
+  assert.equal(target.origin,origin);
+  assert.equal(target.pathname,'/account/authorize');
+  const prompt = await get(target.pathname + target.search,{Cookie:cookie});
+  const id = new URL(prompt.headers.get('Location')).searchParams.get('consent');
+  const details = await (await get('/manage/session?consent=' + id,{Cookie:cookie})).json();
+  assert.deepEqual(details.consent.scopes,['profile','alias']);
+  const receiptUrl = new URL((await (await post('consent',{id,accept:true,scopes:['profile']})).json()).redirect);
+  assert.equal(receiptUrl.searchParams.get('iss'),issuer);
+  assert.equal(receiptUrl.searchParams.get('state'),state);
+  const exchange = await oauthGateway(new Request(issuer + '/oauth/token',{
+    method:'POST', body:new URLSearchParams({grant_type:'authorization_code',client_id:result.clientId,
+      redirect_uri:callback,code_verifier:verifier,code:receiptUrl.searchParams.get('code')}),
+  }),auth);
+  const grant = await exchange.json();
+  assert.equal(grant.scope,'profile');
+  const profile = await (await api(grant.access_token,'me')).json();
+  assert.deepEqual(Object.keys(profile),['subject']);
+  assert.notEqual(profile.subject,subject);
+  const { connections } = await (await get('/manage/session',{Cookie:cookie})).json();
+  assert.deepEqual(connections[0].scopes,['profile']);
+  assert.equal((await post('disconnect',{id:connections[0].id})).status,200);
+  assert.equal((await api(grant.access_token,'me')).status,401);
   active = false;
   assert.equal((await post('create',input)).status,401);
   await post('logout',{});
@@ -275,4 +317,36 @@ test('sandbox membership is app-specific and re-adding a tester cannot revive ol
   assert.equal(await consent(env,session,handle,true),null);
   assert.equal((await me(access_token)).status,401);
   assert.equal((await token(await code())).status,200);
+});
+
+test('production consent and tokens respect the approved data, user selection and revocation', async t => {
+  const {env, session, id, db, authorize, prompt, code, token, me, register, post} = await setup(t,'production');
+  const alias = {scope:'profile alias'};
+  const getToken = async changes => (await (await token(await code(changes))).json()).access_token;
+  const first = await getToken(alias);
+  const firstProfile = await (await me(first)).json();
+  assert.equal(firstProfile.alias,session.alias);
+  const other = await register('sandbox');
+  const alternate = await (await token(await code({client_id:other}),{client_id:other})).json();
+  assert.notEqual((await (await me(alternate.access_token)).json()).subject,firstProfile.subject);
+  const second = await getToken({});
+  assert.deepEqual(await (await me(second)).json(),{subject:firstProfile.subject});
+  assert.equal((await me(first)).status,401);
+  const another = await register('production');
+  await post({client_id:another,token:second});
+  assert.equal((await me(second)).status,200);
+  const pending = await prompt(alias);
+  const third = await getToken(alias);
+  db.prepare('UPDATE disclosures SET scopes=? WHERE app_id=?').run('["profile"]',id);
+  assert.equal((await me(third)).status,401);
+  assert.equal(await consent(env,session,pending,true),null);
+  assert.equal((await (await authorize(alias)).json()).error,'invalid_scope');
+  for (const scope of ['alias','profile profile','profile email','profile community:write','profile unstream:preferences']) {
+    assert.equal((await authorize({scope})).status,400);
+  }
+  const last = await code();
+  db.exec('UPDATE grants SET revoked=unixepoch()');
+  assert.equal((await token(last)).status,400);
+  db.exec('DELETE FROM disclosures');
+  assert.equal((await authorize()).status,400);
 });

@@ -7,7 +7,7 @@ description: "Verifica un callback PKCE offline e scegli l’emittente OAuth cor
 
 Usa [Account Kit JS 0.1.1](https://github.com/dottape/account-kit/tree/javascript-v0.1.1/javascript) con un client già registrato presso l’emittente. Per `https://auth.dottape.dev` funzionano solo ID client, URL di callback esatti, ambiti e risorse autorizzati. Installare il pacchetto non concede alcun accesso.
 
-**Stai registrando una nuova app qui?** Segui la [guida alla registrazione](../register-an-app/). Il portale usa emittenti distinti su `https://developers.dottape.dev/sandbox` e `https://developers.dottape.dev/production`. La versione 0.1.1 richiede un’origine HTTPS senza percorso e rifiuta entrambi gli indirizzi. Rimuovere il percorso invierebbe le richieste all’endpoint sbagliato.
+Segui la [guida alla registrazione](../register-an-app/). I [metadati dell’emittente](https://auth.dottape.dev/.well-known/oauth-authorization-server) sono gli stessi per entrambi gli ambienti. Al login l’ID client registrato determina l’ambiente. A ogni richiesta l’API verifica il token o la chiave del server.
 
 ## Verifica un callback senza accedere
 
@@ -23,7 +23,7 @@ Salva il file come `check-login.mjs` ed esegui `node check-login.mjs`. Se tutto 
 import { begin, finish, tokenBody } from '@dottape/account-kit';
 
 const client = {
-  issuer: 'https://issuer.example',
+  issuer: 'https://auth.dottape.dev',
   clientId: 'offline-demo',
   redirectUri: 'https://reader.example/return',
   scope: 'profile',
@@ -35,13 +35,18 @@ callback.search = new URLSearchParams({
 });
 const grant = finish(client, pending, callback);
 if (grant) {
-  const form = tokenBody(client, grant);
+  const form = tokenBody(client, grant, 'https://api.dottape.dev/v1/me');
   console.log(url.searchParams.get('code_challenge_method'), form.get('grant_type'));
 }
 ```
 
 ## Gestisci il ritorno dal browser
 
+Con `profile` ricevi solo `subject`, un ID stabile per la stessa app nello stesso ambiente. Lo stesso account riceve un ID diverso se cambia app o ambiente. Richiedi `profile alias` per ricevere anche `alias` (“Sandbox Reader” in sandbox, l’alias dell’account in produzione). L’ID dell’account .tape e l’email restano privati. Entrambi i permessi sono di sola lettura. L’app non può modificare dati o pubblicare per conto dell’utente. Anche se richiedi l’alias, l’utente può condividere solo l’ID. Verifica che la risposta del token includa `profile` e rifiuta i permessi non richiesti. Usa l’alias solo se la risposta concede `alias`.
+
+Dichiara i permessi necessari e indica chi riceverà i dati (5–500 caratteri). Prima di accettare o negare l’accesso, gli utenti vedono questi dettagli e la finalità. In produzione, le richieste che superano i permessi approvati vengono respinte. Gli utenti possono revocare l’accesso da App collegate.
+
 1. Avvia un nuovo tentativo con `begin(client)`. Conserva `pending` in una sessione breve legata all’utente che ha iniziato l’accesso. Apri `url` nel browser di sistema.
 2. Recupera ed elimina il tentativo in un’unica operazione atomica. Passa a `finish` l’URL originale del callback. Un rifiuto restituisce `null`. Se `iss`, `state` o l’URI di ritorno non coincidono, la funzione genera un’eccezione. Scarta il tentativo e ricomincia.
 3. Invia il risultato di `tokenBody` come modulo a `/oauth/token` dell’emittente fidato, con i reindirizzamenti disabilitati. Controlla ambito, tipo di token e scadenza. Non registrare callback, verificatore o token nei log.
+4. Chiama `GET https://api.dottape.dev/v1/me` con il token di accesso. La risorsa OAuth facoltativa usa lo stesso URL. Per revocare l’accesso invia `client_id` e `token` come campi del modulo a `POST https://auth.dottape.dev/oauth/revoke`.

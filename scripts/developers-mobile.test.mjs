@@ -19,7 +19,6 @@ hooks.deregister();
 const native = 'com.example.reader:/oauth/callback';
 const android = 'org.example.my-reader://oauth/callback';
 const claimed = 'https://reader.example.org/mobile/return';
-const origin = 'https://developers.dottape.dev';
 const random = () => randomBytes(32).toString('base64url');
 
 test('only strict third-party mobile callbacks, claimed HTTPS and sandbox loopback are allowed', async () => {
@@ -65,7 +64,7 @@ for (const callback of [native, android + '?platform=mobile', claimed]) {
     db.exec(readFileSync(new URL('../apps/developers/schema.sql', import.meta.url), 'utf8'));
     const session = { subject: random(), grantId: random(), alias: 'Reader', lang: 'en' };
     const storage = new Map();
-    const env = { DB, PRODUCTION_OAUTH_KV: {
+    const env = { DB, ISSUER:{developersActive:async () => true}, PRODUCTION_OAUTH_KV: {
       async get(key, options) {
         const value = storage.get(key);
         return value && options?.type === 'json' ? JSON.parse(value) : value ?? null;
@@ -80,7 +79,9 @@ for (const callback of [native, android + '?platform=mobile', claimed]) {
       .run(clientId, callback);
     const verifier = random();
     const state = random();
-    const issuer = origin + '/production';
+    db.exec("UPDATE apps SET revision='r'");
+    db.prepare('INSERT INTO disclosures VALUES (?,?,?,?)').run('app','r','["profile"]','Only for this reader');
+    const issuer = 'https://auth.dottape.dev';
     const authorize = (changes = {}) => oauthFetch(new Request(issuer + '/oauth/authorize?' + new URLSearchParams({
       response_type: 'code', client_id: clientId, redirect_uri: callback, scope: 'profile', state,
       code_challenge_method: 'S256', code_challenge: createHash('sha256').update(verifier).digest('base64url'), ...changes,

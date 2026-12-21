@@ -18,7 +18,7 @@ Removing the tester blocks their access immediately. If you add them again, they
 Copy the key once and store it as `DOTTAPE_API_KEY` in your server’s secret store. Keep it out of browsers, mobile apps, logs and source control. Load it in a trusted shell to run these checks.
 
 ```sh
-base=https://developers.dottape.dev/sandbox
+base=https://api.dottape.dev
 curl --fail -H "Authorization: Bearer $DOTTAPE_API_KEY" "$base/v1/app"
 curl --fail -H "Authorization: Bearer $DOTTAPE_API_KEY" "$base/v1/catalog"
 ```
@@ -30,7 +30,9 @@ The first call returns `id`, `name`, `stage` and `clientId`. The second returns 
 Use the public client ID in your browser. The server key stays on your server. Replace the placeholder and call `signIn()` from a button. Open the callback in the same tab. This example keeps one pending login per tab.
 
 ```js
-const issuer = "https://developers.dottape.dev/sandbox"
+const issuer = "https://auth.dottape.dev"
+const resource = "https://api.dottape.dev/v1/me"
+const requestedScopes = ["profile"]
 const clientId = "YOUR_SANDBOX_CLIENT_ID"
 const redirectUri = "http://localhost:3000/callback"
 
@@ -48,13 +50,15 @@ async function signIn() {
   sessionStorage.setItem("tape-login", JSON.stringify({ state, verifier }))
   const params = new URLSearchParams({
     client_id: clientId, redirect_uri: redirectUri, response_type: "code",
-    scope: "profile", state, code_challenge_method: "S256", code_challenge: challenge,
+    scope: requestedScopes.join(" "), resource, state, code_challenge_method: "S256", code_challenge: challenge,
   })
   location.assign(issuer + "/oauth/authorize?" + params)
 }
 ```
 
-Only `profile` is available. Use a fresh random `state` of 22–128 characters (letters, digits, dot, underscore, tilde or hyphen) and PKCE with S256. Consent expires after ten minutes. On the callback page, load the same constants and call `finishSignIn()` before loading third-party scripts. Check the returned state and issuer even on denial. Each code works once.
+`profile` alone returns only `subject`, a stable ID for one app and environment. The same account gets a different ID in another app or environment. Request `profile alias` to also receive `alias` (“Sandbox Reader” in sandbox, the account alias in production). Neither permission exposes the .tape account ID or email. Both permissions are read-only. The app cannot modify data or publish on the user’s behalf. Users can share just their ID even when you request an alias. Check the token response for `profile` and reject any unrequested scope. Use the alias only if the response grants `alias`.
+
+Use a fresh random `state` of 22–128 characters (letters, digits, dot, underscore, tilde or hyphen) and PKCE with S256. Consent expires after ten minutes. On the callback page, load the same constants and call `finishSignIn()` before loading third-party scripts. Check the returned state and issuer even on denial. Each code works once.
 
 ```js
 async function finishSignIn() {
@@ -67,38 +71,43 @@ async function finishSignIn() {
   if (params.has("error") || !params.get("code")) throw new Error("access_denied")
 
   const response = await fetch(issuer + "/oauth/token", {
-    method: "POST", credentials: "omit",
+    method: "POST", credentials: "omit", redirect: "error",
     body: new URLSearchParams({
       grant_type: "authorization_code", client_id: clientId, redirect_uri: redirectUri,
-      code: params.get("code"), code_verifier: login.verifier,
+      code: params.get("code"), code_verifier: login.verifier, resource,
     }),
   })
   if (!response.ok) throw new Error("token_exchange_failed")
-  const { access_token } = await response.json()
-  const me = await fetch(issuer + "/v1/me", {
+  const { access_token, scope } = await response.json()
+  const granted = new Set((scope ?? "").split(" "))
+  if (!granted.has("profile") || [...granted].some(value => !requestedScopes.includes(value)))
+    throw new Error("unexpected_scope")
+  const me = await fetch(resource, {
     credentials: "omit", headers: { Authorization: "Bearer " + access_token },
   })
   if (!me.ok) throw new Error("profile_unavailable")
-  return { profile: await me.json(), token: access_token }
+  const { subject, alias } = await me.json()
+  const profile = granted.has("alias") ? { subject, alias } : { subject }
+  return { profile, token: access_token }
 }
 
 async function revoke(token) {
-  const result = await fetch(issuer + "/oauth/token", {
-    method: "POST", credentials: "omit",
+  const result = await fetch(issuer + "/oauth/revoke", {
+    method: "POST", credentials: "omit", redirect: "error",
     body: new URLSearchParams({ client_id: clientId, token }),
   })
   if (!result.ok) throw new Error("revocation_failed")
 }
 ```
 
-The profile contains a `subject` specific to this client and environment, plus an `alias`. The sandbox returns “Sandbox Reader”. Production returns the account alias. Neither shares an email address. Keep the token in memory, call `revoke(token)` on disconnect and discard it. It expires after one hour. Repeat sign-in to renew access. Disabling a client blocks API and profile access in that environment.
+Users can revoke access under Connected apps. Keep the token in memory, call `revoke(token)` on disconnect and discard it. It expires after one hour. Repeat sign-in to renew access. Disabling a client blocks API and profile access in that environment.
 
 ## Request production access
 
-In Apps, enter the HTTPS or native app callback and describe your use case in 10–500 characters. A reviewer checks the request. After approval, generate a production key and use the new client ID, registered callback and `https://developers.dottape.dev/production` for both examples. Keep `dt_sandbox_` and `dt_production_` keys separate. [Sandbox metadata](/.well-known/oauth-authorization-server/sandbox) and [production metadata](/.well-known/oauth-authorization-server/production) list the endpoints.
+In Apps, enter the HTTPS or native app callback and describe your use case in 10–500 characters. Declare the permissions you need and who will receive the data (5–500 characters). Users can review these details and the purpose before accepting or denying access. Production requests that exceed the approved permissions are rejected. A reviewer checks the request. After approval, use the production client ID and its registered callback. Generate a separate production server key. Keep the same URLs and check the returned `stage` with `GET https://api.dottape.dev/v1/app`. Use the same [issuer metadata](https://auth.dottape.dev/.well-known/oauth-authorization-server) in both environments. The registered client ID selects the environment at sign-in. The API checks the token or server key on each request.
 
 ## Sign in on iOS and Android
 
-Open the authorization URL in the system browser with ASWebAuthenticationSession on iOS or Custom Tabs on Android. Prefer a verified HTTPS Universal Link or Android App Link. For a private scheme, use your own reverse domain name, for example `com.example.reader:/oauth/callback`. Register the exact same URI in the app and the console. Use distinct identifiers for test and release builds so both can be installed together.
+Open the authorization URL in the system browser with ASWebAuthenticationSession on iOS or Custom Tabs on Android. Prefer a verified HTTPS Universal Link or Android App Link. For a private scheme, use your own reverse domain name, for example `com.example.reader://oauth/callback`. Register the exact same URI in the app and the console. Use distinct identifiers for test and release builds so both can be installed together.
 
 Generate the verifier and state on the device. Keep them until the callback, validate the issuer and state, then exchange the code with the verifier. Store tokens in Keychain or Keystore-backed storage. Never bundle a server API key in an app. See [OAuth for Native Apps](https://www.rfc-editor.org/rfc/rfc8252).

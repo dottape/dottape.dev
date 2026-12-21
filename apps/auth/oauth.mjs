@@ -1,3 +1,4 @@
+import { isAppClient } from '../shared/registered-clients.mjs';
 const issuer = 'https://auth.dottape.dev';
 const account = 'https://account.dottape.dev';
 const headers = {
@@ -22,7 +23,7 @@ async function readForm(request) {
 
 // Keep OAuth management, client registration and introspection off the public Worker.
 export async function oauthGateway(request, env) {
-  const { origin, pathname, search } = new URL(request.url);
+  const { origin, pathname, search, searchParams } = new URL(request.url);
   if (origin !== issuer && origin !== account) return error(400);
   const shared = pathname.startsWith('/api/community/passkey/') || ['/return/google','/return/apple'].includes(pathname);
   if (origin === account || shared || ['/profile','/oauth/authorize','/sign-in','/account','/continue','/consent','/resume','/profile-ticket'].includes(pathname)) {
@@ -30,6 +31,11 @@ export async function oauthGateway(request, env) {
     if (['/profile', '/oauth/authorize'].includes(pathname) && request.method !== 'GET') return error(405);
     if (search.length > 4096 || (pathname === '/profile' && search)) return error(400);
     try {
+      if (origin === issuer && pathname === '/oauth/authorize' && env.APP_AUTH && isAppClient(searchParams.get('client_id'))) {
+        const key = request.headers.get('cf-connecting-ip') || 'unknown';
+        if (!(await env.OAUTH_LIMIT.limit({key})).success) return error(429, 'temporarily_unavailable');
+        return await env.APP_AUTH.fetch(new Request(request.url));
+      }
       if (pathname === '/profile-ticket') {
         if (request.method !== 'POST') return error(405);
         const key = request.headers.get('cf-connecting-ip') || 'unknown';
@@ -50,10 +56,13 @@ export async function oauthGateway(request, env) {
       revocation_endpoint: issuer + '/oauth/revoke', response_types_supported: ['code'],
       grant_types_supported: ['authorization_code'], code_challenge_methods_supported: ['S256'],
       token_endpoint_auth_methods_supported: ['none'], revocation_endpoint_auth_methods_supported: ['none'],
-      scopes_supported: ['profile', 'community:read', 'community:write', 'unstream:preferences'],
+      scopes_supported: ['profile', 'alias', 'community:read', 'community:write', 'unstream:preferences'],
     }, { headers });
   }
   if (!['/oauth/token', '/oauth/revoke'].includes(pathname)) return null;
+  if (request.method === 'OPTIONS' && !search && env.APP_AUTH) {
+    return env.APP_AUTH.fetch(new Request(request.url, {method:'OPTIONS'}));
+  }
   if (request.method !== 'POST') return error(405);
   if (search) return error(400);
   const ip = request.headers.get('cf-connecting-ip');
@@ -61,6 +70,11 @@ export async function oauthGateway(request, env) {
     if (!(await env.OAUTH_LIMIT.limit({ key: ip || 'unknown' })).success) return error(429, 'temporarily_unavailable');
     const fields = await readForm(request);
     if (!fields) return error(400);
+    if (env.APP_AUTH && isAppClient(fields.client_id)) {
+      return await env.APP_AUTH.fetch(new Request(request.url, {
+        method:'POST', body:new URLSearchParams(fields),
+      }));
+    }
     const { status, body } = await env.ISSUER.oauthExchange(pathname.slice(7), fields, ip);
     return body ? Response.json(body, { status, headers }) : new Response(null, { status, headers });
   } catch {

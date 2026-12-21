@@ -7,7 +7,7 @@ description: "Vérifiez un retour PKCE hors ligne et choisissez le bon émetteur
 
 Utilisez [Account Kit JS 0.1.1](https://github.com/dottape/account-kit/tree/javascript-v0.1.1/javascript) avec un client déjà enregistré auprès de son émetteur. Pour `https://auth.dottape.dev`, seuls les identifiants clients, URL de retour exactes, portées et ressources autorisés fonctionnent. Installer le paquet ne donne aucun accès.
 
-**Vous enregistrez une nouvelle application ici ?** Suivez le [guide d’enregistrement](../register-an-app/). Le portail utilise deux émetteurs distincts, `https://developers.dottape.dev/sandbox` et `https://developers.dottape.dev/production`. La version 0.1.1 exige une origine HTTPS sans chemin et rejette ces deux adresses. Supprimer le chemin enverrait les requêtes à la mauvaise adresse.
+Suivez le [guide d’enregistrement](../register-an-app/). Les [métadonnées de l’émetteur](https://auth.dottape.dev/.well-known/oauth-authorization-server) sont communes aux deux environnements. L’identifiant client enregistré détermine l’environnement à la connexion. L’API vérifie le jeton ou la clé serveur à chaque requête.
 
 ## Testez un retour sans vous connecter
 
@@ -23,7 +23,7 @@ Enregistrez le fichier sous `check-login.mjs` et lancez `node check-login.mjs`. 
 import { begin, finish, tokenBody } from '@dottape/account-kit';
 
 const client = {
-  issuer: 'https://issuer.example',
+  issuer: 'https://auth.dottape.dev',
   clientId: 'offline-demo',
   redirectUri: 'https://reader.example/return',
   scope: 'profile',
@@ -35,13 +35,18 @@ callback.search = new URLSearchParams({
 });
 const grant = finish(client, pending, callback);
 if (grant) {
-  const form = tokenBody(client, grant);
+  const form = tokenBody(client, grant, 'https://api.dottape.dev/v1/me');
   console.log(url.searchParams.get('code_challenge_method'), form.get('grant_type'));
 }
 ```
 
 ## Gérez le retour du navigateur
 
+Avec `profile`, vous recevez uniquement `subject`, un identifiant stable pour une application dans un environnement donné. Un même compte reçoit un autre identifiant si l’application ou l’environnement change. Demandez `profile alias` pour obtenir aussi `alias` (« Sandbox Reader » en test, l’alias du compte en production). L’identifiant du compte .tape et l’adresse e-mail restent privés. Ces autorisations sont en lecture seule. L’application ne peut ni modifier des données ni publier au nom de l’utilisateur. Même si vous demandez l’alias, l’utilisateur peut partager uniquement son identifiant. Vérifiez que la réponse du serveur de jetons inclut `profile` et rejetez toute autorisation non demandée. Utilisez l’alias uniquement si la réponse accorde `alias`.
+
+Déclarez les autorisations nécessaires et précisez qui recevra les données (5 à 500 caractères). Les utilisateurs voient ces détails et la finalité avant d’accepter ou de refuser l’accès. En production, toute demande dépassant les autorisations approuvées est rejetée. Les utilisateurs peuvent révoquer l’accès dans Applications connectées.
+
 1. Lancez une tentative avec `begin(client)`. Conservez `pending` dans une session courte liée à la personne à l’origine de la demande. Ouvrez `url` dans le navigateur système.
 2. Récupérez et supprimez la tentative en une opération atomique. Transmettez l’URL de retour originale à `finish`. Un refus renvoie `null`. Si `iss`, `state` ou l’URI de retour diffèrent, la fonction lève une exception. Abandonnez la tentative et recommencez.
 3. Envoyez le résultat de `tokenBody` comme formulaire à `/oauth/token` chez l’émetteur de confiance, sans suivre les redirections. Vérifiez la portée, le type et l’expiration du jeton. Gardez l’URL de retour, le vérificateur et le jeton hors des journaux.
+4. Appelez `GET https://api.dottape.dev/v1/me` avec le jeton d’accès. La ressource OAuth facultative utilise la même URL. Pour révoquer l’accès, envoyez les champs de formulaire `client_id` et `token` à `POST https://auth.dottape.dev/oauth/revoke`.

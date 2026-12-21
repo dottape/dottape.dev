@@ -19,7 +19,7 @@ test('OAuth public surface forwards only owned browser pages to the private bind
   for (const path of ['/oauth/introspect','/oauth/register','/oauth2/authorize','/login']) assert.equal(await handle(path), null);
   const metadata = await (await handle('/.well-known/oauth-authorization-server')).json();
   assert.equal(metadata.issuer, origin);
-  assert.deepEqual(metadata.scopes_supported, ['profile', 'community:read', 'community:write', 'unstream:preferences']);
+  assert.deepEqual(metadata.scopes_supported, ['profile', 'alias', 'community:read', 'community:write', 'unstream:preferences']);
   assert.deepEqual(metadata.code_challenge_methods_supported, ['S256']);
 });
 test('native form exchange is limited and never forwards cookies or client credentials', async () => {
@@ -35,4 +35,16 @@ test('native form exchange is limited and never forwards cookies or client crede
   assert.equal((await handle('/oauth/revoke', {...post('client_id=mobile&token=value'),
     headers: {cookie:'private', 'cf-connecting-ip':'192.0.2.1'}},env)).status,200);
   assert.deepEqual(calls, [['revoke',{client_id:'mobile',token:'value'},'192.0.2.1']]);
+});
+
+test('first-party registrations always use the original issuer with app routing enabled', async () => {
+  const env = {
+    OAUTH_LIMIT: { limit: async () => ({success:true}) },
+    ISSUER: { identityPage: () => new Response('account'), oauthExchange: () => ({ status:200,body:{account:true} }) },
+    APP_AUTH: { fetch: () => new Response('app') },
+  };
+  for (const client_id of ['community-web','developers-web','unstream-ios','unstream-android','unstream-windows','unstream-macos','unstream-linux']) {
+    assert.equal(await (await handle('/oauth/authorize?client_id=' + client_id,{},env)).text(), 'account');
+    assert.deepEqual(await (await handle('/oauth/token',post({client_id}),env)).json(), {account:true});
+  }
 });

@@ -1,12 +1,16 @@
+import { isAppClient } from '../shared/registered-clients.mjs';
 import { validCallback, matchesReturn } from './callback.mjs';
 import { OAuthAuthorizationServer, AuthorizationError, authorizationErrorRedirect } from '@cloudflare/workers-oauth-provider';
 import { z } from '@hono/zod-openapi';
 
-const origin = 'https://developers.dottape.dev';
+const portal = 'https://developers.dottape.dev';
+const issuer = 'https://auth.dottape.dev';
+const apiOrigin = 'https://api.dottape.dev';
+const resource = apiOrigin + '/v1/me';
 const client_id = z.string().regex(/^[A-Za-z0-9_-]{1,128}$/);
 const redirect_uri = z.string().min(1).max(512);
 const authorizeQuery = z.strictObject({
-  response_type: z.literal('code'), client_id, redirect_uri, scope: z.literal('profile'),
+  response_type: z.literal('code'), client_id, redirect_uri, scope: z.enum(['profile', 'profile alias', 'alias profile']),
   state: z.string().regex(/^[A-Za-z0-9._~-]{22,128}$/),
   code_challenge_method: z.literal('S256'), code_challenge: z.string().regex(/^[A-Za-z0-9_-]{43}$/),
   resource: z.string().optional(),
@@ -22,12 +26,10 @@ const tokenForm = z.union([
 
 function provider(env, stage) {
   if (stage !== 'sandbox' && stage !== 'production') throw new Error('Invalid stage');
-  const issuer = origin + '/' + stage;
-  const resource = issuer + '/v1/me';
   const bindings = { OAUTH_KV: stage === 'sandbox' ? env.SANDBOX_OAUTH_KV : env.PRODUCTION_OAUTH_KV };
   const server = new OAuthAuthorizationServer({
     issuer, authorizeEndpoint: issuer + '/oauth/authorize', tokenEndpoint: issuer + '/oauth/token',
-    resources: [resource], scopesSupported: ['profile'], refreshTokenTTL: 0, accessTokenTTL: 3600,
+    resources: [resource], scopesSupported: ['profile', 'alias'], refreshTokenTTL: 0, accessTokenTTL: 3600,
     allowPrivateUseRedirectUris: true,
     clientIdMetadataDocumentEnabled: false, allowTokenExchangeGrant: false, disallowPublicClientRegistration: true,
   });
@@ -41,6 +43,7 @@ export async function createClient(env, stage, name, callback) {
     clientName: name, redirectUris: [callback], grantTypes: ['authorization_code'],
     responseTypes: ['code'], tokenEndpointAuthMethod: 'none',
   });
+  if (!isAppClient(client.clientId)) throw Error('Reserved account client');
   return client.clientId;
 }
 
@@ -60,10 +63,26 @@ async function access(env, stage, clientId, subject) {
   return row?.access ?? null;
 }
 
+async function permitted(db, stage, clientId, scopes) {
+  if (!Array.isArray(scopes) || !['profile','profile alias'].includes(scopes.join(' '))) return false;
+  if (stage === 'sandbox') return true;
+  const row = await db.prepare(`SELECT d.scopes FROM clients c JOIN apps a ON a.id=c.app_id
+    JOIN disclosures d ON d.app_id=a.id AND d.revision=a.revision
+    WHERE c.client_id=? AND c.enabled=1 AND c.stage='production' AND a.stage='production'`).bind(clientId).first();
+  const declared = JSON.parse(row?.scopes ?? '[]');
+  return scopes.every(scope => declared.includes(scope));
+}
+
 async function currentAccess(env, stage, token) {
-  if (stage === 'production') return true;
-  return Boolean(token?.props?.membership &&
-    token.props.membership === await access(env,stage,token.clientId,token.props.subject));
+  const props = token?.props;
+  if (!props?.appGrantId || !props.membership || !props.subject || !props.grantId) return false;
+  const grant = await env.DB.prepare(`SELECT scopes FROM grants WHERE id=? AND subject=?
+    AND client_id=? AND revoked IS NULL`).bind(props.appGrantId, props.subject, token.clientId).first();
+  return grant?.scopes === JSON.stringify(token.scope) &&
+    await clientStage(env.DB, token.clientId) === stage &&
+    await permitted(env.DB, stage, token.clientId, token.scope) &&
+    props.membership === await access(env, stage, token.clientId, props.subject) &&
+    await env.ISSUER.developersActive({ subject: props.subject, grantId: props.grantId });
 }
 
 function parse(params, schema, resource) {
@@ -73,13 +92,27 @@ function parse(params, schema, resource) {
 }
 
 const invalid = () => Response.json({ error: 'invalid_request' }, { status: 400 });
-const redirect = path => Response.redirect(origin + path, 303);
+const redirect = path => Response.redirect(portal + path, 303);
 
-async function authorize(request, url, env, stage, session, { api, resource }) {
+async function clientStage(db, id) {
+  if (!id) return null;
+  const row = await db.prepare(`SELECT c.stage FROM clients c JOIN apps a ON a.id=c.app_id
+    WHERE c.client_id=? AND c.enabled=1 AND (c.stage='sandbox' OR a.stage='production')`).bind(id).first();
+  return row?.stage;
+}
+
+async function authorize(request, url, env, session) {
   const fields = parse(url.searchParams, authorizeQuery, resource);
-  if (!fields || !await enabled(env.DB, stage, fields.client_id, fields.redirect_uri)) return invalid();
+  const stage = await clientStage(env.DB, fields?.client_id);
+  if (!stage || !await enabled(env.DB, stage, fields.client_id, fields.redirect_uri)) return invalid();
+  const { api } = provider(env, stage);
   const auth = await api.parseAuthRequest(request);
-  if (!session) return redirect('/account/login?next=' + encodeURIComponent(url.pathname + url.search));
+  auth.scope = fields.scope.includes('alias') ? ['profile', 'alias'] : ['profile'];
+  if (!await permitted(env.DB, stage, auth.clientId, auth.scope)) {
+    return Response.json({ error: 'invalid_scope' }, { status: 400 });
+  }
+  if (session === undefined) return redirect('/account/authorize' + url.search);
+  if (!session) return redirect('/account/login?next=' + encodeURIComponent('/account/authorize' + url.search));
   const membership = await access(env,stage,auth.clientId,session.subject);
   if (!membership) {
     const denied = authorizationErrorRedirect(auth, 'access_denied');
@@ -92,7 +125,7 @@ async function authorize(request, url, env, stage, session, { api, resource }) {
   return redirect(prefix + '/apps/?consent=' + id);
 }
 
-export async function consent(env, session, id, accept) {
+export async function consent(env, session, id, accept, selected) {
   if (!session || typeof accept !== 'boolean') return null;
   const row = await env.DB.prepare(`DELETE FROM consents WHERE id=? AND subject=? AND expires>unixepoch()
     RETURNING client_id,request`).bind(id, session.subject).first();
@@ -102,20 +135,33 @@ export async function consent(env, session, id, accept) {
   if (request.clientId !== row.client_id || !await enabled(env.DB, stage, row.client_id, request.redirectUri)) return null;
   const checkedReturn = url => matchesReturn(request.redirectUri, url, stage === 'sandbox') ? url : null;
   if (!accept) return checkedReturn(authorizationErrorRedirect(request, 'access_denied'));
+  if (!await permitted(env.DB, stage, row.client_id, request.scope)) return null;
+  const scope = selected ?? request.scope;
+  if (!Array.isArray(scope) || !scope.includes('profile') || !scope.every(s => request.scope.includes(s))) return null;
   // The provider includes userId in opaque codes and tokens. Never use the portal subject there.
   const input = new TextEncoder().encode(JSON.stringify([stage, row.client_id, session.subject]));
   const digest = new Uint8Array(await crypto.subtle.digest('SHA-256', input));
   const userId = btoa(String.fromCharCode(...digest)).replaceAll('+', '-').replaceAll('/', '_').replace(/=+$/, '');
   const alias = stage === 'sandbox' ? 'Sandbox Reader' : session.alias.includes('@') ? 'Reader' : session.alias;
   const { api } = provider(env, stage);
+  const appGrantId = crypto.randomUUID();
   const { redirectTo } = await api.completeAuthorization({
-    request, userId, metadata: {}, scope: ['profile'],
-    props: { membership, subject: session.subject, grantId: session.grantId, alias },
+    request, userId, metadata: {}, scope,
+    props: { membership, subject: session.subject, grantId: session.grantId, appGrantId,
+      ...(scope.includes('alias') ? { alias } : {}) },
   });
-  return checkedReturn(redirectTo);
+  const target = checkedReturn(redirectTo);
+  if (!target) return null;
+  await env.DB.batch([
+    env.DB.prepare('UPDATE grants SET revoked=unixepoch() WHERE client_id=? AND subject=? AND revoked IS NULL')
+      .bind(row.client_id, session.subject),
+    env.DB.prepare('INSERT INTO grants(id,client_id,subject,scopes) VALUES (?,?,?,?)')
+      .bind(appGrantId, row.client_id, session.subject, JSON.stringify(scope)),
+  ]);
+  return target;
 }
 
-async function exchange(request, env, ctx, stage, { server, resource, bindings }) {
+async function exchange(request, env, ctx) {
   if (!request.body || request.headers.has('authorization') ||
     request.headers.get('content-type')?.split(';')[0].trim().toLowerCase() !== 'application/x-www-form-urlencoded') return invalid();
   let bytes = 0;
@@ -126,50 +172,59 @@ async function exchange(request, env, ctx, stage, { server, resource, bindings }
   }
   const params = new URLSearchParams(await new Blob(chunks).text());
   const fields = parse(params, tokenForm, resource);
-  if (!fields || !await enabled(env.DB, stage, fields.client_id, fields.redirect_uri)) return invalid();
-  const response = await server.fetch(new Request(request.url, { method: 'POST', body: params }), bindings, ctx);
-  if (stage === 'sandbox' && fields.code && response.ok) {
+  const stage = await clientStage(env.DB, fields?.client_id);
+  const revoke = new URL(request.url).pathname === '/oauth/revoke';
+  if (!stage || revoke !== Boolean(fields.token) || !await enabled(env.DB, stage, fields.client_id, fields.redirect_uri)) return invalid();
+  const { server, bindings } = provider(env,stage);
+  const previous = revoke ? await server.validateToken(resource, fields.token, bindings) : null;
+  if (revoke && previous?.clientId !== fields.client_id) return new Response(null, {status:200});
+  // The provider handles revocation at its token endpoint internally.
+  const response = await server.fetch(new Request(issuer + '/oauth/token', { method: 'POST', body: params }), bindings, ctx);
+  if (response.ok && previous?.props?.appGrantId) {
+    await env.DB.prepare('UPDATE grants SET revoked=unixepoch() WHERE id=? AND client_id=? AND revoked IS NULL')
+      .bind(previous.props.appGrantId, fields.client_id).run();
+  }
+  if (fields.code && response.ok) {
     const { access_token } = await response.clone().json();
     const token = await server.validateToken(resource, access_token, bindings);
-    if (!await currentAccess(env, stage, token)) return Response.json({ error:'invalid_grant' }, {status:400});
+    if (token?.clientId !== fields.client_id || !await currentAccess(env, stage, token)) return Response.json({ error:'invalid_grant' }, {status:400});
   }
   return response;
 }
 
-async function profile(request, env, stage, { server, resource, bindings }) {
+async function profile(request, env) {
   const bearer = /^Bearer (\S{1,1024})$/i.exec(request.headers.get('authorization'))?.[1];
-  const token = bearer && await server.validateToken(resource, bearer, bindings);
-  if (!token || !await currentAccess(env, stage, token) || !token.scope.includes('profile') || !await enabled(env.DB, stage, token.clientId) ||
-    !await env.ISSUER.developersActive({ subject: token.props.subject, grantId: token.props.grantId })) {
+  // Opaque tokens carry no trusted environment hint. Exactly one isolated
+  // namespace must validate the token for this audience and registered client.
+  const matches = bearer ? await Promise.all(['sandbox','production'].map(async stage => {
+    const { server, bindings } = provider(env,stage);
+    const token = await server.validateToken(resource,bearer,bindings);
+    return token ? {stage,token} : null;
+  })) : [];
+  const valid = matches.filter(Boolean);
+  const {stage,token} = valid.length === 1 ? valid[0] : {};
+  if (!token || !await currentAccess(env, stage, token)) {
     return Response.json({ error: 'invalid_token' }, { status: 401, headers: { 'WWW-Authenticate': 'Bearer' } });
   }
-  return Response.json({ subject: token.userId, alias: token.props.alias });
+  return Response.json({ subject: token.userId, ...(token.scope.includes('alias') ? {alias: token.props.alias} : {}) });
 }
 
 export async function oauthFetch(request, env, ctx, session) {
   const url = new URL(request.url);
-  const discovery = /^\/\.well-known\/oauth-authorization-server\/(sandbox|production)$/.exec(url.pathname);
-  const endpoint = /^\/(sandbox|production)\/(oauth\/authorize|oauth\/token|v1\/me)$/.exec(url.pathname);
-  if (!discovery && !endpoint) return null;
-  const stage = (discovery || endpoint)[1];
-  const route = endpoint?.[2];
-  const cors = route === 'oauth/token' || route === 'v1/me';
-  const method = route === 'oauth/token' ? 'POST' : 'GET';
+  const profileRequest = url.origin === apiOrigin && url.pathname === '/v1/me';
+  const authorizeRequest = url.origin === issuer && url.pathname === '/oauth/authorize';
+  const exchangeRequest = url.origin === issuer && ['/oauth/token','/oauth/revoke'].includes(url.pathname);
+  if (!profileRequest && !authorizeRequest && !exchangeRequest) return null;
+  const cors = !authorizeRequest;
+  const method = exchangeRequest ? 'POST' : 'GET';
   let response;
   try {
-    if (url.origin !== origin || request.url.length > 4096 || (route !== 'oauth/authorize' && url.search)) response = invalid();
+    if (request.url.length > 4096 || (!authorizeRequest && url.search)) response = invalid();
     else if (cors && request.method === 'OPTIONS') response = new Response(null, { status: 204 });
     else if (request.method !== method) response = new Response(null, { status: 405, headers: { Allow: method } });
-    else {
-      const oauth = provider(env, stage);
-      if (discovery) {
-        const metadata = await oauth.server.fetch(request, oauth.bindings, ctx);
-        response = Response.json({ ...await metadata.json(), grant_types_supported: ['authorization_code'],
-          token_endpoint_auth_methods_supported: ['none'] });
-      } else if (route === 'oauth/authorize') response = await authorize(request, url, env, stage, session, oauth);
-      else if (route === 'oauth/token') response = await exchange(request, env, ctx, stage, oauth);
-      else response = await profile(request, env, stage, oauth);
-    }
+    else if (authorizeRequest) response = await authorize(request, url, env, session);
+    else if (exchangeRequest) response = await exchange(request, env, ctx);
+    else response = await profile(request, env);
   } catch (error) {
     response = error instanceof AuthorizationError ? invalid() : Response.json({ error: 'temporarily_unavailable' }, { status: 503 });
   }
