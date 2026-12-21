@@ -72,8 +72,8 @@ test('section routing keeps music on the original API and strips unrelated filte
 
 test('stats worker fetches public reports and passes validators without forwarding private headers', async t => {
   const upstream = t.mock.method(globalThis, 'fetch', async (url,options) => {
-    if (url === 'https://dottape.dev/api/registry/v1/catalog') return new Response(null,{status:503});
-    assert.equal(url, 'https://dottape.dev/api/analytics/v1/web?period=7d');
+    if (url === 'https://api.dottape.dev/api/registry/v1/catalog') return new Response(null,{status:503});
+    assert.equal(url, 'https://api.dottape.dev/api/analytics/v1/web?period=7d');
     const headers = new Headers(options.headers);
     assert.equal(headers.has('Cookie'),false);
     assert.equal(headers.has('Authorization'),false);
