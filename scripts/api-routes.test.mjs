@@ -182,3 +182,11 @@ test('only exact provider callbacks reach Hono, without browser credentials', as
   }
   assert.equal(forwarded.length, 0);
 });
+
+test('the bound issuer runs before static assets on both provider callback paths', () => {
+  const { assets } = JSON.parse(readFileSync(new URL('../apps/docs/wrangler.jsonc', import.meta.url), 'utf8'));
+  for (const provider of ['apple', 'google']) {
+    assert.ok(assets.run_worker_first.includes('/auth/callback/' + provider), provider);
+  }
+  assert.ok(!assets.run_worker_first.includes('/auth/*'));
+});
