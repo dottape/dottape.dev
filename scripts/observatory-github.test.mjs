@@ -129,47 +129,34 @@ test('the reporting App requests short read grants for a single public repositor
     OBS_GITHUB_PRIVATE_KEY:'-----BEGIN PRIVATE KEY-----\n'+pem+'\n-----END PRIVATE KEY-----',
     GITHUB_TOKEN:'unrelated',GITHUB_APP_ID:'321',
   };
-  const property = {repo:'dottape/dottape.dev',discussions:true};
-  let privateRepo = false, write = false;
-  for (const traffic of [true,false]) {
-    const fetch = async (url,options) => {
-      assert.equal(url,'https://api.github.com/app/installations/456/access_tokens');
-      const body = JSON.parse(options.body);
-      assert.deepEqual(body.repositories,['dottape.dev']);
-      assert.deepEqual(body.permissions,traffic ? {administration:'read'} :
-        {contents:'read',pull_requests:'read',discussions:'read'});
-      const jwt = options.headers.Authorization.slice(7).split('.');
-      assert.equal(JSON.parse(Buffer.from(jwt[1],'base64url')).iss,'123');
-      return Response.json({token:'lease',expires_at:new Date(Date.now()+3600000).toISOString(),
-        permissions:{...body.permissions,metadata:'read',...(write ? {issues:'write'} : {})},
-        repositories:[{full_name:property.repo,private:privateRepo}]});
-    };
-    assert.equal(await grant({env,property,fetch},traffic),'lease');
-    privateRepo=true;
-    await assert.rejects(grant({env,property,fetch},traffic),/Invalid reporting grant/);
-    privateRepo=false;
-    write=true;
-    await assert.rejects(grant({env,property,fetch},traffic),/Invalid reporting grant/);
-    write=false;
-  }
-  assert.equal(await grant({env:{GITHUB_TOKEN:'unrelated'},property},false),undefined);
-});
-
-test('the five public kits never request an installation grant or traffic data', async () => {
   assert.deepEqual(kitIds,['tapekit-swift','tapekit-kotlin','tapekit-qt','tapekit-js','account-kit']);
-  for (const id of kitIds) {
+  for (const id of ['standard',...kitIds]) {
     const property=byProperty.get(id);
-    assert.deepEqual(property.sources,['github']);
-    const calls=[];
-    const fetch=async (url,init) => {
-      calls.push([url,init.headers.Authorization]);
-      return Response.json(url.endsWith('/'+id) ? {...metadata,full_name:'dottape/'+id,stargazers_count:0} : []);
-    };
-    const options={property,env,fetch,now};
-    const result=await collectGithub(options);
-    assert.equal(values(result).github_stars,0);
-    await assert.rejects(collectTraffic(options),/credentials unavailable/);
-    assert.equal(calls.length,5);
-    assert.ok(calls.every(([url,token])=>url.startsWith('https://api.github.com/repos/dottape/'+id) && !token));
+    assert.deepEqual(property.sources,['github','github-traffic']);
+    const repo=id==='standard' ? 'dottape.dev' : id;
+    assert.equal(property.repo,'dottape/'+repo);
+    let privateRepo = false, write = false;
+    for (const traffic of [true,false]) {
+      const fetch = async (url,options) => {
+        assert.equal(url,'https://api.github.com/app/installations/456/access_tokens');
+        const body = JSON.parse(options.body);
+        assert.deepEqual(body.repositories,[repo]);
+        assert.deepEqual(body.permissions,traffic ? {administration:'read'} :
+          {contents:'read',pull_requests:'read',...(id==='standard' ? {discussions:'read'} : {})});
+        const jwt = options.headers.Authorization.slice(7).split('.');
+        assert.equal(JSON.parse(Buffer.from(jwt[1],'base64url')).iss,'123');
+        return Response.json({token:'lease',expires_at:new Date(Date.now()+3600000).toISOString(),
+          permissions:{...body.permissions,metadata:'read',...(write ? {issues:'write'} : {})},
+          repositories:[{full_name:property.repo,private:privateRepo}]});
+      };
+      assert.equal(await grant({env,property,fetch},traffic),'lease');
+      privateRepo=true;
+      await assert.rejects(grant({env,property,fetch},traffic),/Invalid reporting grant/);
+      privateRepo=false;
+      write=true;
+      await assert.rejects(grant({env,property,fetch},traffic),/Invalid reporting grant/);
+      write=false;
+    }
+    assert.equal(await grant({env:{GITHUB_TOKEN:'unrelated'},property},false),undefined);
   }
 });

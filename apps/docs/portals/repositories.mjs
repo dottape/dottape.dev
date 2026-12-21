@@ -3,7 +3,7 @@ import { kitIds } from '../observatory/properties.mjs';
 
 const labels = {
   en: {
-    kits:'<a href="https://unstream.app/">Unstream</a> developed and maintains the four TapeKits and Account Kit for DotTape. Only public GitHub metrics are available for these kits.',
+    kits:'<a href="https://unstream.app/">Unstream</a> developed and maintains the four TapeKits and Account Kit for DotTape.',
     title:'Repositories', back:'Compare repositories', activity:'Development activity',
     note:'Views and clones cover published days in the selected period. Unique counts refer only to the date shown. Other figures are the latest readings.',
     scale:'Each bar compares the same measure across repositories.', missing:'No published reading',
@@ -11,7 +11,7 @@ const labels = {
     day:'Traffic by completed UTC day', commits:'Commits · 24 h',
   },
   it: {
-    kits:'<a href="https://unstream.app/">Unstream</a> ha sviluppato e mantiene i quattro TapeKit e Account Kit per DotTape. Per questi kit mostriamo solo le metriche pubbliche di GitHub.',
+    kits:'<a href="https://unstream.app/">Unstream</a> ha sviluppato e mantiene i quattro TapeKit e Account Kit per DotTape.',
     title:'Repository', back:'Confronta i repository', activity:'Attività di sviluppo',
     note:'Visite e clonazioni coprono i giorni pubblicati del periodo. I conteggi unici riguardano solo la data indicata. Gli altri valori sono le ultime letture.',
     scale:'Ogni barra confronta la stessa misura tra repository.', missing:'Nessuna lettura pubblicata',
@@ -19,7 +19,7 @@ const labels = {
     day:'Traffico per giorno UTC completo', commits:'Commit · 24 h',
   },
   fr: {
-    kits:'<a href="https://unstream.app/">Unstream</a> a développé et maintient les quatre TapeKit et Account Kit pour DotTape. Seules les mesures publiques de GitHub sont disponibles pour ces kits.',
+    kits:'<a href="https://unstream.app/">Unstream</a> a développé et maintient les quatre TapeKit et Account Kit pour DotTape.',
     title:'Dépôts', back:'Comparer les dépôts', activity:'Activité de développement',
     note:'Les vues et les clonages couvrent les jours publiés de la période. Les décomptes uniques concernent uniquement la date indiquée. Les autres chiffres sont les dernières mesures.',
     scale:'Chaque barre compare la même mesure entre les dépôts.', missing:'Aucune mesure publiée',
@@ -27,7 +27,7 @@ const labels = {
     day:'Trafic par jour UTC complet', commits:'Commits · 24 h',
   },
   es: {
-    kits:'<a href="https://unstream.app/">Unstream</a> desarrolló y mantiene los cuatro TapeKit y Account Kit para DotTape. Para estos kits solo se muestran las métricas públicas de GitHub.',
+    kits:'<a href="https://unstream.app/">Unstream</a> desarrolló y mantiene los cuatro TapeKit y Account Kit para DotTape.',
     title:'Repositorios', back:'Comparar repositorios', activity:'Actividad de desarrollo',
     note:'Las vistas y las clonaciones cubren los días publicados del periodo. Los recuentos únicos solo corresponden a la fecha indicada. Las demás cifras son las últimas lecturas.',
     scale:'Cada barra compara la misma medida entre repositorios.', missing:'Sin lecturas publicadas',
@@ -72,14 +72,11 @@ function comparison(value,max) {
 export function repositories(data,lang,url) {
   const t = labels[lang], common = copy[lang];
   const selected = url.searchParams.get('property'), filter = url.searchParams.get('metric');
-  const metrics = data.metrics.filter(m => m.category === 'github' && m.kind !== 'distribution' &&
-    (!kitIds.includes(selected) || m.source !== 'github-traffic') && (!filter || filter === m.id));
+  const metrics = data.metrics.filter(m => m.category === 'github' && m.kind !== 'distribution' && (!filter || filter === m.id));
   if (!metrics.length) return '';
   const period = common.periods[['24h','7d','30d','90d','1y','all'].indexOf(data.period)];
   const number = new Intl.NumberFormat(lang).format;
-  const publicMetrics = metrics.some(m => m.source === 'github');
-  const repos = data.properties.filter(p => p.category === 'github' && (!selected || selected === p.id) &&
-    (publicMetrics || !kitIds.includes(p.id))).map(p => {
+  const repos = data.properties.filter(p => p.category === 'github' && (!selected || selected === p.id)).map(p => {
     const rows = data.rows.filter(r => r.property === p.id);
     return {...p, readings:Object.fromEntries(metrics.map(m => [m.id,reading(rows,m,data.generatedAt)]))};
   });
@@ -126,10 +123,9 @@ export function repositories(data,lang,url) {
       ${publicLink}</section>`;
   }
   const sources = [...new Set(metrics.map(m => data.sources.find(s => s.id === m.source)?.name ?? m.source))];
-  const traffic = metrics.some(m => m.source === 'github-traffic');
   return `<section class="repos"><h2 class="dt-section-title"><span class="dt-index">GIT</span>${t.title}<b>${period}</b></h2>
-    <p class="repo-meta">${sources.map(escape).join(' · ')}${traffic ? ' · ' + t.day : ''}</p>
-    ${traffic || compare ? `<p>${traffic ? t.note : ''}${compare && Object.values(maxima).some(Boolean) ? ' ' + t.scale : ''}</p>` : ''}
+    <p class="repo-meta">${sources.map(escape).join(' · ')} · ${t.day}</p>
+    <p>${t.note}${compare && Object.values(maxima).some(Boolean) ? ' ' + t.scale : ''}</p>
     ${repos.some(r => kitIds.includes(r.id)) ? `<p>${t.kits}</p>` : ''}
     ${selected ? `<a class="repo-back" href="${href()}">← ${t.back}</a>` : ''}
     <div class="repo-grid">${repos.map(panel).join('')}</div></section>`;
