@@ -13,7 +13,8 @@ Checked on 21 December 2026. The version pins below describe the documentation w
 | Beautiful Mermaid | [1.1.3](https://registry.npmjs.org/beautiful-mermaid/1.1.3) | Uses the [synchronous SVG renderer](https://github.com/lukilabs/beautiful-mermaid) at build time for flowcharts and sequence diagrams |
 | MDX | [8.1.6](https://registry.npmjs.org/@astrojs/mdx/8.1.6) | Constrained for Starlight only. See the peer check below |
 | Astro Check | [0.9.12](https://registry.npmjs.org/@astrojs/check/0.9.12) | Supports TypeScript 5 and 6 |
-| TypeScript | [6.0.3](https://registry.npmjs.org/typescript/6.0.3) | Within the shared checker and Nx peer ranges |
+| TypeScript for Astro | [6.0.3](https://registry.npmjs.org/typescript/6.0.3) | Within the shared checker and Nx peer ranges |
+| TypeScript CLI | [7.1.2](https://registry.npmjs.org/typescript/7.1.2) | The root `typescript-native` alias supplies `tsc` for the discoverability toolkit while Astro Check and Nx use their supported compiler API |
 | Wrangler | [4.176.2](https://registry.npmjs.org/wrangler/4.176.2) | Local validation of [Workers Static Assets for Astro](https://developers.cloudflare.com/workers/framework-guides/web-apps/astro/) and [HTML handling](https://developers.cloudflare.com/workers/static-assets/routing/advanced/html-handling/) |
 
 ## Technical drawings
