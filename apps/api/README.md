@@ -18,7 +18,7 @@ Only the initiating host receives its cookie. OAuth authorization, token exchang
 
 ## Apple and Google
 
-The browser UI uses local assets from Apple and Google. Neither provider receives a request until the user chooses it. Publish the assets on dottape-auth before enabling the buttons on the issuer.
+The browser UI uses local assets from Apple and Google. Neither provider receives a request until the user chooses it. The account list keeps both icons visible after linking. Its Apple mark is the logo-only SVG rendered by Sign in with Apple JS using `AppleID.auth.renderButton()` on white. Publish the assets on dottape-auth before enabling the buttons on the issuer.
 
 The DotTape primary App ID is `dev.dottape.app`. Its web Services ID is `dev.dottape.web`. Register the exact return URL `https://dottape.dev/api/community/auth/callback/apple`. Register the outbound login sender for Apple private relay and test delivery separately. Use the existing Google client with `https://dottape.dev/api/community/auth/callback/google`.
 

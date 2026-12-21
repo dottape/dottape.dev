@@ -26,8 +26,10 @@ for (const [lang, login, signup, link] of [
     }
     assert.equal(html.match(/alt="[^"]+ Apple"/g)?.length, 2);
     const profile = page({ lang, screen: 'profile' });
-    assert.ok(profile.includes('alt="">' + link + ' Google</button>'));
-    assert.ok(profile.includes('>' + link + ' Apple</button>'));
+    for (const id of providers) {
+      assert.ok(profile.includes('src="' + logos + id + '.svg"'));
+      assert.ok(profile.includes('value="link-' + id + '" aria-label="' + link + ' '));
+    }
     for (const provider of providers) {
       for (const action of ['login', 'signup', 'link']) {
         const source = action === 'link' ? profile : html;
@@ -39,9 +41,24 @@ for (const [lang, login, signup, link] of [
   });
 }
 
-test('disabled and already-linked providers do not offer actions or load artwork', () => {
-  for (const html of [page({ providers: [] }), page({ screen: 'profile', linked: providers })]) {
-    assert.doesNotMatch(html, /value="(?:login|signup|link)-(?:google|apple)"|<img src="https:\/\/auth\.dottape\.dev\/brands\//);
+test('Italian account shows a linked Google identity alongside the Apple Account action', () => {
+  const html = page({ lang: 'it', screen: 'profile', linked: ['google'] });
+  assert.match(html, /google\.svg"[^>]*>Google<\/strong>.*Collegato/s);
+  assert.match(html, /apple\.svg"[^>]*>Account Apple<\/strong>.*value="link-apple" aria-label="Collega Account Apple">Collega<\/button>/s);
+  assert.doesNotMatch(html, /value="link-google"/);
+  assert.doesNotMatch(html, /value="(?:login|signup)-apple"/);
+});
+
+test('linked methods keep their icons and status without offering a second link', () => {
+  const html = page({ screen: 'profile', lang: 'en', linked: providers });
+  assert.doesNotMatch(html, /value="link-/);
+  assert.equal(html.match(/>Connected<\/span>/g)?.length, 2);
+  for (const id of providers) {
+    assert.ok(html.includes('src="' + logos + id + '.svg"'));
+    assert.ok(readFileSync(new URL('../apps/auth/public/brands/' + id + '.svg', import.meta.url)).length);
+  }
+  for (const screen of ['login', 'profile']) {
+    assert.doesNotMatch(page({ screen, providers: [] }), /value="(?:login|signup|link)-(?:google|apple)"|<img src="https:\/\/auth\.dottape\.dev\/brands\//);
   }
 });
 
@@ -59,4 +76,9 @@ test('all public privacy notices cover both identity providers and the private r
     const notice = readFileSync(new URL('../' + dir + '/privacy.md', import.meta.url), 'utf8');
     assert.ok(notice.split('\n').some(line => line.includes('Google') && line.includes('Apple') && line.includes(relay)), dir);
   }
+});
+
+test('stale profile instructions explain when linking requires another sign-in', () => {
+  const html = page({ screen: 'profile', lang: 'it', linked: ['google'], nonce: 'nonce' });
+  assert.match(html, /collegare un account/);
 });

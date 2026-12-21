@@ -13,7 +13,7 @@ const copy = {
     sendBlocked: 'We can’t send another code right now. If you already received one, you can use it here.',
     preferences: 'Sync your personal settings and onboarding progress on Unstream. Your preferred hand and theme follow you. Playback controls stay on each device.',
     interrupted: 'Sign-in was interrupted. If you already have a .tape account, sign in with your usual method and link the new one in your profile.',
-    login: 'Sign in with', signup: 'Sign up with', link: 'Connect', linked: 'Connected',
+    login: 'Sign in with', signup: 'Sign up with', appleAccount: 'Apple Account', link: 'Connect', linked: 'Connected',
     existing: 'Already have a .tape account? Sign in to it first, then connect a new sign-in method in your profile.',
     consent: 'Allow access for', identity: 'Signed in as', allow: 'Allow access', deny: 'Deny access',
     read: 'Read your public profile and the Unstream board.',
@@ -32,7 +32,7 @@ const copy = {
     sendBlocked: 'Al momento non possiamo inviare un altro codice. Se ne hai già ricevuto uno, puoi usarlo qui.',
     preferences: 'Sincronizzare su Unstream la mano preferita, il tema e i progressi della configurazione iniziale del profilo. I comandi di riproduzione restano sul singolo dispositivo.',
     interrupted: 'Accesso interrotto. Se hai già un account .tape, accedi come al solito e collega il nuovo metodo dal profilo.',
-    login: 'Accedi con', signup: 'Registrati con', appleSignup: 'Iscriviti con Apple', link: 'Collega', linked: 'Collegato',
+    login: 'Accedi con', signup: 'Registrati con', appleSignup: 'Iscriviti con Apple', appleAccount: 'Account Apple', link: 'Collega', linked: 'Collegato',
     existing: 'Hai già un account .tape? Accedi prima a quell’account, poi collega il nuovo metodo di accesso dal profilo.',
     consent: 'Autorizza', identity: 'Accesso come', allow: 'Consenti accesso', deny: 'Nega accesso',
     read: 'Leggere il tuo profilo pubblico e la bacheca di Unstream.',
@@ -51,7 +51,7 @@ const copy = {
     sendBlocked: 'Impossible d’envoyer un autre code pour le moment. Si vous en avez déjà reçu un, vous pouvez l’utiliser ici.',
     preferences: 'Synchroniser sur Unstream votre main préférée, le thème et la progression de la configuration initiale du profil. Les réglages de lecture restent sur chaque appareil.',
     interrupted: 'Connexion interrompue. Si vous avez déjà un compte .tape, connectez-vous comme d’habitude et associez la nouvelle méthode dans votre profil.',
-    login: 'Se connecter avec', appleLogin: 'Connexion avec Apple', signup: 'S’inscrire avec', link: 'Associer', linked: 'Associé',
+    login: 'Se connecter avec', appleLogin: 'Connexion avec Apple', signup: 'S’inscrire avec', appleAccount: 'Compte Apple', link: 'Associer', linked: 'Associé',
     existing: 'Vous avez déjà un compte .tape ? Connectez-vous d’abord à ce compte, puis associez un autre mode de connexion dans votre profil.',
     consent: 'Autoriser', identity: 'Compte utilisé', allow: 'Autoriser l’accès', deny: 'Refuser l’accès',
     read: 'Consulter votre profil public et le tableau Unstream.',
@@ -70,7 +70,7 @@ const copy = {
     sendBlocked: 'Ahora mismo no podemos enviar otro código. Si ya has recibido uno, puedes usarlo aquí.',
     preferences: 'Sincronizar en Unstream tu mano preferida, el tema y el progreso de la configuración inicial del perfil. Los ajustes de reproducción se guardan en cada dispositivo.',
     interrupted: 'Se interrumpió el acceso. Si ya tienes una cuenta .tape, inicia sesión como de costumbre y vincula el nuevo método en tu perfil.',
-    login: 'Iniciar sesión con', signup: 'Registrarse con', link: 'Vincular', linked: 'Vinculado',
+    login: 'Iniciar sesión con', signup: 'Registrarse con', appleAccount: 'Cuenta de Apple', link: 'Vincular', linked: 'Vinculado',
     existing: '¿Ya tienes una cuenta .tape? Inicia sesión en esa cuenta y vincula el nuevo método de acceso desde tu perfil.',
     consent: 'Autorizar a', identity: 'Sesión iniciada como', allow: 'Permitir acceso', deny: 'Denegar acceso',
     read: 'Leer tu perfil público y el tablero de Unstream.',
@@ -106,6 +106,13 @@ form.fields{display:grid;gap:1rem;margin-block:1.5rem}
 .apple{padding:0;border:0;background:#000;color:#fff}
 .apple img{width:100%;height:auto}
 .provider:active{opacity:.85}
+.method strong,.connected{display:inline-flex;align-items:center;gap:.7rem}
+.method img{width:36px;height:36px;padding:7px;background:white;border-radius:8px;box-shadow:inset 0 0 0 1px #0002}
+.method img.apple-mark{padding:0}
+.connected{gap:.4rem;font-size:.94rem;color:var(--soft)}
+.connected::before{content:"";width:.65rem;height:.35rem;border:solid currentColor;border-width:0 0 2px 2px;transform:translateY(-2px) rotate(-45deg)}
+.connect{min-height:44px;padding:.5rem 1rem;border:1px solid var(--ink);border-radius:6px;background:var(--ink);color:var(--paper);font:600 .94rem var(--sans)}
+.connect:hover{background:var(--paper);color:var(--ink)}
 summary{cursor:pointer;font-weight:600;text-decoration:underline;text-underline-offset:.22em;padding-block:.5rem}
 details{margin-bottom:1rem}
 label{font-weight:600}
@@ -143,7 +150,6 @@ export function render({ lang, screen, blueprint, csrf, nonce, account, client, 
     const label = t[action] + ' ' + providersByName[id];
     if (id === 'google') return button(action + '-google',
       `<img src="${brands}google.svg" width="20" height="20" alt="">${label}`, 'provider google');
-    if (action === 'link') return button('link-apple', label, 'dt-action secondary');
     const asset = action === 'signup' ? 'sign-up' : 'sign-in';
     const alt = (action === 'signup' ? t.appleSignup : t.appleLogin) || label;
     return button(action + '-apple',
@@ -199,9 +205,13 @@ export function render({ lang, screen, blueprint, csrf, nonce, account, client, 
     case 'profile': {
       title = t.profile;
       const accounts = Object.entries(providersByName).map(([id, name]) => {
-        if (linked.includes(id)) return `<div class="row"><strong>${name}</strong><span>${t.linked}</span></div>`;
-        if (!providers.includes(id)) return '';
-        return form(providerButton('link', id), 'actions');
+        const connected = linked.includes(id);
+        if (!connected && !providers.includes(id)) return '';
+        const title = id === 'apple' ? t.appleAccount : name;
+        const icon = `<img class="${id}-mark" width="36" height="36" alt="" src="${brands}${id}.svg">`;
+        const status = connected ? `<span class="connected">${t.linked}</span>`
+          : form(button('link-' + id, t.link, 'connect', ` aria-label="${t.link} ${title}"`));
+        return `<div class="row method"><strong>${icon}${title}</strong>${status}</div>`;
       }).join('');
       const apps = grants.map(grant => `<div class="row"><strong>${escape(grant.name)}</strong>${form(
         hidden('client_id', grant.clientId) + button('revoke', t.revoke, 'plain'))}</div>`).join('');
