@@ -14,13 +14,15 @@ Run `mise exec -- node --test scripts/api-*.test.mjs` for the HTTP contracts, fo
 
 The private identity methods and Better Auth handlers live in `apps/api`. The two browser domains use `apps/auth` for their forms, assets and allowlisted gateway. The gateway calls the private issuer through its existing service binding. The production entry point re-exports the backend to keep the deployed Worker identity and session keys stable. Keep the existing database schema and migration history in `apps/docs/community`.
 
-Only the initiating host receives its cookie. OAuth authorization, token exchange and revocation keep their registered URLs on auth.dottape.dev. The existing Apple and Google return URLs use the compatible /api/community/auth/callback/ path on dottape.dev. The issuer consumes a short-lived return marker and verifies the state cookie on the initiating host. Never expose introspection, unrestricted callback forwarding or administrative methods on the public API domain.
+Only the initiating host receives its cookie. OAuth authorization, token exchange and revocation keep their registered URLs on auth.dottape.dev. The public API accepts only Apple form POSTs and Google GETs on their exact callback routes. It discards cookies and authorization headers before relaying the response. The issuer consumes a short-lived return marker and verifies the state cookie on the initiating host. Never expose introspection, unrestricted callback forwarding or administrative methods on the public API domain.
 
 ## Apple and Google
 
 The browser UI uses local assets from Apple and Google. Neither provider receives a request until the user chooses it. The account list keeps both icons visible after linking. Its Apple mark is the logo-only SVG rendered by Sign in with Apple JS using `AppleID.auth.renderButton()` on white. Publish the assets on dottape-auth before enabling the buttons on the issuer.
 
-The DotTape primary App ID is `dev.dottape.app`. Its web Services ID is `dev.dottape.web`. Register the exact return URL `https://dottape.dev/api/community/auth/callback/apple`. Register the outbound login sender for Apple private relay and test delivery separately. Use the existing Google client with `https://dottape.dev/api/community/auth/callback/google`.
+The DotTape primary App ID is `dev.dottape.app`. Its web Services ID is `dev.dottape.web`. Register the exact return URL `https://api.dottape.dev/auth/callback/apple`. Register the outbound login sender for Apple private relay and test delivery separately. Use the existing Google client with `https://api.dottape.dev/auth/callback/google`.
+
+Add both callbacks in the provider consoles and deploy the public API ingress before updating the issuer. Keep the original `https://dottape.dev/api/community/auth/callback/{provider}` registrations for direct legacy clients and requests already in progress. Setting `APPLE_API_CALLBACK` or `GOOGLE_API_CALLBACK` to `false` on the issuer rolls back only that provider for new requests. The stored return marker selects the original redirect URI during token exchange.
 
 Set the issuer secrets `COMMUNITY_APPLE_LOGIN=true`, `APPLE_CLIENT_ID=dev.dottape.web`, `APPLE_TEAM_ID`, `APPLE_KEY_ID` and the unmodified PKCS#8 PEM in `APPLE_PRIVATE_KEY`. Never store the key in the repository or browser Worker. Each exchange uses a new five-minute ES256 client credential. A pre-signed `APPLE_CLIENT_SECRET` takes precedence for legacy deployments and requires manual renewal. Google keeps its existing independent switch and credentials.
 

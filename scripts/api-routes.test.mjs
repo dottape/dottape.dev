@@ -146,3 +146,39 @@ test('Hono registers API handlers from its own workspace', () => {
     assert.ok(path.startsWith('./'), 'Route handler outside apps/api: ' + path);
   }
 });
+
+test('only exact provider callbacks reach Hono, without browser credentials', async () => {
+  const { default: edge } = await import('../apps/api/public.mjs');
+  const forwarded = [];
+  const backend = { fetch(request) {
+    forwarded.push(request.clone());
+    return app.fetch(request, {});
+  } };
+  const path = '/auth/callback/';
+  const apple = { method: 'POST', headers: { origin: 'https://appleid.apple.com', cookie: 'private', authorization: 'private' },
+    body: new URLSearchParams({ error: 'access_denied' }) };
+  const google = { headers: { cookie: 'private', authorization: 'private' } };
+  for (const [url, init] of [[api + path + 'apple', apple], [api + path + 'google?error=access_denied', google]]) {
+    const response = await edge.fetch(new Request(url, init), { BACKEND: backend });
+    assert.equal(response.status, 400);
+    assert.match(response.headers.get('cache-control'), /no-store/);
+    const sent = forwarded.pop();
+    assert.equal(sent.url, url);
+    assert.equal(sent.headers.has('cookie'), false);
+    assert.equal(sent.headers.has('authorization'), false);
+    if (init === apple) {
+      assert.equal(sent.headers.get('origin'), apple.headers.origin);
+      assert.equal((await sent.formData()).get('error'), 'access_denied');
+    }
+  }
+  for (const [url, init] of [
+    [site + path + 'apple', apple], [site + path + 'google', google],
+    [api + path + 'apple', google], [api + path + 'google', apple],
+    [api + path + 'google', { method: 'HEAD' }], [api + path + 'apple', { method: 'POST', body: 'invalid' }],
+    [api + path + '%67oogle', google], [api + path + 'google/', google], [api + path + 'github', google],
+  ]) {
+    assert.equal((await edge.fetch(new Request(url, init), { BACKEND: backend })).status, 404, url);
+    assert.equal((await app.fetch(new Request(url, init), {})).status, 404, url);
+  }
+  assert.equal(forwarded.length, 0);
+});

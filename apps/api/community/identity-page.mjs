@@ -170,7 +170,7 @@ async function dispatch(request, env) {
   const interrupted = !post && page === 'profile' && request.headers.get('cookie')?.split(/;\s*/).includes('__Host-dottape-interrupted=1');
   const virtual = new Request(pages + page + (interrupted ? '?error=interrupted' : ''), request);
   if (post) virtual.headers.set('origin', site);
-  const result = await clean(await oauthPage(virtual, env), env, origin, initial);
+  const result = await clean(await oauthPage(virtual, env, { hosted: true }), env, origin, initial);
   if (interrupted) result.headers.append('set-cookie', secured('__Host-dottape-interrupted', '', 0));
   return result;
 }

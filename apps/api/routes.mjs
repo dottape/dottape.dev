@@ -1,5 +1,7 @@
 import { analyticsResponse } from './analytics.mjs';
 import { community } from './community/index.mjs';
+import { providerRelay } from './community/provider-return.mjs';
+import { isProviderCallback } from './public.mjs';
 import { summary } from './finance/sync.mjs';
 import { metaEvent } from './meta-events.mjs';
 import { observatory } from './observatory/api.mjs';
@@ -16,6 +18,13 @@ async function finance(request, env) {
 }
 
 export function registerRoutes(app) {
+  app.all('/auth/callback/:provider', async c => {
+    const request = c.req.raw;
+    if (!isProviderCallback(request, new URL(request.url))) return c.notFound();
+    return await providerRelay(request, c.env) ?? new Response(null, {
+      status: 400, headers: { 'Cache-Control': 'no-store', 'Referrer-Policy': 'no-referrer', 'X-Robots-Tag': 'noindex' },
+    });
+  });
   // Hono otherwise decodes aliases such as /api/finance/%73ummary. Only
   // query values, never API route names, need percent encoding.
   app.use('/api/*', (c, next) => new URL(c.req.url).pathname.includes('%') ? c.notFound() : next());
