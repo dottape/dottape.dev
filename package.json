@@ -18,6 +18,7 @@
     "verify": "pnpm test && pnpm check:toolkit && pnpm check && pnpm build && node scripts/check-site.mjs && pnpm verify:studio && pnpm build:portals"
   },
   "devDependencies": {
-    "nx": "24.1.1"
+    "nx": "24.1.1",
+    "parse5": "8.1.1"
   }
 }
