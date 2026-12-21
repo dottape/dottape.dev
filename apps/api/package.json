@@ -3,12 +3,12 @@
   "private": true,
   "type": "module",
   "dependencies": {
-    "@better-auth/oauth-provider": "1.7.30",
-    "@better-auth/passkey": "1.7.30",
+    "@better-auth/oauth-provider": "1.7.31",
+    "@better-auth/passkey": "1.7.31",
     "@hono/zod-openapi": "1.6.5",
-    "better-auth": "1.7.30",
+    "better-auth": "1.7.31",
     "hono": "5.0.4",
-    "viem": "2.58.13",
+    "viem": "2.58.14",
     "zod": "4.6.7"
   }
 }
