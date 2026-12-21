@@ -1,3 +1,5 @@
+import { siteGateway } from './site.mjs';
+
 export function isProviderCallback(request, url) {
   if (url.origin !== 'https://api.dottape.dev') return false;
   if (url.pathname === '/auth/callback/google') return request.method === 'GET';
@@ -11,6 +13,7 @@ export default {
   fetch(request, env) {
     const url = new URL(request.url);
     const { origin, pathname } = url;
+    if (origin === 'https://dottape.dev') return siteGateway(request, env.BACKEND);
     if (isProviderCallback(request, url)) {
       // Only the initiating browser host can finish the session.
       const callback = new Request(request);
