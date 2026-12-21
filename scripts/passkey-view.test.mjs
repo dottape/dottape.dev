@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { render } from '../apps/docs/community/oauth-view.mjs';
-import { passkeyView } from '../apps/docs/community/passkey-view.mjs';
+import { render } from '../apps/auth/views/oauth-view.mjs';
+import { passkeyView } from '../apps/auth/views/passkey-view.mjs';
 
 const nonce = 'sample-nonce';
 const account = { alias: 'Reader', email: 'reader@example.test' };

@@ -5,7 +5,7 @@ import { communityDB } from './helpers/community-db.mjs';
 import worker from '../apps/docs/worker.mjs';
 
 const { generatePrivateKey, privateKeyToAccount } =
-  createRequire(new URL('../apps/docs/package.json', import.meta.url))('viem/accounts');
+  createRequire(new URL('../apps/api/package.json', import.meta.url))('viem/accounts');
 const wallet = () => privateKeyToAccount(generatePrivateKey());
 const origin = 'https://dottape.dev';
 const chainId = 84532;

@@ -1,5 +1,5 @@
 import { passkeyView } from './passkey-view.mjs';
-import { translations } from '../../auth/copy.mjs';
+import { translations } from '../copy.mjs';
 import { languages } from './locale.mjs';
 
 const copy = {

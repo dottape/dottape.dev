@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { createHash, randomBytes } from 'node:crypto';
 import { communityDB } from './helpers/community-db.mjs';
-import { hostedVerify, hostedRedeem } from '../apps/docs/community/hosted.mjs';
+import { hostedVerify, hostedRedeem } from '../apps/api/community/hosted.mjs';
 import worker from '../apps/docs/worker.mjs';
 
 const email = 'reader@example.test';

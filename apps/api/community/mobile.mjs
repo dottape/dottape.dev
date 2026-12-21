@@ -1,4 +1,4 @@
-import { consent, failure } from './consent.mjs';
+import { consent, failure } from '../../auth/views/consent.mjs';
 import { auth, socialProviders, verifiedAccountId } from './auth.mjs';
 
 const clients = new Map([

@@ -3,8 +3,8 @@ import { generateKeyPairSync, hash, randomBytes, sign } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { communityDB } from './helpers/community-db.mjs';
-import { hostedRedeem } from '../apps/docs/community/hosted.mjs';
-import { passkeyRequest } from '../apps/docs/community/passkeys.mjs';
+import { hostedRedeem } from '../apps/api/community/hosted.mjs';
+import { passkeyRequest } from '../apps/api/community/passkeys.mjs';
 import worker from '../apps/docs/worker.mjs';
 
 const origin = 'https://dottape.dev';

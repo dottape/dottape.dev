@@ -1,8 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { communityDB } from './helpers/community-db.mjs';
-import { auth } from '../apps/docs/community/auth.mjs';
-import { providerRelay, providerReturn, rememberProvider } from '../apps/docs/community/provider-return.mjs';
+import { auth } from '../apps/api/community/auth.mjs';
+import { providerRelay, providerReturn, rememberProvider } from '../apps/api/community/provider-return.mjs';
 
 const apex = 'https://dottape.dev';
 const host = 'https://auth.dottape.dev';

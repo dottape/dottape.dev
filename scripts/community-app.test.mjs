@@ -1,9 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { botToken } from '../apps/docs/community/github-app.mjs';
-import { mirrors } from '../apps/docs/community/topics.mjs';
-import { syncMirror } from '../apps/docs/community/providers.mjs';
-import { pullDiscussion } from '../apps/docs/community/import.mjs';
+import { botToken } from '../apps/api/community/github-app.mjs';
+import { mirrors } from '../apps/api/community/topics.mjs';
+import { syncMirror } from '../apps/api/community/providers.mjs';
+import { pullDiscussion } from '../apps/api/community/import.mjs';
 import { communityDB } from './helpers/community-db.mjs';
 
 const keys = await crypto.subtle.generateKey({

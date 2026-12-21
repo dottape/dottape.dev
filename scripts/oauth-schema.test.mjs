@@ -2,10 +2,10 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { test } from 'node:test';
-import { options } from '../apps/docs/community/auth.mjs';
+import { options } from '../apps/api/community/auth.mjs';
 import { communityDB } from './helpers/community-db.mjs';
 
-const resolve = createRequire(new URL('../apps/docs/package.json', import.meta.url)).resolve;
+const resolve = createRequire(new URL('../apps/api/package.json', import.meta.url)).resolve;
 const { betterAuth } = await import(resolve('better-auth'));
 const { getMigrations } = await import(resolve('better-auth/db/migration'));
 const { oauthProvider } = await import(resolve('@better-auth/oauth-provider'));

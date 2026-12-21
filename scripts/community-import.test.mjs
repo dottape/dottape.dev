@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { communityDB } from './helpers/community-db.mjs';
-import { pullDiscussion } from '../apps/docs/community/import.mjs';
+import { pullDiscussion } from '../apps/api/community/import.mjs';
 
 const topic = {
   id: 'RFC6', url: 'https://github.com/dottape/dottape.dev/discussions/6',
