@@ -17,6 +17,14 @@
 
 The [reference reader](apps/docs/src/tape/) and [v0.2 test cases](conformance/v0.2/) help implementers check their work. Code and documentation licenses are pending. See [governance](docs/governance.md) and [how to contribute](CONTRIBUTING.md).
 
+## Build a player
+
+[Unstream](https://unstream.app/) developed and maintains these libraries for DotTape. You can build your own player and listen to local files without signing in. See the [integration guide](https://dottape.dev/listen/#tapekit) for platform requirements.
+
+[TapeKit Swift](https://github.com/dottape/tapekit-swift) · [TapeKit Kotlin](https://github.com/dottape/tapekit-kotlin) · [TapeKit Qt](https://github.com/dottape/tapekit-qt) · [TapeKit JS](https://github.com/dottape/tapekit-js) · [Account Kit](https://github.com/dottape/account-kit)
+
+Each library has its own Apache-2.0 license. Account Kit adds optional OAuth sign-in with PKCE. The licensing decisions for this repository remain separate.
+
 ## From a local file to a public demo
 
 ```mermaid

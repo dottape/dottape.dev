@@ -1,6 +1,7 @@
 import type { Language } from './languages';
 
 type Home = {
+  kits: string;
   summary: string;
   motivation: string;
   audience: string;
@@ -15,6 +16,7 @@ type Home = {
 
 export const home: Record<Language, Home> = {
   en: {
+    kits: 'Developer kits',
     summary: 'You can listen for hours without choosing a single song. You can know a song by heart and never have heard the album.',
     motivation: 'We started DotTape because choosing music takes practice, at any age. And because some stories only come through when you listen to the whole record.',
     audience: 'For anyone who loves music.',
@@ -31,6 +33,7 @@ export const home: Record<Language, Home> = {
     portability: 'We chose an independent open standard so artists can take their work to another distributor and listeners can choose a compatible player. The songs, artwork, lyrics and credits travel together in one file.',
   },
   it: {
+    kits: 'Kit per sviluppatori',
     summary: 'Puoi ascoltare musica per ore senza scegliere un solo brano. E conoscere a memoria una canzone senza aver mai ascoltato il disco.',
     motivation: 'DotTape nasce perché scegliere è una capacità che si coltiva, a ogni età. E perché certe storie le scopri solo ascoltando un disco dall’inizio alla fine.',
     audience: 'Per chi ama la musica.',
@@ -47,6 +50,7 @@ export const home: Record<Language, Home> = {
     portability: 'Abbiamo scelto uno standard aperto e indipendente perché gli artisti possano cambiare distributore e chi ascolta possa scegliere il proprio lettore compatibile. Le canzoni, la copertina, i testi e i crediti viaggiano insieme in un solo file.',
   },
   fr: {
+    kits: 'Kits de développement',
     summary: 'On peut écouter de la musique pendant des heures sans choisir un seul morceau. Et connaître une chanson par cœur sans avoir jamais écouté l’album.',
     motivation: 'Nous avons créé DotTape parce que la capacité de choisir se cultive à tout âge. Et parce que certaines histoires se révèlent quand on écoute un disque du début à la fin.',
     audience: 'Pour qui aime la musique.',
@@ -63,6 +67,7 @@ export const home: Record<Language, Home> = {
     portability: 'Nous avons choisi un standard ouvert et indépendant pour que les artistes puissent changer de distributeur et que le public puisse choisir son lecteur compatible. Les chansons, la pochette, les paroles et les crédits voyagent dans un même fichier.',
   },
   es: {
+    kits: 'Kits de desarrollo',
     summary: 'Puedes escuchar música durante horas sin elegir una sola canción. Y saberte de memoria un tema sin haber escuchado nunca el disco.',
     motivation: 'DotTape nació porque la capacidad de elegir se cultiva a cualquier edad. Y porque hay historias que solo descubres al escuchar un disco de principio a fin.',
     audience: 'Para quienes aman la música.',

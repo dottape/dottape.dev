@@ -131,7 +131,7 @@ export function renderPage(source, description) {
 
 // Preserve portable links in the source and Markdown endpoints.
 export function externalLinks(markdown, lang) {
-  return markdown.replace(/^\[([^\]\n]+)\]\((https:\/\/unstream\.app\/(?:\?tape=demo|developers\/embed\/))\)$/gm,
+  return markdown.replace(/^\[([^\]<>\n]+)\]\((https:\/\/unstream\.app\/(?:\?tape=demo|developers\/embed\/)?)\)/gm,
     (_, label, href) => `<a href="${href}" target="_blank" rel="noopener noreferrer">${label} <span aria-hidden="true">↗</span><span class="sr-only"> (${unstreamText(lang).newTab})</span></a>`);
 }
 

@@ -54,6 +54,8 @@ A spelling correction can go straight to editorial review. A change to whether a
 
 Code and specification text need separate licensing decisions. Apache-2.0 for code and CC BY 4.0 for the specification are candidates only. This page grants no license. Contribution terms also remain open.
 
+The code in the separate [TapeKit and Account Kit repositories](/listen/#tapekit) is licensed under Apache-2.0. That license applies to those repositories only.
+
 Music, artwork, performances and liner notes have their own permissions. A project license cannot grant rights to third-party material. Use invented examples without real personal data while drafting.
 
 ## Review of v0.2

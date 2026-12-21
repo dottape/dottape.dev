@@ -88,7 +88,7 @@ The proposed prototype follows the timing and packaging decisions in M1 and M2.
 
 ## M3 · Consider an interoperable release
 
-Propose a conformance suite and test with independent tools. Review the compatibility policy, governance, license choices and release authority. SDKs and a CLI remain possible ways to exercise the specification.
+Propose a conformance suite and test with independent tools. Review the compatibility policy, governance, license choices and release authority. Use the [TapeKit readers](/listen/#tapekit) to compare the same local file across platforms.
 
 **Exit check** — Record an explicit release decision with reproducible evidence, known limitations and a migration policy. Publication requires separate authorization.
 

@@ -54,6 +54,8 @@ Una corrección ortográfica puede pasar directamente a revisión editorial. Cam
 
 El código y el texto de la especificación requieren decisiones distintas. Apache-2.0 para el código y CC BY 4.0 para la especificación son solo candidatas. Esta página no concede ninguna licencia. Las condiciones de contribución también siguen abiertas.
 
+El código de los [repositorios independientes de TapeKit y Account Kit](/listen/#tapekit) se distribuye bajo la licencia Apache-2.0. Esta licencia solo se aplica a esos repositorios.
+
 La música, las ilustraciones, las interpretaciones y las notas tienen permisos propios. Una licencia del proyecto no puede otorgar derechos sobre material de terceros. Durante la redacción deben usarse ejemplos inventados sin datos personales reales.
 
 ## Revisión de la v0.2

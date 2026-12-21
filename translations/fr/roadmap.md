@@ -88,7 +88,7 @@ Le prototype proposé reprend les choix de durée et de conditionnement des éta
 
 ## M3 · Envisager une version interopérable
 
-Proposer une suite de conformité et procéder à des tests avec des outils indépendants. Examiner la politique de compatibilité, la gouvernance, les licences et l’autorité de publication. Des SDK et une interface en ligne de commande restent des moyens possibles de mettre la spécification à l’épreuve.
+Proposer une suite de conformité et procéder à des tests avec des outils indépendants. Examiner la politique de compatibilité, la gouvernance, les licences et l’autorité de publication. Utilisez les [lecteurs TapeKit](/listen/#tapekit) pour comparer le même fichier local sur plusieurs plateformes.
 
 **Critère de validation** — Consigner une décision explicite de sortie avec preuves reproductibles, limites connues et politique de migration. La publication requiert une autorisation distincte.
 

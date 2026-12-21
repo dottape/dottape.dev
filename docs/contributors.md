@@ -18,6 +18,12 @@ You can help shape DotTape with a listening note, a translation or a test case. 
 
 Read [how DotTape reviews proposals](/governance/) to see how an idea can become part of the standard.
 
+## Tools for developers
+
+[Unstream](https://unstream.app/) developed and maintains these libraries for DotTape. You can build your own player and listen to local files without signing in.
+
+[TapeKit Swift](https://github.com/dottape/tapekit-swift) · [TapeKit Kotlin](https://github.com/dottape/tapekit-kotlin) · [TapeKit Qt](https://github.com/dottape/tapekit-qt) · [TapeKit JS](https://github.com/dottape/tapekit-js) · [Account Kit](https://github.com/dottape/account-kit)
+
 ## Founding Contributors
 
 Adana gave DotTape its first external feedback. [Meet the Founding Contributors](/founding-contributors/) and see how her question made it easier to play a tape after downloading it.

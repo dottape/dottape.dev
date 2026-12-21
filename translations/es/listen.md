@@ -20,6 +20,17 @@ Abre los archivos ilustrados v0.2 `portable-alpha2` en [Playground](/playground/
 
 La verificación se realiza en tu dispositivo. Solo cuando eliges escuchar la cinta en Unstream, el entorno de pruebas pasa una copia en memoria al reproductor integrado. Confirma la operación en el reproductor para que compruebe la cinta y pulsa **Reproducir**. No se sube ningún archivo al servidor. Si cancelas, el archivo y los resultados siguen en el entorno de pruebas. Para escuchar en otra pestaña, vuelve a seleccionar el archivo.
 
+## TapeKit
+
+[Unstream](https://unstream.app/) desarrolló estas bibliotecas para DotTape y se encarga de su mantenimiento. Puedes crear tu propio reproductor y escuchar archivos locales sin iniciar sesión.
+
+- [TapeKit Swift](https://github.com/dottape/tapekit-swift) — Lee las dos caras y extrae el audio y las ilustraciones en iOS y macOS.
+- [TapeKit Kotlin](https://github.com/dottape/tapekit-kotlin) — Accede a las muestras PCM y las imágenes del libreto en Android para un subconjunto de archivos v0.1.
+- [TapeKit Qt](https://github.com/dottape/tapekit-qt) — Importa archivos locales en Windows y Linux con Qt 6.8, TapeKit JS y Node 24.
+- [TapeKit JS](https://github.com/dottape/tapekit-js) — Valida archivos y lee el audio codificado y las imágenes con TypeScript y Node 24.
+
+Para ofrecer el inicio de sesión opcional con una cuenta .tape, usa [Account Kit](https://github.com/dottape/account-kit) con OAuth y PKCE. Cada repositorio documenta sus funciones y se distribuye bajo la licencia Apache-2.0.
+
 ## Integrar el reproductor
 
 La [especificación abierta](/spec/v0.2/) permite que cualquiera desarrolle reproductores, editores y validadores compatibles. El reproductor alojado en Unstream tiene sus propias reglas. En producción, solo `https://dottape.dev` y `https://unstream.app` pueden integrarlo o controlarlo.
