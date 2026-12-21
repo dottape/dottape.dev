@@ -3,12 +3,12 @@
   "private": true,
   "type": "module",
   "dependencies": {
-    "@better-auth/oauth-provider": "1.7.31",
-    "@better-auth/passkey": "1.7.31",
-    "@hono/zod-openapi": "1.6.5",
-    "better-auth": "1.7.31",
-    "hono": "5.0.4",
-    "viem": "2.58.14",
-    "zod": "4.6.7"
+    "@better-auth/oauth-provider": "catalog:identity",
+    "@better-auth/passkey": "catalog:identity",
+    "@hono/zod-openapi": "catalog:api",
+    "better-auth": "catalog:identity",
+    "hono": "catalog:api",
+    "viem": "catalog:identity",
+    "zod": "catalog:api"
   }
 }

@@ -17,6 +17,12 @@ Checked on 21 December 2026. The version pins below describe the documentation w
 | TypeScript CLI | [7.1.2](https://registry.npmjs.org/typescript/7.1.2) | The root `typescript-native` alias supplies `tsc` for the discoverability toolkit while Astro Check and Nx use their supported compiler API |
 | Wrangler | [4.176.2](https://registry.npmjs.org/wrangler/4.176.2) | Local validation of [Workers Static Assets for Astro](https://developers.cloudflare.com/workers/framework-guides/web-apps/astro/) and [HTML handling](https://developers.cloudflare.com/workers/static-assets/routing/advanced/html-handling/) |
 
+## Workspace catalogs
+
+Edit exact versions in the [named pnpm catalogs](../pnpm-workspace.yaml). Reference each package with `catalog:<name>` in the consuming manifest. Group dependencies by use in `api`, `identity`, `astro`, `cloudflare` and `tooling`. Keep `typescript6` for the Astro compiler API and `typescript7` for the native CLI until the supported versions converge. Node and pnpm remain pinned in the runtime and package manager settings.
+
+Run `mise exec -- pnpm install --strict-peer-dependencies` to update the lockfile. Inspect changes to shared versions across all consumers, then run `mise run install` and `mise run verify`.
+
 ## Technical drawings
 
 Write diagrams in fenced `mermaid` blocks in the source Markdown. The first comment gives the figure number and caption, as in `%% Fig. 04 · One work, two recordings`. The next comment describes the relationships in plain English for screen readers. Use the node ID `focus` to highlight the starting point of a flowchart. See the [domain model](domain-model.md) and [outage sequence](rfc/0002-federation.md).

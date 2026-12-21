@@ -8,9 +8,9 @@
     "check": "astro check"
   },
   "devDependencies": {
-    "@astrojs/check": "0.9.12",
-    "astro": "7.5.2",
-    "typescript": "6.0.3",
-    "wrangler": "4.176.2"
+    "@astrojs/check": "catalog:astro",
+    "astro": "catalog:astro",
+    "typescript": "catalog:typescript6",
+    "wrangler": "catalog:cloudflare"
   }
 }
