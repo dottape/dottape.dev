@@ -1,3 +1,4 @@
+import { appleAuthorizationURL, appleClientSecret, appleConfigured, appleUserInfo } from './apple.mjs';
 import { walletPlugin, wallet } from './wallet.mjs';
 import { betterAuth } from 'better-auth';
 import { emailOTP } from 'better-auth/plugins/email-otp';
@@ -16,7 +17,7 @@ export function socialProviders(env) {
       disableDefaultScope: true, scope: ['openid', 'email'], includeGrantedScopes: false,
     };
   }
-  if (env.COMMUNITY_APPLE_LOGIN === 'true' && env.APPLE_CLIENT_ID && env.APPLE_CLIENT_SECRET) {
+  if (appleConfigured(env)) {
     providers.apple = {
       clientId: env.APPLE_CLIENT_ID, clientSecret: env.APPLE_CLIENT_SECRET, disableSignUp: true,
       disableDefaultScope: true, scope: ['email'],
@@ -142,11 +143,19 @@ export async function auth(action, request, env, data, rfc, mobile, federation) 
   if (action === 'auth/callback/apple' && request.method === 'POST') {
     config.trustedOrigins.push('https://appleid.apple.com');
   }
-  // Better Auth carries requestSignUp in its protected OAuth state. Only a
-  // server-issued mobile signup transaction can set it, never a request body.
+  // Keep the signing key out of Better Auth and unrelated email/passkey requests.
+  const apple = config.socialProviders.apple;
+  if (apple && !apple.clientSecret && ['apple', 'link-apple', 'auth/callback/apple'].includes(action)) {
+    try { apple.clientSecret = await appleClientSecret(env); }
+    catch { return error(503, 'unavailable'); }
+  }
+  // Better Auth carries the explicit hosted or mobile signup intent in protected state.
   const callback = /^auth\/callback\/(google|apple)$/.exec(action);
   if (callback && config.socialProviders[callback[1]]) {
     Object.assign(config.socialProviders[callback[1]], { disableSignUp: false, disableImplicitSignUp: true });
+  }
+  if (apple && action === 'auth/callback/apple' && request.method === 'GET') {
+    apple.getUserInfo = appleUserInfo({ ...apple }, new URL(request.url).searchParams.get('state'));
   }
   const instance = betterAuth(config);
   if (action.startsWith('auth/callback/')) return instance.handler(request);
@@ -233,7 +242,7 @@ export async function auth(action, request, env, data, rfc, mobile, federation) 
   if (response.status >= 500 || response.headers.has('X-DotTape-Mail-Failed')) return error(503, 'unavailable');
   if (!response.ok) return error(400, action === 'verify' ? 'invalid_code' : 'invalid_request');
   const url = social ? (await response.json()).url : undefined;
-  const result = Response.json({ ok: true, url });
+  const result = Response.json({ ok: true, url: social?.[2] === 'apple' ? await appleAuthorizationURL(url) : url });
   for (const cookie of response.headers.getSetCookie()) result.headers.append('Set-Cookie', cookie);
   return result;
 }
