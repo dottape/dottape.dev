@@ -15,11 +15,20 @@ const preferenceScope = 'unstream:preferences';
 const extendedScopes = [...scopes, preferenceScope];
 const resources = [resource, preferences];
 const community = 'community-web';
-const mobileClients = new Map(['ios', 'android'].map(os => ['unstream-' + os, {
-  name: os === 'ios' ? 'Unstream iOS' : 'Unstream Android',
-  redirect: 'app.unstream.player.' + os + '://oauth/callback',
-}]));
-const clients = new Map(mobileClients);
+// Keep these in sync with oauth-provider.sql and oauth-desktop.sql.
+// In particular, a loopback port belongs to one client, never to the whole host.
+const nativeClients = new Map([
+  ['unstream-ios', { name: 'Unstream iOS', redirect: 'app.unstream.player.ios://oauth/callback' }],
+  ['unstream-android', { name: 'Unstream Android', redirect: 'app.unstream.player.android://oauth/callback' }],
+  ['unstream-macos', { name: 'Unstream macOS', redirect: 'app.unstream.player.macos://oauth/callback' }],
+  ['unstream-windows', { name: 'Unstream Windows', redirect: 'http://127.0.0.1:46251/oauth/callback' }],
+  ['unstream-linux', { name: 'Unstream Linux', redirect: 'http://127.0.0.1:46252/oauth/callback' }],
+]);
+export const isNativeClient = id => nativeClients.has(id);
+export function isNativeCallback(target) {
+  return !target.hash && [...nativeClients.values()].some(client => target.href.split('?')[0] === client.redirect);
+}
+const clients = new Map(nativeClients);
 clients.set(community, { name: 'Community', redirect: resource + '/account/return' });
 const opaque = () => btoa(String.fromCharCode(...crypto.getRandomValues(new Uint8Array(32)))).replaceAll('+', '-').replaceAll('/', '_').replace(/=+$/, '');
 const tokenPattern = /^dt_[A-Za-z0-9_-]{43}$/;
@@ -64,7 +73,7 @@ async function activeGrant(env, token, requirePreferences) {
   const api = getOAuthProviderApi({ context }, provider.options);
   const proof = await api.requireActiveAccessToken(token).catch(() => null);
   const granted = grantScopes(proof?.scope);
-  if (!proof?.active || proof.iss !== issuer || !mobileClients.has(proof.client_id) || !granted ||
+  if (!proof?.active || proof.iss !== issuer || !isNativeClient(proof.client_id) || !granted ||
       !matches([proof.aud].flat(), granted === extendedScopes ? resources : [resource]) ||
       (requirePreferences && granted !== extendedScopes) || !proof.sub || !(proof.exp > Date.now() / 1000)) return null;
   const consent = await context.adapter.findOne({ model: 'oauthConsent', where: [
@@ -142,7 +151,7 @@ export async function communityExchange(env, input, ip) {
 
 export async function oauthExchange(env, action, fields, ip) {
   const invalid = { status: 400, body: { error: 'invalid_request' } };
-  if (!mobileClients.has(fields?.client_id)) return invalid;
+  if (!isNativeClient(fields?.client_id)) return invalid;
   const body = { ...fields };
   const extended = body.resource === preferences;
   if (action === 'token') {
