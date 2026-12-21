@@ -27,9 +27,10 @@ export async function telemetry(request, env) {
   const dataset = dev ? env.TELEMETRY_DEVELOPMENT : env.TELEMETRY_PRODUCTION;
   const limit = env.TELEMETRY_LIMIT;
   const url = new URL(request.url);
+  const api = url.origin === 'https://api.dottape.dev';
   if ((!dev && env.TELEMETRY_ENV !== 'production') || !dataset || !limit ||
       (dev ? env.TELEMETRY_PRODUCTION : env.TELEMETRY_DEVELOPMENT) ||
-      (dev ? url.protocol !== 'http:' || !['localhost','127.0.0.1'].includes(url.hostname) : !webProduct(url.origin)) ||
+      (dev ? url.protocol !== 'http:' || !['localhost','127.0.0.1'].includes(url.hostname) : !api && !webProduct(url.origin)) ||
       request.url !== url.origin + path) return reply(404);
   if (request.method !== 'POST') return reply(405);
   const h = request.headers;
@@ -46,7 +47,7 @@ export async function telemetry(request, env) {
     const {event,product,platform,distribution,schemaVersion,completionPolicyVersion} = data;
     if (platform === 'web') {
       if (!h.has('Origin') || (!dev && webProduct(url.origin) !== product)) return reply(403);
-    } else if (h.has('Origin') || h.has('Sec-Fetch-Site') || (!dev && url.hostname !== 'dottape.dev') ||
+    } else if (h.has('Origin') || h.has('Sec-Fetch-Site') || (!dev && !api && url.origin !== 'https://dottape.dev') ||
                !allowedEvent(data,dev)) return reply(403);
     if (!(await limit.limit({key:product+'/'+event})).success) return reply(429);
     dataset.writeDataPoint({indexes:[product],blobs:[event,product,platform,distribution],

@@ -97,7 +97,7 @@ export async function observatory(request,env,ctx,now = Date.now()) {
     if (cached) return conditional(cached);
     if (env.OBS_LIMIT && !(await env.OBS_LIMIT.limit({key:resource})).success) return fail(429,{'Retry-After':'60'});
     const data = resource==='openapi.json' ? openapi :
-      resource==='community' ? await communityReport(now,url.origin==='https://dottape.dev',env.COMMUNITY_STATS) : await report(env.REGISTRY,resource,options,now,firstEventCheck(env));
+      resource==='community' ? await communityReport(now,['https://dottape.dev','https://api.dottape.dev'].includes(url.origin),env.COMMUNITY_STATS) : await report(env.REGISTRY,resource,options,now,firstEventCheck(env));
     if (!data) return fail(400);
     const {format} = options;
     const body = format==='csv' ? csv(data,resource) : format==='openmetrics' ? exposition(data) : JSON.stringify(data);

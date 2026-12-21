@@ -1,17 +1,12 @@
-import { applications, expireApplications } from './registry/applications.mjs';
+import { api } from '../api/index.mjs';
+import { expireApplications } from './registry/applications.mjs';
 import { increment, referringDomain } from './observatory/referrals.mjs';
-import { telemetry } from './observatory/telemetry.mjs';
-import { observatory } from './observatory/api.mjs';
 import { dispatch } from './observatory/scheduler.mjs';
-import { live } from './registry/live.mjs';
-import { collect, prune, weekly } from './registry/counts.mjs';
+import { prune } from './registry/counts.mjs';
 import { codes, language, localPath, markdownPath } from './src/i18n/languages.ts';
 import { summary, syncFinance } from './finance/sync.mjs';
 import { reportLines } from './finance/display.mjs';
 import { pullDiscussion } from './community/import.mjs';
-import { community } from './community/index.mjs';
-import { analyticsResponse } from './analytics.mjs';
-import { metaEvent } from './meta-events.mjs';
 import { demos } from './registry/pins.mjs';
 import { catalog } from './registry/catalog.mjs';
 import { refreshRegistry } from './registry/monitor.mjs';
@@ -91,23 +86,8 @@ export default {
   },
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
-    if (url.pathname === '/api/analytics/events/v1') return telemetry(request, env);
-    if (url.pathname.startsWith('/api/analytics/v1/')) return observatory(request, env, ctx);
-    if (url.pathname === '/api/analytics/meta') return metaEvent(request, env);
-    if (url.pathname === '/api/registry/v1/applications') return applications(request, env);
-    if (url.pathname === '/api/registry/v1/catalog') return catalog(request, env.REGISTRY);
-    if (url.pathname.startsWith('/api/community/')) return community(request, env);
-    if (url.pathname === '/api/analytics/play' || url.pathname === '/api/analytics/delivery') {
-      return collect(request, env);
-    }
-    if (url.pathname === '/api/analytics/live') return live(request, env.REGISTRY);
-    if (url.pathname === '/api/analytics/weekly' || url.pathname === '/api/analytics/metrics') {
-      return env.REGISTRY ? weekly(request, env.REGISTRY) : analyticsResponse(request, env.ANALYTICS_SNAPSHOT);
-    }
-    if (url.pathname === '/api/finance/summary') {
-      if (!['GET', 'HEAD'].includes(request.method)) return new Response(null, { status: 405, headers: { Allow: 'GET, HEAD' } });
-      return new Response(request.method === 'HEAD' ? null : JSON.stringify(await summary(env)),
-        { headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex' } });
+    if (url.origin === 'https://api.dottape.dev' || url.pathname.startsWith('/api/')) {
+      return api.fetch(request, env, ctx ?? {});
     }
     const { ASSETS } = env;
     const direct = /^\/markdown\/(?:it\/|fr\/|es\/)?open-finance\.md$/.test(url.pathname);
