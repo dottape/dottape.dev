@@ -10,6 +10,8 @@ Sul [portale sviluppatori](https://developers.dottape.dev/it/) puoi consultare l
 
 **Dati e permessi** — Prima di autorizzare l’app puoi vedere a cosa servono i dati e chi li riceverà. Puoi condividere solo un ID specifico per app e ambiente, aggiungere l’alias se richiesto o negare l’accesso. I permessi sono di sola lettura. L’app non può modificare dati o pubblicare per tuo conto. Puoi revocare l’accesso in qualsiasi momento da App collegate.
 
+Segui la [discussione sul portale sviluppatori](https://community.dottape.dev/p/61) in inglese o leggi le [novità di DotTape](/changelog/).
+
 ## Open Analytics · 20 dicembre 2026
 
 Con il tuo consenso, Studio comunica le esportazioni riuscite e Playground gli esiti delle verifiche. Puoi consultare e cancellare il [registro locale degli invii](/privacy/). In [Open Analytics](/open-analytics/) la misura principale dell’ascolto è il numero di cassette completate. Unstream Web conta insieme cassette pubbliche e private senza identificarle. Ogni lato riproducibile deve terminare naturalmente con una copertura di almeno il 90%. L’invio è facoltativo e indipendente dal formato.

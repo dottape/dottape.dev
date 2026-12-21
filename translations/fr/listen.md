@@ -24,6 +24,8 @@ La vérification s’effectue sur votre appareil. Le Playground ne transmet une 
 
 [Unstream](https://unstream.app/) a développé ces bibliothèques pour DotTape et en assure la maintenance. Vous pouvez créer votre propre lecteur et écouter vos fichiers locaux sans vous connecter.
 
+Pour créer un lecteur, consultez les [guides des kits](https://developers.dottape.dev/fr/guides/). Pour proposer la connexion facultative avec un compte, suivez le [guide d’enregistrement des applications](https://developers.dottape.dev/fr/guides/register-an-app/) et essayez la [console API](https://developers.dottape.dev/fr/playground/).
+
 - [TapeKit Swift](https://github.com/dottape/tapekit-swift) — Lisez les deux faces et extrayez les fichiers audio et les illustrations sur iOS et macOS.
 - [TapeKit Kotlin](https://github.com/dottape/tapekit-kotlin) — Accédez aux échantillons PCM et aux illustrations du livret sur Android pour un sous-ensemble des fichiers v0.1.
 - [TapeKit Qt](https://github.com/dottape/tapekit-qt) — Importez des fichiers locaux sous Windows et Linux avec Qt 6.8, TapeKit JS et Node 24.
