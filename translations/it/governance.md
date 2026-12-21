@@ -54,6 +54,8 @@ Una correzione ortografica può passare direttamente alla revisione editoriale. 
 
 Codice e testo della specifica richiedono decisioni separate sulle licenze. Apache-2.0 per il codice e CC BY 4.0 per la specifica sono soltanto opzioni in esame. Questa pagina non concede licenze. Anche i termini di contribuzione restano aperti.
 
+Il codice nei [repository separati di TapeKit e Account Kit](/listen/#tapekit) è disponibile con licenza Apache-2.0. La licenza riguarda solo quei repository.
+
 Musica, grafica, esecuzioni e note di copertina hanno autorizzazioni proprie. Una licenza del progetto non può concedere diritti su materiale di terzi. Durante la stesura usa esempi inventati e privi di dati personali reali.
 
 ## Revisione della v0.2

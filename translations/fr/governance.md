@@ -54,6 +54,8 @@ Une correction orthographique peut passer directement en relecture éditoriale. 
 
 Le code et le texte de la spécification exigent deux décisions distinctes. Apache-2.0 pour le code et CC BY 4.0 pour le texte sont de simples pistes. Cette page n’accorde aucune licence. Les conditions de contribution restent ouvertes.
 
+Le code des [dépôts distincts de TapeKit et Account Kit](/listen/#tapekit) est disponible sous licence Apache-2.0. Cette licence s’applique uniquement à ces dépôts.
+
 La musique, les illustrations, les interprétations et les notes de pochette ont leurs propres autorisations. Une licence du projet ne peut octroyer de droits sur les contenus de tiers. Employer des exemples fictifs sans données personnelles réelles pendant la rédaction.
 
 ## Examen de la v0.2

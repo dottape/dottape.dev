@@ -88,7 +88,7 @@ Il prototipo proposto segue le decisioni su tempi e confezionamento di M1 e M2.
 
 ## M3 · Valutare un rilascio interoperabile
 
-Proporre una serie di prove di conformità e usare strumenti indipendenti. Rivedere criteri di compatibilità, governance, licenze e autorità di rilascio. SDK e CLI restano opzioni per mettere alla prova la specifica.
+Proporre una serie di prove di conformità e usare strumenti indipendenti. Rivedere criteri di compatibilità, governance, licenze e autorità di rilascio. Usa i [lettori TapeKit](/listen/#tapekit) per confrontare lo stesso file locale su più piattaforme.
 
 **Criterio di completamento** — Registrare una decisione esplicita di rilascio con prove riproducibili, limiti noti e criteri di migrazione. La pubblicazione richiede autorizzazione separata.
 

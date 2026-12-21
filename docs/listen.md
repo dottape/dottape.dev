@@ -20,6 +20,17 @@ Open illustrated v0.2 `portable-alpha2` files in [Playground](/playground/). Che
 
 Checking a file keeps it on your device. Only when you choose to listen in Unstream does the Playground pass a copy in memory to the embedded player. Confirm inside the player to let it inspect the tape, then press **Play**. Nothing is uploaded. If you decline, the Playground keeps your file and results. To listen in a separate tab, select the file again.
 
+## TapeKit
+
+[Unstream](https://unstream.app/) developed and maintains these libraries for DotTape. You can build your own player and listen to local files without signing in.
+
+- [TapeKit Swift](https://github.com/dottape/tapekit-swift) — Read both sides and extract audio and artwork on iOS and macOS.
+- [TapeKit Kotlin](https://github.com/dottape/tapekit-kotlin) — Access PCM samples and booklet artwork on Android for a subset of v0.1 files.
+- [TapeKit Qt](https://github.com/dottape/tapekit-qt) — Import local files on Windows and Linux with Qt 6.8, TapeKit JS and Node 24.
+- [TapeKit JS](https://github.com/dottape/tapekit-js) — Validate archives and read encoded audio and images with TypeScript and Node 24.
+
+For optional .tape account sign-in, use [Account Kit](https://github.com/dottape/account-kit) with OAuth and PKCE. Each repository documents its supported features and carries an Apache-2.0 license.
+
 ## Embed the player
 
 The [open specification](/spec/v0.2/) lets anyone build a compatible player, editor or validator. The hosted Unstream player has its own rules. In production, only `https://dottape.dev` and `https://unstream.app` can embed or control it.

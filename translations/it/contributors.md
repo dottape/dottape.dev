@@ -18,6 +18,12 @@ Puoi contribuire a DotTape con un’impressione d’ascolto, una traduzione o un
 
 Scopri [come valutiamo le proposte](/governance/) e come un’idea può entrare a far parte dello standard.
 
+## Strumenti per chi sviluppa
+
+[Unstream](https://unstream.app/) ha sviluppato queste librerie per DotTape e ne cura la manutenzione. Puoi creare il tuo lettore e ascoltare i file locali senza accedere a un account.
+
+[TapeKit Swift](https://github.com/dottape/tapekit-swift) · [TapeKit Kotlin](https://github.com/dottape/tapekit-kotlin) · [TapeKit Qt](https://github.com/dottape/tapekit-qt) · [TapeKit JS](https://github.com/dottape/tapekit-js) · [Account Kit](https://github.com/dottape/account-kit)
+
 ## Founding Contributors
 
 Adana ha dato a DotTape il primo feedback esterno in assoluto. Nella pagina dei [Founding Contributors](/founding-contributors/) raccontiamo come la sua domanda abbia reso più semplice ascoltare una cassetta dopo averla scaricata.

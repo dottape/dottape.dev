@@ -88,7 +88,7 @@ El prototipo propuesto sigue las decisiones de duración y empaquetado de M1 y M
 
 ## M3 · Estudiar una versión interoperable
 
-Proponer una batería de pruebas de conformidad y probar con herramientas independientes. Revisar la política de compatibilidad, la gobernanza, las licencias y la autoridad para publicar. Los SDK y una CLI siguen siendo posibilidades para probar la especificación.
+Proponer una batería de pruebas de conformidad y probar con herramientas independientes. Revisar la política de compatibilidad, la gobernanza, las licencias y la autoridad para publicar. Usa los [lectores TapeKit](/listen/#tapekit) para comparar el mismo archivo local en varias plataformas.
 
 **Criterio de cierre** — Registrar una decisión explícita de lanzamiento con pruebas reproducibles, limitaciones conocidas y política de migración. La publicación requiere autorización aparte.
 
