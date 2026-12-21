@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { createHash, generateKeyPairSync, randomBytes, sign } from 'node:crypto';
+import { generateKeyPairSync, hash, randomBytes, sign } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { communityDB } from './helpers/community-db.mjs';
@@ -9,7 +9,6 @@ import worker from '../apps/docs/worker.mjs';
 
 const origin = 'https://dottape.dev';
 const base = origin + '/api/community/';
-const hash = data => createHash('sha256').update(data).digest();
 
 // Local ES256 authenticator with a discoverable credential and "none" attestation.
 // Exercise the actual Better Auth verifier and D1 adapter without a browser or hardware.
@@ -22,7 +21,7 @@ function authenticator(options) {
   const { x, y } = publicKey.export({ format: 'jwk' });
   const credential = randomBytes(32);
   const id = credential.toString('base64url');
-  const rp = hash(options.rp.id);
+  const rp = hash('sha256', new URL(origin).hostname, 'buffer');
   const clientData = (type, challenge, site = origin) => Buffer.from(JSON.stringify({ type, challenge, origin: site, crossOrigin: false }));
   const response = fields => ({ type: 'public-key', id, rawId: id, clientExtensionResults: {}, response: fields });
   // CBOR COSE_Key {1: EC2, 3: ES256, -1: P-256, -2: x, -3: y}.
@@ -53,7 +52,7 @@ function authenticator(options) {
       const authData = Buffer.concat([rp, Buffer.from([0x05]), count]);
       return response({
         authenticatorData: authData.toString('base64url'), clientDataJSON: client.toString('base64url'),
-        signature: sign('sha256', Buffer.concat([authData, hash(client)]), privateKey).toString('base64url'),
+        signature: sign('sha256', Buffer.concat([authData, hash('sha256', client, 'buffer')]), privateKey).toString('base64url'),
         userHandle: options.user.id,
       });
     },
@@ -160,7 +159,7 @@ test('Community can use the same passkey for a single bound grant without receiv
   const before = sessions();
   const hosted = 'https://auth.dottape.dev';
   const verifier = randomBytes(32).toString('base64url');
-  const challenge = hash(verifier).toString('base64url');
+  const challenge = hash('sha256', verifier, 'base64url');
   function send(action, fields = {}, cookie = '', site = hosted) {
     return passkeyRequest(new Request(hosted + '/api/passkey/' + action, {
       method: 'POST',

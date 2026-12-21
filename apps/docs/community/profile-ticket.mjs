@@ -1,7 +1,7 @@
 import { getOAuthProviderApi } from '@better-auth/oauth-provider';
 import { verifiedIdentity } from './auth.mjs';
 import { preferredLanguage } from './locale.mjs';
-import { introspect, isNativeClient, server } from './oauth.mjs';
+import { coversGrant, introspect, isNativeClient, server } from './oauth.mjs';
 import { render } from './oauth-view.mjs';
 
 const account = 'https://account.dottape.dev';
@@ -62,14 +62,13 @@ async function currentMember(context, { id, user, clientId, session }) {
     where: Object.entries(fields).map(([field, value]) => ({ field, value })) });
   const access = await find('oauthAccessToken', { id, userId:user, clientId });
   if (!access || access.revoked || !(access.expiresAt > new Date()) || access.sessionId !== session ||
-      !access.scopes.includes('profile') || !access.resources?.includes('https://community.dottape.dev')) return null;
+      !coversGrant(access, ['profile'], ['https://community.dottape.dev'])) return null;
   const [consent, app, member, source] = await Promise.all([
     find('oauthConsent', { userId:user, clientId }), find('oauthClient', { clientId }),
     context.internalAdapter.findUserById(user), session ? find('session', { id:session, userId:user }) : null,
   ]);
   if (!app || app.disabled || !member?.emailVerified || (session && !(source?.expiresAt > new Date())) ||
-      !consent || !access.scopes.every(scope => consent.scopes.includes(scope)) ||
-      !access.resources.every(resource => consent.resources?.includes(resource))) return null;
+      !coversGrant(consent, access.scopes, access.resources)) return null;
   return member;
 }
 

@@ -59,6 +59,14 @@ function matches(values, expected) {
   return Array.isArray(values) && values.length === expected.length && expected.every(s => values.includes(s));
 }
 
+// Stored grants must contain lists of exact values, never substring matches.
+export function coversGrant(grant, requiredScopes, requiredResources) {
+  const covers = (values, required) => Array.isArray(values) &&
+    values.every(value => typeof value === 'string' && value.length > 0) &&
+    required.every(value => values.some(entry => entry === value));
+  return covers(grant?.scopes, requiredScopes) && covers(grant?.resources, requiredResources);
+}
+
 function grantScopes(value) {
   const values = typeof value === 'string' ? value.split(' ') : [];
   return [scopes, extendedScopes].find(expected => matches(values, expected));
@@ -79,7 +87,7 @@ async function activeGrant(env, token, requirePreferences) {
   const consent = await context.adapter.findOne({ model: 'oauthConsent', where: [
     { field: 'userId', value: proof.sub }, { field: 'clientId', value: proof.client_id },
   ] });
-  if (!consent || !granted.every(s => consent.scopes.includes(s)) || !consent.resources?.includes(resource) ||
+  if (!coversGrant(consent, granted, [resource]) ||
       (granted === extendedScopes && (!matches(consent.resources, resources) || !matches(consent.scopes, extendedScopes)))) return null;
   const member = await context.internalAdapter.findUserById(proof.sub);
   return member?.emailVerified ? { proof, member } : null;
