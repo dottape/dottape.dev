@@ -1,7 +1,7 @@
 import { createRoute, z } from '@hono/zod-openapi';
 import { publicRoutes } from './public-contracts.mjs';
 
-const profile = z.object({ subject: z.string(), alias: z.string() });
+const profile = z.object({ subject: z.string(), alias: z.string().optional() });
 const app = z.object({
   id: z.string(), name: z.string(), stage: z.enum(['sandbox', 'production']), clientId: z.string(),
 });
@@ -13,7 +13,7 @@ export function registerAppContracts(registry) {
     type: 'oauth2', flows: { authorizationCode: {
       authorizationUrl: 'https://auth.dottape.dev/oauth/authorize',
       tokenUrl: 'https://auth.dottape.dev/oauth/token',
-      scopes: { profile: 'Read an app-specific subject and alias' },
+      scopes: { profile: 'Read a stable subject specific to this app and environment', alias: 'Also read the account alias (simulated in sandbox)' },
     } },
     description: 'Authorization code with PKCE S256',
   });
@@ -22,7 +22,7 @@ export function registerAppContracts(registry) {
     description: 'Keep the app key on the server. Its registration determines the environment.',
   });
   for (const [path, operationId, description, schema, security] of [
-    ['/v1/me', 'getAppProfile', 'App-specific subject and alias', profile, { AccountOAuth: ['profile'] }],
+    ['/v1/me', 'getAppProfile', 'App-specific subject and optional alias', profile, { AccountOAuth: ['profile'] }],
     ['/v1/app', 'getApp', 'Registered app and environment', app, { AppKey: [] }],
     ['/v1/catalog', 'getAppCatalog', 'Sample catalog in sandbox or public catalog in production', catalog, { AppKey: [] }],
   ]) {

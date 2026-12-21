@@ -9,7 +9,10 @@
     { "pattern": "account.dottape.dev", "custom_domain": true }
   ],
   "assets": { "directory": "./public", "binding": "ASSETS" },
-  "services": [{ "binding": "ISSUER", "service": "dottape-docs" }],
+  "services": [
+    { "binding": "ISSUER", "service": "dottape-docs" },
+    { "binding": "APP_AUTH", "service": "dottape-developers", "entrypoint": "AppAuthorization" }
+  ],
   "ratelimits": [{ "name": "OAUTH_LIMIT", "namespace_id": "19767", "simple": { "limit": 60, "period": 60 } }],
   "rules": [{ "type": "Text", "globs": ["**/*.css", "**/*.svg"], "fallthrough": true }]
 }

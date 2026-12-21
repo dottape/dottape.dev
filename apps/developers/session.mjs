@@ -29,7 +29,7 @@ export async function account(request, env) {
     const next = params.get('next');
     let destination = (lang === 'en' ? '/' : '/' + lang + '/') + 'apps/';
     if (/^[\w-]{1,128}$/.test(consent ?? '')) destination += '?consent=' + consent;
-    if (/^\/(sandbox|production)\/oauth\/authorize\?[^#\s\\]+$/.test(next ?? '') && next.length <= 4096) destination = next;
+    if (/^\/account\/authorize\?[^#\s\\]+$/.test(next ?? '') && next.length <= 4096) destination = next;
     const token = random(), state = random(), verifier = random();
     await db.batch([
       ...['logins','sessions','consents'].map(table => db.prepare('DELETE FROM ' + table + ' WHERE expires <= unixepoch()')),

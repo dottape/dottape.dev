@@ -35,7 +35,7 @@ const copy = {
     'Collection disabled or unknown URL', 'Body exceeds 512 bytes', 'Expected uncompressed JSON',
     'Unchanged', 'Invalid filter combination', 'Read budget exceeded', 'Storage unavailable',
     'Invalid RFC', 'Discussion unavailable',
-    'App-specific subject and alias', 'Registered app and environment',
+    'App-specific subject and optional alias', 'Registered app and environment',
     'Sample catalog in sandbox or public catalog in production', 'Missing or invalid credential',
   ],
 };
@@ -48,7 +48,7 @@ const descriptions = {
     'Raccolta disattivata o URL sconosciuto', 'Corpo oltre 512 byte', 'È richiesto JSON non compresso',
     'Invariato', 'Combinazione di filtri non valida', 'Limite di letture superato', 'Archivio non disponibile',
     'RFC non valida', 'Discussione non disponibile',
-    'Identificativo e alias specifici per l’app', 'App registrata e ambiente',
+    'Identificativo specifico per l’app e alias facoltativo', 'App registrata e ambiente',
     'Catalogo di esempio in sandbox o catalogo pubblico in produzione', 'Credenziale assente o non valida',
   ],
   fr: [
@@ -59,7 +59,7 @@ const descriptions = {
     'Collecte désactivée ou URL inconnue', 'Corps supérieur à 512 octets', 'JSON non compressé attendu',
     'Sans modification', 'Combinaison de filtres invalide', 'Limite de lectures dépassée', 'Stockage indisponible',
     'RFC invalide', 'Discussion indisponible',
-    'Identifiant et alias propres à l’application', 'Application enregistrée et environnement',
+    'Identifiant propre à l’application et alias facultatif', 'Application enregistrée et environnement',
     'Catalogue de test en bac à sable ou catalogue public en production', 'Identifiant absent ou invalide',
   ],
   es: [
@@ -70,7 +70,7 @@ const descriptions = {
     'Recopilación desactivada o URL desconocida', 'Cuerpo de más de 512 bytes', 'Se esperaba JSON sin comprimir',
     'Sin cambios', 'Combinación de filtros no válida', 'Límite de lecturas superado', 'Almacenamiento no disponible',
     'RFC no válida', 'Debate no disponible',
-    'Identificador y alias específicos de la aplicación', 'Aplicación registrada y entorno',
+    'Identificador específico de la aplicación y alias opcional', 'Aplicación registrada y entorno',
     'Catálogo de prueba en el entorno de pruebas o catálogo público en producción', 'Credencial ausente o no válida',
   ],
 };

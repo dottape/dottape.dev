@@ -34,6 +34,8 @@
 .dev-console .dc-link:hover { background: transparent; color: var(--ink); }
 .dev-console :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 .dev-console :is(input, textarea) { width: 100%; margin-top: .35rem; font-size: 1rem; font-weight: 400; }
+.dev-console fieldset { min-width: 0; margin: 0; padding: 1rem; border: 1px solid var(--ink); }
+.dev-console input[type=checkbox] { width: 1.15rem; min-height: 0; height: 1.15rem; margin: .6rem .5rem .6rem 0; vertical-align: middle; accent-color: var(--accent); }
 .dev-console textarea { resize: vertical; min-height: 8rem; }
 .dev-console label { display: block; font-weight: 600; }
 .dev-console :is(input[type=url], code, dd, .dc-state) { font-family: var(--mono); }

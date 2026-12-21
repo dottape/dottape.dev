@@ -7,7 +7,7 @@ description: "Comprueba un retorno PKCE sin conexión y elige el emisor OAuth co
 
 Usa [Account Kit JS 0.1.1](https://github.com/dottape/account-kit/tree/javascript-v0.1.1/javascript) con un cliente registrado por su emisor. Para `https://auth.dottape.dev` solo funcionan los identificadores de cliente, URL de retorno exactas, permisos y recursos autorizados. Instalar el paquete no concede acceso.
 
-**¿Registras una aplicación nueva aquí?** Sigue la [guía de registro](../register-an-app/). El portal usa emisores distintos en `https://developers.dottape.dev/sandbox` y `https://developers.dottape.dev/production`. La versión 0.1.1 exige un origen HTTPS sin ruta y rechaza ambas direcciones. Eliminar la ruta enviaría las solicitudes al destino equivocado.
+Sigue la [guía de registro](../register-an-app/). Los [metadatos del emisor](https://auth.dottape.dev/.well-known/oauth-authorization-server) son comunes a ambos entornos. El identificador de cliente registrado determina el entorno al iniciar sesión. La API verifica el token o la clave del servidor en cada solicitud.
 
 ## Prueba un retorno sin iniciar sesión
 
@@ -23,7 +23,7 @@ Guarda el archivo como `check-login.mjs` y ejecuta `node check-login.mjs`. Si to
 import { begin, finish, tokenBody } from '@dottape/account-kit';
 
 const client = {
-  issuer: 'https://issuer.example',
+  issuer: 'https://auth.dottape.dev',
   clientId: 'offline-demo',
   redirectUri: 'https://reader.example/return',
   scope: 'profile',
@@ -35,13 +35,18 @@ callback.search = new URLSearchParams({
 });
 const grant = finish(client, pending, callback);
 if (grant) {
-  const form = tokenBody(client, grant);
+  const form = tokenBody(client, grant, 'https://api.dottape.dev/v1/me');
   console.log(url.searchParams.get('code_challenge_method'), form.get('grant_type'));
 }
 ```
 
 ## Gestiona el retorno del navegador
 
+Con `profile` recibes solo `subject`, un identificador estable para una aplicación en un mismo entorno. La misma cuenta recibe otro identificador si cambia de aplicación o de entorno. Solicita `profile alias` para recibir también `alias` («Sandbox Reader» en pruebas y el alias de la cuenta en producción). El identificador de la cuenta .tape y el correo siguen siendo privados. Ambos permisos son de solo lectura. La aplicación no puede modificar datos ni publicar en nombre del usuario. Aunque solicites el alias, el usuario puede compartir solo su identificador. Verifica que la respuesta del token incluya `profile` y rechaza los permisos no solicitados. Usa el alias solo si la respuesta concede `alias`.
+
+Declara los permisos necesarios e indica quién recibirá los datos (5–500 caracteres). Los usuarios ven estos detalles y la finalidad antes de aceptar o denegar el acceso. En producción se rechazan las solicitudes que exceden los permisos aprobados. Los usuarios pueden revocar el acceso en Aplicaciones conectadas.
+
 1. Inicia un intento con `begin(client)`. Guarda `pending` en una sesión breve vinculada al usuario que inició el acceso. Abre `url` en el navegador del sistema.
 2. Recupera y elimina el intento en una sola operación atómica. Pasa la URL de retorno original a `finish`. Una denegación devuelve `null`. Si `iss`, `state` o el URI de retorno no coinciden, la función lanza una excepción. Descarta el intento y vuelve a empezar.
 3. Envía el resultado de `tokenBody` como formulario a `/oauth/token` del emisor de confianza sin seguir redirecciones. Comprueba los permisos, el tipo de token y la caducidad. No registres la URL de retorno, el verificador ni el token.
+4. Llama a `GET https://api.dottape.dev/v1/me` con el token de acceso. La URL también sirve como recurso OAuth opcional. Para revocar el acceso, envía `client_id` y `token` como campos de formulario a `POST https://auth.dottape.dev/oauth/revoke`.

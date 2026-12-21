@@ -8,9 +8,15 @@ The playground serves the contract at /openapi.json. Live requests use a same-or
 
 ## Identity and activation
 
-The account issuer accepts only the registered developers-web client. The private DevelopersIdentity binding exchanges its single-use PKCE code and checks the exact grant on each protected request. The portal stores an opaque session digest for one day. Better Auth organization membership links the verified owner to the existing clients through oauthClient.referenceId. The web player is a product URL in the Unstream organization. Tablet builds share the native clients. Ownership grants visibility only. These registrations keep their existing callbacks and credentials.
+Portal sign-in uses the registered developers-web client. The private DevelopersIdentity binding exchanges its single-use PKCE code and checks the exact grant on each protected request. The portal stores an opaque session digest for one day. Better Auth organization membership links the verified owner to the existing clients through oauthClient.referenceId. The web player is a product URL in the Unstream organization. Tablet builds share the native clients. Ownership grants visibility only. These registrations keep their existing callbacks and credentials.
 
 Third-party credentials live outside the first-party identity database. The sandbox and production each have their own Cloudflare OAuth provider, KV namespace, public clients, exact redirects and server-key hashes. Sandbox profiles use a synthetic name. Production requires a decision for a specific revision through the private backoffice Gateway binding to DevelopersAdmin. A previously rejected request needs a new revision. Decisions are recorded in D1. The developer can issue a key after approval. Revocation of the underlying account grant invalidates profile reads. KV updates can take time to propagate. D1 disables clients immediately.
+
+## Data and permissions
+
+The application sends authorization, exchange and revocation requests to auth.dottape.dev. The shared issuer routes the seven fixed account clients to the original identity service. A registered app uses the AppAuthorization binding and its client ID selects the environment. The browser visits the portal for account sign-in and consent. The client must validate the exact issuer, state and callback and use S256 PKCE.
+
+A production submission declares the data, read permissions, purpose and recipients for a single revision. Reviewers cannot widen that request. Each user may deny it, grant the requested read scopes or withhold the optional alias. The profile scope returns a stable subject per client and environment. The alias scope adds a display name. Neither grants write access or reveals an email address. Sandbox aliases are synthetic. New consent replaces the previous grant for the same account and client. Both the user and client can revoke access. Exchange and profile reads recheck the grant, approved scope ceiling, client, sandbox membership and underlying account access.
 
 ## Sandbox access
 
@@ -22,4 +28,5 @@ For existing installations, reapply the additive schema.sql before switching the
 
 1. Run `mise run verify`. Deploy the issuer using the documented dottape-docs production generator, binding checks and cron verification. Apply apps/docs/community/oauth-developers.sql then oauth-organizations.sql in an atomic batch on dottape-community. Verify the seven first-party client references and both owner memberships.
 2. Apply schema.sql to the separate dottape-developers database. Copy wrangler.jsonc to an ignored .env.production.json with real database and KV IDs. Check the domain is unused on first release. Keep both rate limits, ASSETS, ISSUER, the two distinct KV namespaces and the server entrypoint. Run Wrangler deploy with --dry-run --keep-vars --config .env.production.json, then repeat without --dry-run.
-3. Connect the private backoffice service binding using its private identity configuration. Verify the public guides, playground, login handoff, denial of anonymous mutations, authorization discovery, and the private inventory. No default, preview or public route may expose the review method.
+3. Deploy apps/auth and apps/api using each explicit wrangler.jsonc after checking the new AppAuthorization and AppResources bindings. Run the same dry run and binding checks as above. Verify the issuer metadata and all original login clients.
+4. Connect the private backoffice service binding using its private identity configuration. Verify the public guides, playground, login handoff, denial of anonymous mutations, authorization discovery, and the private inventory. No default, preview or public route may expose the review method.

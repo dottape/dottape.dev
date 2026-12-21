@@ -8,7 +8,8 @@ import { communityDB } from './helpers/community-db.mjs';
 const owner = { subject: 'owner', alias: 'A', grantId: 'owner-grant', lang: 'en' };
 const reviewer = { ...owner, subject: 'reviewer', alias: 'B', grantId: 'review-grant' };
 const app = { name: 'Test player', callback: 'http://localhost:3000/callback' };
-const production = { callback: 'https://player.example/return', purpose: 'A desktop client for listening.' };
+const production = { callback: 'https://player.example/return', purpose: 'A desktop client for listening.',
+  scopes: ['profile'], sharing: 'Only our player uses the profile.' };
 const hash = key => createHash('sha256').update(key).digest('hex');
 
 function fixture(t) {
@@ -91,19 +92,24 @@ test('private review rejects self-approval, stale revisions and duplicate decisi
     assert.equal((await send('request', { ...request, callback })).status, 400);
   }
   assert.equal((await send('request', request, reviewer)).status, 409);
-  const pending = await Promise.all([send('request', request), send('request', { ...request, purpose: 'A competing purpose' })]);
+  const pending = await Promise.all([send('request', request), send('request', { ...request, purpose: 'A competing purpose', sharing: 'Different recipients', scopes: ['profile','alias'] })]);
   assert.deepEqual(pending.map(r => r.status).sort(), [200, 409]);
   const first = current(id);
+  assert.equal(db.prepare('SELECT count(*) n FROM disclosures').get().n, 1);
   assert.equal((await send('review', { id, approve: true, revision: first }, { ...reviewer, reviewer: true })).status, 404);
-  assert.deepEqual(await send('session', undefined, reviewer), { status: 200, user: { alias: 'B' }, apps: [], organizations: [], consent: null });
+  assert.deepEqual(await send('session', undefined, reviewer), { status: 200, user: { alias: 'B' }, apps: [], connections: [], organizations: [], consent: null });
   const list = await inventory(env, 1);
   assert.deepEqual(list, { total: 1, apps: [{ ...request, stage: 'pending', name: app.name, revision: first,
     sandboxId: 'sandbox-1', sandboxCallback: app.callback, sandboxEnabled: true, productionEnabled: false, clientId: null }] });
   assert.equal(await review(id, true, first, owner.subject), false);
   assert.equal(await review(id, false, first, null), true);
   assert.equal((await send('session')).apps[0].stage, 'rejected');
-  assert.equal((await send('request', request)).status, 200);
+  assert.equal((await send('request', { ...request, scopes: ['profile','alias'], sharing: '  Our team only  ' })).status, 200);
   const second = current(id);
+  const pendingApp = (await send('session')).apps[0];
+  assert.deepEqual(pendingApp.scopes, ['profile','alias']);
+  assert.equal(pendingApp.sharing, 'Our team only');
+  assert.equal(db.prepare('SELECT sharing FROM disclosures WHERE revision=?').get(first).sharing, production.sharing);
   assert.notEqual(first, second);
   assert.equal(await review(id, true, first), false);
   const results = await Promise.all([review(id, true), review(id, true)]);
@@ -159,17 +165,18 @@ test('failed provisioning releases capacity and review leases and excludes sensi
 test('consent details require the correct subject, unexpired state and an enabled client', async t => {
   const { db, register, send } = fixture(t);
   const { id } = await register();
-  db.exec("INSERT INTO consents VALUES ('abc','reviewer','sandbox-1','sensitive',unixepoch()+60),('past','reviewer','sandbox-1','sensitive',unixepoch()-1)");
+  db.exec("INSERT INTO consents VALUES ('abc','reviewer','sandbox-1','{\"scope\":[\"profile\"],\"state\":\"sensitive\"}',unixepoch()+60),('past','reviewer','sandbox-1','{\"scope\":[\"profile\"],\"state\":\"sensitive\"}',unixepoch()-1)");
   const query = () => send('session?consent=abc', undefined, reviewer);
   assert.equal((await query()).consent, null);
   db.prepare("INSERT INTO sandbox_testers VALUES (?, 'reviewer', 'tester', 'first')").run(id);
-  assert.deepEqual((await query()).consent, { id: 'abc', name: app.name, stage: 'sandbox', callback: app.callback });
+  assert.deepEqual((await query()).consent, { id: 'abc', name: app.name, stage: 'sandbox', callback: app.callback,
+    scopes: ['profile'], sharing: '', purpose: '' });
   assert.equal((await send('session?consent=abc')).consent, null);
   assert.equal((await send('consent', { id: 'past', accept: true }, reviewer)).status, 409);
   assert.equal((await send('consent', { id: 'abc', accept: true })).status, 409);
   assert.match((await send('consent', { id: 'abc', accept: false }, reviewer)).redirect, /access_denied/);
   assert.equal((await send('consent', { id: 'abc', accept: true }, reviewer)).status, 409);
-  db.exec("INSERT INTO consents VALUES ('abc','reviewer','sandbox-1','sensitive',unixepoch()+60)");
+  db.exec("INSERT INTO consents VALUES ('abc','reviewer','sandbox-1','{\"scope\":[\"profile\"],\"state\":\"sensitive\"}',unixepoch()+60)");
   await send('disable', { id, stage: 'sandbox' });
   assert.equal((await query()).consent, null);
   assert.equal((await send('consent', { id: 'abc', accept: true }, reviewer)).status, 409);
@@ -225,4 +232,110 @@ test('only an app owner can add and remove verified sandbox testers by handle', 
   assert.equal((await send('tester',remove,reviewer)).status,404);
   assert.equal((await send('tester',remove)).status,200);
   assert.equal(db.prepare('SELECT count(*) n FROM sandbox_testers').get().n,0);
+});
+
+test('production requires a complete disclosure and a matching revision before provisioning', async t => {
+  const { db, calls, send, register, review, current } = fixture(t);
+  const { id } = await register();
+  for (const fields of [
+    { scopes: undefined }, { scopes: [] }, { scopes: ['alias'] }, { scopes: ['profile','email'] },
+    { scopes: ['alias','profile'] }, { scopes: ['profile','profile'] }, { sharing: undefined },
+    { sharing: '  none  ' }, { sharing: 'x'.repeat(501) },
+  ]) assert.equal((await send('request', { id, ...production, ...fields })).status, 400);
+  assert.equal(current(id), null);
+  assert.equal((await send('request', { id, ...production })).status, 200);
+  db.exec("UPDATE disclosures SET revision='other'");
+  assert.equal(await review(id, true), false);
+  assert.equal(calls.length, 1);
+  assert.equal(await review(id, false), true);
+});
+
+test('a disclosure lost during provisioning leaves the request pending and releases the lease', async t => {
+  const { db, oauth, send, register, review } = fixture(t);
+  const { id } = await register();
+  await send('request', { id, ...production });
+  oauth.createClient = async () => {
+    db.exec('DELETE FROM disclosures');
+    return 'unused';
+  };
+  assert.equal(await review(id, true), false);
+  assert.equal((await send('session')).apps[0].stage, 'pending');
+  assert.equal(await review(id, false), true);
+});
+
+test('production consent displays only requested scopes and rejects undeclared access', async t => {
+  const { db, send, register, review } = fixture(t);
+  const { id } = await register();
+  await send('request', { id, ...production });
+  assert.equal(await review(id, true), true);
+  const consent = () => send('session?consent=abc', undefined, reviewer);
+  db.prepare("INSERT INTO consents VALUES ('abc','reviewer','production-2',?,unixepoch()+60)")
+    .run(JSON.stringify({ scope: ['profile','alias'] }));
+  assert.equal((await consent()).consent, null);
+  assert.equal((await send('consent', { id: 'abc', accept: true }, reviewer)).status, 409);
+  db.prepare("UPDATE consents SET request=? WHERE id='abc'").run(JSON.stringify({ scope: ['profile'] }));
+  assert.deepEqual((await consent()).consent, { id: 'abc', name: app.name, stage: 'production', ...production });
+});
+
+test('connections expose only active personal grants and disconnect revokes exactly the selected grant', async t => {
+  const { db, send, register } = fixture(t);
+  await register();
+  db.exec(`INSERT INTO grants(id,client_id,subject,scopes,revoked) VALUES
+    ('old','sandbox-1','owner','["profile"]',unixepoch()),
+    ('mine','sandbox-1','owner','["profile","alias"]',NULL),
+    ('theirs','sandbox-1','reviewer','["profile"]',NULL)`);
+  assert.deepEqual((await send('session')).connections,
+    [{ id: 'mine', name: app.name, stage: 'sandbox', scopes: ['profile','alias'] }]);
+  assert.equal((await send('disconnect', { id: 'theirs' })).status, 404);
+  assert.equal((await send('disconnect', { id: 'mine' }, null)).status, 401);
+  const race = await Promise.all([send('disconnect', { id: 'mine' }), send('disconnect', { id: 'mine' })]);
+  assert.deepEqual(race.map(r => r.status).sort(), [200,404]);
+  assert.deepEqual((await send('session')).connections, []);
+  assert.deepEqual((await send('session', undefined, reviewer)).connections,
+    [{ id: 'theirs', name: app.name, stage: 'sandbox', scopes: ['profile'] }]);
+});
+
+test('approval requires a valid trimmed purpose both before and after provisioning', async t => {
+  const { db, calls, oauth, send, register, review } = fixture(t);
+  const { id } = await register();
+  await send('request', { id, ...production });
+  const purpose = db.prepare('UPDATE apps SET purpose=? WHERE id=?');
+  for (const invalid of [null, '   too short   ', '\t\nshort\t\t\t', 'a'.repeat(501)]) {
+    purpose.run(invalid, id);
+    assert.equal(await review(id, true), false);
+  }
+  assert.equal(calls.length, 1);
+  purpose.run(production.purpose, id);
+  oauth.createClient = async () => {
+    purpose.run('', id);
+    return 'unused';
+  };
+  assert.equal(await review(id, true), false);
+  assert.equal(db.prepare('SELECT purpose FROM apps WHERE id=?').get(id).purpose, '');
+  assert.equal((await send('session')).apps[0].stage, 'pending');
+  assert.equal(await review(id, false), true);
+});
+
+test('consent permits only a profile-only reduction on acceptance and forwards the choice', async t => {
+  const { db, oauth, register, send } = fixture(t);
+  await register();
+  db.prepare("INSERT INTO consents VALUES ('abc','owner','sandbox-1',?,unixepoch()+60)")
+    .run(JSON.stringify({ scope: ['profile','alias'] }));
+  const choices = [];
+  oauth.consent = async (_, session, id, accept, scopes) => {
+    choices.push({ id, accept, scopes });
+    return 'https://player.example/return';
+  };
+  for (const scopes of [[], ['alias'], ['profile','alias'], ['profile','profile'], null]) {
+    assert.equal((await send('consent', { id: 'abc', accept: true, scopes })).status, 400);
+  }
+  assert.equal((await send('consent', { id: 'abc', accept: false, scopes: ['profile'] })).status, 400);
+  assert.equal((await send('consent', { id: 'abc', accept: true, scopes: ['profile'] })).status, 200);
+  assert.equal((await send('consent', { id: 'abc', accept: true })).status, 200);
+  assert.equal((await send('consent', { id: 'abc', accept: false })).status, 200);
+  assert.deepEqual(choices, [
+    { id: 'abc', accept: true, scopes: ['profile'] },
+    { id: 'abc', accept: true, scopes: undefined },
+    { id: 'abc', accept: false, scopes: undefined },
+  ]);
 });

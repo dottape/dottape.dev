@@ -61,7 +61,7 @@ function details(rows) {
 
 function field(name, label, min, max) {
   const wrapper = element('label', label);
-  const input = element(name === 'purpose' ? 'textarea' : 'input');
+  const input = element(['purpose', 'sharing'].includes(name) ? 'textarea' : 'input');
   if (name === 'callback') {
     input.type = 'url';
     input.spellcheck = false;
@@ -83,14 +83,24 @@ function registration(app) {
   if (app) form.append(element('p', t.requestHelp));
   else form.append(field('name', t.name, 2, 60));
   form.append(field('callback', t.callback, 1, 512));
-  if (app) form.append(field('purpose', t.purpose, 10, 500));
+  if (app) {
+    const permissions = element('fieldset');
+    const alias = element('input');
+    alias.type = 'checkbox';
+    alias.name = 'alias';
+    const label = element('label');
+    label.append(alias, t.aliasOption);
+    permissions.append(element('legend', t.permissions), element('p', t.subject), label, element('small', t.readOnly));
+    form.append(permissions, field('purpose', t.purpose, 10, 500), field('sharing', t.sharing, 5, 500));
+  }
   form.append(element('small', t.mobile));
   if (!app) form.append(element('small', t.local));
   form.append(actions(button(app ? t.send : t.createButton, null, true)));
   form.addEventListener('submit', event => {
     event.preventDefault();
     const data = app ? { id: app.id } : {};
-    for (const input of form.querySelectorAll('input, textarea')) {
+    if (app) data.scopes = form.elements.alias.checked ? ['profile', 'alias'] : ['profile'];
+    for (const input of form.querySelectorAll('input:not([type=checkbox]), textarea')) {
       const value = input.value.trim();
       if (value.length < input.minLength) input.setCustomValidity(t.badLength);
       if (input.name === 'callback' && !validCallback(value, !app)) input.setCustomValidity(t.badUrl);
@@ -158,9 +168,9 @@ function application(app) {
   if (app.stage === 'production' && app.production) row.append(clientPanel(app, 'production'));
   if (app.stage === 'pending' || app.stage === 'rejected') {
     if (app.production) row.append(details([[t.callback, app.production.callback]]));
-    if (app.purpose) row.append(element('p', app.purpose));
     if (app.stage === 'pending') row.append(element('small', t.pendingHint));
   }
+  if (app.purpose) row.append(details(declaration(app)));
   if (app.sandbox.enabled && ['sandbox', 'rejected'].includes(app.stage)) {
     const request = element('details');
     request.append(element('summary', t.request), registration(app));
@@ -169,13 +179,43 @@ function application(app) {
   return row;
 }
 
+function permissions(scopes, stage) {
+  const values = [t.subject];
+  if (scopes.includes('alias')) values.push(stage === 'sandbox' ? t.simulatedAlias : t.accountAlias);
+  return values.join(' · ') + '. ' + t.readOnly;
+}
+
+function declaration(app) {
+  return [[t.permissions, permissions(app.scopes, app.stage)], [t.use, app.purpose], [t.recipients, app.sharing]];
+}
+
+function connection(item) {
+  const row = element('article');
+  const heading = element('h3', item.name);
+  heading.append(element('span', t[item.stage], 'dc-state'));
+  row.append(heading, details([[t.permissions, permissions(item.scopes, item.stage)]]),
+    actions(button(t.disconnect, () => {
+      if (confirm(item.name + ' · ' + t[item.stage] + '\n' + t.disconnectWarning)) {
+        submit('disconnect', { id: item.id }, t.disconnected);
+      }
+    })));
+  return row;
+}
+
 function consent(request) {
   const panel = element('section', undefined, 'dc-consent');
-  const decide = accept => submit('consent', { id: request.id, accept }, '', request);
+  const decide = (accept, scopes) => submit('consent', { id: request.id, accept, scopes }, '', request);
+  const choices = [button(t.deny, () => decide(false))];
+  if (request.scopes.includes('alias')) {
+    choices.push(button(t.allowId, () => decide(true, ['profile'])));
+    choices.push(button(t.allowBoth, () => decide(true), true));
+  } else {
+    choices.push(button(t.allowId, () => decide(true), true));
+  }
   panel.append(element('span', t[request.stage], 'dc-state'), element('h2', request.name),
-    element('p', request.stage === 'sandbox' ? t.sandboxScope : t.productionScope),
-    details([[t.returnTo, request.callback]]),
-    actions(button(t.deny, () => decide(false)), button(t.allow, () => decide(true), true)));
+    details([...declaration(request), [t.returnTo, request.callback]]),
+    element('p', t.privacy),
+    actions(...choices));
   return panel;
 }
 
@@ -193,7 +233,9 @@ function render(data) {
   find('.dc-account strong').textContent = data.user.alias;
   if (consentId !== null) {
     const request = data.consent;
-    const valid = consentId && request?.id === consentId && ['sandbox', 'production'].includes(request.stage);
+    const valid = consentId && request?.id === consentId && ['sandbox', 'production'].includes(request.stage)
+      && Array.isArray(request.scopes) && request.scopes.includes('profile')
+      && request.scopes.every(scope => scope === 'profile' || scope === 'alias');
     area.replaceChildren(valid ? consent(request) : element('p', t.expired));
     return;
   }
@@ -201,6 +243,9 @@ function render(data) {
   apps.append(element('h2', t.list));
   if (data.apps.length) apps.append(...data.apps.map(application));
   else apps.append(element('p', t.empty));
+  apps.append(element('h2', t.connections));
+  if (data.connections?.length) apps.append(...data.connections.map(connection));
+  else apps.append(element('p', t.noConnections));
   if (data.organizations?.length) {
     apps.append(element('h2', t.organizations));
     for (const app of data.organizations) {

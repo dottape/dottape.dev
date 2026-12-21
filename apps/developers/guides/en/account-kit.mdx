@@ -7,7 +7,7 @@ description: "Check a PKCE callback offline and choose the correct OAuth issuer 
 
 Use [Account Kit JS 0.1.1](https://github.com/dottape/account-kit/tree/javascript-v0.1.1/javascript) with a client already registered by its issuer. For `https://auth.dottape.dev`, only approved client IDs, exact callback URLs, scopes and resources work. Installing the package grants no access.
 
-**Registering a new app here?** Follow the [app registration guide](../register-an-app/). The developer portal uses separate issuers at `https://developers.dottape.dev/sandbox` and `https://developers.dottape.dev/production`. Version 0.1.1 requires a bare HTTPS origin and rejects both paths. Removing the path would send requests to the wrong endpoint.
+Register the app in [My apps](../register-an-app/). Use the same [issuer metadata](https://auth.dottape.dev/.well-known/oauth-authorization-server) in both environments. The registered client ID selects the environment at sign-in. The API checks the token or server key on each request.
 
 ## Test a callback without signing in
 
@@ -23,7 +23,7 @@ Save as `check-login.mjs` and run `node check-login.mjs`. A successful run print
 import { begin, finish, tokenBody } from '@dottape/account-kit';
 
 const client = {
-  issuer: 'https://issuer.example',
+  issuer: 'https://auth.dottape.dev',
   clientId: 'offline-demo',
   redirectUri: 'https://reader.example/return',
   scope: 'profile',
@@ -35,13 +35,18 @@ callback.search = new URLSearchParams({
 });
 const grant = finish(client, pending, callback);
 if (grant) {
-  const form = tokenBody(client, grant);
+  const form = tokenBody(client, grant, 'https://api.dottape.dev/v1/me');
   console.log(url.searchParams.get('code_challenge_method'), form.get('grant_type'));
 }
 ```
 
 ## Handle the real browser round trip
 
+`profile` alone returns only `subject`, a stable ID for one app and environment. The same account gets a different ID in another app or environment. Request `profile alias` to also receive `alias` (“Sandbox Reader” in sandbox, the account alias in production). Neither permission exposes the .tape account ID or email. Both permissions are read-only. The app cannot modify data or publish on the user’s behalf. Users can share just their ID even when you request an alias. Check the token response for `profile` and reject any unrequested scope. Use the alias only if the response grants `alias`.
+
+Declare the permissions you need and who will receive the data (5–500 characters). Users can review these details and the purpose before accepting or denying access. Production requests that exceed the approved permissions are rejected. Users can revoke access under Connected apps.
+
 1. Start a fresh attempt with `begin(client)`. Keep `pending` in a short-lived session tied to the initiating user. Open `url` in the system browser.
 2. Retrieve and delete the pending attempt atomically. Pass the original callback URL to `finish`. A refusal returns `null`. A mismatched `iss`, `state` or redirect URI throws. Discard the attempt and start again.
 3. Send `tokenBody` as a form to the trusted issuer’s `/oauth/token` endpoint with redirects disabled. Check the granted scope, token type and expiry. Never log the callback, verifier or token.
+4. Call `GET https://api.dottape.dev/v1/me` with the access token. The optional OAuth resource is the same URL. To revoke access, send `client_id` and `token` as form fields to `POST https://auth.dottape.dev/oauth/revoke`.

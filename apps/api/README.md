@@ -43,3 +43,7 @@ Login never creates an account. Signup is explicit. Linking requires a verified 
 ## Handler ownership
 
 Keep the Hono route table and its request handlers together in this workspace. The site imports the same catalog, billing, referral and scheduled collection modules for server rendering and scheduled work. Studio reuses the event collector while keeping its own same-origin check. Shared display helpers, the pinned demo list, SQL history and the isolated admission verifier keep their existing paths. Moving a handler must preserve its method, validation, conditional responses and binding requirements on both supported hosts.
+
+## Registered applications
+
+The public API sends only the three documented GET resources under /v1 to the AppResources binding. The gateway forwards the bearer credential and connecting IP and strips cookies. The service validates each server key against its registered hash for /v1/app and /v1/catalog. For /v1/me exactly one environment must validate the access token for this audience. The profile contains a pairwise subject and an alias only when granted. Clients use the same resource URL in both environments. Only /v1/me allows browser preflight. OAuth endpoints and discovery live on auth.dottape.dev. The developer portal hosts guides, app management and the consent screen.
