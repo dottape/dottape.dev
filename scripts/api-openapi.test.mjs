@@ -53,3 +53,15 @@ test('the public document has one exact read-only route through the gateway', as
   const other = new Request('https://dottape.dev/openapi.json');
   assert.equal((await edge.fetch(other, {})).status, 404);
 });
+
+test('the bound Worker receives the exact document path before the static 404 page', async () => {
+  const { readFileSync } = await import('node:fs');
+  const { assets } = JSON.parse(readFileSync(new URL('../apps/docs/wrangler.jsonc', import.meta.url), 'utf8'));
+  assert.ok(assets.run_worker_first.includes('/openapi.json'));
+  assert.ok(!assets.run_worker_first.includes('/*'));
+  const otherHost = await site.fetch(new Request('https://dottape.dev/openapi.json'), {
+    ASSETS: { fetch: () => new Response('site fallback', { status: 404 }) },
+  }, {});
+  assert.equal(otherHost.status, 404);
+  assert.equal(await otherHost.text(), 'site fallback');
+});
