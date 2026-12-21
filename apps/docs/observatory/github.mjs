@@ -33,7 +33,6 @@ export function hasApp(env) {
 // Mint a short-lived, single-repository grant. Only the traffic task can
 // request administration:read. There is no user OAuth or discussion bot fallback.
 export async function grant({env,property,fetch}, traffic) {
-  if (property.publicOnly) return;
   if (!hasApp(env)) return env.OBS_GITHUB_TOKEN;
   const {OBS_GITHUB_APP_ID:app,OBS_GITHUB_INSTALLATION_ID:installation,OBS_GITHUB_PRIVATE_KEY:key} = env;
   if (![app,installation].every(id=>/^[1-9]\d*$/.test(id))) throw new Error('Invalid app');

@@ -46,7 +46,7 @@ export const properties = [
   ...['dottape/dottape.dev','dottape/node-cloudflare','dottape/.github'].map((repo,i) =>
     ({ id: ['standard','node-template','organization'][i], name: repo, repo, discussions:repo==='dottape/dottape.dev', category: 'github', sources: ['github','github-traffic'] })),
   ...kitIds.map(id => ({
-    id, name:'dottape/'+id, repo:'dottape/'+id, category:'github', sources:['github'], publicOnly:true,
+    id, name:'dottape/'+id, repo:'dottape/'+id, category:'github', sources:['github','github-traffic'],
   })),
   ...['GitHub','Cloudflare'].map(name => ({ id: name.toLowerCase(), name, category: 'infrastructure', sources: ['provider-status'] })),
 ];

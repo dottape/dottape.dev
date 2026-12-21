@@ -63,19 +63,20 @@ test('missing traffic is distinct from zero and partial and stale readings stay 
   assert.match(repositoriesCSS,/var\(--mono\)/);
 });
 
-test('kit panels credit Unstream, distinguish missing data from zero and exclude traffic drilldowns', () => {
+test('kit panels credit Unstream, distinguish missing data from zero and show published traffic', () => {
   for (const lang of ['en','it','fr','es']) {
     const page=render([], '',lang);
     assert.match(page,/href="https:\/\/unstream\.app\/">Unstream<\/a>/);
     for(const id of ['tapekit-swift','tapekit-kotlin','tapekit-qt','tapekit-js','account-kit']) {
       assert.ok(page.includes('property='+id+'&amp;period=7d'));
-      const detail=render([row('stars',0,1,id)],'&property='+id,lang);
+      const detail=render([row('stars',0,1,id),row('views',34,1,id)],'&property='+id,lang);
       assert.ok(detail.includes('href="https://github.com/dottape/'+id+'"'));
       assert.match(detail,/<strong>0<\/strong>/);
       assert.match(detail,/—<\/span>/);
-      assert.doesNotMatch(detail,/GitHub Traffic/);
+      assert.match(detail,/GitHub Traffic/);
+      assert.match(detail,/<strong>34<\/strong>/);
     }
   }
-  assert.doesNotMatch(render([],'&metric=github_views'),/tapekit-|account-kit|Unstream/);
+  assert.match(render([],'&metric=github_views'),/property=account-kit/);
   assert.doesNotMatch(render([],'&property=standard'),/Unstream/);
 });
