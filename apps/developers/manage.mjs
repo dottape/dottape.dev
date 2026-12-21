@@ -1,19 +1,10 @@
+import { validCallback } from './callback.mjs';
 import { createRoute, OpenAPIHono, z } from '@hono/zod-openapi';
 
 const id = z.string().regex(/^[A-Za-z0-9_-]{1,128}$/);
 const stage = z.enum(['sandbox', 'production']);
 const clientAction = z.strictObject({ id, stage });
-const callback = sandbox => z.string().max(512).refine(value => {
-  if (!/^https?:\/\//i.test(value) || /[\s\\#*]/.test(value) || !value.split('/')[2] || value.split('/')[2].includes('@')) return false;
-  try {
-    const url = new URL(value);
-    const local = ['localhost', '127.0.0.1'].includes(url.hostname);
-    if (!sandbox && (local || url.hostname === '[::1]')) return false;
-    return !url.username && !url.password && (url.protocol === 'https:' || sandbox && local);
-  } catch {
-    return false;
-  }
-});
+const callback = sandbox => z.string().max(512).refine(value => validCallback(value, sandbox));
 const fail = (c, error, status) => c.json({ error }, status);
 const ok = (c, result = {}) => c.json({ ok: true, ...result });
 const app = new OpenAPIHono({ defaultHook: (result, c) => {

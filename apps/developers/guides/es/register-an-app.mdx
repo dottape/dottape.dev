@@ -89,4 +89,10 @@ El perfil contiene un `subject` específico del cliente y del entorno, además d
 
 ## Solicita acceso a producción
 
-En Aplicaciones, introduce la URL de retorno HTTPS y describe el uso previsto en 10–500 caracteres. Una persona revisará la solicitud. Tras la aprobación, genera una clave de producción y usa el nuevo identificador de cliente, la URL registrada y `https://developers.dottape.dev/production` en ambos ejemplos. Mantén separadas las claves `dt_sandbox_` y `dt_production_`. Los metadatos de [pruebas](/.well-known/oauth-authorization-server/sandbox) y [producción](/.well-known/oauth-authorization-server/production) indican los puntos de acceso.
+En Aplicaciones, introduce la URL de retorno HTTPS o nativa y describe el uso previsto en 10–500 caracteres. Una persona revisará la solicitud. Tras la aprobación, genera una clave de producción y usa el nuevo identificador de cliente, la URL registrada y `https://developers.dottape.dev/production` en ambos ejemplos. Mantén separadas las claves `dt_sandbox_` y `dt_production_`. Los metadatos de [pruebas](/.well-known/oauth-authorization-server/sandbox) y [producción](/.well-known/oauth-authorization-server/production) indican los puntos de acceso.
+
+## Inicia sesión en iOS y Android
+
+Abre la URL de autorización en el navegador del sistema con ASWebAuthenticationSession en iOS o Custom Tabs en Android. Usa preferentemente un enlace HTTPS verificado con Universal Links o Android App Links. Para un esquema privado, invierte tu nombre de dominio, por ejemplo `com.example.reader:/oauth/callback`. Registra el mismo URI en la aplicación y en la consola. Usa identificadores distintos para instalar juntas las versiones de prueba y de producción.
+
+Genera el verificador y el estado en el dispositivo. Consérvalos hasta el retorno, comprueba el emisor y el estado e intercambia el código con el verificador. Guarda los tokens en el llavero o en un almacén protegido por Keystore. Nunca incluyas la clave API del servidor en la aplicación. Consulta [OAuth para aplicaciones nativas](https://www.rfc-editor.org/rfc/rfc8252).

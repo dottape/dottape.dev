@@ -5,7 +5,7 @@ description: "Leggi un catalogo di esempio con una chiave server e richiedi un p
 
 ## Crea un’app nella sandbox
 
-Accedi con il tuo account .tape in [App](/it/apps/). Inserisci il nome e l’URL di callback. Per questo esempio avvia l’app su `http://localhost:3000` e registra `http://localhost:3000/callback`. Altrove usa HTTPS. Solo la sandbox accetta HTTP su `localhost` e `127.0.0.1`. La callback deve coincidere esattamente, inclusi la porta e l’eventuale barra finale. Evita frammenti, caratteri jolly e credenziali nell’URL.
+Accedi con il tuo account .tape in [App](/it/apps/). Inserisci il nome e l’URL di callback. Per questo esempio avvia l’app su `http://localhost:3000` e registra `http://localhost:3000/callback`. Per i siti remoti usa HTTPS. Solo la sandbox accetta HTTP su `localhost` e `127.0.0.1`. La callback deve coincidere esattamente, inclusi la porta e l’eventuale barra finale. Evita frammenti, caratteri jolly e credenziali nell’URL.
 
 ## Chiama l’API dal server
 
@@ -89,4 +89,10 @@ Il profilo contiene un `subject` specifico per client e ambiente e un `alias`. L
 
 ## Richiedi l’accesso alla produzione
 
-In App inserisci la callback HTTPS e descrivi l’uso previsto in 10–500 caratteri. Un revisore valuta la richiesta. Dopo l’approvazione genera una chiave di produzione e usa il nuovo ID client, la callback registrata e `https://developers.dottape.dev/production` per entrambi gli esempi. Tieni separate le chiavi `dt_sandbox_` e `dt_production_`. Consulta gli endpoint nei metadati della [sandbox](/.well-known/oauth-authorization-server/sandbox) e della [produzione](/.well-known/oauth-authorization-server/production).
+In App inserisci la callback HTTPS o quella nativa e descrivi l’uso previsto in 10–500 caratteri. Un revisore valuta la richiesta. Dopo l’approvazione genera una chiave di produzione e usa il nuovo ID client, la callback registrata e `https://developers.dottape.dev/production` per entrambi gli esempi. Tieni separate le chiavi `dt_sandbox_` e `dt_production_`. Consulta gli endpoint nei metadati della [sandbox](/.well-known/oauth-authorization-server/sandbox) e della [produzione](/.well-known/oauth-authorization-server/production).
+
+## Accedi da iOS e Android
+
+Apri l’URL di autorizzazione nel browser di sistema con ASWebAuthenticationSession su iOS o Custom Tabs su Android. Preferisci un collegamento HTTPS verificato con Universal Links o Android App Links. Per uno schema privato usa il tuo dominio al contrario, per esempio `com.example.reader:/oauth/callback`. Registra lo stesso URI nell’app e nella console. Usa identificatori diversi per la versione di prova e quella di produzione per installarle insieme.
+
+Genera il verificatore e lo stato sul dispositivo. Conservali fino al ritorno, verifica issuer e stato, poi scambia il codice con il verificatore. Salva i token nel Portachiavi o in uno spazio protetto da Keystore. Non includere mai la chiave API del server nell’app. Consulta [OAuth per app native](https://www.rfc-editor.org/rfc/rfc8252).

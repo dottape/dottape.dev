@@ -31,7 +31,9 @@ app.use('*', async (c, next) => {
   response.headers.set('X-Content-Type-Options','nosniff');
   response.headers.set('X-Frame-Options','DENY');
   response.headers.set('Referrer-Policy','no-referrer');
-  response.headers.set('Content-Security-Policy', "default-src 'self'; base-uri 'none'; frame-ancestors 'none'; object-src 'none'; form-action 'self'; style-src 'self' 'unsafe-inline'; script-src 'self'");
+  // The edge injects its browser check with the nonce advertised here.
+  const nonce = btoa(String.fromCharCode(...crypto.getRandomValues(new Uint8Array(18))));
+  response.headers.set('Content-Security-Policy', "default-src 'self'; base-uri 'none'; frame-ancestors 'none'; object-src 'none'; form-action 'self'; style-src 'self' 'unsafe-inline'; script-src 'self' 'nonce-" + nonce + "'");
   c.res = response;
 });
 app.use('*', bodyLimit({maxSize: 8192, onError: () => error(413)}));

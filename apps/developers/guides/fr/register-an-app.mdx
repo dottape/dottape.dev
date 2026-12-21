@@ -89,4 +89,10 @@ Le profil contient un `subject` propre au client et à l’environnement, ainsi 
 
 ## Demandez l’accès à la production
 
-Dans Applications, indiquez l’URL de retour HTTPS et décrivez l’utilisation prévue en 10 à 500 caractères. Une personne examine votre demande. Après approbation, générez une clé de production et utilisez le nouvel identifiant client, l’URL enregistrée et `https://developers.dottape.dev/production` dans les deux exemples. Séparez les clés `dt_sandbox_` et `dt_production_`. Les métadonnées de [test](/.well-known/oauth-authorization-server/sandbox) et de [production](/.well-known/oauth-authorization-server/production) indiquent les points d’accès.
+Dans Applications, indiquez l’URL de retour HTTPS ou native et décrivez l’utilisation prévue en 10 à 500 caractères. Une personne examine votre demande. Après approbation, générez une clé de production et utilisez le nouvel identifiant client, l’URL enregistrée et `https://developers.dottape.dev/production` dans les deux exemples. Séparez les clés `dt_sandbox_` et `dt_production_`. Les métadonnées de [test](/.well-known/oauth-authorization-server/sandbox) et de [production](/.well-known/oauth-authorization-server/production) indiquent les points d’accès.
+
+## Se connecter sur iOS et Android
+
+Ouvrez l’URL d’autorisation dans le navigateur système avec ASWebAuthenticationSession sur iOS ou Custom Tabs sur Android. Privilégiez un lien HTTPS vérifié avec Universal Links ou Android App Links. Pour un schéma privé, inversez votre nom de domaine, par exemple `com.example.reader:/oauth/callback`. Enregistrez exactement le même URI dans l’application et la console. Choisissez des identifiants distincts pour installer les versions de test et de production ensemble.
+
+Générez le vérificateur et l’état sur l’appareil. Gardez-les jusqu’au retour, vérifiez l’émetteur et l’état, puis échangez le code avec le vérificateur. Conservez les jetons dans le trousseau ou un stockage protégé par Keystore. N’intégrez jamais la clé API du serveur à l’application. Consultez [OAuth pour les applications natives](https://www.rfc-editor.org/rfc/rfc8252).
