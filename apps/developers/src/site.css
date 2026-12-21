@@ -87,3 +87,9 @@ code, pre { font-family: var(--mono) }
   .tools { margin-left: auto }
 }
 .kits { display: flex; flex-wrap: wrap; align-items: center; gap: .9rem 1.5rem; margin-top: 1.5rem; font-size: .95rem }
+.mast nav a:last-child { padding: .5rem .85rem; border: var(--plate-rule) }
+.mast nav a:last-child:hover { background: var(--ink); color: var(--paper) }
+@media (max-width: 420px) {
+  .mast nav { justify-content: space-between; font-size: .82rem; gap: .3rem }
+  .mast nav a:last-child { padding: .45rem .5rem }
+}
