@@ -24,6 +24,8 @@ Checking a file keeps it on your device. Only when you choose to listen in Unstr
 
 [Unstream](https://unstream.app/) developed and maintains these libraries for DotTape. You can build your own player and listen to local files without signing in.
 
+Use the [kit guides](https://developers.dottape.dev/guides/) to build a player. For optional account sign-in, follow the [app registration guide](https://developers.dottape.dev/guides/register-an-app/) and try the [API playground](https://developers.dottape.dev/playground/).
+
 - [TapeKit Swift](https://github.com/dottape/tapekit-swift) — Read both sides and extract audio and artwork on iOS and macOS.
 - [TapeKit Kotlin](https://github.com/dottape/tapekit-kotlin) — Access PCM samples and booklet artwork on Android for a subset of v0.1 files.
 - [TapeKit Qt](https://github.com/dottape/tapekit-qt) — Import local files on Windows and Linux with Qt 6.8, TapeKit JS and Node 24.

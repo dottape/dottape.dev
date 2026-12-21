@@ -24,6 +24,8 @@ Durante la verifica il file resta sul tuo dispositivo. Solo quando scegli di asc
 
 [Unstream](https://unstream.app/) ha sviluppato queste librerie per DotTape e ne cura la manutenzione. Puoi creare il tuo lettore e ascoltare i file locali senza accedere a un account.
 
+Per creare un lettore consulta le [guide ai kit](https://developers.dottape.dev/it/guides/). Se vuoi offrire l’accesso facoltativo con un account, segui la [guida alla registrazione dell’app](https://developers.dottape.dev/it/guides/register-an-app/) e prova il [playground API](https://developers.dottape.dev/it/playground/).
+
 - [TapeKit Swift](https://github.com/dottape/tapekit-swift) — Leggi entrambi i lati ed estrai audio e grafica su iOS e macOS.
 - [TapeKit Kotlin](https://github.com/dottape/tapekit-kotlin) — Accedi ai campioni PCM e alle immagini del libretto su Android per un sottoinsieme dei file v0.1.
 - [TapeKit Qt](https://github.com/dottape/tapekit-qt) — Importa file locali su Windows e Linux con Qt 6.8, TapeKit JS e Node 24.

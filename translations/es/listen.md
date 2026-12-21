@@ -24,6 +24,8 @@ La verificación se realiza en tu dispositivo. Solo cuando eliges escuchar la ci
 
 [Unstream](https://unstream.app/) desarrolló estas bibliotecas para DotTape y se encarga de su mantenimiento. Puedes crear tu propio reproductor y escuchar archivos locales sin iniciar sesión.
 
+Para crear un reproductor, consulta las [guías de los kits](https://developers.dottape.dev/es/guides/). Para ofrecer el inicio de sesión opcional con una cuenta, sigue la [guía de registro de aplicaciones](https://developers.dottape.dev/es/guides/register-an-app/) y prueba el [playground de la API](https://developers.dottape.dev/es/playground/).
+
 - [TapeKit Swift](https://github.com/dottape/tapekit-swift) — Lee las dos caras y extrae el audio y las ilustraciones en iOS y macOS.
 - [TapeKit Kotlin](https://github.com/dottape/tapekit-kotlin) — Accede a las muestras PCM y las imágenes del libreto en Android para un subconjunto de archivos v0.1.
 - [TapeKit Qt](https://github.com/dottape/tapekit-qt) — Importa archivos locales en Windows y Linux con Qt 6.8, TapeKit JS y Node 24.

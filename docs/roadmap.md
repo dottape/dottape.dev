@@ -10,6 +10,8 @@ The [developer portal](https://developers.dottape.dev/) offers public [kit guide
 
 **Data and permissions** — Before granting access, you can see why the app needs the data and who will receive it. You can share just an ID specific to the app and environment, add your alias if requested, or decline. Access is read-only. Apps cannot edit data or publish on your behalf. You can revoke access at any time under Connected apps.
 
+Follow the [developer portal discussion](https://community.dottape.dev/p/61) or read the [DotTape changelog](/changelog/).
+
 ## Open Analytics · 20 December 2026
 
 With your permission, Studio reports successful exports and Playground reports validation results. You can inspect and clear the [local transmission log](/privacy/). The main listening measure in [Open Analytics](/open-analytics/) is completed tapes. Unstream Web counts public and private tapes together without identifying them. Each playable side must end naturally with at least 90% coverage. Reporting is optional and independent of the file format.

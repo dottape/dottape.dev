@@ -10,6 +10,8 @@ Sur le [portail des développeurs](https://developers.dottape.dev/fr/), les [gui
 
 **Données et autorisations** — Avant de donner votre accord, vous pouvez consulter la finalité du traitement et les destinataires des données. Vous pouvez partager uniquement un identifiant propre à l’application et à l’environnement, ajouter votre alias si l’application le demande ou refuser l’accès. Les autorisations sont en lecture seule. L’application ne peut ni modifier des données ni publier en votre nom. Vous pouvez révoquer l’accès à tout moment dans Applications connectées.
 
+Suivez la [discussion sur le portail des développeurs](https://community.dottape.dev/p/61) en anglais ou consultez les [nouveautés de DotTape](/changelog/).
+
 ## Open Analytics · 20 décembre 2026
 
 Avec votre accord, Studio signale les exportations réussies et Playground les résultats des vérifications. Vous pouvez consulter et effacer le [journal local des envois](/privacy/). Le principal indicateur d’écoute dans [Open Analytics](/open-analytics/) est le nombre de cassettes écoutées jusqu’au bout. Unstream Web regroupe les cassettes publiques et privées sans les identifier. Chaque face lisible doit se terminer naturellement après la lecture d’au moins 90 % de son contenu. L’envoi est facultatif et indépendant du format.
