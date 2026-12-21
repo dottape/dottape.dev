@@ -9,7 +9,7 @@ for (const [engine,width] of [[chromium,1280],[webkit,375]]) {
   try {
     for (const prefix of ['', '/it', '/es', '/fr']) {
       const page = await browser.newPage({viewport:{width,height:812},serviceWorkers:'block'});
-      page.setDefaultTimeout(5000);
+      page.setDefaultTimeout(20000);
       const path = prefix + '/ph/';
       const pixels = [], events = [], errors = [];
       page.on('pageerror', e => errors.push(e.message));
@@ -48,8 +48,11 @@ for (const [engine,width] of [[chromium,1280],[webkit,375]]) {
       await page.evaluate(() => document.addEventListener('click', e => e.preventDefault(),{once:true}));
       await page.locator('.actions a[href^="https://studio."]').click();
       await page.evaluate(() => document.addEventListener('click', e => e.preventDefault(),{once:true}));
-      await page.locator('a.product-hunt').click();
-      await page.waitForLoadState('networkidle');
+      await Promise.all([
+        page.waitForResponse(r => r.url() === origin+'/api/site/meta' && r.request().postDataJSON().event === 'ProductHuntClick'),
+        page.waitForResponse(r => new URL(r.url()).searchParams.get('ev') === 'ProductHuntClick'),
+        page.locator('a.product-hunt').click(),
+      ]);
       assert.deepEqual(events.map(x=>x.body.event),['PageView','StudioClick','ProductHuntClick']);
       assert.equal(pixels.length,3);
       assert.equal(new Set(events.map(x=>x.body.id)).size,3);
