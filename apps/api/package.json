@@ -5,8 +5,10 @@
   "dependencies": {
     "@better-auth/oauth-provider": "1.7.30",
     "@better-auth/passkey": "1.7.30",
+    "@hono/zod-openapi": "1.6.5",
     "better-auth": "1.7.30",
     "hono": "5.0.4",
-    "viem": "2.58.13"
+    "viem": "2.58.13",
+    "zod": "4.6.7"
   }
 }

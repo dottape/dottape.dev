@@ -1,8 +1,11 @@
+import { z } from '@hono/zod-openapi';
 const origin = 'https://dottape.dev';
 const endpoint = 'https://graph.facebook.com/v27.0/1465042739047922/events';
-const paths = new Set(['/ph/', '/it/ph/', '/fr/ph/', '/es/ph/']);
-const events = new Set(['PageView', 'StudioClick', 'ProductHuntClick']);
+const paths = z.enum(['/ph/', '/it/ph/', '/fr/ph/', '/es/ph/']);
+const events = z.enum(['PageView', 'StudioClick', 'ProductHuntClick']);
 const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+
+const event = z.strictObject({ path: paths, event: events, id: z.string().regex(uuid) });
 
 function reply(status) {
   return new Response(null, { status, headers: {
@@ -25,9 +28,8 @@ async function readJson({ body, headers }, maxBytes) {
 
 async function readEvent(request) {
   const data = await readJson(request, 512);
-  if (!data || Object.keys(data).length !== 3 || !paths.has(data.path) || !events.has(data.event) ||
-      typeof data.id !== 'string' || !uuid.test(data.id)) return null;
-  return data;
+  const result = event.safeParse(data);
+  return result.success ? result.data : null;
 }
 
 export async function metaEvent(request, env) {

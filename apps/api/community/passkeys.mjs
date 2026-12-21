@@ -1,3 +1,4 @@
+import { z } from '@hono/zod-openapi';
 import { betterAuth } from 'better-auth';
 import { passkey } from '@better-auth/passkey';
 import { options, freshSession } from './auth.mjs';
@@ -8,6 +9,16 @@ const operations = new Map([
   ['register-options', 'generate-register-options'], ['register', 'verify-registration'],
   ['list', 'list-user-passkeys'], ['rename', 'update-passkey'], ['delete', 'delete-passkey'],
 ]);
+export const passkeyActions = [...operations.keys()];
+const credentialId = z.string().regex(/^[\w-]{1,128}$/);
+const credentialName = z.string().max(48).regex(/^[^\x00-\x1f\x7f]+$/).trim().min(1);
+const credential = z.looseObject({});
+const inputs = {
+  rename: z.object({ id: credentialId, name: credentialName }),
+  delete: z.object({ id: credentialId }),
+  register: z.object({ name: credentialName.optional(), response: credential }),
+  authenticate: z.object({ response: credential }),
+};
 const problem = status => Response.json({ error: 'passkey_unavailable' }, { status });
 
 async function readInput(request) {
@@ -20,7 +31,7 @@ async function readInput(request) {
   }
   try {
     const data = JSON.parse(text + decoder.decode());
-    if (data && typeof data === 'object' && !Array.isArray(data)) return data;
+    if (credential.safeParse(data).success) return data;
   } catch { /* Invalid JSON. */ }
   return null;
 }
@@ -68,19 +79,9 @@ async function handle(request, env, hosted, pageOrigin) {
     if (session?.user?.emailVerified !== true) return problem(401);
     if (action !== 'list' && !await freshSession(instance, request)) return problem(401);
   }
-  const body = {};
-  if (action === 'rename' || action === 'delete') {
-    if (typeof input.id !== 'string' || !/^[\w-]{1,128}$/.test(input.id)) return problem(400);
-    body.id = input.id;
-  }
-  if (action === 'rename' || (action === 'register' && input.name !== undefined)) {
-    if (typeof input.name !== 'string' || !input.name.trim() || input.name.length > 48 || /[\x00-\x1f\x7f]/.test(input.name)) return problem(400);
-    body.name = input.name.trim();
-  }
-  if (action === 'register' || action === 'authenticate') {
-    if (!input.response || typeof input.response !== 'object' || Array.isArray(input.response)) return problem(400);
-    body.response = input.response;
-  }
+  const parsed = inputs[action]?.safeParse(input);
+  if (parsed && !parsed.success) return problem(400);
+  const body = parsed?.data ?? {};
   const generate = action.endsWith('-options');
   const get = generate || action === 'list';
   if (!get) headers.set('content-type', 'application/json');

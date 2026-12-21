@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { communityDB } from './helpers/community-db.mjs';
-import { observatory } from '../apps/api/observatory/api.mjs';
+import { observatory, observatoryRoutes } from '../apps/api/observatory/api.mjs';
 import { boundedFetch, execute } from '../apps/api/observatory/scheduler.mjs';
 import { networkResults } from '../apps/api/observatory/network.mjs';
 import { byProperty, hour, minute, day } from '../apps/api/observatory/properties.mjs';
@@ -23,7 +23,20 @@ function setup(t) {
 test('read-only public contracts, empty providers, format validation and per-resource budget', async t=>{
   const {env,get} = setup(t);
   const spec = await (await get('openapi.json')).json();
+  assert.equal(spec.openapi,'3.1.0');
+  assert.deepEqual(spec.servers,[{url:'https://stats.dottape.dev'}]);
   assert.equal(Object.keys(spec.paths).length,18);
+  assert.deepEqual(Object.keys(spec.paths).sort(),observatoryRoutes.map(route=>route.path).sort());
+  assert.equal((await get('openapi.json?format=json')).status,400);
+  assert.equal((await get('community?period=24h')).status,400);
+  for (const route of observatoryRoutes) {
+    const operation = spec.paths[route.path].get;
+    assert.equal(operation.operationId,route.path.split('/').pop());
+    assert.deepEqual(operation.parameters.map(p=>p.name).sort(),route.operationId==='community'
+      ? ['format'] : ['format','granularity','metric','period','property','source']);
+    assert.deepEqual(Object.keys(operation.responses).sort(),['200','304','400','429','503']);
+    assert.deepEqual(operation.parameters.find(p=>p.name==='format').schema.enum,['json','csv','openmetrics']);
+  }
   t.mock.method(globalThis,'fetch',async()=>{ throw new Error('Offline'); });
   for (const route of Object.keys(spec.paths)) {
     const path = route.split('/').pop();
@@ -33,7 +46,8 @@ test('read-only public contracts, empty providers, format validation and per-res
     assert.match(res.headers.get('Cache-Control'),/must-revalidate/);
     const body = await res.text();
     assert.doesNotMatch(body,/private-secret|private-repo|zoneKey|OBS_|dottape-demo-node|\.unstream\.app\/admin/);
-    assert.deepEqual(JSON.parse(body).rows,[]);
+    const snapshot = observatoryRoutes.find(r=>r.path===route).responses[200].content['application/json'].schema;
+    assert.deepEqual(snapshot.parse(JSON.parse(body)).rows,[]);
     const check = await get(path,{headers:{'If-None-Match':res.headers.get('ETag')}});
     assert.equal(check.status,304);
     const compressed = await get(path,{headers:{'If-None-Match':'"prior", W/'+res.headers.get('ETag')}});
@@ -56,8 +70,10 @@ test('one claim, no missed-check penalty, dated outage, unrolled tail, stale dat
   await rollup(env.REGISTRY,definitions,now);
   await observe(now,'ready');
   assert.equal(db.prepare("SELECT count(*) n FROM obs_buckets WHERE grain='raw'").get().n,2);
+  const network = observatoryRoutes.find(r=>r.operationId==='network');
+  const snapshot = network.responses[200].content['application/json'].schema;
   for(const period of ['24h','7d','30d','90d','1y','all']) {
-    const data = await (await get('network?period='+period)).json();
+    const data = snapshot.parse(await (await get('network?period='+period)).json());
     assert.equal(data.incidents[0].status,'recovered');
     assert.equal(data.incidents[0].start,now-hour);
     assert.equal(data.uptime[0].percent,50);
