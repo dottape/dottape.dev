@@ -7,6 +7,7 @@ import { readFileSync } from 'node:fs';
 import { resolve, sep } from 'node:path';
 import { communityDB } from './helpers/community-db.mjs';
 import worker from '../apps/docs/worker.mjs';
+import { siteGateway } from '../apps/api/site.mjs';
 
 const {chromium,webkit} = await import(process.env.PLAYWRIGHT_MODULE ?? 'playwright');
 const live = process.argv.includes('--live');
@@ -46,7 +47,9 @@ for (const engine of [chromium,webkit]) {
           for await(const chunk of req) chunks.push(chunk);
           const input=new Request(origin+req.url,{method:req.method,headers:req.headers,
             body:chunks.length?Buffer.concat(chunks):undefined});
-          const result=await worker.fetch(input,env);
+          const result=new URL(input.url).pathname.startsWith('/api/site/')
+            ? await siteGateway(input,{fetch:r=>worker.fetch(r,env)},origin)
+            : await worker.fetch(input,env);
           if(!result.ok) errors.push(req.url+' '+result.status);
           const headers=Object.fromEntries(result.headers);
           if(result.headers.has('set-cookie')) headers['set-cookie']=result.headers.getSetCookie();

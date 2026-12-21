@@ -190,3 +190,15 @@ test('the bound issuer runs before static assets on both provider callback paths
   }
   assert.ok(!assets.run_worker_first.includes('/auth/*'));
 });
+
+test('only an explicitly configured HTTPS loopback site can exercise local account operations', async () => {
+  const local = 'https://127.0.0.1:41234';
+  const identity = (origin, configured) => send(origin, 'community/identity',
+    { headers: { origin } }, { COMMUNITY_ORIGIN: configured });
+  assert.equal((await identity(local, local)).status, 401);
+  assert.equal((await identity(local)).status, 404);
+  assert.equal((await identity(local, 'https://127.0.0.1:41235')).status, 404);
+  for (const origin of [api, 'https://other.example', 'http://127.0.0.1:41234']) {
+    assert.equal((await identity(origin, origin)).status, 404);
+  }
+});

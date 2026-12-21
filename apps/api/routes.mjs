@@ -49,7 +49,8 @@ export function registerRoutes(app) {
     const url = new URL(request.url);
     // Only the site binding may use legacy account operations. A public API
     // thread never selects a user, including when a browser supplies cookies.
-    if (url.origin === 'https://dottape.dev') return community(request, c.env);
+    const local = url.protocol === 'https:' && url.hostname === '127.0.0.1' && url.origin === c.env.COMMUNITY_ORIGIN;
+    if (url.origin === 'https://dottape.dev' || local) return community(request, c.env);
     if (url.origin !== 'https://api.dottape.dev' || url.pathname !== '/api/community/thread' ||
         request.method !== 'GET') return c.notFound();
     return community(new Request(url), c.env);

@@ -1,6 +1,6 @@
 # Public demo registry
 
-The read-only [catalog](https://dottape.dev/api/registry/v1/catalog) lives on the DotTape documentation Worker. Its `REGISTRY` binding connects only to the separate `dottape-registry` D1 database. Never run these statements against the community or finance database. The node Workers have no D1 binding. Each receives its own R2 bucket and a separate origin proof secret.
+The read-only [catalog](https://api.dottape.dev/api/registry/v1/catalog) is exposed by the DotTape API Worker. The private backend’s `REGISTRY` binding connects only to the separate `dottape-registry` D1 database. Never run these statements against the community or finance database. The node Workers have no D1 binding. Each receives its own R2 bucket and a separate origin proof secret.
 
 | Node | Worker | Private R2 bucket | Public origin |
 | --- | --- | --- | --- |
