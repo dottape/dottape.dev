@@ -1,0 +1,58 @@
+---
+title: "Créer un lecteur avec TapeKit JS"
+description: "Validez une archive locale, calculez les temps de chaque face et transmettez le son à un décodeur."
+---
+
+## Lisez un fichier local
+
+Utilisez Node.js 24 ou une version ultérieure et une [cassette de votre création](../prepare-a-tape/). Installez [TapeKit JS](https://github.com/dottape/tapekit-js/tree/0.1.3) dans votre projet. La version 0.1.3 lit le WAV PCM v0.1 et le projet portable v0.2 avec FLAC ou Opus.
+
+```sh
+npm install @dottape/tapekit-js@0.1.3
+```
+
+Enregistrez cet exemple dans `timeline.mjs`. Il vérifie la taille du fichier local avant de le charger en mémoire. Pour un flux, appliquez la même limite à mesure que les octets arrivent.
+
+```js
+import { readFile, stat } from 'node:fs/promises';
+import { MAX_ARCHIVE_BYTES, readTape } from '@dottape/tapekit-js';
+
+const path = process.argv[2];
+const file = await stat(path);
+if (!file.isFile() || file.size > MAX_ARCHIVE_BYTES) {
+  throw new Error('Expected a local archive up to 256 MiB');
+}
+
+const tape = await readTape(await readFile(path));
+console.log(tape.manifest.title, tape.codec, tape.editionDigest);
+for (const side of tape.manifest.sides) {
+  let startMs = 0;
+  for (const item of side.items) {
+    const bytes = item.kind === 'silence' ? null : tape.audio.get(item.asset);
+    console.log(side.label, startMs, item.title ?? item.kind, bytes?.length ?? 0);
+    startMs += item.durationMs;
+  }
+}
+```
+
+```sh
+node timeline.mjs example.tape
+```
+
+## Programmez la lecture d’une face
+
+Le résultat indique la face, le début en millisecondes, le titre et le nombre d’octets encodés. Les deux faces commencent à zéro. Un silence fait avancer le temps sans contenir d’octets. Conservez les fractions de milliseconde jusqu’à l’affichage.
+
+Dans un navigateur, intégrez le lecteur en ESM dans un contexte sécurisé. Après une interaction, réactivez un `AudioContext`. Pour une courte cassette, décodez les pistes à l’avance. Créez une source par piste et utilisez la même valeur `origin` en secondes pour toute la face.
+
+```js
+function scheduleClip(context, origin, startMs, durationMs, buffer) {
+  const source = context.createBufferSource();
+  source.buffer = buffer;
+  source.connect(context.destination);
+  source.start(origin + startMs / 1000, 0, durationMs / 1000);
+  return source;
+}
+```
+
+Appelez `context.decodeAudioData(Uint8Array.from(bytes).buffer)` pour chaque élément sonore. La copie préserve les octets du lecteur. En cas d’échec du décodage, indiquez le codec et arrêtez la lecture. Si `readTape` rejette le fichier, videz la file d’attente. Gardez l’archive originale pour le partage car le manifeste de lecture peut être une vue partielle.

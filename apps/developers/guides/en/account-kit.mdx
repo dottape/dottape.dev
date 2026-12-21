@@ -1,0 +1,47 @@
+---
+title: "Test sign-in with Account Kit"
+description: "Check a PKCE callback offline and choose the correct OAuth issuer for your client."
+---
+
+## Choose the issuer first
+
+Use [Account Kit JS 0.1.1](https://github.com/dottape/account-kit/tree/javascript-v0.1.1/javascript) with a client already registered by its issuer. For `https://auth.dottape.dev`, only approved client IDs, exact callback URLs, scopes and resources work. Installing the package grants no access.
+
+**Registering a new app here?** Follow the [app registration guide](../register-an-app/). The developer portal uses separate issuers at `https://developers.dottape.dev/sandbox` and `https://developers.dottape.dev/production`. Version 0.1.1 requires a bare HTTPS origin and rejects both paths. Removing the path would send requests to the wrong endpoint.
+
+## Test a callback without signing in
+
+Use Node.js 24 or later with Web Crypto. The example creates a synthetic authorization response locally. It never opens the browser or exchanges a code.
+
+```sh
+npm install @dottape/account-kit@0.1.1
+```
+
+Save as `check-login.mjs` and run `node check-login.mjs`. A successful run prints `S256 authorization_code`.
+
+```js
+import { begin, finish, tokenBody } from '@dottape/account-kit';
+
+const client = {
+  issuer: 'https://issuer.example',
+  clientId: 'offline-demo',
+  redirectUri: 'https://reader.example/return',
+  scope: 'profile',
+};
+const { url, pending } = await begin(client);
+const callback = new URL(client.redirectUri);
+callback.search = new URLSearchParams({
+  state: pending.state, iss: client.issuer, code: 'offline-example',
+});
+const grant = finish(client, pending, callback);
+if (grant) {
+  const form = tokenBody(client, grant);
+  console.log(url.searchParams.get('code_challenge_method'), form.get('grant_type'));
+}
+```
+
+## Handle the real browser round trip
+
+1. Start a fresh attempt with `begin(client)`. Keep `pending` in a short-lived session tied to the initiating user. Open `url` in the system browser.
+2. Retrieve and delete the pending attempt atomically. Pass the original callback URL to `finish`. A refusal returns `null`. A mismatched `iss`, `state` or redirect URI throws. Discard the attempt and start again.
+3. Send `tokenBody` as a form to the trusted issuer’s `/oauth/token` endpoint with redirects disabled. Check the granted scope, token type and expiry. Never log the callback, verifier or token.

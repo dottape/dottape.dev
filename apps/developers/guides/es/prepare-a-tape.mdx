@@ -1,0 +1,22 @@
+---
+title: "Prepara y comprueba una .tape"
+description: "Exporta dos grabaciones breves en Studio y comprueba el archivo antes de abrirlo en el reproductor."
+---
+
+## Empieza con una grabación por cara
+
+Abre [Studio](https://studio.dottape.dev/es/) y elige C30. Graba tu voz en dos archivos distintos diciendo «Cara A» y «Cara B». Pon un título a la edición y coloca cada grabación en su cara. Escucha ambas vistas previas para detectar si has intercambiado las caras.
+
+Cada cara dispone de 15 minutos. Si A ocupa 14 minutos y B ocupa 10, una pista de cuatro minutos solo cabe en B. El tiempo libre de una cara no se transfiere a la otra.
+
+## Elige el perfil de exportación
+
+Studio exporta según el [borrador v0.2](https://dottape.dev/es/spec/v0.2/). Usa solo audio para `portable-alpha1`. Para probar `portable-alpha2`, añade una portada y, si usas etiquetas, incluye las dos. Elige un único códec para la cinta. Ogg Opus reduce el tamaño. FLAC conserva sin pérdidas adicionales las muestras estéreo normalizadas a 48 kHz.
+
+Descarga el archivo antes de salir de la página. Studio guarda el borrador en memoria y limita la exportación a 256 MiB. Si el archivo es demasiado grande, prueba Opus o reduce el tamaño de las imágenes.
+
+## Vuelve a abrir la copia descargada
+
+Abre el archivo en [Playground](https://dottape.dev/es/playground/). Compara el título, el orden de las caras, las duraciones y las imágenes con tu proyecto. Si la validación funciona pero falla la reproducción, comprueba el decodificador exportando con el otro códec. Conserva el original para comparar.
+
+Studio firma cada exportación con una clave temporal para pruebas locales. La firma no certifica la identidad del artista ni concede derechos de distribución. [Lee el archivo con TapeKit](../build-a-player/) antes de plantearte publicarlo.

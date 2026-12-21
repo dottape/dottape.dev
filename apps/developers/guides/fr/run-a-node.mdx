@@ -1,0 +1,39 @@
+---
+title: "Tester un nœud de réplication en local"
+description: "Démarrez un nœud Cloudflare vide, vérifiez son stockage et découvrez la portée de l’examen du registre."
+---
+
+## Commencez par un nœud vide
+
+Un nœud fournit des copies autorisées d’archives complètes. La [proposition de fédération](https://dottape.dev/fr/rfc/0002/) décrit l’objectif de disponibilité. Testez l’[implémentation Cloudflare](https://github.com/dottape/node-cloudflare) sur votre ordinateur avec Node.js 26 LTS, npm et Git. Les tests locaux ne nécessitent aucune connexion à Cloudflare.
+
+```sh
+git clone https://github.com/dottape/node-cloudflare.git
+cd node-cloudflare
+npm ci
+npm run check
+npm test -- --run
+npm run build
+npm run dev -- -- --host 127.0.0.1 --port 8894 --strictPort
+```
+
+## Vérifiez trois signaux distincts
+
+Laissez le serveur tourner et ouvrez un autre terminal.
+
+```sh
+base=http://127.0.0.1:8894
+curl -i "$base/healthz"
+curl -i "$base/readyz"
+curl -fsS "$base/.well-known/dottape-node.json"
+```
+
+- `/healthz` vérifie que le Worker répond.
+- `/readyz` vérifie le stockage. Si le Worker répond et que ce test renvoie HTTP 503, vérifiez la liaison R2 et sa configuration locale.
+- Le document JSON décrit les fonctionnalités. Un nœud vide peut le fournir avant même son inscription au registre.
+
+## Vérifiez les conditions de publication
+
+Suivez le [test de lecture locale](https://github.com/dottape/node-cloudflare#run-locally) avec un fichier que vous pouvez redistribuer. Utilisez le SHA-256 de l’archive complète dans `/tapes/<sha256>.tape`. Attendez-vous à HTTP 404 avant la création de l’enregistrement de publication. Après son activation locale, comparez le téléchargement complet à l’original et demandez `Range: bytes=0-99`. Cette plage doit renvoyer HTTP 206 et exactement 100 octets. Supprimez l’enregistrement local et vérifiez de nouveau le retour HTTP 404.
+
+Arrêtez le serveur avec `Ctrl+C`. Pour un nœud public, [l’examen du registre](https://github.com/dottape/node-cloudflare#apply-to-the-dottape-registry) vérifie le contrôle d’une origine HTTPS dédiée. Chaque réplique nécessite sa propre autorisation et des contrôles de disponibilité avant de figurer au [catalogue public](../public-catalog/).

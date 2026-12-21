@@ -1,0 +1,52 @@
+---
+title: "Leer una cinta en Android con TapeKit Kotlin"
+description: "Examina las dos caras y lee una muestra PCM de una edición v0.1 local."
+---
+
+## Compila la biblioteca de Android
+
+[TapeKit Kotlin 0.1.0](https://github.com/dottape/tapekit-kotlin/tree/18ecefb1db6197aca741c0e8c752239459f5f94e) usa el lector JSON de Android y requiere el nivel de API 30 o superior. Esta revisión utiliza JDK 27, Gradle 9.9.4, Android SDK Platform 37.2 y Build Tools 37.0.0. Configura `ANDROID_HOME` con el directorio del SDK.
+
+```sh
+git clone https://github.com/dottape/tapekit-kotlin.git
+cd tapekit-kotlin
+git checkout --detach 18ecefb1db6197aca741c0e8c752239459f5f94e
+gradle assembleRelease assembleDebugAndroidTest
+```
+
+Añade a tu aplicación el archivo AAR de `build/outputs/aar/`. Empieza con la grabación sintética que se describe más abajo. El lector admite un subconjunto de la v0.1 con entradas ZIP sin compresión y WAV PCM de 16 bits. Para las exportaciones v0.2 de Studio usa otro lector, como [TapeKit JS](../build-a-player/).
+
+## Examina una copia privada
+
+Copia el archivo completo al almacenamiento privado de la aplicación. Llama a esta función fuera del hilo principal. El lector mapea el archivo en memoria. Mantén intacta la copia mientras uses la cinta o el libreto.
+
+```kotlin
+import dev.dottape.tapekit.Tape
+import java.io.File
+
+fun inspect(file: File): String {
+    val tape = Tape.read(file)
+    return buildString {
+        appendLine(tape.title)
+        for (side in 0..1) {
+            appendLine(tape.programmeMs[side])
+            tape.sequence(side).forEach { appendLine(it) }
+        }
+        val frame = tape.sampleRate.toLong() / 2
+        appendLine(tape.sample(0, frame, 0))
+    }
+}
+```
+
+La salida muestra la duración del programa en milisegundos y los títulos de cada cara. Los silencios cuentan para la duración. La última línea muestra la muestra izquierda medio segundo después del inicio de la cara A. Cada cara empieza en el fotograma cero. El canal 1 es el derecho.
+
+## Prueba sin conexión
+
+Conecta un único emulador dedicado y ejecuta la prueba instrumentada desde el directorio del proyecto.
+
+```sh
+adb install -r build/outputs/apk/androidTest/debug/*-debug-androidTest.apk
+adb shell am instrument -w -r dev.dottape.tapekit.test/dev.dottape.tapekit.ReaderCheck
+```
+
+Busca `result=PASS`. A 8 kHz la prueba empieza con un milisegundo de silencio. El fotograma 7 está en silencio y el 8 contiene los valores 100 y −200. La prueba también comprueba que se rechace una huella incorrecta. Gestiona los errores de lectura y descarta los resultados incompletos. El lector excluye archivos de más de 256 MiB y ediciones con créditos, políticas de uso o certificación.

@@ -1,0 +1,52 @@
+---
+title: "Read a tape on Android with TapeKit Kotlin"
+description: "Inspect both sides and read a PCM sample from a local v0.1 edition."
+---
+
+## Build the Android library
+
+[TapeKit Kotlin 0.1.0](https://github.com/dottape/tapekit-kotlin/tree/18ecefb1db6197aca741c0e8c752239459f5f94e) uses Android’s JSON reader and requires API 30 or later. This revision builds with JDK 27, Gradle 9.9.4, Android SDK Platform 37.2 and Build Tools 37.0.0. Set `ANDROID_HOME` to the SDK directory.
+
+```sh
+git clone https://github.com/dottape/tapekit-kotlin.git
+cd tapekit-kotlin
+git checkout --detach 18ecefb1db6197aca741c0e8c752239459f5f94e
+gradle assembleRelease assembleDebugAndroidTest
+```
+
+Add the AAR from `build/outputs/aar/` to your app. For the first test use the synthetic recording below. The reader accepts a subset of v0.1 with uncompressed ZIP entries and 16-bit PCM WAV. Studio’s v0.2 exports require a different reader, such as [TapeKit JS](../build-a-player/).
+
+## Inspect a private copy
+
+Copy the complete file into private storage. Call this function off the main thread. The reader maps the file into memory, so keep the copy unchanged while using the tape or booklet.
+
+```kotlin
+import dev.dottape.tapekit.Tape
+import java.io.File
+
+fun inspect(file: File): String {
+    val tape = Tape.read(file)
+    return buildString {
+        appendLine(tape.title)
+        for (side in 0..1) {
+            appendLine(tape.programmeMs[side])
+            tape.sequence(side).forEach { appendLine(it) }
+        }
+        val frame = tape.sampleRate.toLong() / 2
+        appendLine(tape.sample(0, frame, 0))
+    }
+}
+```
+
+The output lists the programme length in milliseconds and the titles on each side. Silence counts toward the duration. The final line is the left sample half a second into A. Each side starts at frame zero. Channel 1 is the right channel.
+
+## Test without a network
+
+With one dedicated emulator connected, run the instrumentation test from the project directory.
+
+```sh
+adb install -r build/outputs/apk/androidTest/debug/*-debug-androidTest.apk
+adb shell am instrument -w -r dev.dottape.tapekit.test/dev.dottape.tapekit.ReaderCheck
+```
+
+Look for `result=PASS`. At 8 kHz the test starts with one millisecond of silence. Frame 7 is silent and frame 8 has values 100 and −200. It also checks that a mismatched digest fails. Catch read errors in your app and discard incomplete results. Archives over 256 MiB or with credits, policy or certification are unsupported.

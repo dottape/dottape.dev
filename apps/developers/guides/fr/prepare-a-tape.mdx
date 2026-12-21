@@ -1,0 +1,22 @@
+---
+title: "Préparer et vérifier une .tape"
+description: "Exportez deux courts enregistrements dans Studio et vérifiez le fichier avant de le confier à un lecteur."
+---
+
+## Commencez par un enregistrement par face
+
+Ouvrez [Studio](https://studio.dottape.dev/fr/) et choisissez C30. Enregistrez votre voix dans deux fichiers distincts en disant « Face A » puis « Face B ». Donnez un titre à l’édition et placez chaque enregistrement sur la face correspondante. Écoutez les deux aperçus pour repérer une éventuelle inversion.
+
+Chaque face dispose de 15 minutes. Si A occupe 14 minutes et B en occupe 10, une piste de quatre minutes ne tient que sur B. La durée restante sur une face ne se reporte pas sur l’autre.
+
+## Choisissez le profil d’export
+
+Studio exporte selon le [projet de spécification v0.2](https://dottape.dev/fr/spec/v0.2/). Utilisez uniquement du son pour `portable-alpha1`. Pour essayer `portable-alpha2`, ajoutez une pochette et, si vous souhaitez des étiquettes, les deux à la fois. Choisissez un seul codec pour la cassette. Ogg Opus réduit la taille du fichier. FLAC conserve sans perte supplémentaire les échantillons stéréo normalisés à 48 kHz.
+
+Téléchargez le fichier avant de quitter la page. Studio conserve le brouillon en mémoire et limite l’export à 256 Mio. Si le fichier est trop volumineux, essayez Opus ou réduisez la taille des images.
+
+## Rouvrez la copie téléchargée
+
+Ouvrez le fichier dans [Playground](https://dottape.dev/fr/playground/). Comparez le titre, l’ordre des faces, les durées et les images avec votre projet. Si la validation réussit mais que la lecture échoue, vérifiez la compatibilité du décodeur en exportant avec l’autre codec. Conservez l’original pour comparer.
+
+Studio signe chaque export avec une clé temporaire pour les tests locaux. La signature ne certifie ni l’identité de l’artiste ni les droits de diffusion. [Lisez le fichier avec TapeKit](../build-a-player/) avant d’envisager une publication.

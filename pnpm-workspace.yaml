@@ -6,11 +6,22 @@ catalogs:
     '@hono/zod-openapi': 1.6.5
     zod: 4.6.7
   identity:
+    '@cloudflare/workers-oauth-provider': 1.5.0
     better-auth: 1.7.31
     '@better-auth/oauth-provider': 1.7.31
     '@better-auth/passkey': 1.7.31
     viem: 2.58.14
+  fumadocs:
+    '@fumadocs/astro': 0.5.0
+    fumadocs-core: 17.0.3
+    '@types/mdx': 2.0.14
+  react:
+    react: 19.3.1
+    react-dom: 19.3.1
+    '@types/react': 19.3.4
+    '@types/react-dom': 19.3.0
   astro:
+    '@astrojs/react': 7.1.10
     astro: 7.5.2
     '@astrojs/check': 0.9.12
     '@astrojs/markdown-remark': 7.4.0

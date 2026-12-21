@@ -1,0 +1,39 @@
+---
+title: "Run a replica node locally"
+description: "Start an empty Cloudflare node, test its storage and understand the registry review boundary."
+---
+
+## Start with an empty node
+
+A node serves authorized copies of complete archives. The [federation proposal](https://dottape.dev/rfc/0002/) describes the availability goal. These instructions test the [Cloudflare implementation](https://github.com/dottape/node-cloudflare) on your machine using Node.js 26 LTS, npm and Git. Local tests require no Cloudflare login.
+
+```sh
+git clone https://github.com/dottape/node-cloudflare.git
+cd node-cloudflare
+npm ci
+npm run check
+npm test -- --run
+npm run build
+npm run dev -- -- --host 127.0.0.1 --port 8894 --strictPort
+```
+
+## Probe three separate signals
+
+Leave the server running and open another terminal.
+
+```sh
+base=http://127.0.0.1:8894
+curl -i "$base/healthz"
+curl -i "$base/readyz"
+curl -fsS "$base/.well-known/dottape-node.json"
+```
+
+- `/healthz` checks that the Worker responds.
+- `/readyz` checks storage. HTTP 503 here with a healthy Worker points to the R2 binding or its local setup.
+- The JSON document describes capabilities. An empty node can return it successfully before the registry has ever seen it.
+
+## Test the publication boundary
+
+Follow the [local read test](https://github.com/dottape/node-cloudflare#run-locally) with a file you may redistribute. Use the SHA-256 of the entire archive in `/tapes/<sha256>.tape`. Expect HTTP 404 before the release record exists. After enabling that record locally, compare a full download with the original and request `Range: bytes=0-99`. Expect HTTP 206 and exactly 100 bytes for this range. Remove the local release record and verify HTTP 404 again.
+
+Stop the local server with `Ctrl+C`. For a public node, [registry review](https://github.com/dottape/node-cloudflare#apply-to-the-dottape-registry) verifies control of a dedicated HTTPS origin. Each replica still requires separate permission and availability checks before it can appear in the [public catalog](../public-catalog/).

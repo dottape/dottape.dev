@@ -1,0 +1,92 @@
+---
+title: "Register an app"
+description: "Read a sample catalog with a server key and request a profile with OAuth and PKCE."
+---
+
+## Create a sandbox app
+
+Sign in with your .tape account in [Apps](/apps/). Enter a name and a callback URL. For this example, serve the app at `http://localhost:3000` and register `http://localhost:3000/callback`. Use HTTPS elsewhere. Only the sandbox accepts HTTP on `localhost` and `127.0.0.1`. The callback must match exactly, including the port and trailing slash. Avoid fragments, wildcards and embedded credentials.
+
+## Call the API from your server
+
+Copy the key once and store it as `DOTTAPE_API_KEY` in your server’s secret store. Keep it out of browsers, mobile apps, logs and source control. Load it in a trusted shell to run these checks.
+
+```sh
+base=https://developers.dottape.dev/sandbox
+curl --fail -H "Authorization: Bearer $DOTTAPE_API_KEY" "$base/v1/app"
+curl --fail -H "Authorization: Bearer $DOTTAPE_API_KEY" "$base/v1/catalog"
+```
+
+The first call returns `id`, `name`, `stage` and `clientId`. The second returns a synthetic example in the sandbox and the public catalog in production. Rotate the key in Apps if you lose it or suspect exposure. Rotation invalidates the previous key.
+
+## Ask for a profile
+
+Use the public client ID in your browser. The server key stays on your server. Replace the placeholder and call `signIn()` from a button. Open the callback in the same tab. This example keeps one pending login per tab.
+
+```js
+const issuer = "https://developers.dottape.dev/sandbox"
+const clientId = "YOUR_SANDBOX_CLIENT_ID"
+const redirectUri = "http://localhost:3000/callback"
+
+function randomValue() {
+  const bytes = crypto.getRandomValues(new Uint8Array(32))
+  return Array.from(bytes, b => b.toString(16).padStart(2, "0")).join("")
+}
+
+async function signIn() {
+  const state = randomValue()
+  const verifier = randomValue()
+  const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(verifier))
+  const challenge = btoa(String.fromCharCode(...new Uint8Array(digest)))
+    .replaceAll("+", "-").replaceAll("/", "_").replaceAll("=", "")
+  sessionStorage.setItem("tape-login", JSON.stringify({ state, verifier }))
+  const params = new URLSearchParams({
+    client_id: clientId, redirect_uri: redirectUri, response_type: "code",
+    scope: "profile", state, code_challenge_method: "S256", code_challenge: challenge,
+  })
+  location.assign(issuer + "/oauth/authorize?" + params)
+}
+```
+
+Only `profile` is available. Use a fresh random `state` of 22–128 characters (letters, digits, dot, underscore, tilde or hyphen) and PKCE with S256. Consent expires after ten minutes. On the callback page, load the same constants and call `finishSignIn()` before loading third-party scripts. Check the returned state and issuer even on denial. Each code works once.
+
+```js
+async function finishSignIn() {
+  const params = new URLSearchParams(location.search)
+  history.replaceState(null, "", location.pathname)
+  const login = JSON.parse(sessionStorage.getItem("tape-login"))
+  sessionStorage.removeItem("tape-login")
+  if (!login || params.get("state") !== login.state || params.get("iss") !== issuer)
+    throw new Error("invalid_response")
+  if (params.has("error") || !params.get("code")) throw new Error("access_denied")
+
+  const response = await fetch(issuer + "/oauth/token", {
+    method: "POST", credentials: "omit",
+    body: new URLSearchParams({
+      grant_type: "authorization_code", client_id: clientId, redirect_uri: redirectUri,
+      code: params.get("code"), code_verifier: login.verifier,
+    }),
+  })
+  if (!response.ok) throw new Error("token_exchange_failed")
+  const { access_token } = await response.json()
+  const me = await fetch(issuer + "/v1/me", {
+    credentials: "omit", headers: { Authorization: "Bearer " + access_token },
+  })
+  if (!me.ok) throw new Error("profile_unavailable")
+  return { profile: await me.json(), token: access_token }
+}
+
+async function revoke(token) {
+  const result = await fetch(issuer + "/oauth/token", {
+    method: "POST", credentials: "omit",
+    body: new URLSearchParams({ client_id: clientId, token }),
+  })
+  if (!result.ok) throw new Error("revocation_failed")
+}
+```
+
+The profile contains a `subject` specific to this client and environment, plus an `alias`. The sandbox returns “Sandbox Reader”. Production returns the account alias. Neither shares an email address. Keep the token in memory, call `revoke(token)` on disconnect and discard it. It expires after one hour. Repeat sign-in to renew access. Disabling a client blocks API and profile access in that environment.
+
+## Request production access
+
+In Apps, enter the HTTPS callback and describe your use case in 10–500 characters. A reviewer checks the request. After approval, generate a production key and use the new client ID, registered callback and `https://developers.dottape.dev/production` for both examples. Keep `dt_sandbox_` and `dt_production_` keys separate. [Sandbox metadata](/.well-known/oauth-authorization-server/sandbox) and [production metadata](/.well-known/oauth-authorization-server/production) list the endpoints.

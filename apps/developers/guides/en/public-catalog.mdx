@@ -1,0 +1,43 @@
+---
+title: "Query the public catalog"
+description: "Find editions, inspect tracks and select a copy to verify with two read-only requests."
+---
+
+## Fetch the summary
+
+The [public registry](https://registry.dottape.dev/) lists eligible demo replicas. It currently covers v0.1 WAV archives. A v0.2 export from Studio stays local. The catalog requires no account, token or cookies.
+
+```sh
+curl -fsS https://api.dottape.dev/api/registry/v1/catalog
+```
+
+`nodes` describes operators and health. `editions` includes titles, credits, counts and download locations. Two editions can share a title. Use `digest` as the edition key and `replicas[].archive` for the SHA-256 of a particular file.
+
+## Request tracks for one edition
+
+Save as `catalog.mjs` and run `node catalog.mjs` with Node.js 24 or later. A replica can go offline between reads, so check both results.
+
+```js
+async function catalog(edition) {
+  const url = new URL('https://api.dottape.dev/api/registry/v1/catalog');
+  if (edition) url.searchParams.set('edition', edition);
+  const response = await fetch(url, { credentials: 'omit' });
+  if (!response.ok) throw new Error('Catalog HTTP ' + response.status);
+  return response.json();
+}
+
+const [first] = (await catalog()).editions;
+if (!first) throw new Error('No eligible edition');
+const [detail] = (await catalog(first.digest)).editions;
+if (!detail) throw new Error('Edition no longer available');
+for (const track of detail.tracks) {
+  console.log(track.side, track.position, track.title);
+}
+console.log(detail.replicas.map(copy => copy.url));
+```
+
+`trackCount` counts displayed tracks. `occurrenceCount` counts their underlying entries. When a track has `segments`, inspect each segment for recording IDs and credits. You can also filter by `recording`, `author`, `node` or `archive`. `author` matches a party ID or profile exactly.
+
+## Handle incomplete results
+
+An empty list with HTTP 200 means no eligible match. For HTTP 400, check for repeated or unknown filters in the [OpenAPI document](https://api.dottape.dev/openapi.json). For HTTP 503, show the service as unavailable and retry later. After a download, compare the byte count and SHA-256 against the selected replica before [opening the archive](../build-a-player/).

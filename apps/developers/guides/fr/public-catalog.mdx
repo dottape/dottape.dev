@@ -1,0 +1,43 @@
+---
+title: "Interroger le catalogue public"
+description: "Trouvez des éditions, examinez les pistes et choisissez une copie à vérifier avec deux requêtes en lecture seule."
+---
+
+## Obtenez le résumé
+
+Le [registre public](https://registry.dottape.dev/) répertorie les répliques de démonstration admissibles. Il couvre actuellement les archives WAV v0.1. Les exports v0.2 de Studio restent locaux. Aucun compte, jeton ou cookie n’est nécessaire.
+
+```sh
+curl -fsS https://api.dottape.dev/api/registry/v1/catalog
+```
+
+`nodes` décrit les opérateurs et l’état des nœuds. `editions` contient les titres, les crédits, les décomptes et les adresses de téléchargement. Deux éditions peuvent porter le même titre. Utilisez `digest` comme clé de l’édition et `replicas[].archive` pour le SHA-256 du fichier.
+
+## Demandez les pistes d’une édition
+
+Enregistrez le code dans `catalog.mjs` et lancez `node catalog.mjs` avec Node.js 24 ou une version ultérieure. Une réplique peut disparaître entre les lectures. Vérifiez les deux résultats.
+
+```js
+async function catalog(edition) {
+  const url = new URL('https://api.dottape.dev/api/registry/v1/catalog');
+  if (edition) url.searchParams.set('edition', edition);
+  const response = await fetch(url, { credentials: 'omit' });
+  if (!response.ok) throw new Error('Catalog HTTP ' + response.status);
+  return response.json();
+}
+
+const [first] = (await catalog()).editions;
+if (!first) throw new Error('No eligible edition');
+const [detail] = (await catalog(first.digest)).editions;
+if (!detail) throw new Error('Edition no longer available');
+for (const track of detail.tracks) {
+  console.log(track.side, track.position, track.title);
+}
+console.log(detail.replicas.map(copy => copy.url));
+```
+
+`trackCount` compte les pistes affichées. `occurrenceCount` compte les entrées qui les composent. Si une piste contient `segments`, consultez chaque segment pour trouver les identifiants des enregistrements et les crédits. Vous pouvez aussi filtrer par `recording`, `author`, `node` ou `archive`. `author` exige l’identifiant exact du contributeur ou son profil.
+
+## Gérez les résultats incomplets
+
+Une liste vide avec HTTP 200 signifie qu’aucune copie admissible ne correspond. Pour HTTP 400, recherchez les filtres répétés ou inconnus dans la [spécification OpenAPI](https://api.dottape.dev/openapi.json). Pour HTTP 503, indiquez que le service est indisponible et réessayez plus tard. Après le téléchargement, comparez la taille en octets et le SHA-256 avec les données de la réplique avant [d’ouvrir l’archive](../build-a-player/).

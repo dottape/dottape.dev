@@ -1,0 +1,102 @@
+---
+import { operations, sample } from '../playground/model.mjs';
+import { labels } from '../playground/labels.mjs';
+import '../playground/style.css';
+
+interface Props {
+  lang: 'en' | 'it' | 'fr' | 'es';
+  spec: { paths: object };
+}
+const { lang, spec } = Astro.props;
+const t = labels(lang);
+const entries = operations(spec);
+const writeDescriptions: Record<string, string> = {
+  recordPlay: t.recordPlay, recordDelivery: t.recordDelivery, recordEvent: t.recordEvent,
+};
+const enums = new Map<string, string>();
+function enumId(values: unknown[]) {
+  const key = JSON.stringify(values);
+  if (!enums.has(key)) enums.set(key, 'choices-' + enums.size);
+  return enums.get(key);
+}
+---
+<div class="pg" data-playground>
+  <div class="pg-search" hidden>
+    <input type="search" aria-label={t.search} placeholder={t.search} autocomplete="off" />
+    <select aria-label={t.methods}>
+      <option value="">{t.methods}</option>
+      {[...new Set(entries.map(entry => entry.method))].map(method => <option>{method}</option>)}
+    </select>
+    <span role="status">{entries.length} / {entries.length}</span>
+  </div>
+  <div class="pg-grid">
+    <nav class="pg-list" aria-label={t.endpoints}>
+      {entries.map(entry =>
+        <a href={'#' + entry.id} data-method={entry.method} data-keywords={entry.tag + ' ' + entry.id}>
+          <span class="pg-verb">{entry.method}</span><code>{entry.path}</code>
+        </a>
+      )}
+      <p hidden>{t.none}</p>
+    </nav>
+    <div class="pg-panels">
+      {entries.map(entry =>
+        <section class="pg-panel" id={entry.id} data-method={entry.method} data-path={entry.path} aria-labelledby={'title-' + entry.id}>
+          <div class="pg-meta">{entry.tag} <span>/</span> {entry.id}</div>
+          <h2 id={'title-' + entry.id}><span class="pg-verb">{entry.method}</span><code>{entry.path}</code></h2>
+          <p>{entry.method === 'OPTIONS' ? t.preflight : writeDescriptions[entry.id] ?? t.describe(entry.title)}</p>
+          {!entry.read && <small>{t.exampleOnly}</small>}
+          {entry.params.length > 0 && <>
+            <h3>{t.params}</h3>
+            <div class="pg-fields">
+              {entry.params.map(param => <label>
+                <span><code>{param.name}</code><small>{param.in} · {param.required ? t.required : t.optional}</small></span>
+                {param.in === 'query' && entry.read
+                  ? param.schema.enum
+                    ? <select name={param.name} data-choices={enumId(param.schema.enum)} required={param.required}>
+                        <option value="">{t.default}</option>
+                      </select>
+                    : <input name={param.name} placeholder={param.schema.type} required={param.required} autocomplete="off" spellcheck="false" />
+                  : <code>{param.schema.enum?.join(', ') || param.schema.pattern || param.schema.type}</code>}
+              </label>)}
+            </div>
+          </>}
+          {entry.read && <div class="pg-request">
+            <div class="pg-toolbar"><strong>cURL</strong><button type="button" data-copy hidden>{t.copy}</button></div>
+            <pre><code>{sample(entry.method, entry.path, [])}</code></pre>
+            <div class="pg-actions" hidden>
+              <button type="button" data-send>{t.send} <span aria-hidden="true">↗</span></button>
+              <small>{t.read}</small>
+            </div>
+          </div>}
+          {entry.body && <>
+            {entry.example && <><h3>{t.example} · application/json</h3><pre>{JSON.stringify(entry.example, null, 2)}</pre></>}
+            <details><summary>{t.schema} · application/json</summary><pre>{JSON.stringify(entry.body, null, 2)}</pre></details>
+          </>}
+          <h3>{t.responses}</h3>
+          {entry.responses.map(response =>
+            <div class="pg-result">
+              <strong>{response.status}</strong>
+              <div>{t.describe(response.description)}
+                {response.media.map(media =>
+                  <details>
+                    <summary>{media.type}</summary>
+                    <pre>{JSON.stringify(media.schema, null, 2)}</pre>
+                  </details>)}
+              </div>
+            </div>
+          )}
+        </section>)}
+    </div>
+  </div>
+  {Array.from(enums, ([key, id]) => <template id={id}>{JSON.parse(key).map((value: string) => <option>{value}</option>)}</template>)}
+  <section class="pg-live" hidden data-wait={t.waiting} data-error={t.error} data-empty={t.empty}>
+    <h3>{t.response}</h3>
+    <output role="status"></output>
+    <pre tabindex="0" aria-label={t.response}></pre>
+    <details><summary>{t.headers}</summary><pre></pre></details>
+  </section>
+  <span class="pg-announce" role="status" data-copied={t.copied} data-failed={t.failedCopy}></span>
+</div>
+<script>
+  import '../playground/client.mjs';
+</script>

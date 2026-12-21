@@ -1,0 +1,33 @@
+---
+title: "Importare una cassetta offline con TapeKit Qt"
+description: "Compila l’esempio C++17 ed esamina un archivio locale con Qt Core e un processo Node."
+---
+
+## Compila l’esempio da terminale
+
+[TapeKit Qt 0.1.0](https://github.com/dottape/tapekit-qt/tree/c795bc0f08e934c3a220f5254018f84edb86c59b) richiede Qt Core dalla versione 6.8, CMake dalla versione 3.21 e un compilatore C++17. Installa Node 26 LTS e conserva tutti i sorgenti di [TapeKit JS 0.1.3](https://github.com/dottape/tapekit-js/tree/0.1.3). Se CMake non trova Qt, imposta `CMAKE_PREFIX_PATH` sulla cartella di installazione. I comandi usano una shell POSIX.
+
+```sh
+git clone https://github.com/dottape/tapekit-qt.git
+cd tapekit-qt
+git checkout --detach c795bc0f08e934c3a220f5254018f84edb86c59b
+git clone --branch 0.1.3 --depth 1 https://github.com/dottape/tapekit-js.git
+cmake -S . -B build
+cmake --build build --config Release
+```
+
+## Esamina un’edizione locale
+
+Salva [Harbour Lights](https://raw.githubusercontent.com/dottape/dottape.dev/92289e4562019fb40cb1c579648a9ac6f1545bfa/examples/harbour-lights/harbour-lights.tape) come `harbour-lights.tape` nella cartella corrente. Scollega la rete ed esegui il programma.
+
+```sh
+./build/inspect-tape "$(command -v node)" tapekit-js/src/import.mjs ./harbour-lights.tape
+```
+
+Il risultato atteso è `"Harbour Lights" 900000`. Il numero indica la capacità di un lato in millisecondi. Ogni lato contiene solo un secondo di audio. Su Windows usa l’eseguibile Release e i percorsi assoluti di `node.exe`, `import.mjs` e della cassetta.
+
+## Gestisci il risultato in un’app desktop
+
+Includi la libreria con `add_subdirectory` e collega il target `TapeKitQt`. Crea un oggetto `TapeKit::Import` in una cartella privata scrivibile. Collega i segnali `finished` ed `errorOccurred` di `process()` prima di chiamare `start(runtime, reader, source)` con percorsi assoluti affidabili. Mantieni attivo l’oggetto senza bloccare l’interfaccia.
+
+Se l’avvio fallisce o `result()` è vuoto, scarta l’importazione. Controlla il runtime, i sorgenti del lettore e il file di origine. Se riesce, usa i metadati JSON e i file numerati in `directory()`. Un nome file audio vuoto indica silenzio. Verifica il supporto del codec e sposta la cartella in un archivio permanente prima di distruggere l’oggetto.

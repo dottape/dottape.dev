@@ -1,0 +1,22 @@
+---
+title: "Prepara e verifica una .tape"
+description: "Esporta due brevi registrazioni in Studio e verifica il file salvato prima di aprirlo nel lettore."
+---
+
+## Inizia con una registrazione per lato
+
+Apri [Studio](https://studio.dottape.dev/it/) e scegli C30. Registra la tua voce in due file separati, pronunciando «Lato A» e «Lato B». Dai un titolo all’edizione e posiziona ogni registrazione sul lato corrispondente. Ascolta entrambe le anteprime. Con le etichette vocali ti accorgi subito di un eventuale scambio.
+
+Ogni lato dura 15 minuti. Se A occupa 14 minuti e B ne occupa 10, un brano di quattro minuti entra solo in B. Il tempo libero di un lato resta su quel lato.
+
+## Scegli il profilo di esportazione
+
+Studio esporta secondo la [bozza v0.2](https://dottape.dev/it/spec/v0.2/). Usa solo audio per `portable-alpha1`. Per provare `portable-alpha2` aggiungi una copertina e, se scegli di inserire le etichette, aggiungile entrambe. Scegli un solo codec per la cassetta. Ogg Opus riduce le dimensioni. FLAC conserva senza ulteriori perdite i campioni stereo normalizzati a 48 kHz.
+
+Scarica il file prima di chiudere la pagina. Studio tiene la bozza in memoria e limita l’esportazione a 256 MiB. Se il file è troppo grande, prova Opus o riduci le dimensioni delle immagini.
+
+## Riapri la copia scaricata
+
+Apri il file in [Playground](https://dottape.dev/it/playground/). Confronta titolo, ordine dei lati, durate e immagini con il progetto. Se la verifica riesce ma la riproduzione fallisce, controlla il supporto del decoder esportando con l’altro codec. Conserva l’originale per il confronto.
+
+Studio firma ogni esportazione con una chiave temporanea per i test locali. La firma non certifica l’identità dell’artista né concede diritti di distribuzione. [Leggi il file con TapeKit](../build-a-player/) prima di valutare la pubblicazione.
