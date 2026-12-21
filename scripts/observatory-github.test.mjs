@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { byProperty, kitIds } from '../apps/docs/observatory/properties.mjs';
 import { collectGithub, collectTraffic, definitions } from '../apps/docs/observatory/github.mjs';
 import { collectStatus } from '../apps/docs/observatory/status.mjs';
 
@@ -152,4 +153,23 @@ test('the reporting App requests short read grants for a single public repositor
     write=false;
   }
   assert.equal(await grant({env:{GITHUB_TOKEN:'unrelated'},property},false),undefined);
+});
+
+test('the five public kits never request an installation grant or traffic data', async () => {
+  assert.deepEqual(kitIds,['tapekit-swift','tapekit-kotlin','tapekit-qt','tapekit-js','account-kit']);
+  for (const id of kitIds) {
+    const property=byProperty.get(id);
+    assert.deepEqual(property.sources,['github']);
+    const calls=[];
+    const fetch=async (url,init) => {
+      calls.push([url,init.headers.Authorization]);
+      return Response.json(url.endsWith('/'+id) ? {...metadata,full_name:'dottape/'+id,stargazers_count:0} : []);
+    };
+    const options={property,env,fetch,now};
+    const result=await collectGithub(options);
+    assert.equal(values(result).github_stars,0);
+    await assert.rejects(collectTraffic(options),/credentials unavailable/);
+    assert.equal(calls.length,5);
+    assert.ok(calls.every(([url,token])=>url.startsWith('https://api.github.com/repos/dottape/'+id) && !token));
+  }
 });

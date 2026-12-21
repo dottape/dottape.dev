@@ -24,7 +24,7 @@ test('compare one reading per repository, with published traffic sums and latest
     {...row('views',125),dimensions:{country:'IT'}},
     {...row('unique_visitors',72),start:midnight-5*day},
   ]);
-  assert.equal(page.match(/class="repo-panel"/g).length,3);
+  assert.equal(page.match(/class="repo-panel"/g).length,8);
   assert.match(page,/href="\?section=github&amp;property=standard&amp;period=7d"/);
   assert.match(page,/<strong>15<\/strong>/);
   assert.match(page,/width="80" fill="var\(--accent\)"/);
@@ -61,4 +61,21 @@ test('missing traffic is distinct from zero and partial and stale readings stay 
   }
   assert.match(repositoriesCSS,/grid-template-columns/);
   assert.match(repositoriesCSS,/var\(--mono\)/);
+});
+
+test('kit panels credit Unstream, distinguish missing data from zero and exclude traffic drilldowns', () => {
+  for (const lang of ['en','it','fr','es']) {
+    const page=render([], '',lang);
+    assert.match(page,/href="https:\/\/unstream\.app\/">Unstream<\/a>/);
+    for(const id of ['tapekit-swift','tapekit-kotlin','tapekit-qt','tapekit-js','account-kit']) {
+      assert.ok(page.includes('property='+id+'&amp;period=7d'));
+      const detail=render([row('stars',0,1,id)],'&property='+id,lang);
+      assert.ok(detail.includes('href="https://github.com/dottape/'+id+'"'));
+      assert.match(detail,/<strong>0<\/strong>/);
+      assert.match(detail,/—<\/span>/);
+      assert.doesNotMatch(detail,/GitHub Traffic/);
+    }
+  }
+  assert.doesNotMatch(render([],'&metric=github_views'),/tapekit-|account-kit|Unstream/);
+  assert.doesNotMatch(render([],'&property=standard'),/Unstream/);
 });
