@@ -5,8 +5,14 @@ Hono handles the API on both the original site and `https://api.dottape.dev`. Ke
 ## Deployment boundaries
 
 - The backend runs in the existing **dottape-docs** deployment. Its private release configuration owns D1, identity secrets, rate limits, email, the analytics dataset and scheduled checks. Reuse that configuration with the existing site entry point. Never replace it with an asset-only deployment.
-- **dottape-api** owns only the new public domain. Deploy it with `apps/api/wrangler.jsonc`. Its private BACKEND binding streams the original request to the Hono router without redirects, user-controlled upstreams or a second set of credentials. Unknown domains, HTML pages and account routes fail closed. Keep this boundary separate so static assets can never shadow API routes.
+- **dottape-api** owns the public API domain and the same-origin `dottape.dev/api/site/*` route. Deploy it with `apps/api/wrangler.jsonc`. Its private BACKEND binding streams the original request to the Hono router without redirects, user-controlled upstreams or a second set of credentials. Unknown domains, HTML pages and account routes fail closed. Keep this boundary separate so static assets can never shadow API routes.
 - Keep both exact callback paths in the issuer’s `assets.run_worker_first` list. Verify an invalid Apple form POST and an invalid Google GET each return HTTP 400 with no redirect through the deployed binding. Publish and check the backend before enabling the public domain. Compare the catalog, preflight responses, metrics, and invalid paths on both hosts. Switch downstream clients only after the new endpoint works. Roll back clients first and keep both domains available while installed versions still use them.
+
+### Browser requests
+
+Deploy the API Worker before switching site assets. Verify that only the `dottape.dev/api/site/*` path is routed on the existing site hostname. The Worker accepts only fixed POST operations for code, verify, logout, GitHub, username, profile, node intake and consent-bound Meta events. GET is limited to username and node intake. It forwards the request through the private binding, preserving the original Origin, cookie scope and method. The public API hostname must reject these paths. Never use a wildcard credentialed CORS policy or a shared parent-domain cookie. On rollback restore the site assets first.
+
+Optional anonymous web events use credentialless CORS on `api.dottape.dev`. Match the declared product to the exact production origin and keep the native ingestion contract separate.
 
 Run `mise exec -- node --test scripts/api-*.test.mjs` for the HTTP contracts, followed by `mise run verify`. From apps/docs, check the public entry point with `mise exec -- pnpm exec wrangler deploy --dry-run --config ../api/wrangler.jsonc`.
 
