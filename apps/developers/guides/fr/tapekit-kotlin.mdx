@@ -1,0 +1,52 @@
+---
+title: "Lire une cassette sur Android avec TapeKit Kotlin"
+description: "Examinez les deux faces et lisez un échantillon PCM dans une édition v0.1 locale."
+---
+
+## Compiler la bibliothèque Android
+
+[TapeKit Kotlin 0.1.0](https://github.com/dottape/tapekit-kotlin/tree/18ecefb1db6197aca741c0e8c752239459f5f94e) utilise le lecteur JSON d’Android et exige le niveau d’API 30 ou supérieur. Cette révision utilise JDK 27, Gradle 9.9.4, Android SDK Platform 37.2 et Build Tools 37.0.0. Définissez `ANDROID_HOME` sur le répertoire du SDK.
+
+```sh
+git clone https://github.com/dottape/tapekit-kotlin.git
+cd tapekit-kotlin
+git checkout --detach 18ecefb1db6197aca741c0e8c752239459f5f94e
+gradle assembleRelease assembleDebugAndroidTest
+```
+
+Ajoutez à votre application le fichier AAR de `build/outputs/aar/`. Commencez par l’enregistrement synthétique décrit ci-dessous. Le lecteur accepte un sous-ensemble de la v0.1 avec des entrées ZIP sans compression et des fichiers WAV PCM 16 bits. Pour les exports v0.2 de Studio, utilisez un autre lecteur comme [TapeKit JS](../build-a-player/).
+
+## Examiner une copie privée
+
+Copiez le fichier complet dans le stockage privé de l’application. Appelez cette fonction hors du thread principal. Le lecteur projette le fichier en mémoire. Gardez donc la copie intacte pendant l’utilisation de la cassette ou du livret.
+
+```kotlin
+import dev.dottape.tapekit.Tape
+import java.io.File
+
+fun inspect(file: File): String {
+    val tape = Tape.read(file)
+    return buildString {
+        appendLine(tape.title)
+        for (side in 0..1) {
+            appendLine(tape.programmeMs[side])
+            tape.sequence(side).forEach { appendLine(it) }
+        }
+        val frame = tape.sampleRate.toLong() / 2
+        appendLine(tape.sample(0, frame, 0))
+    }
+}
+```
+
+La sortie indique la durée du programme en millisecondes et les titres de chaque face. Les silences comptent dans la durée. La dernière ligne donne l’échantillon gauche une demi-seconde après le début de la face A. Chaque face commence à la trame zéro. Le canal 1 correspond à la droite.
+
+## Tester hors ligne
+
+Connectez un seul émulateur dédié et lancez le test instrumenté depuis le répertoire du projet.
+
+```sh
+adb install -r build/outputs/apk/androidTest/debug/*-debug-androidTest.apk
+adb shell am instrument -w -r dev.dottape.tapekit.test/dev.dottape.tapekit.ReaderCheck
+```
+
+Cherchez `result=PASS`. À 8 kHz, le test commence par une milliseconde de silence. La trame 7 est silencieuse et la trame 8 contient les valeurs 100 et −200. Le test vérifie aussi le rejet d’une empreinte incorrecte. Gérez les erreurs de lecture et écartez les résultats incomplets. Le lecteur exclut les archives de plus de 256 MiB et les éditions avec crédits, règles d’utilisation ou certification.

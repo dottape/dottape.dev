@@ -1,0 +1,118 @@
+---
+import { getCollection, render, type CollectionEntry } from 'astro:content';
+import BlueprintTheme from '../../../docs/src/components/BlueprintTheme.astro';
+import { copy, languages, guides, prefix, type Language } from '../site';
+import Playground from '../components/Playground.astro';
+import spec from '../../.generated/openapi.json';
+import '../site.css';
+
+export async function getStaticPaths() {
+  const docs = await getCollection('docs');
+  return languages.flatMap(lang => {
+    const entries = guides.map(slug => {
+      const entry = docs.find(item => item.id === lang + '/' + slug + '.mdx');
+      if (!entry) throw Error('Missing guide ' + lang + '/' + slug + ' in ' + docs.map(item => item.id));
+      return { slug, entry };
+    });
+    return ['', 'guides', 'playground', ...guides.map(slug => 'guides/' + slug)].map(page => ({
+      params: { path: (prefix(lang).slice(1) + page).replace(/\/$/, '') || undefined },
+      props: { lang, page, entries },
+    }));
+  });
+}
+interface Props { lang: Language; page: string; entries: {slug:string;entry:CollectionEntry<'docs'>}[] }
+const { lang, page, entries } = Astro.props;
+const base = prefix(lang);
+const [hero, intro, guideTitle, , start, tryApi, toc, skip, read, apiIntro, first, all, language] = copy[lang];
+const current = entries.find(item => page === 'guides/' + item.slug)?.entry;
+const rendered = current ? await render(current) : null;
+const Content = rendered?.Content;
+const playground = 'API Playground';
+const title = current?.data.title ?? (page === 'playground' ? playground : page ? guideTitle : hero + ' .tape');
+const description = current?.data.description ?? (page === 'playground' ? apiIntro : intro);
+const local = (l:Language) => prefix(l) + (page ? page + '/' : '');
+const canonical = new URL(local(lang), Astro.site);
+const kits = [
+  ['JavaScript · Web / Node.js', 'build-a-player'], ['Swift · iOS / macOS', 'tapekit-swift'],
+  ['Kotlin · Android', 'tapekit-kotlin'], ['Qt · Desktop', 'tapekit-qt'], ['Account Kit · OAuth', 'account-kit'],
+];
+const choose = {en:'Choose a kit',it:'Scegli un kit',fr:'Choisir un kit',es:'Elige un kit'}[lang];
+const nav = [['guides',guideTitle],['playground',playground]];
+---
+<!doctype html>
+<html lang={lang}>
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>{title} · DotTape Developers</title>
+  <meta name="description" content={description} />
+  <meta property="og:title" content={title + ' · DotTape Developers'} />
+  <meta property="og:description" content={description} />
+  <meta property="og:url" content={canonical} />
+  <link rel="canonical" href={canonical} />
+  <link rel="icon" href="/favicon.svg" />
+  {languages.map(l => <link rel="alternate" hreflang={l} href={new URL(local(l), Astro.site)} />)}
+  <link rel="alternate" hreflang="x-default" href={new URL(local('en'), Astro.site)} />
+  {current && <link rel="alternate" type="text/markdown" href={local(lang) + 'index.md'} />}
+</head>
+<body>
+  <a class="skip" href="#main">{skip}</a>
+  <header class="mast">
+    <a class="home" href={base}><b class="dt-brand"><span>.</span>tape</b> <span>Developers</span></a>
+    <nav>{nav.map(([path,label]) => <a href={base + path + '/'} aria-current={page.startsWith(path) ? 'page' : undefined}>{label}</a>)}</nav>
+    <div class="tools">
+      <details class="locale"><summary aria-label={language}>{lang.toUpperCase()} ⌄</summary>
+        <div>{languages.map(l => <a href={local(l)} lang={l} hreflang={l} aria-current={lang === l ? 'page' : undefined}>{({en:'English',it:'Italiano',fr:'Français',es:'Español'})[l]}</a>)}</div>
+      </details>
+      <BlueprintTheme lang={lang} />
+    </div>
+  </header>
+  <main id="main">
+    {!page && <section class="hero">
+      <div>
+        <div class="dt-kicker dt-hatched">DotTape Developers</div>
+        <h1>{hero} <em>.tape</em></h1>
+        <p>{intro}</p>
+        <div class="actions">
+          <a class="primary" href={base + 'guides/prepare-a-tape/'}>{start} <span>→</span></a>
+          <a href={base + 'playground/'}>{tryApi} <span>↗</span></a>
+        </div>
+      </div>
+      <figure><img src="/cassette.svg" width="800" height="500" alt="" /></figure>
+    </section>}
+    {(!page || page === 'guides') && <section class="index">
+      {page ? <h1>{guideTitle}</h1> : <h2>{guideTitle}</h2>}
+      <nav class="kits" aria-label={choose}><span class="dt-kicker">{choose}</span>
+        {kits.map(([label, slug]) => <a href={base + 'guides/' + slug + '/'}>{label}</a>)}
+      </nav>
+      <div class="guide-list">{entries.map(({slug,entry}, i) =>
+        <a href={base + 'guides/' + slug + '/'}>
+          <span class="dt-index">0{i+1}</span><strong>{entry.data.title}</strong>
+          <span>{entry.data.description}</span><b aria-hidden="true">→</b>
+        </a>)}</div>
+    </section>}
+    {!page && <aside class="sample">
+      <div class="dt-kicker dt-hatched">{first}</div>
+      <code><b>GET</b> /api/registry/v1/catalog</code>
+      <a href={base + 'playground/#getCatalog'}>{tryApi} →</a>
+    </aside>}
+    {current && Content && <div class="reader">
+      <nav><a class="dt-kicker" href={base + 'guides/'}>{all}</a>
+        {entries.map(({slug,entry}) => <a href={base + 'guides/' + slug + '/'} aria-current={entry.id === current.id ? 'page' : undefined}>{entry.data.title}</a>)}
+      </nav>
+      <article><h1>{title}</h1><p class="lead">{description}</p><Content /></article>
+      <aside><div class="dt-kicker">{toc}</div>
+        {rendered?.headings.filter(h => h.depth === 2).map(h => <a href={'#' + h.slug}>{h.text}</a>)}
+        <a class="md" href="index.md">Markdown ↓</a>
+      </aside>
+    </div>}
+    {page === 'playground' && <><h1>{playground}</h1><p class="lead">{apiIntro} <a href="/openapi.json">OpenAPI ↗</a></p><Playground lang={lang} spec={spec} /></>}
+  </main>
+  <footer class="foot">
+    <a href="https://dottape.dev/">.tape ↗</a>
+    <a href="https://dottape.dev/spec/v0.2/">{read} ↗</a>
+    <a href="https://github.com/dottape">GitHub ↗</a>
+    <a href="/openapi.json">OpenAPI ↗</a>
+  </footer>
+</body>
+</html>

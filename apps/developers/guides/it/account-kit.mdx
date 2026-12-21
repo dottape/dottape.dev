@@ -1,0 +1,47 @@
+---
+title: "Prova l’accesso con Account Kit"
+description: "Verifica un callback PKCE offline e scegli l’emittente OAuth corretto per il tuo client."
+---
+
+## Scegli prima l’emittente
+
+Usa [Account Kit JS 0.1.1](https://github.com/dottape/account-kit/tree/javascript-v0.1.1/javascript) con un client già registrato presso l’emittente. Per `https://auth.dottape.dev` funzionano solo ID client, URL di callback esatti, ambiti e risorse autorizzati. Installare il pacchetto non concede alcun accesso.
+
+**Stai registrando una nuova app qui?** Segui la [guida alla registrazione](../register-an-app/). Il portale usa emittenti distinti su `https://developers.dottape.dev/sandbox` e `https://developers.dottape.dev/production`. La versione 0.1.1 richiede un’origine HTTPS senza percorso e rifiuta entrambi gli indirizzi. Rimuovere il percorso invierebbe le richieste all’endpoint sbagliato.
+
+## Verifica un callback senza accedere
+
+Usa Node.js 24 o successivo con Web Crypto. L’esempio genera una risposta di autorizzazione simulata in locale. Non apre il browser né scambia un codice.
+
+```sh
+npm install @dottape/account-kit@0.1.1
+```
+
+Salva il file come `check-login.mjs` ed esegui `node check-login.mjs`. Se tutto funziona, vedrai `S256 authorization_code`.
+
+```js
+import { begin, finish, tokenBody } from '@dottape/account-kit';
+
+const client = {
+  issuer: 'https://issuer.example',
+  clientId: 'offline-demo',
+  redirectUri: 'https://reader.example/return',
+  scope: 'profile',
+};
+const { url, pending } = await begin(client);
+const callback = new URL(client.redirectUri);
+callback.search = new URLSearchParams({
+  state: pending.state, iss: client.issuer, code: 'offline-example',
+});
+const grant = finish(client, pending, callback);
+if (grant) {
+  const form = tokenBody(client, grant);
+  console.log(url.searchParams.get('code_challenge_method'), form.get('grant_type'));
+}
+```
+
+## Gestisci il ritorno dal browser
+
+1. Avvia un nuovo tentativo con `begin(client)`. Conserva `pending` in una sessione breve legata all’utente che ha iniziato l’accesso. Apri `url` nel browser di sistema.
+2. Recupera ed elimina il tentativo in un’unica operazione atomica. Passa a `finish` l’URL originale del callback. Un rifiuto restituisce `null`. Se `iss`, `state` o l’URI di ritorno non coincidono, la funzione genera un’eccezione. Scarta il tentativo e ricomincia.
+3. Invia il risultato di `tokenBody` come modulo a `/oauth/token` dell’emittente fidato, con i reindirizzamenti disabilitati. Controlla ambito, tipo di token e scadenza. Non registrare callback, verificatore o token nei log.

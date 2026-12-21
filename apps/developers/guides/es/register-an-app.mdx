@@ -1,0 +1,92 @@
+---
+title: "Registra una aplicación"
+description: "Lee un catálogo de ejemplo con una clave de servidor y solicita un perfil con OAuth y PKCE."
+---
+
+## Crea una aplicación de prueba
+
+Inicia sesión con tu cuenta .tape en [Aplicaciones](/es/apps/). Introduce un nombre y una URL de retorno. Para este ejemplo, ejecuta la aplicación en `http://localhost:3000` y registra `http://localhost:3000/callback`. En otros casos, usa HTTPS. Solo el entorno de prueba acepta HTTP en `localhost` y `127.0.0.1`. La URL debe coincidir exactamente, incluidos el puerto y la barra final. Evita fragmentos, comodines y credenciales en la URL.
+
+## Llama a la API desde el servidor
+
+Copia la clave cuando aparezca y guárdala como `DOTTAPE_API_KEY` en el almacén de secretos del servidor. Mantenla fuera de navegadores, aplicaciones móviles, registros y repositorios. Cárgala en una terminal segura para estas pruebas.
+
+```sh
+base=https://developers.dottape.dev/sandbox
+curl --fail -H "Authorization: Bearer $DOTTAPE_API_KEY" "$base/v1/app"
+curl --fail -H "Authorization: Bearer $DOTTAPE_API_KEY" "$base/v1/catalog"
+```
+
+La primera llamada devuelve `id`, `name`, `stage` y `clientId`. La segunda devuelve un ejemplo ficticio en pruebas y el catálogo público en producción. Si pierdes la clave o sospechas que se ha filtrado, regénérala en Aplicaciones. La clave anterior dejará de funcionar.
+
+## Solicita un perfil
+
+Usa el identificador público del cliente en el navegador. La clave de servidor se queda en el servidor. Sustituye el valor de ejemplo y asocia `signIn()` a un botón. Abre la URL de retorno en la misma pestaña. Este ejemplo gestiona un inicio de sesión pendiente por pestaña.
+
+```js
+const issuer = "https://developers.dottape.dev/sandbox"
+const clientId = "YOUR_SANDBOX_CLIENT_ID"
+const redirectUri = "http://localhost:3000/callback"
+
+function randomValue() {
+  const bytes = crypto.getRandomValues(new Uint8Array(32))
+  return Array.from(bytes, b => b.toString(16).padStart(2, "0")).join("")
+}
+
+async function signIn() {
+  const state = randomValue()
+  const verifier = randomValue()
+  const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(verifier))
+  const challenge = btoa(String.fromCharCode(...new Uint8Array(digest)))
+    .replaceAll("+", "-").replaceAll("/", "_").replaceAll("=", "")
+  sessionStorage.setItem("tape-login", JSON.stringify({ state, verifier }))
+  const params = new URLSearchParams({
+    client_id: clientId, redirect_uri: redirectUri, response_type: "code",
+    scope: "profile", state, code_challenge_method: "S256", code_challenge: challenge,
+  })
+  location.assign(issuer + "/oauth/authorize?" + params)
+}
+```
+
+El único permiso disponible es `profile`. Genera cada vez un `state` aleatorio con 22–128 caracteres (letras, cifras, punto, guion bajo, virgulilla o guion) y usa PKCE con S256. La solicitud de consentimiento caduca a los diez minutos. En la página de retorno carga las mismas constantes y llama a `finishSignIn()` antes de los scripts de terceros. Verifica el estado y el emisor incluso si se deniega el acceso. El código es de un solo uso.
+
+```js
+async function finishSignIn() {
+  const params = new URLSearchParams(location.search)
+  history.replaceState(null, "", location.pathname)
+  const login = JSON.parse(sessionStorage.getItem("tape-login"))
+  sessionStorage.removeItem("tape-login")
+  if (!login || params.get("state") !== login.state || params.get("iss") !== issuer)
+    throw new Error("invalid_response")
+  if (params.has("error") || !params.get("code")) throw new Error("access_denied")
+
+  const response = await fetch(issuer + "/oauth/token", {
+    method: "POST", credentials: "omit",
+    body: new URLSearchParams({
+      grant_type: "authorization_code", client_id: clientId, redirect_uri: redirectUri,
+      code: params.get("code"), code_verifier: login.verifier,
+    }),
+  })
+  if (!response.ok) throw new Error("token_exchange_failed")
+  const { access_token } = await response.json()
+  const me = await fetch(issuer + "/v1/me", {
+    credentials: "omit", headers: { Authorization: "Bearer " + access_token },
+  })
+  if (!me.ok) throw new Error("profile_unavailable")
+  return { profile: await me.json(), token: access_token }
+}
+
+async function revoke(token) {
+  const result = await fetch(issuer + "/oauth/token", {
+    method: "POST", credentials: "omit",
+    body: new URLSearchParams({ client_id: clientId, token }),
+  })
+  if (!result.ok) throw new Error("revocation_failed")
+}
+```
+
+El perfil contiene un `subject` específico del cliente y del entorno, además de un `alias`. En pruebas recibes “Sandbox Reader”. En producción recibes el alias de la cuenta. El correo electrónico sigue siendo privado. Mantén el token en memoria, llama a `revoke(token)` al desconectar y elimínalo. El token caduca al cabo de una hora. Para renovar el acceso, vuelve a iniciar sesión. Desactivar un cliente bloquea el acceso a la API y al perfil en ese entorno.
+
+## Solicita acceso a producción
+
+En Aplicaciones, introduce la URL de retorno HTTPS y describe el uso previsto en 10–500 caracteres. Una persona revisará la solicitud. Tras la aprobación, genera una clave de producción y usa el nuevo identificador de cliente, la URL registrada y `https://developers.dottape.dev/production` en ambos ejemplos. Mantén separadas las claves `dt_sandbox_` y `dt_production_`. Los metadatos de [pruebas](/.well-known/oauth-authorization-server/sandbox) y [producción](/.well-known/oauth-authorization-server/production) indican los puntos de acceso.

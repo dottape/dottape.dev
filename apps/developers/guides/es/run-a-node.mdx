@@ -1,0 +1,39 @@
+---
+title: "Ejecuta un nodo de réplica en local"
+description: "Inicia un nodo Cloudflare vacío, comprueba el almacenamiento y conoce el alcance de la revisión del registro."
+---
+
+## Empieza con un nodo vacío
+
+Un nodo sirve copias autorizadas de archivos completos. La [propuesta de federación](https://dottape.dev/es/rfc/0002/) describe el objetivo de disponibilidad. Prueba la [implementación de Cloudflare](https://github.com/dottape/node-cloudflare) en tu equipo con Node.js 26 LTS, npm y Git. Las pruebas locales no requieren iniciar sesión en Cloudflare.
+
+```sh
+git clone https://github.com/dottape/node-cloudflare.git
+cd node-cloudflare
+npm ci
+npm run check
+npm test -- --run
+npm run build
+npm run dev -- -- --host 127.0.0.1 --port 8894 --strictPort
+```
+
+## Comprueba tres señales distintas
+
+Deja el servidor en marcha y abre otro terminal.
+
+```sh
+base=http://127.0.0.1:8894
+curl -i "$base/healthz"
+curl -i "$base/readyz"
+curl -fsS "$base/.well-known/dottape-node.json"
+```
+
+- `/healthz` comprueba que el Worker responde.
+- `/readyz` comprueba el almacenamiento. Si el Worker responde y esta prueba devuelve HTTP 503, revisa la conexión con R2 y su configuración local.
+- El documento JSON describe las funciones. Un nodo vacío puede devolverlo correctamente antes de registrarse.
+
+## Comprueba las condiciones de publicación
+
+Sigue la [prueba de lectura local](https://github.com/dottape/node-cloudflare#run-locally) con un archivo que puedas redistribuir. Usa el SHA-256 del archivo completo en `/tapes/<sha256>.tape`. Antes de crear el registro de publicación debes recibir HTTP 404. Tras activarlo en local, compara la descarga completa con el original y solicita `Range: bytes=0-99`. Para ese intervalo debes recibir HTTP 206 y exactamente 100 bytes. Elimina el registro local y vuelve a comprobar que recibes HTTP 404.
+
+Detén el servidor con `Ctrl+C`. Para un nodo público, la [revisión del registro](https://github.com/dottape/node-cloudflare#apply-to-the-dottape-registry) verifica el control de un origen HTTPS dedicado. Cada réplica necesita autorización y comprobaciones de disponibilidad independientes antes de aparecer en el [catálogo público](../public-catalog/).

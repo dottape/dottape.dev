@@ -1,0 +1,47 @@
+---
+title: "Tester la connexion avec Account Kit"
+description: "Vérifiez un retour PKCE hors ligne et choisissez le bon émetteur OAuth pour votre client."
+---
+
+## Choisissez d’abord l’émetteur
+
+Utilisez [Account Kit JS 0.1.1](https://github.com/dottape/account-kit/tree/javascript-v0.1.1/javascript) avec un client déjà enregistré auprès de son émetteur. Pour `https://auth.dottape.dev`, seuls les identifiants clients, URL de retour exactes, portées et ressources autorisés fonctionnent. Installer le paquet ne donne aucun accès.
+
+**Vous enregistrez une nouvelle application ici ?** Suivez le [guide d’enregistrement](../register-an-app/). Le portail utilise deux émetteurs distincts, `https://developers.dottape.dev/sandbox` et `https://developers.dottape.dev/production`. La version 0.1.1 exige une origine HTTPS sans chemin et rejette ces deux adresses. Supprimer le chemin enverrait les requêtes à la mauvaise adresse.
+
+## Testez un retour sans vous connecter
+
+Utilisez Node.js 24 ou une version ultérieure avec Web Crypto. Cet exemple simule une réponse d’autorisation en local. Il n’ouvre pas le navigateur et n’échange aucun code.
+
+```sh
+npm install @dottape/account-kit@0.1.1
+```
+
+Enregistrez le fichier sous `check-login.mjs` et lancez `node check-login.mjs`. En cas de succès, vous verrez `S256 authorization_code`.
+
+```js
+import { begin, finish, tokenBody } from '@dottape/account-kit';
+
+const client = {
+  issuer: 'https://issuer.example',
+  clientId: 'offline-demo',
+  redirectUri: 'https://reader.example/return',
+  scope: 'profile',
+};
+const { url, pending } = await begin(client);
+const callback = new URL(client.redirectUri);
+callback.search = new URLSearchParams({
+  state: pending.state, iss: client.issuer, code: 'offline-example',
+});
+const grant = finish(client, pending, callback);
+if (grant) {
+  const form = tokenBody(client, grant);
+  console.log(url.searchParams.get('code_challenge_method'), form.get('grant_type'));
+}
+```
+
+## Gérez le retour du navigateur
+
+1. Lancez une tentative avec `begin(client)`. Conservez `pending` dans une session courte liée à la personne à l’origine de la demande. Ouvrez `url` dans le navigateur système.
+2. Récupérez et supprimez la tentative en une opération atomique. Transmettez l’URL de retour originale à `finish`. Un refus renvoie `null`. Si `iss`, `state` ou l’URI de retour diffèrent, la fonction lève une exception. Abandonnez la tentative et recommencez.
+3. Envoyez le résultat de `tokenBody` comme formulaire à `/oauth/token` chez l’émetteur de confiance, sans suivre les redirections. Vérifiez la portée, le type et l’expiration du jeton. Gardez l’URL de retour, le vérificateur et le jeton hors des journaux.

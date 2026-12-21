@@ -1,0 +1,33 @@
+---
+title: "Importar una cinta sin conexión con TapeKit Qt"
+description: "Compila el ejemplo de C++17 y examina un archivo local con Qt Core y un proceso de Node."
+---
+
+## Compila el ejemplo de línea de comandos
+
+[TapeKit Qt 0.1.0](https://github.com/dottape/tapekit-qt/tree/c795bc0f08e934c3a220f5254018f84edb86c59b) requiere Qt Core 6.8 o posterior, CMake 3.21 o posterior y un compilador de C++17. Instala Node 26 LTS y conserva todos los archivos de [TapeKit JS 0.1.3](https://github.com/dottape/tapekit-js/tree/0.1.3). Si CMake no encuentra Qt, configura `CMAKE_PREFIX_PATH` con su directorio de instalación. Estos comandos usan una consola POSIX.
+
+```sh
+git clone https://github.com/dottape/tapekit-qt.git
+cd tapekit-qt
+git checkout --detach c795bc0f08e934c3a220f5254018f84edb86c59b
+git clone --branch 0.1.3 --depth 1 https://github.com/dottape/tapekit-js.git
+cmake -S . -B build
+cmake --build build --config Release
+```
+
+## Examina una edición local
+
+Guarda [Harbour Lights](https://raw.githubusercontent.com/dottape/dottape.dev/92289e4562019fb40cb1c579648a9ac6f1545bfa/examples/harbour-lights/harbour-lights.tape) como `harbour-lights.tape` en la carpeta actual. Desconecta la red y ejecuta el programa.
+
+```sh
+./build/inspect-tape "$(command -v node)" tapekit-js/src/import.mjs ./harbour-lights.tape
+```
+
+El resultado esperado es `"Harbour Lights" 900000`. El número indica la capacidad de una cara en milisegundos. Cada cara solo contiene un segundo de audio. En Windows, usa el ejecutable Release y las rutas absolutas de `node.exe`, `import.mjs` y la cinta.
+
+## Gestiona el resultado en una aplicación de escritorio
+
+Incluye la biblioteca con `add_subdirectory` y enlaza el destino `TapeKitQt`. Crea un objeto `TapeKit::Import` en una carpeta privada con permisos de escritura. Conecta las señales `finished` y `errorOccurred` de `process()` antes de llamar a `start(runtime, reader, source)` con rutas absolutas de confianza. Mantén activo el objeto sin bloquear la interfaz.
+
+Si el inicio falla o `result()` está vacío, descarta la importación. Comprueba el entorno de Node, los archivos del lector y el archivo de origen. Si se completa, usa los metadatos JSON y los archivos numerados de `directory()`. Un nombre de archivo de audio vacío indica silencio. Comprueba la compatibilidad con el códec y mueve la carpeta a un almacenamiento permanente antes de destruir el objeto.

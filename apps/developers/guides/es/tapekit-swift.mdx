@@ -1,0 +1,61 @@
+---
+title: "Importa una cinta con TapeKit Swift"
+description: "Valida un archivo local en plataformas Apple y consulta los tiempos de ambas caras."
+---
+
+## Añade el paquete
+
+[TapeKit Swift 0.1.0](https://github.com/dottape/tapekit-swift/tree/0.1.0) requiere Swift 6 y como mínimo iOS 17 o macOS 14. Usa Foundation, CryptoKit y zlib del sistema. En `Package.swift` añade esta entrada a las dependencias del paquete.
+
+```swift
+.package(url: "https://github.com/dottape/tapekit-swift.git", from: "0.1.0")
+```
+
+Añade el producto a las dependencias del destino de tu aplicación.
+
+```swift
+.product(name: "TapeKit", package: "tapekit-swift")
+```
+
+## Examina un archivo local
+
+Pasa a `inspect` la URL de un archivo local y mantén el acceso de lectura hasta que termine. La extracción es síncrona. Ejecútala fuera del hilo principal. El ejemplo elimina la carpeta privada incluso si hay un error.
+
+```swift
+import Foundation
+import TapeKit
+
+func inspect(_ source: URL) throws {
+    let files = FileManager.default
+    let folder = files.temporaryDirectory
+        .appendingPathComponent(UUID().uuidString, isDirectory: true)
+    try files.createDirectory(at: folder, withIntermediateDirectories: false)
+    defer { try? files.removeItem(at: folder) }
+
+    let tape = try TapeReader.extract(source, into: folder)
+    print(tape.title, tape.capacityMS)
+    for (index, side) in tape.sides.enumerated() {
+        let label = index == 0 ? "A" : "B"
+        for segment in side {
+            print(label, segment.title, segment.durationMS)
+            if let file = segment.file {
+                print(folder.appendingPathComponent(file).lastPathComponent)
+            }
+        }
+    }
+}
+```
+
+`capacityMS` indica la capacidad de una sola cara. Un segmento sin `file` representa un silencio intencional. Avanza `durationMS` aunque no haya nada que decodificar. Para la reproducción, conserva la carpeta mientras uses el audio o las imágenes.
+
+## Gestiona un fallo de importación
+
+Distingue `ReaderError`, las cancelaciones y los errores de archivo. No reproduzcas medios extraídos parcialmente. El lector acepta hasta 256 MiB y 256 entradas. Admite WAV PCM16 en v0.1 y FLAC u Opus en el borrador portable v0.2. Comprueba el decodificador por separado.
+
+Ejecuta las pruebas con archivos sintéticos antes de probar [tu propia exportación](../prepare-a-tape/).
+
+```sh
+git clone --branch 0.1.0 https://github.com/dottape/tapekit-swift.git
+cd tapekit-swift
+swift test
+```

@@ -15,7 +15,8 @@
     "check:toolkit": "tsc --ignoreConfig --noEmit --strict --module esnext --target es2024 --moduleResolution bundler --allowImportingTsExtensions --typeRoots node_modules/.pnpm/node_modules/@types --types node scripts/discoverability/index.ts",
     "build:portals": "pnpm --dir apps/docs exec astro build --root portals",
     "verify:studio": "pnpm --dir apps/studio check && pnpm --dir apps/studio build",
-    "verify": "pnpm test && pnpm check:toolkit && pnpm check && pnpm build && node scripts/check-site.mjs && pnpm verify:studio && pnpm build:portals"
+    "verify:developers": "pnpm --dir apps/developers check && pnpm --dir apps/developers build",
+    "verify": "pnpm test && pnpm check:toolkit && pnpm check && pnpm build && node scripts/check-site.mjs && pnpm verify:studio && pnpm build:portals && pnpm verify:developers"
   },
   "devDependencies": {
     "nx": "catalog:tooling",

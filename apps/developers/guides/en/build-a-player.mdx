@@ -1,0 +1,58 @@
+---
+title: "Build a player with TapeKit JS"
+description: "Validate a local archive, build a timeline for each side and hand the audio to a decoder."
+---
+
+## Read a local file
+
+Use Node.js 24 or later and a [tape you prepared](../prepare-a-tape/). Install [TapeKit JS](https://github.com/dottape/tapekit-js/tree/0.1.3) in your project. Version 0.1.3 reads v0.1 PCM WAV and the v0.2 portable draft with FLAC or Opus.
+
+```sh
+npm install @dottape/tapekit-js@0.1.3
+```
+
+Save this as `timeline.mjs`. It checks the size before reading a local file into memory. For streamed input enforce the same limit as bytes arrive.
+
+```js
+import { readFile, stat } from 'node:fs/promises';
+import { MAX_ARCHIVE_BYTES, readTape } from '@dottape/tapekit-js';
+
+const path = process.argv[2];
+const file = await stat(path);
+if (!file.isFile() || file.size > MAX_ARCHIVE_BYTES) {
+  throw new Error('Expected a local archive up to 256 MiB');
+}
+
+const tape = await readTape(await readFile(path));
+console.log(tape.manifest.title, tape.codec, tape.editionDigest);
+for (const side of tape.manifest.sides) {
+  let startMs = 0;
+  for (const item of side.items) {
+    const bytes = item.kind === 'silence' ? null : tape.audio.get(item.asset);
+    console.log(side.label, startMs, item.title ?? item.kind, bytes?.length ?? 0);
+    startMs += item.durationMs;
+  }
+}
+```
+
+```sh
+node timeline.mjs example.tape
+```
+
+## Schedule one side at a time
+
+The output lists the side, start time in milliseconds, title and encoded byte count. Both sides start at zero. A silence advances the clock even though it has no bytes. Keep fractional milliseconds until you format a display time.
+
+In a browser, bundle the reader as ESM and use a secure context. After a user gesture, resume an `AudioContext`. For a short tape, decode the clips first. For each clip create a new source and use the same `origin` in seconds for the whole side.
+
+```js
+function scheduleClip(context, origin, startMs, durationMs, buffer) {
+  const source = context.createBufferSource();
+  source.buffer = buffer;
+  source.connect(context.destination);
+  source.start(origin + startMs / 1000, 0, durationMs / 1000);
+  return source;
+}
+```
+
+Call `context.decodeAudioData(Uint8Array.from(bytes).buffer)` for each audio item. The copy keeps the reader’s bytes intact. If decoding fails, report the codec and stop. If `readTape` rejects the file, discard the queue. Keep the original archive for sharing because the playback manifest can be a projection.

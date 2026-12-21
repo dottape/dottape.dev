@@ -1,0 +1,43 @@
+---
+title: "Interroga il catalogo pubblico"
+description: "Trova edizioni, esamina i brani e scegli una copia da verificare con due richieste in sola lettura."
+---
+
+## Ottieni il riepilogo
+
+Il [registro pubblico](https://registry.dottape.dev/) elenca le repliche demo idonee. Al momento copre gli archivi WAV v0.1. Le esportazioni v0.2 di Studio restano locali. Per consultare il catalogo non servono account, token o cookie.
+
+```sh
+curl -fsS https://api.dottape.dev/api/registry/v1/catalog
+```
+
+`nodes` descrive gli operatori e lo stato dei nodi. `editions` contiene titoli, crediti, conteggi e indirizzi di download. Due edizioni possono avere lo stesso titolo. Usa `digest` come chiave dell’edizione e `replicas[].archive` per lo SHA-256 del singolo file.
+
+## Richiedi i brani di un’edizione
+
+Salva il codice in `catalog.mjs` ed esegui `node catalog.mjs` con Node.js 24 o successivo. Una replica può diventare indisponibile tra le due letture, quindi controlla entrambi i risultati.
+
+```js
+async function catalog(edition) {
+  const url = new URL('https://api.dottape.dev/api/registry/v1/catalog');
+  if (edition) url.searchParams.set('edition', edition);
+  const response = await fetch(url, { credentials: 'omit' });
+  if (!response.ok) throw new Error('Catalog HTTP ' + response.status);
+  return response.json();
+}
+
+const [first] = (await catalog()).editions;
+if (!first) throw new Error('No eligible edition');
+const [detail] = (await catalog(first.digest)).editions;
+if (!detail) throw new Error('Edition no longer available');
+for (const track of detail.tracks) {
+  console.log(track.side, track.position, track.title);
+}
+console.log(detail.replicas.map(copy => copy.url));
+```
+
+`trackCount` conta i brani visualizzati. `occurrenceCount` conta le voci che li compongono. Quando un brano ha `segments`, cerca gli identificativi delle registrazioni e i crediti in ciascun segmento. Puoi filtrare anche per `recording`, `author`, `node` o `archive`. `author` richiede l’identificativo esatto del soggetto o il suo profilo.
+
+## Gestisci i risultati incompleti
+
+Una lista vuota con HTTP 200 indica che nessuna copia idonea corrisponde alla ricerca. Per HTTP 400 controlla i filtri ripetuti o sconosciuti nella [specifica OpenAPI](https://api.dottape.dev/openapi.json). Per HTTP 503 indica che il servizio è indisponibile e riprova più tardi. Dopo il download confronta dimensione in byte e SHA-256 con i dati della replica prima di [aprire l’archivio](../build-a-player/).

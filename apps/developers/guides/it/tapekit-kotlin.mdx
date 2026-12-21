@@ -1,0 +1,52 @@
+---
+title: "Leggere una cassetta su Android con TapeKit Kotlin"
+description: "Esamina i due lati e leggi un campione PCM da un’edizione v0.1 locale."
+---
+
+## Compila la libreria Android
+
+[TapeKit Kotlin 0.1.0](https://github.com/dottape/tapekit-kotlin/tree/18ecefb1db6197aca741c0e8c752239459f5f94e) usa il lettore JSON di Android e richiede API 30 o successive. Per questa revisione servono JDK 27, Gradle 9.9.4, Android SDK Platform 37.2 e Build Tools 37.0.0. Imposta `ANDROID_HOME` sulla cartella dell’SDK.
+
+```sh
+git clone https://github.com/dottape/tapekit-kotlin.git
+cd tapekit-kotlin
+git checkout --detach 18ecefb1db6197aca741c0e8c752239459f5f94e
+gradle assembleRelease assembleDebugAndroidTest
+```
+
+Aggiungi all’app il file AAR in `build/outputs/aar/`. Per la prima prova usa la registrazione sintetica descritta qui sotto. Il lettore supporta un sottoinsieme della v0.1 con voci ZIP senza compressione e WAV PCM a 16 bit. Per i file v0.2 esportati da Studio usa un altro lettore, come [TapeKit JS](../build-a-player/).
+
+## Esamina una copia privata
+
+Copia il file completo nello spazio privato dell’app. Chiama la funzione fuori dal thread principale. Il lettore mappa il file in memoria, quindi lascia la copia invariata finché usi la cassetta o il libretto.
+
+```kotlin
+import dev.dottape.tapekit.Tape
+import java.io.File
+
+fun inspect(file: File): String {
+    val tape = Tape.read(file)
+    return buildString {
+        appendLine(tape.title)
+        for (side in 0..1) {
+            appendLine(tape.programmeMs[side])
+            tape.sequence(side).forEach { appendLine(it) }
+        }
+        val frame = tape.sampleRate.toLong() / 2
+        appendLine(tape.sample(0, frame, 0))
+    }
+}
+```
+
+L’output riporta la durata del programma in millisecondi e i titoli di ogni lato. Anche i silenzi contribuiscono alla durata. L’ultima riga mostra il campione sinistro a mezzo secondo dall’inizio del lato A. Ogni lato parte dal frame zero. Il canale 1 è quello destro.
+
+## Prova senza rete
+
+Collega un solo emulatore dedicato ed esegui il test strumentale dalla cartella del progetto.
+
+```sh
+adb install -r build/outputs/apk/androidTest/debug/*-debug-androidTest.apk
+adb shell am instrument -w -r dev.dottape.tapekit.test/dev.dottape.tapekit.ReaderCheck
+```
+
+Cerca `result=PASS`. A 8 kHz il test inizia con un millisecondo di silenzio. Il frame 7 è silenzioso e il frame 8 ha valori 100 e −200. Il test verifica anche il rifiuto di un digest errato. Nell’app gestisci gli errori di lettura e scarta i risultati incompleti. Il lettore esclude gli archivi oltre 256 MiB e quelli con crediti, regole d’uso o certificazione.

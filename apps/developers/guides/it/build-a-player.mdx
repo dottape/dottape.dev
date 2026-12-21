@@ -1,0 +1,58 @@
+---
+title: "Crea un lettore con TapeKit JS"
+description: "Verifica un archivio locale, calcola i tempi di ogni lato e passa l’audio a un decoder."
+---
+
+## Leggi un file locale
+
+Usa Node.js 24 o successivo e una [cassetta preparata da te](../prepare-a-tape/). Installa [TapeKit JS](https://github.com/dottape/tapekit-js/tree/0.1.3) nel progetto. La versione 0.1.3 legge WAV PCM v0.1 e la bozza portable v0.2 con FLAC oppure Opus.
+
+```sh
+npm install @dottape/tapekit-js@0.1.3
+```
+
+Salva questo esempio in `timeline.mjs`. Controlla la dimensione prima di caricare il file locale in memoria. Se ricevi un flusso, applica lo stesso limite man mano che arrivano i byte.
+
+```js
+import { readFile, stat } from 'node:fs/promises';
+import { MAX_ARCHIVE_BYTES, readTape } from '@dottape/tapekit-js';
+
+const path = process.argv[2];
+const file = await stat(path);
+if (!file.isFile() || file.size > MAX_ARCHIVE_BYTES) {
+  throw new Error('Expected a local archive up to 256 MiB');
+}
+
+const tape = await readTape(await readFile(path));
+console.log(tape.manifest.title, tape.codec, tape.editionDigest);
+for (const side of tape.manifest.sides) {
+  let startMs = 0;
+  for (const item of side.items) {
+    const bytes = item.kind === 'silence' ? null : tape.audio.get(item.asset);
+    console.log(side.label, startMs, item.title ?? item.kind, bytes?.length ?? 0);
+    startMs += item.durationMs;
+  }
+}
+```
+
+```sh
+node timeline.mjs example.tape
+```
+
+## Programma la riproduzione di un lato
+
+L’output indica lato, inizio in millisecondi, titolo e numero di byte codificati. Entrambi i lati iniziano da zero. Un silenzio fa avanzare il tempo anche se occupa zero byte. Mantieni le frazioni di millisecondo fino alla visualizzazione.
+
+Nel browser integra il lettore come modulo ESM in un contesto sicuro. Dopo un gesto dell’utente, riattiva un `AudioContext`. Per cassette brevi decodifica prima i brani. Crea una sorgente per ciascuno e usa lo stesso `origin` in secondi per tutto il lato.
+
+```js
+function scheduleClip(context, origin, startMs, durationMs, buffer) {
+  const source = context.createBufferSource();
+  source.buffer = buffer;
+  source.connect(context.destination);
+  source.start(origin + startMs / 1000, 0, durationMs / 1000);
+  return source;
+}
+```
+
+Per ogni elemento audio chiama `context.decodeAudioData(Uint8Array.from(bytes).buffer)`. La copia mantiene intatti i byte del lettore. Se la decodifica fallisce, segnala il codec e fermati. Se `readTape` rifiuta il file, scarta la coda. Conserva l’archivio originale per condividerlo perché il manifest di riproduzione può essere una vista parziale.

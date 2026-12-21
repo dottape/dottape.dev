@@ -1,0 +1,39 @@
+---
+title: "Avvia un nodo di replica in locale"
+description: "Avvia un nodo Cloudflare vuoto, verifica lo spazio di archiviazione e scopri cosa comporta la verifica del registro."
+---
+
+## Parti da un nodo vuoto
+
+Un nodo serve copie autorizzate di archivi completi. La [proposta di federazione](https://dottape.dev/it/rfc/0002/) descrive l’obiettivo di disponibilità. Prova l’[implementazione Cloudflare](https://github.com/dottape/node-cloudflare) sul tuo computer con Node.js 26 LTS, npm e Git. I test locali non richiedono l’accesso a Cloudflare.
+
+```sh
+git clone https://github.com/dottape/node-cloudflare.git
+cd node-cloudflare
+npm ci
+npm run check
+npm test -- --run
+npm run build
+npm run dev -- -- --host 127.0.0.1 --port 8894 --strictPort
+```
+
+## Verifica tre segnali distinti
+
+Lascia il server attivo e apri un altro terminale.
+
+```sh
+base=http://127.0.0.1:8894
+curl -i "$base/healthz"
+curl -i "$base/readyz"
+curl -fsS "$base/.well-known/dottape-node.json"
+```
+
+- `/healthz` controlla che il Worker risponda.
+- `/readyz` verifica lo spazio di archiviazione. Se restituisce HTTP 503 con un Worker funzionante, controlla il collegamento a R2 e la configurazione locale.
+- Il documento JSON descrive le funzionalità. Anche un nodo vuoto e mai registrato può restituirlo correttamente.
+
+## Verifica il confine tra archivio e pubblicazione
+
+Segui il [test di lettura locale](https://github.com/dottape/node-cloudflare#run-locally) con un file che puoi ridistribuire. Usa lo SHA-256 dell’intero archivio in `/tapes/<sha256>.tape`. Prima di creare il record di pubblicazione devi ottenere HTTP 404. Dopo averlo attivato in locale, confronta il download completo con l’originale e richiedi `Range: bytes=0-99`. Per questo intervallo attenditi HTTP 206 ed esattamente 100 byte. Rimuovi il record locale e verifica che il nodo torni a rispondere HTTP 404.
+
+Arresta il server con `Ctrl+C`. Per un nodo pubblico, la [verifica del registro](https://github.com/dottape/node-cloudflare#apply-to-the-dottape-registry) accerta il controllo di un’origine HTTPS dedicata. Ogni replica richiede autorizzazione e controlli di disponibilità separati prima di apparire nel [catalogo pubblico](../public-catalog/).

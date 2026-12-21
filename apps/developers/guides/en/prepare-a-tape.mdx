@@ -1,0 +1,22 @@
+---
+title: "Prepare and check a .tape"
+description: "Export two short recordings in Studio and check the saved file before handing it to a player."
+---
+
+## Start with one recording per side
+
+Open [Studio](https://studio.dottape.dev/) and choose C30. Record yourself saying “Side A” and “Side B” in two separate files. Give the edition a title and place each recording on its own side. Play both previews. The spoken labels make a swapped side easy to catch.
+
+Each side has 15 minutes. If A lasts 14 minutes and B lasts 10, a four-minute track fits only on B. You cannot transfer spare time between sides.
+
+## Choose the export profile
+
+Studio writes the [v0.2 working draft](https://dottape.dev/spec/v0.2/). Use audio alone for `portable-alpha1`. To test `portable-alpha2`, add a cover and either both side labels or neither. Choose one codec for the tape. Ogg Opus keeps files small. FLAC preserves the normalized 48 kHz stereo samples without further loss.
+
+Download the file before leaving the page. Studio keeps the draft in memory and limits the export to 256 MiB. If it is too large, try Opus or reduce the artwork size.
+
+## Reopen the downloaded copy
+
+Open the file in [Playground](https://dottape.dev/playground/). Compare the title, side order, durations and artwork with your plan. If validation succeeds but playback fails, check decoder support with a second export using the other codec. Keep the original file for comparison.
+
+Studio signs each export with a temporary key for local testing. The signature cannot verify an artist’s identity or grant distribution rights. [Read the file with TapeKit](../build-a-player/) before considering any public release.

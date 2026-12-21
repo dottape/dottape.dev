@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+Disallow: /manage/
+Disallow: /account/
+Disallow: /_play/
+Sitemap: https://developers.dottape.dev/sitemap.xml

@@ -1,0 +1,30 @@
+{
+  "name": "@dottape/developers",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "node scripts/prepare.mjs && astro dev",
+    "build": "node scripts/prepare.mjs && astro build",
+    "check": "node scripts/prepare.mjs && astro check"
+  },
+  "dependencies": {
+    "@astrojs/react": "catalog:astro",
+    "@cloudflare/workers-oauth-provider": "catalog:identity",
+    "@fumadocs/astro": "catalog:fumadocs",
+    "@hono/zod-openapi": "catalog:api",
+    "astro": "catalog:astro",
+    "fumadocs-core": "catalog:fumadocs",
+    "hono": "catalog:api",
+    "react": "catalog:react",
+    "react-dom": "catalog:react",
+    "zod": "catalog:api"
+  },
+  "devDependencies": {
+    "@astrojs/check": "catalog:astro",
+    "@types/mdx": "catalog:fumadocs",
+    "@types/react": "catalog:react",
+    "@types/react-dom": "catalog:react",
+    "typescript": "catalog:typescript6",
+    "wrangler": "catalog:cloudflare"
+  }
+}
