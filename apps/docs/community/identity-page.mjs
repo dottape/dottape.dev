@@ -1,7 +1,7 @@
 import { betterAuth } from 'better-auth';
 import { oneTimeToken } from 'better-auth/plugins/one-time-token';
 import { options, verifiedIdentity } from './auth.mjs';
-import { oauthPage } from './oauth.mjs';
+import { isNativeCallback, oauthPage } from './oauth.mjs';
 import { passkeyRequest } from './passkeys.mjs';
 import { issueTicket, redeemTicket } from './profile-ticket.mjs';
 import { rememberProvider, providerReturn } from './provider-return.mjs';
@@ -99,7 +99,7 @@ async function clean(response, env, origin, initial) {
     return flow(next, target.search.slice(1));
   }
   if (target.origin === 'https://community.dottape.dev' && target.pathname === '/account/return') return flow(next, '');
-  if (target.protocol === 'app.unstream.player.ios:' || target.protocol === 'app.unstream.player.android:') return flow(next, '');
+  if (isNativeCallback(target)) return flow(next, '');
   return fail();
 }
 

@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import { createHash, randomBytes } from 'node:crypto';
 import { communityDB } from './helpers/community-db.mjs';
 import { identityPage } from '../apps/docs/community/identity-page.mjs';
-import { communityActive, communityExchange, introspect, oauthExchange } from '../apps/docs/community/oauth.mjs';
+import { communityActive, communityExchange, introspect, introspectPreferences, oauthExchange } from '../apps/docs/community/oauth.mjs';
 import worker from '../apps/docs/worker.mjs';
 
 const site = 'https://dottape.dev';
@@ -16,12 +16,13 @@ const random = () => randomBytes(32).toString('base64url');
 const client_id = 'unstream-ios';
 const redirect_uri = 'app.unstream.player.ios://oauth/callback';
 const scope = 'profile community:read community:write';
+const preferences = 'https://api.unstream.app';
 const webClient = 'community-web';
 const webRedirect = 'https://community.dottape.dev/account/return';
 
-function fixture(t) {
+function fixture(t, client = client_id, callbackUri = redirect_uri, requested = scope) {
   const { db, DB } = communityDB(t);
-  for (const migration of ['oauth-provider', 'oauth-preferences', 'oauth-community', 'usernames', 'passkeys']) {
+  for (const migration of ['oauth-provider', 'oauth-preferences', 'oauth-desktop', 'oauth-community', 'usernames', 'passkeys']) {
     db.exec(readFileSync(new URL('../apps/docs/community/' + migration + '.sql', import.meta.url), 'utf8'));
   }
   const mail = [];
@@ -31,7 +32,7 @@ function fixture(t) {
   };
   const state = random(), code_verifier = random();
   const authorize = issuer + '/oauth/authorize?' + new URLSearchParams({
-    response_type: 'code', client_id, redirect_uri, scope, state,
+    response_type: 'code', client_id: client, redirect_uri: callbackUri, scope: requested, state,
     code_challenge_method: 'S256', code_challenge: createHash('sha256').update(code_verifier).digest('base64url'),
   });
   const webState = random(), verifier = random();
@@ -80,7 +81,7 @@ function fixture(t) {
           assert.ok([...next.searchParams.keys()].every(key => ['state', 'iss', 'code', 'error'].includes(key)));
           return { callback: next.searchParams };
         }
-        if (next.href.split('?')[0] === redirect_uri) {
+        if (next.href.split('?')[0] === callbackUri) {
           assert.equal(next.searchParams.get('state'), state);
           assert.equal(next.searchParams.has('token'), false);
           return { callback: next.searchParams };
@@ -131,7 +132,8 @@ function fixture(t) {
     const { callback } = await submit(consent, 'allow');
     const code = callback.get('code');
     assert.ok(code);
-    const grant = { grant_type: 'authorization_code', client_id, redirect_uri, code_verifier, code };
+    const grant = { grant_type: 'authorization_code', client_id: client, redirect_uri: callbackUri, code_verifier, code };
+    if (requested !== scope) grant.resource = preferences;
     const result = await oauthExchange(env, 'token', grant, ip);
     assert.equal(result.status, 200);
     return result.body.access_token;
@@ -292,8 +294,8 @@ function issue(env, token, client = client_id) {
   }), env);
 }
 
-async function ticketFor(env, token) {
-  const res = await issue(env, token);
+async function ticketFor(env, token, client = client_id) {
+  const res = await issue(env, token, client);
   assert.equal(res.status, 200);
   const payload = await res.json();
   assert.deepEqual(Object.keys(payload), ['ticket']);
@@ -354,4 +356,74 @@ test('an expired profile ticket cannot open the account even with a current OAut
   assert.equal(expire.run(new Date(0).toISOString()).changes, 1);
   assert.equal((await introspect(env, token)).active, true);
   await denied(await present(env, ticket));
+});
+
+const desktop = [
+  ['unstream-macos', 'app.unstream.player.macos://oauth/callback', 'Unstream macOS'],
+  ['unstream-windows', 'http://127.0.0.1:46251/oauth/callback', 'Unstream Windows'],
+  ['unstream-linux', 'http://127.0.0.1:46252/oauth/callback', 'Unstream Linux'],
+];
+
+for (const [client, uri, label] of desktop) {
+  test(label + ' uses the registered callback, separate consent, profile ticket and revocable preferences', async t => {
+    const { env, appToken, visit, submit } = fixture(t, client, uri, scope + ' unstream:preferences');
+    const token = await appToken();
+    const claims = await introspect(env, token);
+    assert.equal(claims.client_id, client);
+    assert.equal(claims.scope, scope);
+    const settings = await introspectPreferences(env, token);
+    assert.equal(settings.audience, preferences);
+    assert.equal(settings.client_id, client);
+    assert.equal(settings.subject, claims.subject);
+    assert.equal((await issue(env, token, client_id)).status, 401);
+    const ticket = await ticketFor(env, token, client);
+    assert.equal((await present(env, ticket)).status, 200);
+    await denied(await present(env, ticket));
+    const page = await visit(account);
+    assert.ok(page.html.includes(label));
+    await submit(page, 'revoke', { client_id: client });
+    assert.equal(await introspect(env, token), null);
+    assert.equal(await introspectPreferences(env, token), null);
+  });
+}
+
+test('native redirects must match the complete URI at authorization and token exchange', async t => {
+  const { env, request, communityUrl, mail } = fixture(t);
+  for (const [client, uri] of desktop) {
+    for (const invalid of [uri + '/', uri + '?extra=true', uri + '#fragment', redirect_uri,
+      'http://localhost:46251/oauth/callback', 'http://127.0.0.1:46253/oauth/callback',
+      ...desktop.filter(([id]) => client !== id).map(([, callback]) => callback)]) {
+      const fields = { client_id: client, redirect_uri: invalid };
+      const rejected = await request(communityUrl({ ...fields, scope }));
+      assert.equal(rejected.status, 400);
+      assert.equal(rejected.headers.get('location'), null);
+      const exchange = await oauthExchange(env, 'token', { ...fields, grant_type: 'authorization_code',
+        code: random(), code_verifier: random() }, ip);
+      assert.equal(exchange.body.error, 'invalid_request');
+    }
+    const insecure = communityUrl({ client_id: client, redirect_uri: uri, scope, code_challenge_method: 'plain' });
+    assert.equal((await request(insecure)).status, 400);
+  }
+  assert.equal(mail.length, 0);
+});
+
+test('desktop registration is additive, repeatable and preserves disabled clients', t => {
+  const { db } = fixture(t);
+  const clients = () => db.prepare('SELECT * FROM oauthClient ORDER BY clientId').all();
+  db.exec("UPDATE oauthClient SET disabled = 1 WHERE clientId = 'unstream-linux'");
+  const before = clients();
+  db.exec(readFileSync(new URL('../apps/docs/community/oauth-desktop.sql', import.meta.url), 'utf8'));
+  assert.deepEqual(clients(), before);
+  for (const [client, uri, name] of desktop) {
+    const row = before.find(item => item.clientId === client);
+    assert.equal(row.name, name);
+    assert.deepEqual(JSON.parse(row.redirectUris), [uri]);
+    assert.deepEqual([row.applicationType, row.subjectType, row.tokenEndpointAuthMethod, row.clientSecret],
+      ['native', 'public', 'none', null]);
+    assert.deepEqual([row.skipConsent, row.requirePKCE], [0, 1]);
+    assert.deepEqual(JSON.parse(row.scopes), [...scope.split(' '), 'unstream:preferences']);
+    const grants = db.prepare('SELECT resourceId FROM oauthClientResource WHERE clientId = ? ORDER BY resourceId').all(client);
+    assert.deepEqual(grants.map(row => row.resourceId), [preferences, 'https://community.dottape.dev']);
+  }
+  assert.deepEqual(db.prepare('PRAGMA foreign_key_check').all(), []);
 });

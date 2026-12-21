@@ -1,7 +1,7 @@
 import { getOAuthProviderApi } from '@better-auth/oauth-provider';
 import { verifiedIdentity } from './auth.mjs';
 import { preferredLanguage } from './locale.mjs';
-import { introspect, server } from './oauth.mjs';
+import { introspect, isNativeClient, server } from './oauth.mjs';
 import { render } from './oauth-view.mjs';
 
 const account = 'https://account.dottape.dev';
@@ -35,7 +35,7 @@ export async function issueTicket(request, env) {
   const token = /^Bearer (dt_[\w-]{43})$/.exec(request.headers.get('authorization') ?? '')?.[1];
   if (!token) return fail(401);
   const clientId = await client(request).catch(() => null);
-  if (!['unstream-ios', 'unstream-android'].includes(clientId)) return fail(400);
+  if (!isNativeClient(clientId)) return fail(400);
   const grant = await introspect(env, token);
   if (!grant || grant.client_id !== clientId) return fail(401);
 
