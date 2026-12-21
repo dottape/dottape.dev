@@ -42,7 +42,7 @@ flowchart LR
 
 | Service | Purpose |
 | --- | --- |
-| [Catalog](https://registry.dottape.dev/) | Find editions, sides, credits and download sources. [Public JSON](https://dottape.dev/api/registry/v1/catalog) |
+| [Catalog](https://registry.dottape.dev/) | Find editions, sides, credits and download sources. [Public JSON](https://api.dottape.dev/api/registry/v1/catalog) |
 | [Network](https://network.dottape.dev/) | Check which replicas can serve each edition. Both pilot nodes use Cloudflare. |
 | [Register a node](https://dottape.dev/nodes/) | Start with the [empty template](https://github.com/dottape/node-cloudflare#apply-to-the-dottape-registry). [Private review](scripts/federation/admission-proposal.md) is separate from permission to publish each replica. |
 | [Open Analytics Live](https://stats.dottape.dev/) | Compare [plays by player](https://stats.dottape.dev/#players) and [downloads by node](https://stats.dottape.dev/#nodes) over six periods. |

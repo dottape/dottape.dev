@@ -56,6 +56,6 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: dottape/.github/.github/actions/readmes@b8ff639b800953e604038718236da7b053a814ce
+      - uses: dottape/.github/.github/actions/readmes@a6068ca9664df479533af56a64cfd50b60ee6615
         with:
           online: ${{ github.event_name != 'pull_request' && github.ref == 'refs/heads/main' }}

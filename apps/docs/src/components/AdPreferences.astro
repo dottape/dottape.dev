@@ -75,7 +75,7 @@ const t = {
     pixel.src = 'https://www.facebook.com/tr/?' + new URLSearchParams({
       id: '1465042739047922', ev: event, eid: id, dl: location.origin + path, ts: String(Date.now())
     });
-    void fetch('/api/analytics/meta', {
+    void fetch('/api/site/meta', {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
       referrerPolicy: 'origin', keepalive: true, body: JSON.stringify({ path, event, id })
     }).catch(() => { /* Measurement must not interrupt navigation. */ });

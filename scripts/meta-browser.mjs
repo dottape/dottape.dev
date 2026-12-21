@@ -20,7 +20,7 @@ for (const [engine,width] of [[chromium,1280],[webkit,375]]) {
           return route.fulfill({status:204});
         }
         if (url.origin !== origin) return route.abort();
-        if (url.pathname === '/api/analytics/meta') {
+        if (url.pathname === '/api/site/meta') {
           events.push({body:req.postDataJSON(),headers:await req.allHeaders()});
           return route.fulfill({status:204});
         }
@@ -61,7 +61,7 @@ for (const [engine,width] of [[chromium,1280],[webkit,375]]) {
         assert.equal(pixel.headers.referer,undefined);
         assert.ok(!JSON.stringify([body,headers,pixel]).includes('never-send'));
         assert.equal(headers.origin,origin);
-        assert.ok((await page.context().cookies(origin+'/api/analytics/meta')).some(c => c.name==='dottape.meta' && c.value==='v1-yes' && c.secure));
+        assert.ok((await page.context().cookies(origin+'/api/site/meta')).some(c => c.name==='dottape.meta' && c.value==='v1-yes' && c.secure));
         if ('sec-fetch-site' in headers) assert.equal(headers['sec-fetch-site'],'same-origin');
       }
       await change();

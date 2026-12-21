@@ -85,3 +85,17 @@ test('a session stays on the host across verification, username and logout', asy
   await send('logout',{});
   assert.equal((await send('username')).signedIn,false);
 });
+
+test('browser forms and consent reporting use only the private site entry point', () => {
+  for (const [file, path] of [['claim-identity.ts',''],['node-applications.ts','applications'],['AdPreferences.astro','meta']]) {
+    const source = readFileSync('apps/docs/src/components/' + file, 'utf8');
+    assert.ok(source.includes('/api/site/' + path), file);
+    assert.doesNotMatch(source, /\/api\/(?:community|registry|analytics)\//);
+  }
+});
+
+test('public privacy notices name the current event endpoint in every language', () => {
+  for (const dir of ['docs','translations/it','translations/fr','translations/es']) {
+    assert.ok(readFileSync(dir+'/privacy.md','utf8').includes('https://api.dottape.dev/api/analytics/events/v1'),dir);
+  }
+});

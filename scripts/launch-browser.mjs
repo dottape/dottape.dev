@@ -7,6 +7,7 @@ import { once } from 'node:events';
 import { resolve, extname } from 'node:path';
 import { communityDB } from './helpers/community-db.mjs';
 import worker from '../apps/docs/worker.mjs';
+import { siteGateway } from '../apps/api/site.mjs';
 
 const { chromium, webkit } = await import(process.env.PLAYWRIGHT_MODULE ?? 'playwright');
 const live = process.argv.includes('--live');
@@ -30,11 +31,11 @@ async function localAccount() {
   execFileSync('openssl',['req','-x509','-newkey','rsa:2048','-nodes','-days','1','-subj','/CN=localhost','-keyout',key,'-out',cert],{stdio:'ignore'});
   const server = createServer({key:readFileSync(key),cert:readFileSync(cert)}, async (req,res)=>{
     const url = new URL(req.url,env.COMMUNITY_ORIGIN);
-    if (url.pathname.startsWith('/api/community/')) {
+    if (url.pathname.startsWith('/api/site/')) {
       const chunks = [];
       for await (const chunk of req) chunks.push(chunk);
-      const response = await worker.fetch(new Request(url, {method:req.method,
-        headers:{...req.headers,'cf-connecting-ip':'192.0.2.18'},body:chunks.length ? Buffer.concat(chunks) : undefined}),env);
+      const response = await siteGateway(new Request(url, {method:req.method,
+        headers:{...req.headers,'cf-connecting-ip':'192.0.2.18'},body:chunks.length ? Buffer.concat(chunks) : undefined}),{fetch:r=>worker.fetch(r,env)},env.COMMUNITY_ORIGIN);
       const headers = Object.fromEntries(response.headers);
       if (headers['set-cookie']) headers['set-cookie'] = response.headers.getSetCookie();
       res.writeHead(response.status,headers);

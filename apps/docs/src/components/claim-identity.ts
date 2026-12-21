@@ -78,7 +78,7 @@ function show(step: Step) {
 
 async function request(action: 'username' | 'username/profile' | 'code' | 'verify' | 'logout', body?: object) {
   const account = action === 'username' || action === 'username/profile';
-  const response = await fetch('/api/community/' + action + (account ? '' : '?rfc=0006'), {
+  const response = await fetch('/api/site/' + action, {
     method: body ? 'POST' : 'GET', cache: 'no-store', credentials: 'same-origin', redirect: 'error',
     headers: body ? { 'Content-Type': 'application/json' } : {},
     body: body ? JSON.stringify(account ? body : { ...body, lang }) : undefined,

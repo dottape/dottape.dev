@@ -4,7 +4,7 @@ import { nodeText } from './node-text';
 
 const lang = language(location.pathname);
 const t = nodeText(lang), auth = discussionText(lang);
-const endpoint = '/api/registry/v1/applications';
+const endpoint = '/api/site/applications';
 const byId = (id: string) => document.getElementById(id)!;
 const form = (id: string) => byId(id) as HTMLFormElement;
 const feedback = byId('feedback');
@@ -30,7 +30,7 @@ async function request<T>(url:string, body?:object):Promise<T> {
   if (!response.ok) throw new Error(result.error ?? 'unavailable');
   return result;
 }
-const session = (action:string, fields:object={}) => request<Receipt>('/api/community/'+action+'?rfc=0006',{...fields,lang});
+const session = (action:string, fields:object={}) => request<Receipt>('/api/site/'+action,{...fields,lang});
 const text = (tag:string,content:string) => {
   const el=document.createElement(tag);
   el.textContent=content;
