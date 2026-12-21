@@ -8,7 +8,7 @@ const portals = { network: renderNetwork, registry: renderRegistry, stats: rende
 const catalog = '/api/registry/v1/catalog';
 const live = '/api/analytics/live';
 const weekly = '/api/analytics/weekly';
-const origin = 'https://dottape.dev';
+const origin = 'https://api.dottape.dev';
 const paths = ['/', '/it/', '/fr/', '/es/'];
 const responseHeaders = {
   'Content-Security-Policy': "default-src 'none'; script-src 'self'; frame-src 'self'; connect-src 'self'; style-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'self'; frame-ancestors 'none'",
