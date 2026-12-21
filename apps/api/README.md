@@ -14,7 +14,7 @@ Run `mise exec -- node --test scripts/api-*.test.mjs` for the HTTP contracts, fo
 
 The private identity methods and Better Auth handlers live in `apps/api`. The two browser domains use `apps/auth` for their forms, assets and allowlisted gateway. The gateway calls the private issuer through its existing service binding. The production entry point re-exports the backend to keep the deployed Worker identity and session keys stable. Keep the existing database schema and migration history in `apps/docs/community`.
 
-Only the initiating host receives its cookie. OAuth authorization, token exchange and revocation keep their registered URLs on auth.dottape.dev. The public API accepts only Apple form POSTs and Google GETs on their exact callback routes. It discards cookies and authorization headers before relaying the response. The issuer consumes a short-lived return marker and verifies the state cookie on the initiating host. Never expose introspection, unrestricted callback forwarding or administrative methods on the public API domain.
+New authorization and account flows go directly to auth.dottape.dev/sign-in. Opening dottape.dev/sign-in explicitly can adopt an existing site session. Only the initiating host receives its cookie. OAuth authorization, token exchange and revocation keep their registered URLs on auth.dottape.dev. The public API accepts only Apple form POSTs and Google GETs on their exact callback routes. It discards cookies and authorization headers before relaying the response. The issuer consumes a short-lived return marker and verifies the state cookie on the initiating host. Never expose introspection, unrestricted callback forwarding or administrative methods on the public API domain.
 
 ## Apple and Google
 

@@ -160,7 +160,7 @@ function fixture(t, client = client_id, callbackUri = redirect_uri, requested = 
     return { code, verifier };
   }
 
-  return { env, db, mail, handoffs, request, visit, submit, signup, appToken, communityUrl, webGrant };
+  return { env, db, mail, handoffs, request, visit, submit, signup, appToken, authorize, communityUrl, webGrant };
 }
 
 function checkProfile(page) {
@@ -472,12 +472,23 @@ test('a stale hosted profile must sign in again before linking Apple', async t =
   assert.equal(db.prepare("SELECT count(*) n FROM account WHERE providerId='apple'").get().n, 0);
 });
 
+test('new app, community and account sign-ins never detour through the legacy site', async t => {
+  for (const flow of ['account', 'app', 'community']) {
+    const { request, authorize, communityUrl } = fixture(t);
+    const start = { account: issuer + '/account', app: authorize, community: communityUrl() }[flow];
+    const redirect = await request(start);
+    assert.equal(redirect.headers.get('location'), issuer + '/sign-in', flow);
+    const login = await request(issuer + '/sign-in');
+    assert.equal(login.status, 200);
+  }
+});
+
 test('a prior apex session is adopted once without another email and handoff tokens cannot be replayed', async t => {
   const { request, visit, mail, handoffs } = fixture(t);
   const api = site + '/api/community/';
   assert.equal((await request(api + 'code?rfc=0006', { email }, site, true)).status, 200);
   assert.equal((await request(api + 'verify?rfc=0006', { email, code: mail[0].code, alias: 'Local reader' }, site, true)).status, 200);
-  checkProfile(await visit(account));
+  checkProfile(await visit(site + '/sign-in'));
   assert.equal(mail.length, 1);
   assert.ok(handoffs.length);
   for (const { url, token, source } of handoffs) {
