@@ -1,5 +1,5 @@
 import { analyticsResponse } from '../docs/analytics.mjs';
-import { community } from '../docs/community/index.mjs';
+import { community } from './community/index.mjs';
 import { summary } from '../docs/finance/sync.mjs';
 import { metaEvent } from '../docs/meta-events.mjs';
 import { observatory } from '../docs/observatory/api.mjs';

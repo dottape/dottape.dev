@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { auth, currentUser } from '../apps/docs/community/auth.mjs';
-import { community } from '../apps/docs/community/index.mjs';
+import { auth, currentUser } from '../apps/api/community/auth.mjs';
+import { community } from '../apps/api/community/index.mjs';
 import { communityDB } from './helpers/community-db.mjs';
 
 const email = 'reader@example.test';

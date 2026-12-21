@@ -1,9 +1,9 @@
 import { betterAuth } from 'better-auth';
 import { getOAuthProviderApi, oauthProvider } from '@better-auth/oauth-provider';
 import { auth, loginEmail, options, verifiedIdentity } from './auth.mjs';
-import { preferredLanguage, languages } from './locale.mjs';
+import { preferredLanguage, languages } from '../../auth/views/locale.mjs';
 import { providers, profile } from './mobile.mjs';
-import { render } from './oauth-view.mjs';
+import { render } from '../../auth/views/oauth-view.mjs';
 
 const issuer = 'https://auth.dottape.dev';
 const site = 'https://dottape.dev';

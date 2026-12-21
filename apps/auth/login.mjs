@@ -1,5 +1,5 @@
-import { passkeyView } from '../docs/community/passkey-view.mjs';
-import { languages, preferredLanguage } from '../docs/community/locale.mjs';
+import { passkeyView } from './views/passkey-view.mjs';
+import { languages, preferredLanguage } from './views/locale.mjs';
 import { translations } from './copy.mjs';
 
 const origin = 'https://auth.dottape.dev';
@@ -111,7 +111,7 @@ export async function handle(request, service, blueprint, hub) {
   if (get && url.pathname === '/favicon.svg') {
     return new Response(hub, { headers: { ...headers, 'content-type': 'image/svg+xml' } });
   }
-  if (get && url.pathname === '/') return new Response(null, { status: 303, headers: { ...headers, location: start } });
+  if (get && url.pathname === '/') return new Response(null, { status: 303, headers: { ...headers, location: url.search ? start : origin + '/sign-in' } });
   const entry = url.pathname === '/login';
   if (!entry && url.pathname !== '/community') return new Response(null, { status: 404, headers });
   if (!get && (entry || request.method !== 'POST')) return new Response(null, { status: 405, headers });

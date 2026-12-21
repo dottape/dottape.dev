@@ -1,8 +1,8 @@
 import { getOAuthProviderApi } from '@better-auth/oauth-provider';
 import { verifiedIdentity } from './auth.mjs';
-import { preferredLanguage } from './locale.mjs';
+import { preferredLanguage } from '../../auth/views/locale.mjs';
 import { coversGrant, introspect, isNativeClient, server } from './oauth.mjs';
-import { render } from './oauth-view.mjs';
+import { render } from '../../auth/views/oauth-view.mjs';
 
 const account = 'https://account.dottape.dev';
 const login = 'https://auth.dottape.dev/account';

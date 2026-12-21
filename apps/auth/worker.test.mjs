@@ -191,3 +191,10 @@ test('hosted passkeys use only the current tab challenge and scoped challenge co
   assert.equal((await submit({ ...payload, response: { id: 'key' } })).status, 200);
   assert.deepEqual(received, [[proof, { challenge }], [proof, { challenge, response: { id: 'key' } }]]);
 });
+
+test('the auth home opens the unified sign-in page and keeps Community ticket entry separate', async () => {
+  const response = await run(new Request(origin + '/'));
+  assert.equal(response.status, 303);
+  assert.equal(response.headers.get('location'), origin + '/sign-in');
+  assert.equal((await run(new Request(login))).headers.get('location'), '/community');
+});

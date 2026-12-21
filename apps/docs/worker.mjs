@@ -6,7 +6,7 @@ import { prune } from './registry/counts.mjs';
 import { codes, language, localPath, markdownPath } from './src/i18n/languages.ts';
 import { summary, syncFinance } from './finance/sync.mjs';
 import { reportLines } from './finance/display.mjs';
-import { pullDiscussion } from './community/import.mjs';
+import { pullDiscussion } from '../api/community/import.mjs';
 import { demos } from './registry/pins.mjs';
 import { catalog } from './registry/catalog.mjs';
 import { refreshRegistry } from './registry/monitor.mjs';

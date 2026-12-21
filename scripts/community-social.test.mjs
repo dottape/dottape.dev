@@ -1,10 +1,10 @@
 import test from 'node:test';
 import { readFileSync } from 'node:fs';
-import { providers, start, redeem, profile } from '../apps/docs/community/mobile.mjs';
+import { providers, start, redeem, profile } from '../apps/api/community/mobile.mjs';
 import assert from 'node:assert/strict';
 import { generateKeyPairSync, sign } from 'node:crypto';
 import { communityDB } from './helpers/community-db.mjs';
-import { options } from '../apps/docs/community/auth.mjs';
+import { options } from '../apps/api/community/auth.mjs';
 import worker from '../apps/docs/worker.mjs';
 
 const origin = 'https://dottape.dev';

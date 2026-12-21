@@ -3,8 +3,8 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { createHash, randomBytes } from 'node:crypto';
 import { communityDB } from './helpers/community-db.mjs';
-import { identityPage } from '../apps/docs/community/identity-page.mjs';
-import { communityActive, communityExchange, introspect, introspectPreferences, oauthExchange } from '../apps/docs/community/oauth.mjs';
+import { identityPage } from '../apps/api/community/identity-page.mjs';
+import { communityActive, communityExchange, introspect, introspectPreferences, oauthExchange } from '../apps/api/community/oauth.mjs';
 import worker from '../apps/docs/worker.mjs';
 
 const site = 'https://dottape.dev';
