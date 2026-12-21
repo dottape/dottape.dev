@@ -1,4 +1,4 @@
-import { demos, nodes, players, playGrant } from './pins.mjs';
+import { demos, nodes, players, playGrant } from '../../docs/registry/pins.mjs';
 
 const hour = 3600000;
 const day = 24 * hour;

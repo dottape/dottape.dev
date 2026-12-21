@@ -1,4 +1,4 @@
-import { telemetry } from '../docs/observatory/telemetry.mjs';
+import { telemetry } from '../api/observatory/telemetry.mjs';
 
 export default {
   fetch(request, env) {

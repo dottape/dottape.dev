@@ -1,13 +1,13 @@
-import { analyticsResponse } from '../docs/analytics.mjs';
+import { analyticsResponse } from './analytics.mjs';
 import { community } from './community/index.mjs';
-import { summary } from '../docs/finance/sync.mjs';
-import { metaEvent } from '../docs/meta-events.mjs';
-import { observatory } from '../docs/observatory/api.mjs';
-import { telemetry } from '../docs/observatory/telemetry.mjs';
-import { applications } from '../docs/registry/applications.mjs';
-import { catalog } from '../docs/registry/catalog.mjs';
-import { collect, weekly } from '../docs/registry/counts.mjs';
-import { live } from '../docs/registry/live.mjs';
+import { summary } from './finance/sync.mjs';
+import { metaEvent } from './meta-events.mjs';
+import { observatory } from './observatory/api.mjs';
+import { telemetry } from './observatory/telemetry.mjs';
+import { applications } from './registry/applications.mjs';
+import { catalog } from './registry/catalog.mjs';
+import { collect, weekly } from './registry/counts.mjs';
+import { live } from './registry/live.mjs';
 
 async function finance(request, env) {
   if (!['GET', 'HEAD'].includes(request.method)) return new Response(null, { status: 405, headers: { Allow: 'GET, HEAD' } });

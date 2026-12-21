@@ -2,10 +2,10 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { communityDB } from './helpers/community-db.mjs';
-import { referringDomain, increment, collectReferrals } from '../apps/docs/observatory/referrals.mjs';
-import { day } from '../apps/docs/observatory/properties.mjs';
-import { execute } from '../apps/docs/observatory/scheduler.mjs';
-import { observatory } from '../apps/docs/observatory/api.mjs';
+import { referringDomain, increment, collectReferrals } from '../apps/api/observatory/referrals.mjs';
+import { day } from '../apps/api/observatory/properties.mjs';
+import { execute } from '../apps/api/observatory/scheduler.mjs';
+import { observatory } from '../apps/api/observatory/api.mjs';
 
 const response = new Response('',{headers:{'content-type':'text/html; charset=utf-8'}});
 const req = (ref, extra={}, method='GET') => new Request('https://dottape.dev/it/?private=yes',{
@@ -48,9 +48,9 @@ test('one bounded count per allowed domain and closed day with no unpublished br
 });
 
 test('GPC, DNT and sensitive destinations stop custom measurements, even with prior consent',async()=>{
-  const {collect} = await import('../apps/docs/registry/counts.mjs');
-  const {metaEvent} = await import('../apps/docs/meta-events.mjs');
-  const {channel} = await import('../apps/docs/observatory/privacy.mjs');
+  const {collect} = await import('../apps/api/registry/counts.mjs');
+  const {metaEvent} = await import('../apps/api/meta-events.mjs');
+  const {channel} = await import('../apps/api/observatory/privacy.mjs');
   for (const header of ['DNT','Sec-GPC']) {
     assert.equal(referringDomain(req('https://github.com/x',{[header]:'1'}),response),null);
     const play = new Request('https://dottape.dev/api/analytics/play',{method:'POST',headers:{Origin:'https://unstream.app',[header]:'1'}});

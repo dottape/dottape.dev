@@ -2,12 +2,12 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { communityDB } from './helpers/community-db.mjs';
-import { observatory } from '../apps/docs/observatory/api.mjs';
-import { boundedFetch, execute } from '../apps/docs/observatory/scheduler.mjs';
-import { networkResults } from '../apps/docs/observatory/network.mjs';
-import { byProperty, hour, minute, day } from '../apps/docs/observatory/properties.mjs';
-import { definitions } from '../apps/docs/observatory/model.mjs';
-import { rollup } from '../apps/docs/observatory/buckets.mjs';
+import { observatory } from '../apps/api/observatory/api.mjs';
+import { boundedFetch, execute } from '../apps/api/observatory/scheduler.mjs';
+import { networkResults } from '../apps/api/observatory/network.mjs';
+import { byProperty, hour, minute, day } from '../apps/api/observatory/properties.mjs';
+import { definitions } from '../apps/api/observatory/model.mjs';
+import { rollup } from '../apps/api/observatory/buckets.mjs';
 
 const now = Date.parse('2026-12-15T12:05Z');
 function setup(t) {
@@ -116,7 +116,7 @@ test('zone history keeps daily unique IP addresses separate from additive page v
   const {env,get} = setup(t);
   env.OBS_ZONE_DOTTAPE='example-zone';
   const property=byProperty.get('zone-dottape');
-  const { collectZone } = await import('../apps/docs/observatory/zone.mjs');
+  const { collectZone } = await import('../apps/api/observatory/zone.mjs');
   const transport=async (_,init)=>{
     assert.equal(JSON.parse(init.body).variables.zone,'example-zone');
     const days=[12,13,14].map(n=>({dimensions:{date:'2026-12-'+n},uniq:{uniques:n},sum:{pageViews:2*n}}));
@@ -136,7 +136,7 @@ test('zone history keeps daily unique IP addresses separate from additive page v
 });
 
 test('three five-minute ticks can reach every configured host, script and zone', async t=>{
-  const {dispatch} = await import('../apps/docs/observatory/scheduler.mjs');
+  const {dispatch} = await import('../apps/api/observatory/scheduler.mjs');
   const {env,db} = setup(t);
   Object.assign(env,{OBS_ZONE_DOTTAPE:'dt',OBS_ZONE_UNSTREAM:'us',OBS_CF_ACCOUNT_ID:'account'});
   const limited = async () => new Response(null,{status:429});
@@ -279,7 +279,7 @@ test('audience uses seven complete days and acquisition only exposes referral gr
 });
 
 test('all seven browser hosts can bootstrap together, with at most two concurrent reads and one success per day',async t=>{
-  const {dispatch} = await import('../apps/docs/observatory/scheduler.mjs');
+  const {dispatch} = await import('../apps/api/observatory/scheduler.mjs');
   const {env,db} = setup(t);
   Object.assign(env,{OBS_CF_ACCOUNT_ID:'account',OBS_RUM_DOTTAPE:'docs',OBS_RUM_UNSTREAM:'player'});
   let active=0, peak=0;
@@ -335,7 +335,7 @@ test('editorial milestones have UTC dates and never enter measured series',async
 
 test('only delayed and rounded eligible tool and listening estimates reach public reports',async t=>{
   const {get,env}=setup(t);
-  const {collectPublicEvents}=await import('../apps/docs/observatory/analytics-engine.mjs');
+  const {collectPublicEvents}=await import('../apps/api/observatory/analytics-engine.mjs');
   const end=Math.floor(now/day)*day-day;
   const cell=(event,product,policy,estimate)=>({blob1:event,blob2:product,blob3:'web',blob4:'web',double2:policy,samples:'10',estimate});
   const data=[cell('tape_completed','unstream',1,'27'),cell('audio_playback_error','unstream',0,'50'),

@@ -1,4 +1,4 @@
-import { demos, nodes } from './pins.mjs';
+import { demos, nodes } from '../../docs/registry/pins.mjs';
 
 const minute = 60000;
 const digest = /^[0-9a-f]{64}$/;

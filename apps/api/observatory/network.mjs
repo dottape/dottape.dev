@@ -1,4 +1,4 @@
-import { nodes } from '../registry/pins.mjs';
+import { nodes } from '../../docs/registry/pins.mjs';
 import { minute } from './properties.mjs';
 
 const measure = (unit,description,aggregation='last',kind='gauge',quality='observed') =>

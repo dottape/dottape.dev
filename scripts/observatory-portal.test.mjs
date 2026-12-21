@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { renderObservatory, reportQuery } from '../apps/docs/portals/observatory.mjs';
 import { copy, localDefinition, metricName } from '../apps/docs/portals/observatory-labels.mjs';
-import { definitions } from '../apps/docs/observatory/model.mjs';
+import { definitions } from '../apps/api/observatory/model.mjs';
 import worker from '../apps/docs/portals/worker.mjs';
 
 const origin = 'https://stats.dottape.dev';
@@ -128,7 +128,7 @@ test('default Web compares zones, retains latest uniques, never mixes host total
 });
 
 test('Web compares every public host with visits, including the least visited site', async () => {
-  const {properties} = await import('../apps/docs/observatory/properties.mjs');
+  const {properties} = await import('../apps/api/observatory/properties.mjs');
   const hosts = properties.filter(p=>p.host).sort((a,b)=>Number(a.id==='community-site')-Number(b.id==='community-site'));
   const snapshot = {...fixture, properties:hosts, rows:hosts.map((p,i)=>({...fixture.rows[0],
     property:p.id,metric:'http_visits',value:hosts.length-i}))};

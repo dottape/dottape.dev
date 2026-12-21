@@ -3,9 +3,9 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { communityDB } from './helpers/community-db.mjs';
 import { demos, nodes } from '../apps/docs/registry/pins.mjs';
-import { aggregate } from '../apps/docs/observatory/buckets.mjs';
-import { day } from '../apps/docs/observatory/properties.mjs';
-import { collectAccounts, collectCatalog, definitions } from '../apps/docs/observatory/stocks.mjs';
+import { aggregate } from '../apps/api/observatory/buckets.mjs';
+import { day } from '../apps/api/observatory/properties.mjs';
+import { collectAccounts, collectCatalog, definitions } from '../apps/api/observatory/stocks.mjs';
 
 const start = Date.parse('2026-12-20T00:00Z'), now = start + 300000;
 const row = (metric,value) => ({metric,start,end:start+day,value});

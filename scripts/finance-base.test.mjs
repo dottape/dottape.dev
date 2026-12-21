@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { scanBase } from '../apps/docs/finance/base.mjs';
+import { scanBase } from '../apps/api/finance/base.mjs';
 
 const env = {
   BASE_RPC_URL: 'https://rpc.example.test/', BASE_START_BLOCK: '100',

@@ -1,4 +1,4 @@
-import { appJwt } from '../../docs/github-jwt.mjs';
+import { appJwt } from '../github-jwt.mjs';
 
 // Installation credentials belong to the bot. User OAuth tokens never pass through here.
 function appConfigured(env) {

@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
-import { catalog } from '../apps/docs/registry/catalog.mjs';
-import { refreshRegistry } from '../apps/docs/registry/monitor.mjs';
+import { catalog } from '../apps/api/registry/catalog.mjs';
+import { refreshRegistry } from '../apps/api/registry/monitor.mjs';
 import { demos, nodes } from '../apps/docs/registry/pins.mjs';
 import { communityDB } from './helpers/community-db.mjs';
 

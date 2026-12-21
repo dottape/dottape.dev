@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { DatabaseSync } from 'node:sqlite';
-import { collectEventEstimates, collectPublicEvents } from '../apps/docs/observatory/analytics-engine.mjs';
+import { collectEventEstimates, collectPublicEvents } from '../apps/api/observatory/analytics-engine.mjs';
 
 const now=Date.parse('2026-12-20T14:00Z'),start=Date.parse('2026-12-18T00:00Z'),end=start+86400000;
 const env={TELEMETRY_ENV:'production',TELEMETRY_PRODUCTION:{},TELEMETRY_READ_TOKEN:'fixture',

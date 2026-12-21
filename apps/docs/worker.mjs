@@ -1,15 +1,15 @@
 import { api } from '../api/index.mjs';
-import { expireApplications } from './registry/applications.mjs';
-import { increment, referringDomain } from './observatory/referrals.mjs';
-import { dispatch } from './observatory/scheduler.mjs';
-import { prune } from './registry/counts.mjs';
+import { expireApplications } from '../api/registry/applications.mjs';
+import { increment, referringDomain } from '../api/observatory/referrals.mjs';
+import { dispatch } from '../api/observatory/scheduler.mjs';
+import { prune } from '../api/registry/counts.mjs';
 import { codes, language, localPath, markdownPath } from './src/i18n/languages.ts';
-import { summary, syncFinance } from './finance/sync.mjs';
+import { summary, syncFinance } from '../api/finance/sync.mjs';
 import { reportLines } from './finance/display.mjs';
 import { pullDiscussion } from '../api/community/import.mjs';
 import { demos } from './registry/pins.mjs';
-import { catalog } from './registry/catalog.mjs';
-import { refreshRegistry } from './registry/monitor.mjs';
+import { catalog } from '../api/registry/catalog.mjs';
+import { refreshRegistry } from '../api/registry/monitor.mjs';
 
 function preferenceWeights(accept) {
   const weights = new Map();

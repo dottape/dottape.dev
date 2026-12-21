@@ -1,6 +1,6 @@
-import { currentUser, githubLogin } from '../../api/community/auth.mjs';
-import { readBody } from '../../api/community/index.mjs';
-import { candidateOrigin, demo } from './candidate.mjs';
+import { currentUser, githubLogin } from '../community/auth.mjs';
+import { readBody } from '../community/index.mjs';
+import { candidateOrigin, demo } from '../../docs/registry/candidate.mjs';
 
 const minute = 60000, day = 1440*minute;
 const fail = (status,error) => Response.json({error},{status});

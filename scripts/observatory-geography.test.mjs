@@ -2,8 +2,8 @@ import { assertNoElements } from './helpers/markup.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { geography, geographyCSS } from '../apps/docs/portals/geography.mjs';
-import { definitions } from '../apps/docs/observatory/model.mjs';
-import { sources } from '../apps/docs/observatory/properties.mjs';
+import { definitions } from '../apps/api/observatory/model.mjs';
+import { sources } from '../apps/api/observatory/properties.mjs';
 import { paths } from '../apps/docs/portals/world.mjs';
 
 const metrics = ['http_requests','web_referrals','github_referrer_views'].map(id => ({id,...definitions[id]}));

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { openAnalytics, openMetrics } from '../apps/docs/analytics.mjs';
+import { openAnalytics, openMetrics } from '../apps/api/analytics.mjs';
 
 const edition = 'a'.repeat(64);
 const week = '2026-12-07';

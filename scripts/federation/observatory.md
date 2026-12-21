@@ -34,7 +34,7 @@ flowchart LR
   B --> L[Current Network view]
 ```
 
-The versioned registry in `apps/docs/observatory/properties.mjs` defines source, category, display name and private provider binding. The registry and metric definitions live in version control. D1 stores their stable identifiers. An adapter receives a pinned property, a bounded transport, UTC time and a recovery cursor. Register new adapters in `model.mjs`, add unit and aggregation semantics and update all four dictionaries. A package adapter can follow this interface when a public package exists.
+The versioned registry in `apps/api/observatory/properties.mjs` defines source, category, display name and private provider binding. The registry and metric definitions live in version control. D1 stores their stable identifiers. An adapter receives a pinned property, a bounded transport, UTC time and a recovery cursor. Register new adapters in `model.mjs`, add unit and aggregation semantics and update all four dictionaries. A package adapter can follow this interface when a public package exists.
 
 | Source | Schedule | Measurement and limits |
 | --- | --- | --- |

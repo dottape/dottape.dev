@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { telemetry } from '../apps/docs/observatory/telemetry.mjs';
+import { telemetry } from '../apps/api/observatory/telemetry.mjs';
 import { category, sendTelemetry } from '../analytics/telemetry.mjs';
 import schema from '../analytics/telemetry-v1.json' with { type:'json' };
 

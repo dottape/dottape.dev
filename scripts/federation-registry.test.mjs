@@ -5,7 +5,7 @@ import { registry } from './federation/registry.mjs';
 import { localTransport } from './federation/probe.mjs';
 import { portable } from './helpers/public-tape.mjs';
 import { sha } from './v02/model.mjs';
-import { openAnalytics } from '../apps/docs/analytics.mjs';
+import { openAnalytics } from '../apps/api/analytics.mjs';
 import worker from '../apps/docs/worker.mjs';
 
 const original = readFileSync('examples/harbour-lights/harbour-lights.tape');

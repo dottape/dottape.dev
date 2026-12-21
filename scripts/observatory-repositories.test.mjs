@@ -2,8 +2,8 @@ import { assertNoElements } from './helpers/markup.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { repositories, repositoriesCSS } from '../apps/docs/portals/repositories.mjs';
-import { definitions } from '../apps/docs/observatory/github.mjs';
-import { publicProperties, sources, day } from '../apps/docs/observatory/properties.mjs';
+import { definitions } from '../apps/api/observatory/github.mjs';
+import { publicProperties, sources, day } from '../apps/api/observatory/properties.mjs';
 
 const metrics = Object.entries(definitions).map(([id,m]) => ({id,...m}));
 const properties = publicProperties.filter(p => p.category === 'github');

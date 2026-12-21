@@ -1,4 +1,4 @@
-import { metricName } from '../portals/observatory-labels.mjs';
+import { metricName } from '../../docs/portals/observatory-labels.mjs';
 import { properties } from './properties.mjs';
 
 // Provider limits are distinct from the lifetime of a published aggregate.

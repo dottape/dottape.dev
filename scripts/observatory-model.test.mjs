@@ -2,9 +2,9 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { communityDB } from './helpers/community-db.mjs';
-import { label, publicIncident, sanitize } from '../apps/docs/observatory/privacy.mjs';
-import { aggregate, statements, rollup } from '../apps/docs/observatory/buckets.mjs';
-import { networkResults } from '../apps/docs/observatory/network.mjs';
+import { label, publicIncident, sanitize } from '../apps/api/observatory/privacy.mjs';
+import { aggregate, statements, rollup } from '../apps/api/observatory/buckets.mjs';
+import { networkResults } from '../apps/api/observatory/network.mjs';
 
 const schema = readFileSync('scripts/federation/observatory.sql','utf8');
 const definitions = { total:{source:'example',quality:'exact',aggregation:'sum'}, users:{source:'example',quality:'exact',aggregation:'last'} };

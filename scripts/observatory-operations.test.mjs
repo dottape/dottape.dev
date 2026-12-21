@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { operations } from '../apps/docs/portals/operations.mjs';
-import { publicProperties } from '../apps/docs/observatory/properties.mjs';
+import { publicProperties } from '../apps/api/observatory/properties.mjs';
 
 const start = Date.UTC(2026,11,15), hour = 3600000;
 const point = (property,metric,value,slot=0,dimensions={}) => ({
