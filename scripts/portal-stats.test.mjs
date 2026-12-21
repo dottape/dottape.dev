@@ -1,3 +1,4 @@
+import { assertNoElements } from './helpers/markup.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { renderStats } from '../apps/docs/portals/stats.mjs';
@@ -48,7 +49,8 @@ test('only positive growth is ranked, downloads stay separate and names and cred
   assert.match(ranking, /&lt;img src=x&gt;/);
   assert.match(ranking, /&lt;script&gt; &amp; &quot;Water&quot;/);
   assert.match(ranking, /<strong>\+10<\/strong>/);
-  assert.doesNotMatch(ranking, /<img|<script|<strong>-1/);
+  assertNoElements(ranking, 'img', 'script');
+  assert.doesNotMatch(ranking, /<strong>-1/);
   assert.match(ranking, /href="\/cassette-en\.svg#shell"/);
   const transfers = render(snapshot, '?view=downloads');
   assert.match(transfers, /<strong>2<\/strong>/);
@@ -82,7 +84,7 @@ test('show reconciled node shares separately from plays, with no percentages for
   assert.match(output, /Unstream Web/);
   assert.match(output, /100%/);
   assert.doesNotMatch(render({ ...live, players:[{ id:'unstream-web', listens:2 }] }), /Unstream Web/);
-  assert.doesNotMatch(render({ ...live, players:[{ id:'<script>', listens:1 }] }), /<script>/);
+  assertNoElements(render({ ...live, players:[{ id:'<script>', listens:1 }] }), 'script');
   assert.match(output, /Download per nodo/);
   assert.equal(output.match(/50%/g)?.length, 2);
   assert.match(output, /tapes\.unstream\.app/);

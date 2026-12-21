@@ -1,3 +1,4 @@
+import { assertNoElements } from './helpers/markup.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { renderNetwork, networkCSS, nodeStatus } from '../apps/docs/portals/network.mjs';
@@ -77,7 +78,8 @@ test('a missing catalog has no invented zeroes, links or timestamps and no untru
   hostile.editions[0].title = '<script>';
   hostile.editions[1].replicas[0].url = 'javascript:alert(1)';
   const invalid = render(hostile);
-  assert.doesNotMatch(invalid, /<script>|javascript:|Invalid Date/);
+  assertNoElements(invalid, 'script');
+  assert.doesNotMatch(invalid, /javascript:|Invalid Date/);
   assert.deepEqual(totals(invalid), ['1', '3', '3']);
 });
 

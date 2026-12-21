@@ -1,3 +1,4 @@
+import { assertNoElements } from './helpers/markup.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { repositories, repositoriesCSS } from '../apps/docs/portals/repositories.mjs';
@@ -33,7 +34,8 @@ test('compare one reading per repository, with published traffic sums and latest
   assert.match(page,/<strong>0<\/strong>/);
   assert.match(page,/<b>24<\/b><br>2026-12-14 UTC/);
   assert.match(page,/<b>14<\/b><br>2026-12-14 UTC/);
-  assert.doesNotMatch(page,/>46<|>49<|>72<|>999<|NaN|undefined|<script|style=|<details/);
+  assertNoElements(page, 'script', 'details');
+  assert.doesNotMatch(page,/>46<|>49<|>72<|>999<|NaN|undefined|style=/);
 });
 
 test('selected repository shows development readings, a safe external link, and comparison navigation', () => {
