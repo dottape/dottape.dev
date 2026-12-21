@@ -229,6 +229,10 @@ for (const lang of ['en', 'it', 'fr', 'es']) {
     assert.ok(sitemap.includes(`<loc>${origin}/${file.replace(/index\.html$/, '')}</loc>`), file);
     const footer = page.match(/<footer class="site-footer"[^>]*>([\s\S]*?)<\/footer>/)?.[1];
     assert.ok(footer, 'Missing footer in ' + file);
+    const developers = 'https://developers.dottape.dev/' + prefix;
+    for (const href of [developers, `/${prefix}roadmap/`, `/${prefix}changelog/`]) {
+      assert.ok(footer.includes(`href="${href}"`), file + ' missing ' + href);
+    }
     const phUrl = 'https://www.producthunt.com/products/dottape';
     assert.equal(footer.includes(`href="${phUrl}"`), slug !== 'ph', file + ' Product Hunt footer');
     assert.doesNotMatch(page, /api\.producthunt\.com|maker-invite/);
@@ -243,6 +247,10 @@ for (const lang of ['en', 'it', 'fr', 'es']) {
     const path = `markdown/${prefix}${slug || 'index'}.md`;
     assert.ok(page.includes(`type="text/markdown" href="/${path}"`), file);
     const markdown = read(join(dist, path));
+    if (['', 'roadmap', 'changelog'].includes(slug)) {
+      assert.ok(markdown.includes(developers), path + ' developer portal');
+      assert.ok(page.split('<footer class="site-footer"')[0].includes(developers), file + ' developer portal');
+    }
     if (slug === '' || slug === 'playground' || slug === 'ph') {
       assert.ok(markdown.includes(`[${launchText(lang).productHunt}](${phUrl})`), path);
     }

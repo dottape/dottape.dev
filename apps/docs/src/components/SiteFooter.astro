@@ -33,6 +33,7 @@ const profiles: [keyof typeof icons, string][] = [
     <div>
       <span>{labels.tools}</span>
       <a href={'https://studio.dottape.dev' + url('/')}>DotTape Studio</a>
+      <a href={'https://developers.dottape.dev' + url('/')}>{t('Developer portal')}</a>
       <a href={url('/listen/')}>{unstreamText(lang).listen} · Unstream</a>
       <a href={'https://network.dottape.dev' + url('/')}>Network</a>
       <a href={'https://registry.dottape.dev' + url('/')}>Registry</a>
@@ -50,6 +51,8 @@ const profiles: [keyof typeof icons, string][] = [
     </div>
     <div>
       <span>{t('Project')}</span>
+      <a href={url('/roadmap/')}>{t('Roadmap')}</a>
+      <a href={url('/changelog/')}>{t('Changelog')}</a>
       <a href={url('/governance/')}>{t('Governance')}</a>
       <a href={url('/open-finance/')} lang="en">Open Finance</a>
       <a href={url('/open-analytics/')} lang="en">Open Analytics</a>
