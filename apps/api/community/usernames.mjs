@@ -1,3 +1,4 @@
+import { z } from '@hono/zod-openapi';
 import { verifiedAccountId } from './auth.mjs';
 
 const reserved = new Set([
@@ -30,16 +31,15 @@ function validSite(value) {
   } catch { return false; }
 }
 
+const profileSchema = z.strictObject({
+  roles: z.array(z.enum([...allowedRoles])).max(allowedRoles.size)
+    .refine(roles => new Set(roles).size === roles.length).default([]),
+  contactEmail: z.string().trim().refine(value => !value || validEmail(value)).default(''),
+  contactUrl: z.string().trim().refine(value => !value || validSite(value)).default(''),
+});
+
 function parseProfile(value) {
-  if (!value || typeof value !== 'object' || Array.isArray(value) ||
-      Object.keys(value).some(key => !['roles', 'contactEmail', 'contactUrl'].includes(key))) return null;
-  const { roles = [], contactEmail = '', contactUrl = '' } = value;
-  if (!Array.isArray(roles) || roles.length > allowedRoles.size || new Set(roles).size !== roles.length ||
-      roles.some(role => !allowedRoles.has(role)) ||
-      typeof contactEmail !== 'string' || typeof contactUrl !== 'string') return null;
-  const email = contactEmail.trim(), site = contactUrl.trim();
-  if ((email && !validEmail(email)) || (site && !validSite(site))) return null;
-  return { roles, contactEmail: email, contactUrl: site };
+  return profileSchema.safeParse(value).data ?? null;
 }
 
 function privateProfile(row) {

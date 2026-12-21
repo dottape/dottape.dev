@@ -1,7 +1,9 @@
+import { z } from '@hono/zod-openapi';
 import { currentUser, githubLogin } from '../community/auth.mjs';
 import { readBody } from '../community/index.mjs';
 import { candidateOrigin, demo } from '../../docs/registry/candidate.mjs';
 
+const applicationRevision = z.object({ id: z.string().regex(/^[a-f0-9-]{36}$/), revision: z.int() });
 const minute = 60000, day = 1440*minute;
 const fail = (status,error) => Response.json({error},{status});
 const success = extra => Response.json({ok:true,...extra});
@@ -152,8 +154,7 @@ async function handle(request,env) {
   if (!user) return fail(401,'unauthorized');
   if (request.headers.get('Content-Type')?.split(';')[0].trim()!=='application/json') return fail(415,'invalid');
   const input=await readBody(request);
-  if (!input || (input.action!=='apply' && (typeof input.id!=='string' || !/^[a-f0-9-]{36}$/.test(input.id) ||
-      !Number.isSafeInteger(input.revision)))) return fail(400,'invalid');
+  if (!input || (input.action!=='apply' && !applicationRevision.safeParse(input).success)) return fail(400,'invalid');
   if (!(await env.NODE_LIMIT.limit({key:'operator:'+user.id})).success) return fail(429,'rate_limited');
   if ((env.NODE_INTAKE!=='on' || !env.NODE_VERIFIER) && !['withdraw','revoke','reject'].includes(input.action))
     return fail(503,'unavailable');

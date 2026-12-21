@@ -1,11 +1,7 @@
+import { catalogQuery } from '../public-contracts.mjs';
 import { demos, nodes } from '../../docs/registry/pins.mjs';
 
 const minute = 60000;
-const digest = /^[0-9a-f]{64}$/;
-const filters = new Map([
-  ['edition', digest], ['archive', digest], ['node', /^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$/],
-  ['recording', /^[A-Za-z0-9_-]{1,64}$/], ['author', /^[^\u0000-\u001f\u007f]{1,256}$/u],
-]);
 const fresh = (at, now, maxAge) => Number.isSafeInteger(at) && at <= now && now - at < maxAge;
 const placeholders = values => values.map(() => '?').join(',');
 
@@ -107,15 +103,13 @@ export async function catalog(request, db, now = Date.now()) {
     headers.set('Allow', 'GET, HEAD');
     return reply(405, { error: 'Method not allowed.' });
   }
-  const filter = {};
-  for (const [key, value] of new URL(request.url).searchParams) {
-    if (!filters.get(key)?.test(value) || !value.trim() || Object.hasOwn(filter, key)) {
-      return reply(400, { error: 'Invalid catalog filter.' });
-    }
-    filter[key] = value;
+  const params = new URL(request.url).searchParams;
+  const filter = catalogQuery.safeParse(Object.fromEntries(params));
+  if (!filter.success || Object.keys(filter.data).length !== params.size) {
+    return reply(400, { error: 'Invalid catalog filter.' });
   }
   try {
-    return reply(200, await snapshot(db, filter, now));
+    return reply(200, await snapshot(db, filter.data, now));
   } catch {
     return reply(503, { error: 'Catalog unavailable.' });
   }

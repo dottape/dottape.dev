@@ -9,7 +9,7 @@ const reply = (status, origin) => new Response(null,{status,headers:{
   'Cache-Control':'no-store','X-Robots-Tag':'noindex',...(status===405 && {Allow:'POST'}),
 }});
 
-async function read(request) {
+async function read(request, eventBody) {
   const bytes = new Uint8Array(maxBytes);
   let length = 0;
   for await (const chunk of request.body) {
@@ -20,11 +20,13 @@ async function read(request) {
   const text = new TextDecoder('utf-8',{fatal:true}).decode(bytes.subarray(0,length));
   const data = JSON.parse(text);
   // A flat envelope has exactly one colon per key. No permitted value contains a colon.
-  if (!category(data) || text.split(':').length !== Object.keys(data).length + 1) return false;
+  const valid = eventBody ? eventBody.safeParse(data).success : category(data);
+  if (!valid || text.split(':').length !== Object.keys(data).length + 1) return false;
   return data;
 }
 
-export async function telemetry(request, env) {
+// Studio shares this handler without importing the API router or its OpenAPI bundle.
+export async function telemetry(request, env, eventBody) {
   const dev = env.TELEMETRY_ENV === 'development';
   const dataset = dev ? env.TELEMETRY_DEVELOPMENT : env.TELEMETRY_PRODUCTION;
   const limit = env.TELEMETRY_LIMIT;
@@ -53,7 +55,7 @@ export async function telemetry(request, env) {
   if (Number(h.get('Content-Length')) > maxBytes) return reply(413);
   try {
     if (!(await limit.limit({key:'admission'})).success) return reply(429);
-    const data = await read(request).catch(() => false);
+    const data = await read(request, eventBody).catch(() => false);
     if (!data) return reply(data === null ? 413 : 400);
     const {event,product,platform,distribution,schemaVersion,completionPolicyVersion} = data;
     if (platform === 'web') {

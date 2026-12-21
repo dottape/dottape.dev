@@ -1,3 +1,4 @@
+import { createRoute, OpenAPIHono, z } from '@hono/zod-openapi';
 import { communityReport } from './community.mjs';
 import { firstEventCheck } from './scheduler.mjs';
 import { ranges, report } from './report.mjs';
@@ -6,37 +7,67 @@ import { byProperty, sources } from './properties.mjs';
 
 const root = '/api/analytics/v1/';
 const resources = ['overview','ecosystem','audience','acquisition','adoption','listening','bots','properties','sources','metrics','music','web','github','community','network','infrastructure','incidents','methodology'];
-const filters = {
-  source:sources.map(s=>s.id), period:Object.keys(ranges), property:[...byProperty.keys()], metric:Object.keys(definitions),
-  granularity:['auto','hour','day','month'], format:['json','csv','openmetrics'],
-};
+const query = z.strictObject({
+  source:z.enum(sources.map(s=>s.id)).optional(),
+  period:z.enum(Object.keys(ranges)).optional(),
+  property:z.enum([...byProperty.keys()]).optional(),
+  metric:z.enum(Object.keys(definitions)).optional(),
+  granularity:z.enum(['auto','hour','day','month']).optional(),
+  format:z.enum(['json','csv','openmetrics']).optional(),
+});
+const communityQuery = query.pick({format:true});
+const snapshot = z.looseObject({
+  generatedAt:z.int(), availability:z.string(), period:z.string(),
+  metrics:z.array(z.looseObject({id:z.string()})),
+  properties:z.array(z.looseObject({id:z.string()})),
+  sources:z.array(z.looseObject({id:z.string()})),
+  health:z.array(z.looseObject({
+    source:z.string(), property:z.string(), availability:z.string(), lastSuccess:z.int().nullable(),
+    checkStatus:z.enum(['succeeded','running','failed','pending','unavailable','stale'])
+      .describe('Collector status, independent of publication eligibility.'),
+    reportDay:z.iso.date().describe('Last successfully checked UTC reporting day.').optional(),
+    firstCheckAt:z.int().describe('Earliest eligible read in Unix milliseconds.').optional(),
+  })),
+  sourceWindows:z.record(z.string(),z.object({start:z.int(),end:z.int(),granularity:z.string()}))
+    .describe('Source-specific UTC reporting windows. Daily browser reports use complete days.').optional(),
+  milestones:z.array(z.looseObject({id:z.string(),date:z.iso.date(),title:z.string(),path:z.string()}))
+    .describe('Editorial context outside the measured series.').optional(),
+  rows:z.array(z.looseObject({
+    source:z.string(), metric:z.string(), property:z.string(), quality:z.string(), value:z.number(),
+    start:z.int(), end:z.int(), completeness:z.number(), availability:z.string(),
+  })),
+}).openapi('AnalyticsSnapshot');
+
+export const observatoryRoutes = resources.map(name=>createRoute({
+  method:'get', path:root+name, tags:['Open Analytics'], operationId:name,
+  request:{query:name==='community' ? communityQuery : query},
+  responses:{
+    200:{description:'Public aggregate snapshot',content:{
+      'application/json':{schema:snapshot},
+      'text/csv':{schema:z.string()},'application/openmetrics-text':{schema:z.string()},
+    }},
+    304:{description:'Unchanged'},400:{description:'Invalid filter combination'},
+    429:{description:'Read budget exceeded'},503:{description:'Storage unavailable'},
+  },
+}));
+
+// Keep the stats portal document scoped to its own read-only reports.
+let document;
+function analyticsDocument() {
+  if (!document) {
+    const app = new OpenAPIHono();
+    for (const route of observatoryRoutes) app.openAPIRegistry.registerPath(route);
+    document = app.getOpenAPI31Document({
+      openapi:'3.1.0',info:{title:'DotTape Open Analytics',version:'1.3.0',
+        description:'Read-only UTC aggregates. Times are Unix milliseconds. Coverage is a fraction. Missing readings are not zero.'},
+      servers:[{url:'https://stats.dottape.dev'}],
+    });
+  }
+  return document;
+}
+
 const mime = { json:'application/json',csv:'text/csv',openmetrics:'application/openmetrics-text; version=1.0.0' };
 const base = { 'Access-Control-Allow-Origin':'*','X-Content-Type-Options':'nosniff','X-Robots-Tag':'noindex' };
-const openapi = {
-  openapi:'3.1.0',info:{title:'DotTape Open Analytics',version:'1.3.0',
-    description:'Read-only UTC aggregates. Times are Unix milliseconds. Coverage is a fraction. Missing readings are not zero.'},
-  servers:[{url:'https://stats.dottape.dev'}],
-  paths:Object.fromEntries(resources.map(name=>[root+name,{get:{
-    operationId:name,parameters:Object.entries(filters).filter(([key])=>name!=='community' || key==='format').map(([name,values])=>({name,in:'query',schema:{type:'string',enum:values}})),
-    responses:{200:{description:'Public aggregate snapshot',content:{
-      'application/json':{schema:{type:'object',required:['generatedAt','availability','rows','health','metrics','properties','sources','period'],
-        properties:{generatedAt:{type:'integer'},
-          health:{type:'array',items:{type:'object',properties:{
-            checkStatus:{type:'string',enum:['succeeded','running','failed','pending','unavailable','stale'],
-              description:'Collector status, independent of publication eligibility.'},
-            availability:{type:'string'},lastSuccess:{type:['integer','null']},
-            reportDay:{type:'string',format:'date',description:'Last successfully checked UTC reporting day.'},
-            firstCheckAt:{type:'integer',description:'Earliest eligible read in Unix milliseconds.'}}}},
-          sourceWindows:{type:'object',description:'Source-specific UTC reporting windows. Daily browser reports use complete days.',
-            additionalProperties:{type:'object',properties:{start:{type:'integer'},end:{type:'integer'},granularity:{type:'string'}}}},
-          milestones:{type:'array',description:'Editorial context outside the measured series.',items:{type:'object',
-            properties:{id:{type:'string'},date:{type:'string',format:'date'},title:{type:'string'},path:{type:'string'}}}},
-          period:{type:'string'},rows:{type:'array',items:{type:'object',
-          required:['source','metric','property','quality','value','start','end','completeness','availability']}}}}},
-      'text/csv':{},'application/openmetrics-text':{}}},
-      304:{description:'Unchanged'},400:{description:'Invalid filter combination'},429:{description:'Read budget exceeded'},503:{description:'Storage unavailable'}},
-  }}])),
-};
 
 function csv(data,resource) {
   const values = ['properties','sources','metrics','incidents'].includes(resource) ? data[resource]
@@ -69,12 +100,11 @@ export async function observatory(request,env,ctx,now = Date.now()) {
   if (!resources.includes(resource) && resource!=='openapi.json') return fail(404);
   const params = url.searchParams;
   if (url.search.length>256 || (resource==='openapi.json' && params.size)) return fail(400);
-  const options = {period:'24h',granularity:'auto',format:'json'};
-  for (const [key,value] of params) {
-    if (resource==='community' && key!=='format') return fail(400);
-    if (!Object.hasOwn(filters,key) || !filters[key].includes(value) || params.getAll(key).length>1) return fail(400);
-    options[key]=value;
-  }
+  const input = Object.fromEntries(params);
+  if (Object.keys(input).length!==params.size) return fail(400);
+  const parsed = (resource==='community' ? communityQuery : query).safeParse(input);
+  if (!parsed.success) return fail(400);
+  const options = {period:'24h',granularity:'auto',format:'json',...parsed.data};
   const conditional = response => {
     // The CDN weakens validators when compressing a response. GET and HEAD
     // use weak comparison, including comma-separated client validators.
@@ -96,7 +126,7 @@ export async function observatory(request,env,ctx,now = Date.now()) {
     const cached = await cache?.match(cacheKey);
     if (cached) return conditional(cached);
     if (env.OBS_LIMIT && !(await env.OBS_LIMIT.limit({key:resource})).success) return fail(429,{'Retry-After':'60'});
-    const data = resource==='openapi.json' ? openapi :
+    const data = resource==='openapi.json' ? analyticsDocument() :
       resource==='community' ? await communityReport(now,['https://dottape.dev','https://api.dottape.dev'].includes(url.origin),env.COMMUNITY_STATS) : await report(env.REGISTRY,resource,options,now,firstEventCheck(env));
     if (!data) return fail(400);
     const {format} = options;

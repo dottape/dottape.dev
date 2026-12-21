@@ -1,3 +1,4 @@
+import { playBody, deliveryBody } from '../public-contracts.mjs';
 import { allTimeMetrics, snapshot } from './live.mjs';
 import { openAnalytics, analyticsResponse } from '../analytics.mjs';
 import { demos, nodes, players, playGrant } from '../../docs/registry/pins.mjs';
@@ -65,8 +66,7 @@ export async function collect(request, env, now = Date.now()) {
   const week = monday(now);
   try {
     if (play) {
-      if (!['A','B'].includes(side) || !Number.isSafeInteger(position) || position < 1 ||
-          position > (pin.segmentsPerTrack ? 9 : 1)) return reply(400);
+      if (!playBody.safeParse(data).success || position > (pin.segmentsPerTrack ? 9 : 1)) return reply(400);
       // A shared ceiling per public track, with no listener/IP key.
       const limited = await env.PLAY_LIMIT.limit({ key: archive + '/' + side + position });
       if (!limited.success) return reply(429);
@@ -80,8 +80,7 @@ export async function collect(request, env, now = Date.now()) {
       ]);
       return reply(result.meta.changes ? 204 : 403);
     }
-    if (!Number.isSafeInteger(time) || Math.abs(time - now) > 60000 ||
-        typeof nonce !== 'string' || !/^[0-9a-f]{64}$/.test(nonce) ||
+    if (!deliveryBody.safeParse(data).success || Math.abs(time - now) > 60000 ||
         !await authentic(proofKey(env, node.id), ['dottape-delivery-v1', node.origin, archive, time, nonce].join('\n'), signature)) {
       return reply(403);
     }

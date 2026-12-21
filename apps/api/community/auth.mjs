@@ -1,3 +1,4 @@
+import { z } from '@hono/zod-openapi';
 import { appleAuthorizationURL, appleClientSecret, appleConfigured, appleUserInfo } from './apple.mjs';
 import { walletPlugin, wallet } from './wallet.mjs';
 import { betterAuth } from 'better-auth';
@@ -130,9 +131,11 @@ function error(status, code) {
   return Response.json({ error: code }, { status });
 }
 
+const emailAddress = z.string().trim().toLowerCase().max(254).regex(/^[^\s@]+@[^\s@]+\.[^\s@]+$/);
+const verificationCode = z.string().regex(/^\d{6}$/);
+
 export function loginEmail(value) {
-  const email = typeof value === 'string' ? value.trim().toLowerCase() : '';
-  return email.length <= 254 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) ? email : null;
+  return emailAddress.safeParse(value).data ?? null;
 }
 
 // Only expose fixed operations. Never forward a client-selected OAuth callback, scope or user ID.
@@ -229,7 +232,7 @@ export async function auth(action, request, env, data, rfc, mobile, federation) 
     } else {
       const name = typeof data.alias === 'string' ? data.alias.trim().normalize('NFC') : '';
       if (!existingOnly && !/^[\p{L}\p{N}][\p{L}\p{N} ._-]{1,31}$/u.test(name)) return error(400, 'invalid_alias');
-      if (typeof data.code !== 'string' || !/^\d{6}$/.test(data.code)) return error(400, 'invalid_code');
+      if (!verificationCode.safeParse(data.code).success) return error(400, 'invalid_code');
       if (existingOnly) {
         // Better Auth restores the verified OTP with its original expiry. It
         // reports a missing account only after verifying the code.

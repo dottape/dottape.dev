@@ -1,11 +1,14 @@
+import { z } from '@hono/zod-openapi';
 import { botConfigured } from './github-app.mjs';
 
 export const rfcs = Array.from({ length: 18 }, (_, i) => String(i + 1).padStart(4, '0'));
 
+export const threadQuery = z.object({ rfc: z.enum(rfcs).optional() });
+
 export function requestedRFC(url) {
   const values = url.searchParams.getAll('rfc');
   if (!values.length) return '0006';
-  return values.length === 1 && rfcs.includes(values[0]) ? values[0] : null;
+  return values.length === 1 && threadQuery.safeParse({ rfc: values[0] }).success ? values[0] : null;
 }
 
 // Topics are deployment settings. Clients choose an RFC, never a GitHub node ID.

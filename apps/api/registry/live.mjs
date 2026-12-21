@@ -1,8 +1,8 @@
+import { liveQuery } from '../public-contracts.mjs';
 import { demos, nodes, players, playGrant } from '../../docs/registry/pins.mjs';
 
 const hour = 3600000;
 const day = 24 * hour;
-const periods = ['live','today','7d','30d','12m','all'];
 const slot = (ms, width) => new Date(ms).toISOString().slice(0, width);
 const iso = bucket => bucket + ({ 7: '-01T00:00:00Z', 10: 'T00:00:00Z', 13: ':00:00Z' })[bucket.length];
 const zero = () => ({ listens: 0, downloads: 0 });
@@ -142,13 +142,13 @@ export async function snapshot(db, period, now) {
 
 export async function live(request, db, now = Date.now()) {
   const params = new URL(request.url).searchParams;
-  const period = params.get('period') ?? 'live';
   if (!['GET','HEAD'].includes(request.method)) return new Response(null, { status: 405, headers: { ...headers, Allow: 'GET, HEAD' } });
-  if (!periods.includes(period) || params.size > 1 || (params.size && !params.has('period'))) {
+  const query = liveQuery.safeParse(Object.fromEntries(params));
+  if (params.size > 1 || !query.success) {
     return new Response(null, { status: 400, headers });
   }
   try {
-    const data = await snapshot(db, period, now);
+    const data = await snapshot(db, query.data.period ?? 'live', now);
     return new Response(request.method === 'HEAD' ? null : JSON.stringify(data), {
       headers: { ...headers, 'Content-Type': 'application/json; charset=utf-8' },
     });

@@ -1,4 +1,4 @@
-import { Hono } from 'hono';
+import { OpenAPIHono } from '@hono/zod-openapi';
 import { registerRoutes } from './routes.mjs';
 
-export const api = registerRoutes(new Hono());
+export const api = registerRoutes(new OpenAPIHono());

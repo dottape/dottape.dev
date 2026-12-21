@@ -4,11 +4,8 @@ import { createHmac } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { communityDB } from './helpers/community-db.mjs';
 import { demos, nodes } from '../apps/docs/registry/pins.mjs';
-import { createRequire } from 'node:module';
-import { registerRoutes } from '../apps/api/routes.mjs';
+import { api as app } from '../apps/api/index.mjs';
 
-const { Hono } = createRequire(new URL('../apps/api/package.json', import.meta.url))('hono');
-const app = registerRoutes(new Hono());
 const api = 'https://api.dottape.dev';
 const site = 'https://dottape.dev';
 const send = (origin, path, init, env = {}) => app.fetch(new Request(origin + '/api/' + path, init), env, {});
@@ -200,5 +197,26 @@ test('only an explicitly configured HTTPS loopback site can exercise local accou
   assert.equal((await identity(local, 'https://127.0.0.1:41235')).status, 404);
   for (const origin of [api, 'https://other.example', 'http://127.0.0.1:41234']) {
     assert.equal((await identity(origin, origin)).status, 404);
+  }
+});
+
+test('OpenAPIHono keeps host-only operations out of the public registry', async () => {
+  const doc = app.getOpenAPI31Document({ openapi: '3.1.0', info: { title: 'DotTape', version: '1' } });
+  assert.deepEqual(Object.keys(doc.paths).filter(path => !path.startsWith('/api/analytics/')).sort(),
+    ['/api/community/thread', '/api/finance/summary', '/api/registry/v1/catalog']);
+  assert.ok(!doc.paths['/api/analytics/meta']);
+  const { threadRoute } = await import('../apps/api/community/routes.mjs');
+  const response = await send(api, 'community/thread');
+  const data = await response.json();
+  assert.deepEqual(threadRoute.responses[200].content['application/json'].schema.parse(data), data);
+  assert.equal((await send(api, 'community/thread?rfc=0001&rfc=0002')).status, 400);
+});
+
+test('raw body checks precede JSON parsing and expose no validator diagnostics', async () => {
+  for (const [path, status] of [['analytics/play', 403], ['analytics/delivery', 503],
+    ['analytics/events/v1', 404], ['analytics/meta', 403], ['community/code', 404]]) {
+    const response = await send(api, path, { method: 'POST', body: 'not JSON' });
+    assert.equal(response.status, status, path);
+    assert.doesNotMatch(await response.text(), /Zod|issues|not JSON/);
   }
 });

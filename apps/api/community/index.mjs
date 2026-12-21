@@ -1,3 +1,4 @@
+import { z } from '@hono/zod-openapi';
 import { passkeyRequest } from './passkeys.mjs';
 import { oauthPage } from './oauth.mjs';
 import { requestedRFC, mirrors } from './topics.mjs';
@@ -6,6 +7,8 @@ import { finish, mobile } from './mobile.mjs';
 import { username } from './usernames.mjs';
 import { screen, syncMirror } from './providers.mjs';
 
+export const authActions = ['code', 'verify', 'logout', 'github', 'link-github', 'google', 'link-google', 'apple', 'link-apple', 'wallet-challenge', 'wallet-verify'];
+const jsonObject = z.looseObject({});
 const error = (status, code) => Response.json({ error: code }, { status });
 const ok = status => Response.json({ ok: true, status });
 
@@ -26,7 +29,7 @@ export async function readBody(request) {
   }
   try {
     const data = JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(buffer.subarray(0, length)));
-    return data && typeof data === 'object' && !Array.isArray(data) ? data : null;
+    return jsonObject.safeParse(data).success ? data : null;
   } catch { return null; }
 }
 
@@ -161,7 +164,7 @@ async function handle(request, env) {
   if (!enabled || (!commenting && ['comment', 'review'].includes(action))) return error(503, 'unavailable');
   const data = await readBody(request);
   if (!data) return error(400, 'invalid_request');
-  if (['code', 'verify', 'logout', 'github', 'link-github', 'google', 'link-google', 'apple', 'link-apple', 'wallet-challenge', 'wallet-verify'].includes(action)) return auth(action, request, env, data, rfc);
+  if (authActions.includes(action)) return auth(action, request, env, data, rfc);
   const user = await currentUser(request, env);
   if (!user) return error(401, 'unauthorized');
   const now = Math.floor(Date.now() / 1000);
