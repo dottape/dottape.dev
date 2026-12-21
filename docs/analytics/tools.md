@@ -1,6 +1,6 @@
 # Optional tool events
 
-The release switch `PUBLIC_TOOL_ANALYTICS` must equal the exact product name (`dottape` for Playground or `studio` for Studio) at build time. An unset switch ships no control and sends nothing. Require a production build on the corresponding canonical origin. Follow the [receiver prerequisites](telemetry.md) first, including notice review. Studio uses its own receiver. Its connect-src policy permits only the event endpoint. Never point it at another origin. Roll back by rebuilding without the switch.
+The release switch `PUBLIC_TOOL_ANALYTICS` must equal the exact product name (`dottape` for Playground or `studio` for Studio) at build time. An unset switch ships no control and sends nothing. Require a production build on the corresponding canonical origin. Follow the [receiver prerequisites](telemetry.md) first, including notice review. Both tools submit events to `https://api.dottape.dev/api/analytics/events/v1` without cookies or a referrer. Studio limits connect-src to that endpoint. The original same-origin receivers remain available for older clients. Roll back by rebuilding without the switch.
 
 The unchecked control covers only this page. Withdrawal cancels pending measurement even if permission is later restored. Leaving clears consent. GPC and DNT override the choice. Offline results are lost. There is no queue. Requests already sent cannot be recalled.
 
