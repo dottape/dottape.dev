@@ -1,6 +1,6 @@
 import { betterAuth } from 'better-auth';
 import { getOAuthProviderApi, oauthProvider } from '@better-auth/oauth-provider';
-import { auth, loginEmail, options, verifiedIdentity } from './auth.mjs';
+import { auth, loginEmail, options, organizationModels, verifiedIdentity } from './auth.mjs';
 import { preferredLanguage, languages } from '../../auth/views/locale.mjs';
 import { providers, profile } from './mobile.mjs';
 import { render } from '../../auth/views/oauth-view.mjs';
@@ -116,7 +116,7 @@ export async function introspect(env, token) {
 // live grant and consent together so that reapproval cannot revive a revoked session.
 async function webGrant(env, clientId, grantId) {
   if (typeof grantId !== 'string' || !grantId || grantId.length > 256) return null;
-  return env.DB.prepare(`SELECT token.userId, user.email FROM oauthAccessToken AS token
+  return env.DB.prepare(`SELECT token.userId FROM oauthAccessToken AS token
     JOIN oauthConsent AS consent ON consent.clientId = token.clientId AND consent.userId = token.userId
     JOIN oauthClient AS client ON client.clientId = token.clientId AND client.disabled = 0
     JOIN oauthClientResource AS binding ON binding.clientId = token.clientId AND binding.resourceId = ?
@@ -142,16 +142,40 @@ async function developerSubject(userId) {
   return btoa(String.fromCharCode(...digest)).replaceAll('+', '-').replaceAll('/', '_').replace(/=+$/, '');
 }
 
-// webGrant checks the verified account on every call, including after a reviewer change.
-function reviewer(env, email) {
-  return Boolean(email && email.toLowerCase() === env.MODERATOR_EMAIL?.trim().toLowerCase());
+async function developerAccount(env, input) {
+  const row = await webGrant(env, developers, input?.grantId);
+  return row && await developerSubject(row.userId) === input?.subject ? row.userId : null;
 }
 
 export async function developersActive(env, input) {
-  if (input?.requireReviewer !== undefined && typeof input.requireReviewer !== 'boolean') return false;
-  const row = await webGrant(env, developers, input?.grantId);
-  return Boolean(row && await developerSubject(row.userId) === input?.subject &&
-    (!input.requireReviewer || reviewer(env, row.email)));
+  return Boolean(await developerAccount(env, input));
+}
+
+export async function developersOwned(env, input) {
+  const userId = await developerAccount(env, input);
+  if (!userId) return [];
+  // The issuer can be rolled out before the additive ownership migration.
+  const schema = await env.DB.prepare(`SELECT count(*) AS tables FROM sqlite_master
+    WHERE type='table' AND name IN ('organization','member','invitation')`).first();
+  if (schema.tables !== 3) return [];
+  const config = options(env);
+  const { adapter } = await betterAuth({ ...config, plugins: [...config.plugins, organizationModels()] }).$context;
+  const owned = await adapter.findMany({ model: 'member', select: ['organizationId'], where: [
+    { field: 'userId', value: userId }, { field: 'role', value: 'owner' },
+  ] });
+  if (!owned.length) return [];
+  const { results } = await env.DB.prepare(`WITH owned AS (
+      SELECT * FROM organization WHERE id IN (SELECT value FROM json_each(?))
+    )
+    SELECT c.name, c.clientId, o.slug AS organization, c.disabled, json_extract(c.redirectUris, '$[0]') AS callback
+    FROM owned o JOIN oauthClient c ON c.referenceId = o.id WHERE c.userId IS NULL
+    UNION ALL
+    SELECT 'Unstream Web', NULL, slug, 0, 'https://unstream.app/' FROM owned
+    WHERE slug = 'unstream' AND json_extract(metadata, '$.web') = 'https://unstream.app/'
+    ORDER BY organization, clientId NULLS LAST`).bind(JSON.stringify(owned.map(row => row.organizationId))).all();
+  return results.filter(row => row.clientId === null || clients.has(row.clientId)).map(({ disabled, ...row }) => ({
+    ...row, enabled: disabled === 0,
+  }));
 }
 
 // Private service binding only. The client, callback and resource are fixed
@@ -185,7 +209,7 @@ async function webExchange(env, clientId, input, ip) {
   if (!member?.emailVerified) return null;
   const profile = { alias: member.name || 'Listener', grantId: access.id };
   if (clientId === developers) {
-    return { ...profile, issuer, subject: await developerSubject(member.id), reviewer: reviewer(env, member.email) };
+    return { ...profile, issuer, subject: await developerSubject(member.id) };
   }
   return { ...profile, issuer: site, subject: member.id, email: member.email };
 }

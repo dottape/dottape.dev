@@ -3,6 +3,14 @@ import { appleAuthorizationURL, appleClientSecret, appleConfigured, appleUserInf
 import { walletPlugin, wallet } from './wallet.mjs';
 import { betterAuth } from 'better-auth';
 import { emailOTP } from 'better-auth/plugins/email-otp';
+import { organization } from 'better-auth/plugins/organization';
+
+// First-party ownership is provisioned by migration. Use the plugin's data
+// models without its public CRUD endpoints, hooks or active-session fields.
+export function organizationModels() {
+  const { id, schema } = organization({ allowUserToCreateOrganization: false });
+  return { id, schema: { organization: schema.organization, member: schema.member, invitation: schema.invitation } };
+}
 
 export const apiCallback = 'https://api.dottape.dev/auth/callback/';
 export const githubLogin = env => Boolean(env.GITHUB_CLIENT_ID && env.GITHUB_CLIENT_SECRET);

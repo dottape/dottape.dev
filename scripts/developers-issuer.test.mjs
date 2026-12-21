@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import { createHash, randomBytes } from 'node:crypto';
 import { communityDB } from './helpers/community-db.mjs';
 import { identityPage } from '../apps/api/community/identity-page.mjs';
-import { communityActive, communityExchange, developersActive, developersExchange, oauthExchange } from '../apps/api/community/oauth.mjs';
+import { communityActive, communityExchange, developersActive, developersExchange, developersOwned, oauthExchange } from '../apps/api/community/oauth.mjs';
 
 const issuer = 'https://auth.dottape.dev';
 const account = 'https://account.dottape.dev';
@@ -102,11 +102,10 @@ test('developer consent yields a profile-only private grant, with no email or be
   const input = await grant(page);
   assert.equal((await oauthExchange(env, 'token', { client_id: client, code: input.code }, ip)).status, 400);
   const proof = await developersExchange(env, input, ip);
-  assert.deepEqual(Object.keys(proof).sort(), ['alias', 'grantId', 'issuer', 'reviewer', 'subject']);
+  assert.deepEqual(Object.keys(proof).sort(), ['alias', 'grantId', 'issuer', 'subject']);
   assert.equal(proof.issuer, issuer);
   assert.equal(proof.alias, 'Local builder');
-  assert.equal(proof.reviewer, false);
-  assert.equal(await developersActive(env, { ...proof, requireReviewer: true }), false);
+  assert.deepEqual(await developersOwned(env, proof), []);
   assert.match(proof.subject, /^[A-Za-z0-9_-]{43}$/);
   const row = db.prepare('SELECT userId, clientId, resources, scopes FROM oauthAccessToken WHERE id = ?').get(proof.grantId);
   assert.notEqual(proof.subject, row.userId);
@@ -155,21 +154,13 @@ test('denial and grant revocation block the portal even with an existing issuer 
   assert.equal(await developersActive(env, proof), false);
 });
 
-test('reviewer access follows the current verified moderator and can be revoked in the account', async t => {
+test('a developer grant requires a verified account and can be revoked in the account', async t => {
   const { env, db, visit, submit, consent, grant, authorize } = fixture(t);
-  env.MODERATOR_EMAIL = ' BUILDER@example.test ';
   const proof = await developersExchange(env, await grant(await consent()), ip);
-  assert.equal(proof.reviewer, true);
-  const review = { grantId: proof.grantId, subject: proof.subject, requireReviewer: true };
-  assert.equal(await developersActive(env, review), true);
-  env.MODERATOR_EMAIL = 'different@example.test';
-  assert.equal(await developersActive(env, review), false);
-  assert.equal(await developersActive(env, { ...review, requireReviewer: false }), true);
-  env.MODERATOR_EMAIL = 'builder@example.test';
   db.prepare('UPDATE user SET emailVerified = 0').run();
-  assert.equal(await developersActive(env, review), false);
+  assert.equal(await developersActive(env, proof), false);
   db.prepare('UPDATE user SET emailVerified = 1').run();
-  assert.equal(await developersActive(env, review), true);
+  assert.equal(await developersActive(env, proof), true);
   const profile = await visit(account + '/');
   assert.match(profile.html, /name="client_id" value="developers-web"/);
   const updated = await submit(profile, 'revoke', { client_id: client });
@@ -177,8 +168,42 @@ test('reviewer access follows the current verified moderator and can be revoked 
   assert.equal(await developersActive(env, proof), false);
   const renewed = await developersExchange(env, await grant(await visit(authorize())), ip);
   assert.equal(renewed.subject, proof.subject);
-  assert.equal(await developersActive(env, review), false);
+  assert.equal(await developersActive(env, proof), false);
   assert.equal(await developersActive(env, renewed), true);
   db.prepare('UPDATE oauthAccessToken SET expiresAt = ? WHERE id = ?').run(new Date(0).toISOString(), renewed.grantId);
   assert.equal(await developersActive(env, renewed), false);
+});
+
+test('the private ownership list follows live membership, client status and grant revocation', async t => {
+  const { db, env, consent, grant, visit, authorize } = fixture(t);
+  const proof = await developersExchange(env, await grant(await consent()), ip);
+  db.exec(`INSERT INTO community_usernames (account_id, username, claimed_at)
+    SELECT id, 'frnwtr', unixepoch() FROM user`);
+  for (const migration of ['oauth-desktop', 'oauth-organizations']) {
+    db.exec(readFileSync(new URL('../apps/docs/community/' + migration + '.sql', import.meta.url), 'utf8'));
+  }
+  const apps = await developersOwned(env, proof);
+  assert.deepEqual(apps.slice(0, 7).map(app => app.clientId), ['community-web', 'developers-web', 'unstream-android',
+    'unstream-ios', 'unstream-linux', 'unstream-macos', 'unstream-windows']);
+  assert.deepEqual(apps[1], { name: 'DotTape Developers', organization: 'dottape', clientId: client,
+    enabled: true, callback: portal + '/account/return' });
+  assert.equal(apps.length, 8);
+  assert.deepEqual(apps[7], { name: 'Unstream Web', organization: 'unstream', clientId: null,
+    enabled: true, callback: 'https://unstream.app/' });
+  assert.ok(apps.slice(2).every(app => app.organization === 'unstream'));
+  assert.deepEqual(await developersOwned(env, { ...proof, subject: random() }), []);
+  assert.deepEqual(await developersOwned(env, { ...proof, grantId: random() }), []);
+  db.exec("UPDATE member SET role='member' WHERE organizationId='unstream'");
+  assert.deepEqual(await developersOwned(env, proof), apps.slice(0, 2));
+  db.exec("UPDATE member SET role='owner'; UPDATE oauthClient SET disabled=1 WHERE clientId='unstream-ios'");
+  assert.equal((await developersOwned(env, proof)).find(app => app.clientId === 'unstream-ios').enabled, false);
+  const renewed = await developersExchange(env, await grant(await visit(authorize())), ip);
+  assert.equal(renewed.subject, proof.subject);
+  db.prepare('UPDATE oauthAccessToken SET revoked=CURRENT_TIMESTAMP WHERE id=?').run(proof.grantId);
+  assert.deepEqual(await developersOwned(env, proof), []);
+  assert.equal((await developersOwned(env, renewed)).length, 8);
+  db.exec("UPDATE organization SET metadata=NULL WHERE slug='unstream'");
+  assert.equal((await developersOwned(env, renewed)).length, 7);
+  db.exec('UPDATE user SET emailVerified=0');
+  assert.deepEqual(await developersOwned(env, renewed), []);
 });
