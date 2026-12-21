@@ -40,15 +40,27 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+      - id: node
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: '24.22.1'
           package-manager-cache: false
+      - name: Install pnpm
+        if: env.LOCAL_CHECK == 'true'
+        id: pnpm
+        run: |
+          npm install --global pnpm@12.25.1
+          echo "version=$(pnpm --version)" >> "$GITHUB_OUTPUT"
+      - name: Cache pnpm downloads
+        if: env.LOCAL_CHECK == 'true'
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ runner.temp }}/pnpm-store
+          key: ${{ runner.os }}-${{ runner.arch }}-node-${{ steps.node.outputs.node-version }}-pnpm-${{ steps.pnpm.outputs.version }}-${{ hashFiles('pnpm-lock.yaml') }}
       - name: Test, build and inspect the static output
         if: env.LOCAL_CHECK == 'true'
         run: |
-          npm install --global pnpm@12.25.1
-          pnpm install --frozen-lockfile --strict-peer-dependencies
+          pnpm install --store-dir "$RUNNER_TEMP/pnpm-store" --frozen-lockfile --strict-peer-dependencies
           pnpm verify
       - name: Check the local Worker and all public pages
         if: env.LOCAL_CHECK == 'true'
