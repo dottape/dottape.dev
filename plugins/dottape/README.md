@@ -12,7 +12,7 @@ codex plugin add dottape@dottape-local
 codex mcp get dottape --json
 ```
 
-Restart Codex after installing. Use the plugin’s sign-in prompt when you need Studio. To remove the plugin, run `codex plugin remove dottape@dottape-local`. The [Codex packaging guide](https://developers.openai.com/plugins/build/plugins) describes local marketplaces and the supported Codex manifest.
+Restart Codex after installing. Use the plugin’s sign-in prompt when you need Studio. To remove the plugin, run `codex plugin remove dottape@dottape-local`. You can inspect the [local marketplace](.agents/plugins/marketplace.json) and the [Codex manifest](.codex-plugin/plugin.json) before installing.
 
 ## Claude Code
 
@@ -24,7 +24,7 @@ claude --plugin-dir ./plugins/dottape plugin details dottape
 claude --plugin-dir ./plugins/dottape
 ```
 
-Use `/mcp` to connect and `/dottape:create-tape` to invoke the skill. Omit the directory next time to leave it unloaded. See [Claude Code plugins](https://code.claude.com/docs/en/plugins) and the [manifest reference](https://code.claude.com/docs/en/plugins/manifest-reference).
+Use `/mcp` to connect and `/dottape:create-tape` to invoke the skill. Omit the directory next time to leave it unloaded. The [Claude Code manifest](.claude-plugin/plugin.json) names the plugin. Both clients use the same [MCP configuration](.mcp.json).
 
 ## Try a plan
 
