@@ -5,7 +5,7 @@ description: "Verifica un callback PKCE offline e scegli l’emittente OAuth cor
 
 ## Scegli prima l’emittente
 
-Usa [Account Kit JS 0.1.1](https://github.com/dottape/account-kit/tree/javascript-v0.1.1/javascript) con un client già registrato presso l’emittente. Per `https://auth.dottape.dev` funzionano solo ID client, URL di callback esatti, ambiti e risorse autorizzati. Installare il pacchetto non concede alcun accesso.
+Usa [Account Kit JS 0.1.2](https://github.com/dottape/account-kit/tree/javascript-v0.1.2/javascript) con un client già registrato presso l’emittente. Per `https://auth.dottape.dev` funzionano solo ID client, URL di callback esatti, ambiti e risorse autorizzati. Installare il pacchetto non concede alcun accesso.
 
 Segui la [guida alla registrazione](../register-an-app/). I [metadati dell’emittente](https://auth.dottape.dev/.well-known/oauth-authorization-server) sono gli stessi per entrambi gli ambienti. Al login l’ID client registrato determina l’ambiente. A ogni richiesta l’API verifica il token o la chiave del server.
 
@@ -14,7 +14,7 @@ Segui la [guida alla registrazione](../register-an-app/). I [metadati dell’emi
 Usa Node.js 24 o successivo con Web Crypto. L’esempio genera una risposta di autorizzazione simulata in locale. Non apre il browser né scambia un codice.
 
 ```sh
-npm install @dottape/account-kit@0.1.1
+npm install @dottape/account-kit@0.1.2
 ```
 
 Salva il file come `check-login.mjs` ed esegui `node check-login.mjs`. Se tutto funziona, vedrai `S256 authorization_code`.

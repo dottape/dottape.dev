@@ -5,7 +5,7 @@ description: "Vérifiez un retour PKCE hors ligne et choisissez le bon émetteur
 
 ## Choisissez d’abord l’émetteur
 
-Utilisez [Account Kit JS 0.1.1](https://github.com/dottape/account-kit/tree/javascript-v0.1.1/javascript) avec un client déjà enregistré auprès de son émetteur. Pour `https://auth.dottape.dev`, seuls les identifiants clients, URL de retour exactes, portées et ressources autorisés fonctionnent. Installer le paquet ne donne aucun accès.
+Utilisez [Account Kit JS 0.1.2](https://github.com/dottape/account-kit/tree/javascript-v0.1.2/javascript) avec un client déjà enregistré auprès de son émetteur. Pour `https://auth.dottape.dev`, seuls les identifiants clients, URL de retour exactes, portées et ressources autorisés fonctionnent. Installer le paquet ne donne aucun accès.
 
 Suivez le [guide d’enregistrement](../register-an-app/). Les [métadonnées de l’émetteur](https://auth.dottape.dev/.well-known/oauth-authorization-server) sont communes aux deux environnements. L’identifiant client enregistré détermine l’environnement à la connexion. L’API vérifie le jeton ou la clé serveur à chaque requête.
 
@@ -14,7 +14,7 @@ Suivez le [guide d’enregistrement](../register-an-app/). Les [métadonnées de
 Utilisez Node.js 24 ou une version ultérieure avec Web Crypto. Cet exemple simule une réponse d’autorisation en local. Il n’ouvre pas le navigateur et n’échange aucun code.
 
 ```sh
-npm install @dottape/account-kit@0.1.1
+npm install @dottape/account-kit@0.1.2
 ```
 
 Enregistrez le fichier sous `check-login.mjs` et lancez `node check-login.mjs`. En cas de succès, vous verrez `S256 authorization_code`.

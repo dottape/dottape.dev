@@ -5,7 +5,7 @@ description: "Check a PKCE callback offline and choose the correct OAuth issuer 
 
 ## Choose the issuer first
 
-Use [Account Kit JS 0.1.1](https://github.com/dottape/account-kit/tree/javascript-v0.1.1/javascript) with a client already registered by its issuer. For `https://auth.dottape.dev`, only approved client IDs, exact callback URLs, scopes and resources work. Installing the package grants no access.
+Use [Account Kit JS 0.1.2](https://github.com/dottape/account-kit/tree/javascript-v0.1.2/javascript) with a client already registered by its issuer. For `https://auth.dottape.dev`, only approved client IDs, exact callback URLs, scopes and resources work. Installing the package grants no access.
 
 Register the app in [My apps](../register-an-app/). Use the same [issuer metadata](https://auth.dottape.dev/.well-known/oauth-authorization-server) in both environments. The registered client ID selects the environment at sign-in. The API checks the token or server key on each request.
 
@@ -14,7 +14,7 @@ Register the app in [My apps](../register-an-app/). Use the same [issuer metadat
 Use Node.js 24 or later with Web Crypto. The example creates a synthetic authorization response locally. It never opens the browser or exchanges a code.
 
 ```sh
-npm install @dottape/account-kit@0.1.1
+npm install @dottape/account-kit@0.1.2
 ```
 
 Save as `check-login.mjs` and run `node check-login.mjs`. A successful run prints `S256 authorization_code`.
