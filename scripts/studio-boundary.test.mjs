@@ -37,3 +37,16 @@ test('the public API relays only fixed MCP paths and strips ambient credentials'
   assert.equal((await send('/api/studio/workspace', env)).status, 404);
   assert.deepEqual(calls, paths.map(path => [path, path === '/mcp' ? 'Bearer test' : null]));
 });
+
+test('Studio leaves provider authorization and library access to the assistant', () => {
+  const root = new URL('../apps/studio/src/', import.meta.url);
+  for (const file of readdirSync(root, {recursive:true}).filter(path => /\.(?:astro|[cm]?js|ts)$/.test(path))) {
+    const source = readFileSync(new URL(file, root), 'utf8');
+    assert.doesNotMatch(source, /(?:\bapi\.suno\.com|studio-api-prod\.suno\.com|\/suno\/|ws-suno\b|\baudio-download\b)/i, file);
+  }
+  for (const path of ['docs', 'translations/it', 'translations/fr', 'translations/es']) {
+    const notice = readFileSync(new URL('../' + path + '/privacy.md', import.meta.url), 'utf8');
+    assert.match(notice, /Suno (?:and|e|et|y) DotTape/);
+    assert.doesNotMatch(notice, /Suno[^\n]*30 min/);
+  }
+});

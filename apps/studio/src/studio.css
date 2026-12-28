@@ -199,19 +199,3 @@ main input[type="checkbox"] { width: auto; }
   #workspace > summary span { font-size: .76rem; }
   #workspace button { white-space: normal; }
 }
-
-#ws-suno { border-top: 1px solid var(--divider); }
-#ws-suno[open] { padding-bottom: 1.15rem; }
-#ws-suno-selection, #ws-suno-planner { margin-top: 1.1rem; }
-#ws-suno-selection .ws-actions { align-items: flex-end; }
-#ws-suno-selection h3 { margin-bottom: .85rem; }
-#ws-suno-draft, #ws-suno-feedback { overflow-wrap: anywhere; }
-#workspace #ws-suno-tracks label { display: flex; align-items: baseline; gap: .6rem; }
-#workspace #ws-suno-tracks input { width: auto; margin: 0; flex: none; }
-#ws-suno-songs, #ws-suno-order { max-height: 23rem; overflow: auto; margin-block: .6rem; }
-#ws-suno-planner .ws-grid { margin-top: 1rem; }
-#ws-suno-planner h4 { margin: .8rem 0 .4rem; }
-#ws-suno-planner .suno-row { display: flex; gap: .4rem; align-items: center; padding-block: .35rem; border-bottom: 1px solid var(--divider); }
-.suno-row span { flex: 1; min-width: 0; }
-#workspace .suno-row button { padding: .5rem .7rem; }
-#ws-suno-feedback:empty { display: none; }

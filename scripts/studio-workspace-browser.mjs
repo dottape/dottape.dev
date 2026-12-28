@@ -6,12 +6,12 @@ import { encodeWav } from './helpers/wav.mjs';
 const automation = await import(process.env.PLAYWRIGHT_MODULE ?? 'playwright');
 const studio = process.argv[2] ?? process.env.STUDIO_URL ?? 'http://127.0.0.1:8795';
 assert.ok(['localhost','127.0.0.1'].includes(new URL(studio).hostname));
-const browser = await automation[process.env.BROWSER ?? 'chromium'].launch();
+const browser = await automation[process.env.BROWSER ?? 'chromium'].launch({ channel: process.env.BROWSER_CHANNEL });
 const wav = Buffer.from(encodeWav({
   sampleRate: 48000, length: 48000, numberOfChannels: 2, getChannelData: () => new Float32Array(48000),
 }));
 const draft = { title: 'Field notes', format: 'C30', publisher: 'Original label',
-  sides: { A: [{ title: 'Morning', seconds: 126 }], B: [{ title: 'Evening', seconds: 165 }] },
+  sides: { A: [{ title: 'Morning', seconds: 126, sunoId: randomUUID() }], B: [{ title: 'Evening', seconds: 165 }] },
   design: { pages: [{ title: 'Notes', text: 'First\nLast', kind: 'notes', track: { side: 'B', index: 0 } }] } };
 const plan = value => ({ name: 'local.json', mimeType:'application/json', buffer: Buffer.from(JSON.stringify(value)) });
 const calls = [], errors = [], dialogs = [];
@@ -27,6 +27,10 @@ try {
   const click = async key => { await el(key).click(); await idle(); };
   const noOverflow = async () => assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
   page.on('pageerror', e => errors.push(e.message));
+  await page.context().route(/^https?:\/\/(?:[^/]+\.)?suno\.(?:com|ai)\//i, route => {
+    errors.push('Studio tried to contact Suno');
+    return route.abort();
+  });
   page.on('dialog', async dialog => {
     dialogs.push(dialog.message());
     if (accept) await dialog.accept(); else await dialog.dismiss();
@@ -107,6 +111,8 @@ try {
     await idle();
     await page.click('.ws-mcp summary');
     const markdown = await (await page.request.get(studio + '/markdown' + path + 'index.md')).text();
+    assert.equal(await page.locator('[id^="ws-suno"], a[href*="/api/studio/suno/"]').count(), 0);
+    assert.doesNotMatch(markdown, /api\/studio\/suno\/|api\.suno\.com/);
     assert.match(markdown, /https:\/\/api\.dottape\.dev\/mcp/);
     assert.ok(markdown.includes(await page.textContent('.ws-mcp p')));
     assert.equal(await page.locator('#ws-guest a').getAttribute('target'), '_blank');
@@ -145,6 +151,9 @@ try {
   assert.deepEqual(saved.files, {});
   assert.equal(assets.size, 0);
   assert.ok(await el('save-plan').isHidden());
+  await click('preview');
+  assert.equal(await el('tracks').locator('input[type=file]').count(), 2);
+  assert.ok(await el('open').isDisabled());
   await page.click('#ws-profile > summary');
   await el('name').fill('Mira');
   await el('kind').selectOption('creator');
@@ -195,6 +204,7 @@ try {
   assert.ok(await el('update').isVisible());
   assert.equal(saved.project.publisher, 'Mira');
   assert.equal(saved.project.sides.A[0].seconds, 1);
+  assert.equal(saved.project.sides.A[0].sunoId, draft.sides.A[0].sunoId);
   assert.deepEqual(saved.project.design.pages[0].track, { side: 'B', index: 0 });
   assert.doesNotMatch(JSON.stringify(saved), /private-original|stream|rights|distribution|privateKey/);
   assert.deepEqual(assets.get(saved.files.a1[0]), wav);
@@ -248,6 +258,7 @@ try {
   await click('update');
   assert.equal(assets.size, reopened, 'Reopening, reordering and changing descriptions reuse all parts');
   assert.deepEqual(saved.files.b1, [first,last]);
+  assert.equal(saved.project.sides.B[0].sunoId, draft.sides.A[0].sunoId);
   assert.deepEqual(saved.files.a1, firstFiles.b1);
   assert.deepEqual(saved.files.cover, firstFiles.cover);
   assert.deepEqual(saved.project.design.pages[0].track, { side:'A', index:0 });
@@ -307,6 +318,7 @@ try {
     assert.equal(saved.project.title, 'Metadata only');
     assert.equal(calls.filter(op => op === 'POST files').length, sent);
   }
+  assert.ok(!calls.some(operation => operation.endsWith(' suno')), 'Private drafts never initiate Suno requests');
   assert.deepEqual(errors, []);
-  console.log('Studio workspace OK: four locales, local plans, no automatic requests, creator credits, private file roundtrip, part reuse, quota, session changes, cancellation, stale saves, deletion and logout (mock API).');
+  console.log('Studio workspace OK: four locales, local plans, private track references, no automatic requests, creator credits, private file roundtrip, part reuse, quota, session changes, cancellation, stale saves, deletion and logout (mock API).');
 } finally { await browser.close(); }

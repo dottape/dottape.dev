@@ -26,7 +26,7 @@ Puedes guardar perfiles privados de creador y proyectos en Cloudflare D1. Un pro
 
 Con una autorización independiente, un asistente conectado a Studio mediante el Model Context Protocol (MCP) puede listar los proyectos, leer su contenido y crear otros nuevos. Recibe los datos del proyecto que autorices a compartir. No puede acceder a los archivos originales, modificar o eliminar proyectos existentes ni publicar cintas. Antes de compartir un proyecto, consulta la política de privacidad del proveedor de tu asistente. Puedes autorizar el acceso durante un máximo de siete días y desconectar al asistente antes de que venza el permiso.
 
-También puedes conectar Suno en Studio para explorar tu biblioteca e importar tus grabaciones. Studio guarda la autorización de Suno en una cookie cifrada del navegador durante un máximo de 30 minutos. Suno recibe los identificadores de las canciones elegidas y el formato solicitado. Studio transfiere las grabaciones que confirmes a tu proyecto privado y pide tu permiso por cada crédito de descarga. Puedes desconectar Suno en cualquier momento. Los archivos ya guardados se conservan en tu proyecto.
+Si conectas Suno y DotTape al mismo asistente, autorizas cada servicio por separado. El asistente puede usar los títulos y las duraciones de las canciones elegidas y, si quieres, sus identificadores de Suno para preparar un proyecto en Studio. Revisa lo que compartes con cada servicio. Studio no tiene acceso a tu cuenta de Suno. Tú eliges los archivos de audio de tu dispositivo. Puedes desconectar cada servicio en la configuración del asistente.
 
 Al eliminar tu cuenta .tape, también se inicia la eliminación de tus datos privados de Studio. Los archivos subidos sin un proyecto asociado se eliminan a partir de las 24 horas.
 

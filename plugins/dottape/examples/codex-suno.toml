@@ -1,0 +1,4 @@
+[mcp_servers.suno]
+url = "https://api.suno.com/mcp"
+scopes = ["api:v0", "profile:read", "library:read"]
+enabled_tools = ["library-list"]

@@ -1,0 +1,9 @@
+{
+  "mcpServers": {
+    "suno": {
+      "type": "http",
+      "url": "https://api.suno.com/mcp",
+      "oauth": { "scopes": "api:v0 profile:read library:read" }
+    }
+  }
+}

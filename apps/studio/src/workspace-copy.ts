@@ -13,12 +13,6 @@ const phrases = {
     'Enregistrer le plan, le livret et les éventuels identifiants Suno dans un nouveau projet privé ? Aucun fichier audio ne sera transféré.',
     '¿Guardar el plan, el libreto y los identificadores de Suno en un nuevo proyecto privado? No se transferirá ningún archivo de audio.'
   ],
-  sunoPlan: [
-    'Save just the plan to import songs from Suno, or select files below.',
-    'Salva solo il piano per importare i brani da Suno oppure scegli i file qui sotto.',
-    'Enregistrez le plan seul pour importer les morceaux depuis Suno ou choisissez les fichiers ci-dessous.',
-    'Guarda solo el plan para importar las canciones de Suno o selecciona los archivos a continuación.'
-  ],
   importHint: [
     'Open a two-sided JSON plan and match each track to an audio file. No account needed.',
     'Apri un piano JSON a due lati e abbina ogni brano a un file audio. Non serve un account.',
@@ -39,10 +33,10 @@ const phrases = {
   refresh: ['Refresh', 'Aggiorna elenco', 'Actualiser', 'Actualizar lista'],
   useMcp: ['Plan with Codex, Claude or ChatGPT', 'Pianifica con Codex, Claude o ChatGPT', 'Préparer un plan avec Codex, Claude ou ChatGPT', 'Planificar con Codex, Claude o ChatGPT'],
   mcpHint: [
-    'Add this remote MCP server to your client and review the access request. You can read and create private plans. Match the recordings in Studio. The client cannot retrieve your files or publish a tape.',
-    'Aggiungi questo server MCP remoto al tuo client e controlla i permessi richiesti. Puoi leggere e creare piani privati. Abbina le registrazioni in Studio. Il client non può scaricare i tuoi file o pubblicare una cassetta.',
-    'Ajoutez ce serveur MCP distant à votre client et vérifiez les accès demandés. Vous pouvez lire et créer des plans privés. Associez les enregistrements dans Studio. Le client ne peut pas récupérer vos fichiers ni publier une cassette.',
-    'Añade este servidor MCP remoto a tu cliente y revisa los permisos solicitados. Puedes leer y crear planes privados. Asocia las grabaciones en Studio. El cliente no puede descargar tus archivos ni publicar una cinta.'
+    'Connect this DotTape server in your assistant to read and create private plans. To choose tracks from Suno, connect Suno separately in the same assistant. Review each access request. You choose the recordings in Studio. DotTape MCP cannot access audio files or publish a tape.',
+    'Collega questo server DotTape nel tuo assistente per leggere e creare piani privati. Per scegliere brani da Suno, collega Suno separatamente nello stesso assistente. Controlla ogni richiesta di accesso. Scegli i file audio in Studio. Il server MCP di DotTape non può accedere ai file audio né pubblicare cassette.',
+    'Connectez ce serveur DotTape à votre assistant pour lire et créer des plans privés. Pour choisir des morceaux sur Suno, connectez Suno séparément au même assistant. Vérifiez chaque demande d’accès. Choisissez les fichiers audio dans Studio. Le serveur MCP de DotTape ne peut ni accéder aux fichiers audio ni publier de cassette.',
+    'Conecta este servidor de DotTape a tu asistente para leer y crear planes privados. Para elegir canciones de Suno, conecta Suno por separado en el mismo asistente. Revisa cada solicitud de acceso. Elige los archivos de audio en Studio. El servidor MCP de DotTape no puede acceder a los archivos de audio ni publicar cintas.'
   ],
   connections: ['Manage connections', 'Gestisci connessioni', 'Gérer les connexions', 'Gestionar conexiones'],
   creator: ['Creator profile', 'Profilo del creatore', 'Profil de création', 'Perfil de creador'],

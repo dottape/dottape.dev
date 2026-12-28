@@ -2,7 +2,6 @@ import type { WorkspaceAdapter } from './adapter';
 import { copy, type Language } from './copy';
 import { assetKeys, checkProject, projectSchema, type Project } from './project';
 import { workspaceCopy } from './workspace-copy';
-import { setupSuno } from './suno';
 import { cloud } from './cloud';
 
 type Version = { id: string; revision: number };
@@ -11,7 +10,7 @@ type Summary = Version & { title: string; format: Project['format']; updated: nu
 type Library = { creators: Creator[]; projects: Summary[] };
 type Parts = Record<string, string[]>;
 type Active = Version & { title: string; originals: WeakMap<File, string[]> };
-export type Saved = Version & { project: Project; creator: string | null; files: Parts };
+type Saved = Version & { project: Project; creator: string | null; files: Parts };
 const chunk = 32 * 1024 ** 2;
 const api = '/api/studio/';
 let session = '';
@@ -36,13 +35,6 @@ async function request(path: string, method = 'GET', body?: unknown) {
     method, cache: 'no-store', credentials: 'same-origin', redirect: 'error', headers,
     body: blob ? body : JSON.stringify(body),
   }).catch(() => { throw new RequestError(0); });
-  if (!response.ok && path.startsWith(api + 'suno/')) {
-    // An expired Suno connection is independent of the .tape browser session.
-    if (response.status === 401 && (await response.clone().json().catch(() => null))?.error !== 'disconnected')
-      throw new RequestError(401);
-    if (response.status === 409 || response.status === 413) throw new RequestError(response.status);
-    return response;
-  }
   if (!response.ok) throw new RequestError(response.status);
   return response;
 }
@@ -132,48 +124,14 @@ export function setupWorkspace(adapter: WorkspaceAdapter) {
   const date = new Intl.DateTimeFormat(lang, { dateStyle: 'medium', timeStyle: 'short' });
   let library: Library = { creators: [], projects: [] };
   let active: Active | undefined;
-  let pending: { project: Project; saved?: Saved; fromLibrary?: boolean } | undefined;
+  let pending: { project: Project; saved?: Saved } | undefined;
   const matches = new Map<string, HTMLInputElement>();
   const creator = () => library.creators.find(item => item.id === creators.value);
   const selected = () => library.projects.find(item => item.id === projects.value);
-  const suno = cloud ? setupSuno(lang, {
-    run, clock,
-    request: (path, data) => request(api + 'suno/' + path, data === undefined ? 'GET' : 'POST', data),
-    draft: () => pending?.saved,
-    hasPreview: () => Boolean(pending),
-    manual: key => Boolean(matches.get(key)?.files?.length),
-    plan(project) {
-      preview(project);
-      pending!.fromLibrary = true;
-    },
-    async attach(saved, side, index, file) {
-      const project = structuredClone(saved.project);
-      const track = project.sides[side][index];
-      if (track.file || !track.sunoId || pending?.saved !== saved) throw new RequestError(409);
-      const key = side.toLowerCase() + (index + 1);
-      if (saved.files[key] || matches.get(key)?.files?.length) throw new RequestError(409);
-      track.file = key;
-      checkProject(project);
-      const added = await upload(changes(new Map([[key, file]])));
-      const files = { ...saved.files, ...added };
-      const result = await json<Version & { updated: number }>('projects/' + saved.id, 'PUT',
-        { project, files, creator: saved.creator, revision: saved.revision });
-      Object.assign(saved, { project, files, revision: result.revision });
-      const summary = { ...result, title: project.title, format: project.format, creator: saved.creator };
-      library.projects = [summary, ...library.projects.filter(p => p.id !== result.id)];
-    },
-    refresh() {
-      const saved = pending?.saved;
-      if (!saved) return;
-      showProjects(saved.id);
-      preview(saved.project, saved, new Map(matches));
-    },
-  }) : undefined;
 
   function closePreview() {
     pending = undefined;
     matches.clear();
-    suno?.preview();
     get('review').hidden = true;
     get('review-title').textContent = '';
     get('tracks').replaceChildren();
@@ -218,8 +176,7 @@ export function setupWorkspace(adapter: WorkspaceAdapter) {
   function signOut() {
     session = '';
     active = undefined;
-    if (pending?.saved || pending?.fromLibrary) closePreview();
-    suno?.reset();
+    if (pending?.saved) closePreview();
     showLibrary({ creators: [], projects: [] });
     get('guest').hidden = false;
     get('session').hidden = get('library').hidden = true;
@@ -243,7 +200,7 @@ export function setupWorkspace(adapter: WorkspaceAdapter) {
     }
   }
 
-  function preview(project: Project, saved?: Saved, keep?: Map<string, HTMLInputElement>) {
+  function preview(project: Project, saved?: Saved) {
     closePreview();
     pending = { project, saved };
     if (cloud) showProject();
@@ -260,12 +217,10 @@ export function setupWorkspace(adapter: WorkspaceAdapter) {
         if (track.file) row.append(' · ' + t.attached);
         else {
           const key = side.toLowerCase() + (i + 1);
-          const picker = keep?.get(key) ?? document.createElement('input');
-          if (picker.type !== 'file') {
-            picker.type = 'file';
-            picker.accept = 'audio/*,.wav,.mp3,.m4a,.flac,.ogg';
-          }
-          picker.onchange = () => { ready(); suno?.sync(); };
+          const picker = document.createElement('input');
+          picker.type = 'file';
+          picker.accept = 'audio/*,.wav,.mp3,.m4a,.flac,.ogg';
+          picker.onchange = ready;
           matches.set(key, picker);
           row.append(picker);
         }
@@ -274,9 +229,6 @@ export function setupWorkspace(adapter: WorkspaceAdapter) {
       get('tracks').append(group);
     }
     ready();
-    suno?.preview();
-    get('match').textContent = cloud && !saved && [...project.sides.A, ...project.sides.B].some(track => track.sunoId)
-      ? t.sunoPlan : t.match;
     get('match').hidden = !matches.size;
     get('review').hidden = false;
     get('review-title').focus();
@@ -325,8 +277,6 @@ export function setupWorkspace(adapter: WorkspaceAdapter) {
     const data = { project, creator: creators.value || null, files: {} };
     const result = await json<Version & { updated: number }>('projects', 'POST', data);
     pending.saved = { ...data, ...result };
-    get('match').textContent = t.match;
-    suno?.preview();
     const summary = { ...result, title: project.title, format: project.format, creator: data.creator };
     showLibrary({ ...library, projects: [summary, ...library.projects] }, creators.value, result.id);
     return t.savedOk;

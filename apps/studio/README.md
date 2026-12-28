@@ -66,7 +66,7 @@ The private workspace loads only when requested. Sign in in a new tab, then load
 
 In an imported JSON preview, choose **Save just the plan** to create a private project before matching any recordings. This stores the plan text, including optional Suno IDs and booklet pages. The recording pickers remain local. Later, preview the project, match the files, open it in the editor and confirm an update to store the originals.
 
-To import recordings, open **Projects**, load your drafts, and choose **Import from Suno**. Connect in the second tab, then return to Studio and check the connection. Preview an existing draft with Suno IDs or load the library, arrange both sides, and save the plan. Review the selected missing recordings, choose WAV or MP3 and confirm. Studio asks about each download credit individually. Each successful import is saved immediately in the private draft. Keep the tab open during the transfer. The provider connection lasts up to 30 minutes. You can disconnect it earlier.
+For a plan based on Suno tracks, connect the [DotTape plugin](../../plugins/dottape/) and Suno separately in Codex or Claude Code. Review each access request in the assistant. Choose which track titles, durations and optional clip IDs to include in the plan. Studio uses those IDs as private references. It never signs in to Suno or fetches recordings from it. In **Projects**, preview the saved plan and select a local file for each missing recording.
 
 The tab holds the current workspace session marker in memory. All private reads and writes after loading the workspace carry this marker. Studio checks the session again before uploading files. A session change discards the active cloud project, profile selection and saved file references. The local editor remains available.
 
@@ -111,12 +111,11 @@ After rendering the six full-size synthetic lab tracks, run `NODE_PATH="$PWD/nod
 
 The independent decoder needs the [lab prerequisites](../../examples/tidal-hours/README.md). Use only synthetic inputs in automation. The browser test checks four languages, reordering, audio previews, downloads, the absence of application requests during editing, v0.2 archives and their embedded proofs. The workspace test mocks account and storage endpoints and exercises the local editor on a loopback origin. Set `STUDIO_LARGE=1` to check a recording larger than one 32 MiB part. Browser support and memory availability can differ on mobile devices.
 
-To exercise the hosted interface on loopback, build it explicitly, restart the local preview and run both mock suites. Rebuild without the flag to return to the standalone editor.
+To exercise the hosted interface on loopback, build it explicitly, restart the local preview and run the workspace suite with mock endpoints. Rebuild without the flag to return to the standalone editor.
 
 ```sh
 PUBLIC_STUDIO_CLOUD=1 mise exec -- pnpm --dir apps/studio build
 STUDIO_LARGE=1 mise exec -- node scripts/studio-workspace-browser.mjs
-mise exec -- node scripts/studio-suno-browser.mjs
 mise exec -- pnpm --dir apps/studio build
 ```
 

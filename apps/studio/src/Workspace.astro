@@ -2,8 +2,6 @@
 import type { Language } from './copy';
 import { cloud } from './cloud';
 import { mcpEndpoint, workspaceCopy } from './workspace-copy';
-import Suno from './suno.astro';
-import { sunoCopy } from './suno-copy';
 const { lang } = Astro.props as { lang: Language };
 const t = workspaceCopy(lang);
 ---
@@ -72,7 +70,6 @@ const t = workspaceCopy(lang);
         <button type="button" id="ws-save">{t.save}</button>
         <button class="dt-action" type="button" id="ws-update">{t.update}</button>
       </div>
-      <Suno lang={lang} />
     </div>}
     <section id="ws-review" hidden aria-labelledby="ws-review-title">
       <span class="dt-kicker">{t.preview}</span>
@@ -94,7 +91,6 @@ const t = workspaceCopy(lang);
       </div>
     </details>}
   </fieldset>
-  {cloud && <button type="button" id="ws-suno-stop" hidden>{sunoCopy(lang).stop}</button>}
   <p id="ws-status" role="status"></p>
   <p id="ws-error" role="alert"></p>
 </details>

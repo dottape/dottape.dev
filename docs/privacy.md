@@ -26,7 +26,7 @@ You can save private creator profiles and project plans in Cloudflare D1. A plan
 
 With separate permission, an assistant connected to Studio through the Model Context Protocol (MCP) can list projects, read plans and create new ones. The assistant receives the plan data you authorize. It cannot access original files, change or delete existing projects, or publish a tape. Check your assistant provider’s privacy terms before sharing a plan. You can grant access for up to seven days and disconnect the assistant sooner.
 
-You can also connect Suno directly in Studio to browse your library and import your own recordings. Studio keeps the Suno authorization encrypted in a browser cookie for up to 30 minutes. Suno receives the selected clip IDs and requested format. Studio transfers the recordings you confirm into your private project. It asks separately before using a download credit. You can disconnect at any time. Disconnecting leaves previously saved files in your project.
+If you connect Suno and DotTape to the same assistant, you authorize each service separately. The assistant can use selected song titles, durations and optional Suno clip IDs to prepare a plan in Studio. Review what you share with each service. Studio has no access to your Suno account. You choose the audio files on your device. Disconnect each service in your assistant’s settings.
 
 Deleting your .tape account also queues private Studio data for removal. Unattached uploads become eligible for cleanup after 24 hours.
 
