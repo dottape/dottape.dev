@@ -5,7 +5,7 @@ description: "Comprueba un retorno PKCE sin conexión y elige el emisor OAuth co
 
 ## Elige primero el emisor
 
-Usa [Account Kit JS 0.1.1](https://github.com/dottape/account-kit/tree/javascript-v0.1.1/javascript) con un cliente registrado por su emisor. Para `https://auth.dottape.dev` solo funcionan los identificadores de cliente, URL de retorno exactas, permisos y recursos autorizados. Instalar el paquete no concede acceso.
+Usa [Account Kit JS 0.1.2](https://github.com/dottape/account-kit/tree/javascript-v0.1.2/javascript) con un cliente registrado por su emisor. Para `https://auth.dottape.dev` solo funcionan los identificadores de cliente, URL de retorno exactas, permisos y recursos autorizados. Instalar el paquete no concede acceso.
 
 Sigue la [guía de registro](../register-an-app/). Los [metadatos del emisor](https://auth.dottape.dev/.well-known/oauth-authorization-server) son comunes a ambos entornos. El identificador de cliente registrado determina el entorno al iniciar sesión. La API verifica el token o la clave del servidor en cada solicitud.
 
@@ -14,7 +14,7 @@ Sigue la [guía de registro](../register-an-app/). Los [metadatos del emisor](ht
 Usa Node.js 24 o posterior con Web Crypto. El ejemplo simula una respuesta de autorización en local. No abre el navegador ni intercambia ningún código.
 
 ```sh
-npm install @dottape/account-kit@0.1.1
+npm install @dottape/account-kit@0.1.2
 ```
 
 Guarda el archivo como `check-login.mjs` y ejecuta `node check-login.mjs`. Si todo funciona verás `S256 authorization_code`.
