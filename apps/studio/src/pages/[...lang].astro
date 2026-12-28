@@ -2,6 +2,8 @@
 import BlueprintTheme from '../../../docs/src/components/BlueprintTheme.astro';
 import Booklet from '../Booklet.astro';
 import Cassette from '../Cassette.astro';
+import Workspace from '../Workspace.astro';
+import { cloud } from '../cloud';
 import { codes, copy, languages, path, playerUrl, type Language } from '../copy';
 import '../studio.css';
 export function getStaticPaths() {
@@ -46,11 +48,12 @@ const main = 'https://dottape.dev' + path(lang);
     </header>
     <main>
       <noscript>{t.noscript}</noscript>
+      <div class="intro dt-workbench">
+        <h1>{t.heading}</h1>
+        <p>{t.intro}</p>
+      </div>
+      <Workspace lang={lang} />
       <fieldset id="editor" disabled>
-        <div class="intro dt-workbench">
-          <h1>{t.heading}</h1>
-          <p>{t.intro}</p>
-        </div>
         <h2 class="dt-section-title"><span class="dt-index">01</span>{t.edition}</h2>
         <section class="layout">
           <div class="settings">
@@ -90,10 +93,23 @@ const main = 'https://dottape.dev' + path(lang);
             </button>
           </section>)}
         </div>
-        <p class="small">{t.source}</p>
+        <p class="small">{cloud ? t.cloudSource : t.source}</p>
         <p id="compatibility">{t.portableHint}</p>
         <Booklet lang={lang} />
         <h2 class="dt-section-title"><span class="dt-index">04</span>{t.export}</h2>
+        <div class="publishing">
+          <label>DotTape Publishing
+            <select id="distribution" class="dt-select" autocomplete="off" aria-describedby="distribution-hint">
+              <option value="private">{t.privateMode}</option>
+              <option value="download">{t.distributionMode}</option>
+            </select>
+          </label>
+          <p class="small" id="distribution-hint">{t.privateHint}</p>
+          <div id="permissions" hidden>
+            <label><input id="rights" type="checkbox" autocomplete="off" required disabled />{t.rights}</label>
+            <label><input id="stream" type="checkbox" autocomplete="off" disabled />{t.stream}</label>
+          </div>
+        </div>
         <div class="save">
           <div>
             <span class="local dt-kicker">{t.local}</span>

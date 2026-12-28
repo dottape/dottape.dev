@@ -1,0 +1,5 @@
+{
+  "mcpServers": {
+    "dottape": { "type": "http", "url": "https://api.dottape.dev/mcp" }
+  }
+}

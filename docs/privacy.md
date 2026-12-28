@@ -1,6 +1,6 @@
 # Privacy notice
 
-21 December 2026 · dottape.dev
+28 December 2026 · dottape.dev
 
 You can read proposals and try the format without an account. **Anyone can read and copy a published comment.**
 
@@ -12,11 +12,23 @@ This notice covers the website and [DotTape community](/community/). Operators o
 
 ## When you visit
 
-- **[DotTape Studio](https://studio.dottape.dev/).** Your browser processes audio and titles locally. Studio does not upload your recordings or save drafts. The downloaded file includes the audio, track titles and publisher name you entered.
+- **[DotTape Studio](https://studio.dottape.dev/).** Editing and export run in your browser by default. You can make a tape without signing in or uploading files. The downloaded file includes the audio, track titles and publisher name you entered.
 - **Connection and security.** Cloudflare delivers the pages and may process your IP address, time, requested path, browser information and security signals. It can set technical cookies to check the connection. We have a legitimate interest in keeping the site available and preventing abuse.
 - **Preferences.** When you choose a language, your browser saves it locally and sends your choice to DotTape in a first-party cookie for up to 180 days. Without this cookie, the homepage uses your browser’s language settings. In personal mode, the [Playground](/playground/) saves the side, position and direction on your device against an edition fingerprint. Guest mode keeps position in memory. Clear site data in your browser to remove saved preferences.
 - **Files and player.** File inspection runs on your device. Loading the embedded Unstream player connects your browser to unstream.app and shares connection information. Only when you choose to open your file in that player does the browser pass it a complete copy, including embedded metadata, without its filename or modification date. The file stays out of discussions.
 - **Drafts.** You can copy text to your device clipboard. If you paste it into another service, that service’s rules also apply.
+
+## Private Studio projects · Pilot
+
+Signing in with a .tape account is optional. Studio receives an ID unique to the editor and a reference to your permission. Signing in alone does not upload your work.
+
+You can save private creator profiles and project plans in Cloudflare D1. A plan can include track titles, durations, the order on each side, credits, booklet text and optional Suno clip IDs. Studio stores original audio and images in private Cloudflare R2 storage only when you choose to upload them. You can delete your profiles, projects and saved files.
+
+With separate permission, an assistant connected to Studio through the Model Context Protocol (MCP) can list projects, read plans and create new ones. The assistant receives the plan data you authorize. It cannot access original files, change or delete existing projects, or publish a tape. Check your assistant provider’s privacy terms before sharing a plan. You can grant access for up to seven days and disconnect the assistant sooner.
+
+You can also connect Suno directly in Studio to browse your library and import your own recordings. Studio keeps the Suno authorization encrypted in a browser cookie for up to 30 minutes. Suno receives the selected clip IDs and requested format. Studio transfers the recordings you confirm into your private project. It asks separately before using a download credit. You can disconnect at any time. Disconnecting leaves previously saved files in your project.
+
+Deleting your .tape account also queues private Studio data for removal. Unattached uploads become eligible for cleanup after 24 hours.
 
 ## Optional measurement of Meta ads
 

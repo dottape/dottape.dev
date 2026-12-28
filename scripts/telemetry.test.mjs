@@ -230,5 +230,5 @@ test('API preflights and events reject ambient authority, tracking and origin co
 test('Studio permits the exact event endpoint in its connection policy', async () => {
   const {readFile} = await import('node:fs/promises');
   const headers = await readFile(new URL('../apps/studio/public/_headers',import.meta.url),'utf8');
-  assert.equal(headers.match(/connect-src ([^;]+)/)[1],apiURL);
+  assert.equal(headers.match(/connect-src ([^;]+)/)[1],"'self' " + apiURL);
 });

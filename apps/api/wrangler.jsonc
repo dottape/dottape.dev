@@ -9,6 +9,7 @@
     { "pattern": "dottape.dev/api/site/*", "zone_name": "dottape.dev" }
   ],
   "services": [
+    { "binding": "STUDIO", "service": "dottape-studio" },
     { "binding": "BACKEND", "service": "dottape-docs" },
     { "binding": "APP_RESOURCES", "service": "dottape-developers", "entrypoint": "AppResources" }
   ]

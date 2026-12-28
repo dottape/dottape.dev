@@ -1,5 +1,5 @@
-import { checkPng, type BookletPage } from '../../docs/src/tape/manifest';
-import type { Artwork, Picture } from './artwork';
+import { checkPng, type BookletPage, type Spindles } from '../../docs/src/tape/manifest';
+import { readPngFile, type Artwork, type Picture } from './artwork';
 import type { copy } from './copy';
 import { printArtwork } from './print';
 
@@ -13,7 +13,7 @@ export function setupBooklet(t: ReturnType<typeof copy>, editor: HTMLFieldSetEle
   const pages = section.querySelector<HTMLElement>('#pages')!;
   const add = section.querySelector<HTMLButtonElement>('#add-page')!;
   const error = section.querySelector('#image-error')!;
-  const pictures = new Map<HTMLElement, { bytes: Picture['bytes']; url: string; generated: boolean }>();
+  const pictures = new Map<HTMLElement, { bytes: Picture['bytes']; url: string; generated: boolean; spindles?: Spindles }>();
   const panels = Array.from(section.querySelectorAll<HTMLElement>('.panels .picture'));
   const pictureOf = (page: HTMLElement) => page.querySelector<HTMLElement>('.picture')!;
   const rows = () => Array.from(pages.querySelectorAll<HTMLElement>('.book-page'));
@@ -71,12 +71,8 @@ export function setupBooklet(t: ReturnType<typeof copy>, editor: HTMLFieldSetEle
       file.value = '';
       if (!selected) return;
       void editImages(async () => {
-        if (selected.size > 8 * MiB) throw new Error();
-        const bytes = new Uint8Array(await selected.arrayBuffer());
-        checkPng(bytes, selected.name);
+        const bytes = await readPngFile(selected);
         checkBudget(new Map([[el, bytes]]));
-        const bitmap = await createImageBitmap(new Blob([bytes], { type: 'image/png' }));
-        bitmap.close();
         replace(el, bytes);
       }).then(() => input(el, '.alt').focus());
     };
@@ -144,7 +140,7 @@ export function setupBooklet(t: ReturnType<typeof copy>, editor: HTMLFieldSetEle
       button(row, '.down').disabled = i === list.length - 1;
     });
   }
-  add.onclick = () => {
+  function appendPage() {
     const template = section.querySelector<HTMLTemplateElement>('#page-template')!;
     const row = template.content.firstElementChild!.cloneNode(true) as HTMLElement;
     const name = input(row, '.page-title');
@@ -166,10 +162,14 @@ export function setupBooklet(t: ReturnType<typeof copy>, editor: HTMLFieldSetEle
     button(row, '.down').onclick = () => move(1);
     button(row, '.remove').onclick = () => move(0);
     pages.append(row);
+    return row;
+  }
+  add.onclick = () => {
+    const row = appendPage();
     setLinks(links);
     renumber();
     update();
-    name.focus();
+    input(row, '.page-title').focus();
   };
   section.addEventListener('input', event => {
     if (!(event.target instanceof HTMLInputElement && event.target.type === 'file')) update();
@@ -181,7 +181,36 @@ export function setupBooklet(t: ReturnType<typeof copy>, editor: HTMLFieldSetEle
     if (entry) return { bytes: entry.bytes, alt: input(el, '.alt').value.trim() };
   }
 
-  function read() {
+  function restore(art: Artwork, next: Link[]) {
+    error.textContent = '';
+    for (const row of rows()) replace(pictureOf(row));
+    pages.replaceChildren();
+    for (const el of panels) {
+      const role = el.dataset.role as PrintRole | 'back';
+      const pic = art[role];
+      replace(el, pic?.bytes, pic?.alt);
+      if (pic && (role === 'label-A' || role === 'label-B')) {
+        const side = role === 'label-A' ? 'A' : 'B';
+        input(el, '[type=checkbox]').checked = art.faceTypes?.[side] === 'full';
+        pictures.get(el)!.spindles = art.spindles?.[side];
+      }
+    }
+    const restored = (art.pages ?? []).map(page => {
+      const row = appendPage();
+      selector(row, '.kind').value = page.kind;
+      input(row, '.page-title').value = row.querySelector('.proof > strong')!.textContent = page.title;
+      row.querySelector('textarea')!.value = row.querySelector('.proof > p')!.textContent = page.text;
+      if (page.image) replace(pictureOf(row), page.image.bytes, page.image.alt);
+      return { row, track: page.track };
+    });
+    setLinks(next);
+    for (const { row, track } of restored) {
+      if (track) selector(row, '.track').value = links.find(l => l.side === track.side && l.index === track.index)!.id;
+    }
+    renumber();
+  }
+
+  function read(capturing = false) {
     const artwork: Artwork = {};
     let problem = '';
     for (const el of panels) {
@@ -190,7 +219,10 @@ export function setupBooklet(t: ReturnType<typeof copy>, editor: HTMLFieldSetEle
       if (pic) artwork[role] = pic;
       if (pic && input(el, '[type=checkbox]')?.checked) {
         artwork.faceTypes ??= { A: 'label', B: 'label' };
-        artwork.faceTypes[role === 'label-A' ? 'A' : 'B'] = 'full';
+        const side = role === 'label-A' ? 'A' : 'B';
+        artwork.faceTypes[side] = 'full';
+        const spindles = pictures.get(el)?.spindles;
+        if (spindles) (artwork.spindles ??= {})[side] = spindles;
       }
     }
     artwork.pages = rows().map(row => {
@@ -199,6 +231,7 @@ export function setupBooklet(t: ReturnType<typeof copy>, editor: HTMLFieldSetEle
       const text = row.querySelector('textarea')!.value;
       const id = selector(row, '.track').value;
       const link = links.find(link => link.id === id);
+      if (capturing && id && !link) throw new Error(t.removedTrack);
       if (id && !link) problem = t.removedTrack;
       if (!title || !text.trim()) problem = t.needPage;
       const track = link && { side: link.side, index: link.index };
@@ -212,5 +245,5 @@ export function setupBooklet(t: ReturnType<typeof copy>, editor: HTMLFieldSetEle
     section.querySelector<HTMLElement>('#design-portable')!.hidden = !active;
     return { artwork, active, problem, count: pictures.size };
   }
-  return { read, setLinks, bytes: () => [...pictures.values()].reduce((sum, p) => sum + p.bytes.length, 0) };
+  return { read, restore, setLinks, bytes: () => [...pictures.values()].reduce((sum, p) => sum + p.bytes.length, 0) };
 }

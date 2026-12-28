@@ -1,6 +1,6 @@
 # Politique de confidentialité
 
-21 décembre 2026 · dottape.dev
+28 décembre 2026 · dottape.dev
 
 Vous pouvez lire les propositions et essayer le format sans compte. **Tout le monde peut lire et copier un commentaire publié.**
 
@@ -12,11 +12,23 @@ Cette notice concerne le site et la [communauté DotTape](/community/). Les resp
 
 ## Lors de votre visite
 
-- **[DotTape Studio](https://studio.dottape.dev/fr/).** Votre navigateur traite le son et les titres sur votre appareil. Studio ne transmet pas les enregistrements au serveur et ne conserve pas de brouillons. Le fichier téléchargé inclut le son, les titres et le nom indiqué pour la publication.
+- **[DotTape Studio](https://studio.dottape.dev/fr/).** Par défaut, le montage et l’export se font dans votre navigateur. Vous pouvez créer une cassette sans compte et sans transférer de fichiers. Le fichier téléchargé inclut le son, les titres et le nom indiqué pour la publication.
 - **Connexion et sécurité.** Cloudflare distribue les pages et peut traiter l’adresse IP, l’heure, le chemin demandé, les informations du navigateur et des signaux de sécurité. Des cookies techniques peuvent servir à vérifier la connexion. Nous avons un intérêt légitime à préserver la disponibilité du site et à prévenir les abus.
 - **Préférences.** Lorsque vous choisissez une langue, votre navigateur la mémorise sur votre appareil et la transmet à DotTape dans un cookie interne pendant 180 jours au maximum. Sans ce cookie, la page d’accueil utilise les préférences linguistiques du navigateur. En mode personnel, le [Playground](/playground/) enregistre sur votre appareil la face, la position et le sens de lecture associés à l’empreinte de l’édition. En mode invité, la position reste en mémoire. Effacez les données du site dans le navigateur pour supprimer les préférences.
 - **Fichiers et lecteur.** La vérification se fait sur votre appareil. Au chargement du lecteur intégré Unstream, le navigateur contacte unstream.app et lui communique des données de connexion. Si vous choisissez d’y ouvrir un fichier, le navigateur transmet au lecteur une copie intégrale, métadonnées incluses, sans nom de fichier ni date de modification. Le fichier reste en dehors des discussions.
 - **Brouillons.** Vous pouvez copier le texte dans le presse-papiers de votre appareil. Si vous le collez dans un autre service, ses règles s’appliquent également.
+
+## Projets privés dans Studio · Projet pilote
+
+La connexion avec un compte .tape est facultative. Studio reçoit un identifiant propre à Studio et une référence à votre autorisation. La connexion seule ne transfère pas votre travail.
+
+Vous pouvez enregistrer des profils privés de créateur et des projets dans Cloudflare D1. Un projet peut contenir les titres, les durées, l’ordre des morceaux sur chaque face, les crédits, les textes du livret et, si vous les ajoutez, des identifiants de morceaux Suno. Studio conserve les fichiers audio et les images d’origine dans un espace privé sur Cloudflare R2 uniquement si vous choisissez de les transférer. Vous pouvez supprimer vos profils, vos projets et vos fichiers enregistrés.
+
+Avec une autorisation distincte, un assistant connecté à Studio via le Model Context Protocol (MCP) peut lister vos projets, en lire le contenu et en créer de nouveaux. Il reçoit les données du projet que vous acceptez de partager. Il ne peut ni accéder aux fichiers d’origine, ni modifier ou supprimer les projets existants, ni publier de cassette. Avant de partager un projet, consultez la politique de confidentialité du fournisseur de votre assistant. Vous pouvez autoriser l’accès pour sept jours au maximum et déconnecter l’assistant à tout moment.
+
+Vous pouvez aussi connecter Suno dans Studio pour parcourir votre bibliothèque et importer vos enregistrements. Studio conserve l’autorisation Suno dans un cookie chiffré du navigateur pendant 30 minutes au maximum. Suno reçoit les identifiants des morceaux choisis et le format demandé. Studio transfère les enregistrements que vous confirmez dans votre projet privé et demande votre accord pour chaque crédit de téléchargement. Vous pouvez déconnecter Suno à tout moment. Les fichiers déjà enregistrés restent dans votre projet.
+
+La suppression de votre compte .tape déclenche aussi la suppression de vos données privées dans Studio. Le nettoyage des fichiers envoyés sans projet associé commence après 24 heures.
 
 ## Mesure facultative des publicités Meta
 

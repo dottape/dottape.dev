@@ -3,10 +3,12 @@ import { setupBooklet } from './booklet';
 import { encodeFlac } from './flac';
 import { MAX_ARCHIVE_BYTES } from '../../docs/src/tape/archive';
 import { hash } from '../../docs/src/tape/manifest';
-import { createPortableTape, directMaster, stereoMaster, remainingMs, type Codec, type Track, type Sides } from './portable';
+import { createPortableTape, createStudioKey, directMaster, stereoMaster, remainingMs, type Codec, type Track, type Sides } from './portable';
 import { encodeOpus, supportsOpus } from './opus';
 import { copy, type Language } from './copy';
 import { isLaunchDay, launchEndsAt, productHuntUrl } from '../../shared/product-hunt';
+import { captureProject, prepareProject, type Sources, type WorkspaceAdapter } from './adapter';
+import { setupWorkspace } from './workspace';
 
 const t = copy(document.documentElement.lang as Language);
 const editor = document.querySelector<HTMLFieldSetElement>('#editor')!;
@@ -14,6 +16,10 @@ const title = document.querySelector<HTMLInputElement>('#title')!;
 const artist = document.querySelector<HTMLInputElement>('#publisher')!;
 const lengthSelect = document.querySelector<HTMLSelectElement>('#length')!;
 const quality = document.querySelector<HTMLSelectElement>('#quality')!;
+const distribution = document.querySelector<HTMLSelectElement>('#distribution')!;
+const rights = document.querySelector<HTMLInputElement>('#rights')!;
+const stream = document.querySelector<HTMLInputElement>('#stream')!;
+let distributionKey: CryptoKeyPair | undefined;
 const save = document.querySelector<HTMLButtonElement>('#save')!;
 const listen = document.querySelector<HTMLElement>('#listen')!;
 const status = document.querySelector('#status')!;
@@ -21,12 +27,13 @@ const errors = document.querySelector('#errors')!;
 const panels = Array.from(document.querySelectorAll<HTMLElement>('.side'));
 const sides: Sides = [[], []];
 const labels = ['A', 'B'];
-const sources = new WeakMap<Track, { file: File; id: string }>();
+const sources: Sources = new WeakMap();
+let changed = false;
 const booklet = setupBooklet(t, editor, title, artist, update);
-function syncLinks() {
-  booklet.setLinks(sides.flatMap((tracks, i) => tracks.map((track, index) => ({
+function trackLinks() {
+  return sides.flatMap((tracks, i) => tracks.map((track, index) => ({
     id: sources.get(track)!.id, title: track.title, side: i === 0 ? 'A' as const : 'B' as const, index,
-  }))));
+  })));
 }
 let codec: Codec = 'opus';
 const bytes = () => sides.flat().reduce((sum, track) => sum + track.audio.byteLength, booklet.bytes());
@@ -44,10 +51,28 @@ function preventLoss(event: BeforeUnloadEvent) {
 }
 
 function update() {
+  changed = true;
+  resetPermissions();
+}
+
+function resetPermissions() {
+  // Content edits and mode changes invalidate every declaration for the prior edition.
+  rights.checked = false;
+  stream.checked = false;
+  distributionKey = undefined;
+  refresh();
+}
+
+function refresh() {
   listen.hidden = true;
+  const publishing = distribution.value === 'download';
+  document.querySelector<HTMLElement>('#permissions')!.hidden = !publishing;
+  document.querySelector('#distribution-hint')!.textContent = publishing ? t.distributionHint : t.privateHint;
+  rights.disabled = !publishing;
+  stream.disabled = !publishing || !rights.checked;
   const tracks = sides.flat();
   const design = booklet.read();
-  if (tracks.length || design.active) window.addEventListener('beforeunload', preventLoss);
+  if (changed && (tracks.length || design.active || title.value || artist.value)) window.addEventListener('beforeunload', preventLoss);
   else window.removeEventListener('beforeunload', preventLoss);
   const profile = design.active ? 'portable-alpha2' : 'portable-alpha1';
   document.querySelector('#output-mode')!.textContent = (codec === 'opus' ? 'Opus' : 'FLAC') + ' v0.2 · ' + profile;
@@ -68,7 +93,7 @@ function update() {
     : sides.some(side => !side.length) ? t.need
     : !title.value.trim() || !artist.value.trim() || tracks.some(track => !track.title.trim()) ? t.titles
     : tracks.length + design.count > 254 || bytes() >= MAX_ARCHIVE_BYTES ? t.limit
-    : design.problem;
+    : design.problem || (publishing && !rights.checked ? t.needRights : '');
   status.textContent = problem || t.ready;
   save.disabled = Boolean(problem);
 }
@@ -96,9 +121,9 @@ function preview(track: Track, button: HTMLButtonElement) {
   audio.play().catch(() => { stop(); errors.textContent = t.error; });
 }
 
-function render() {
+function render(sameEdition = false) {
   stopPreview();
-  syncLinks();
+  booklet.setLinks(trackLinks());
   panels.forEach((panel, i) => {
     const list = panel.querySelector('ol')!;
     list.replaceChildren();
@@ -110,7 +135,7 @@ function render() {
       input.maxLength = 120;
       input.required = true;
       input.setAttribute('aria-label', t.track + ' ' + id);
-      input.addEventListener('input', () => { track.title = input.value.trim(); syncLinks(); update(); });
+      input.addEventListener('input', () => { track.title = input.value.trim(); booklet.setLinks(trackLinks()); update(); });
       const timing = document.createElement('span');
       timing.textContent = clock(track.frames / 48);
       row.append(input, timing);
@@ -143,7 +168,8 @@ function render() {
       list.append(row);
     });
   });
-  update();
+  if (sameEdition) refresh();
+  else update();
 }
 
 async function decode(file: File, remaining: number, codec: Codec): Promise<Track> {
@@ -164,6 +190,7 @@ quality.onchange = async () => {
   editor.disabled = true;
   errors.textContent = '';
   stopPreview();
+  let sameEdition = true;
   try {
     const next: Sides = [[], []];
     let remaining = MAX_ARCHIVE_BYTES - booklet.bytes();
@@ -172,6 +199,7 @@ quality.onchange = async () => {
         const source = sources.get(original)!;
         status.textContent = t.working + ' ' + source.file.name;
         const track = await decode(source.file, remaining, requested);
+        if (track.masterDigest !== original.masterDigest || track.frames !== original.frames) sameEdition = false;
         track.title = original.title;
         sources.set(track, source);
         next[i].push(track);
@@ -186,7 +214,7 @@ quality.onchange = async () => {
     errors.textContent = error instanceof RangeError ? t.limit : t.error;
   } finally {
     editor.disabled = false;
-    render();
+    render(sameEdition);
   }
 };
 
@@ -232,12 +260,20 @@ panels.forEach((panel, i) => {
 });
 for (const name of ['dragover', 'drop']) window.addEventListener(name, event => event.preventDefault());
 for (const control of [title, artist, lengthSelect]) control.addEventListener('input', update);
+distribution.onchange = resetPermissions;
+rights.onchange = stream.onchange = () => {
+  if (!rights.checked) stream.checked = false;
+  distributionKey = undefined;
+  refresh();
+};
 
 let firstExport = true;
 const measure = import.meta.env.PROD && import.meta.env.PUBLIC_TOOL_ANALYTICS === 'studio'
   ? toolEvents('studio', document.querySelector('main')!)
   : undefined;
 save.onclick = async event => {
+  const publishing = distribution.value === 'download';
+  if (publishing && !rights.checked) return;
   const reportResult = measure?.(event);
   editor.disabled = true;
   listen.hidden = true;
@@ -248,10 +284,13 @@ save.onclick = async event => {
     const blob = await createPortableTape({
       title: title.value.trim(), publisher: artist.value.trim(), sideCapacityMs: capacity(),
       artwork: booklet.read().artwork, sides,
+      distribution: publishing ? {
+        confirmed: true, key: distributionKey ??= await createStudioKey(), stream: stream.checked,
+      } : undefined,
     });
     reportResult?.('tape_export_succeeded');
     const link = document.createElement('a');
-    link.download = title.value.trim().replace(/[\\/:*?"<>|]/g, '-') + '-' + codec + '-v0.2.tape';
+    link.download = title.value.trim().replace(/[\\/:*?"<>|]/g, '-') + (publishing ? '-publishing-' : '-') + codec + '-v0.2.tape';
     const url = URL.createObjectURL(blob);
     link.href = url;
     document.body.append(link);
@@ -259,7 +298,7 @@ save.onclick = async event => {
     link.click();
     link.remove();
     window.setTimeout(() => URL.revokeObjectURL(url), 60000);
-    status.textContent = t.portableDone;
+    status.textContent = publishing ? t.prepared : t.portableDone;
     if (firstExport && isLaunchDay()) {
       const feedback = document.createElement('a');
       feedback.className = 'small';
@@ -282,10 +321,45 @@ save.onclick = async event => {
   }
 };
 
+const adapter: WorkspaceAdapter = {
+  dirty: () => changed,
+  markSaved() {
+    changed = false;
+    window.removeEventListener('beforeunload', preventLoss);
+  },
+  capture() {
+    if (editor.disabled) throw new Error(t.working);
+    const design = booklet.read(true);
+    const format = capacity() === 900000 ? 'C30' : capacity() === 1800000 ? 'C60' : 'C90';
+    return captureProject(title.value, artist.value, format, sides, sources, design.active ? design.artwork : undefined);
+  },
+  async load(project, files) {
+    if (editor.disabled) throw new Error(t.working);
+    editor.disabled = true;
+    stopPreview();
+    try {
+      const next = await prepareProject(project, files, sources, codec, decode);
+      title.value = project.title;
+      artist.value = project.publisher;
+      lengthSelect.value = String(Number(project.format.slice(1)) * 30000);
+      [sides[0], sides[1]] = next.sides;
+      booklet.restore(next.art, trackLinks());
+      distribution.value = 'private';
+      errors.textContent = '';
+      render();
+      // File pickers can complete an online plan with masters that still exist only in this tab.
+      if (project.sides.A.every(t => t.file) && project.sides.B.every(t => t.file)) adapter.markSaved();
+    } finally {
+      editor.disabled = false;
+    }
+  },
+};
+
 async function initialize() {
   // Both representations sign the same little-endian 48 kHz source format.
   if (new Uint8Array(new Int16Array([1]).buffer)[0] !== 1) throw new Error();
-  await crypto.subtle.generateKey('Ed25519', false, ['sign', 'verify']);
+  await createStudioKey();
+  distribution.value = 'private';
   const player = new Audio();
   const opus = Boolean(player.canPlayType('audio/ogg; codecs=opus')) && await supportsOpus();
   const flac = Boolean(player.canPlayType('audio/flac'));
@@ -296,9 +370,9 @@ async function initialize() {
   quality.value = codec;
   document.querySelector<HTMLElement>('#unavailable')!.hidden = opus;
   editor.disabled = false;
-  update();
+  resetPermissions();
 }
-initialize().catch(() => {
+initialize().then(() => setupWorkspace(adapter), () => {
   const notice = document.querySelector<HTMLElement>('#unavailable')!;
   notice.textContent = t.unsupported;
   notice.hidden = false;

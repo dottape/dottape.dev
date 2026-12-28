@@ -1,0 +1,100 @@
+---
+import type { Language } from './copy';
+import { cloud } from './cloud';
+import { mcpEndpoint, workspaceCopy } from './workspace-copy';
+import Suno from './suno.astro';
+import { sunoCopy } from './suno-copy';
+const { lang } = Astro.props as { lang: Language };
+const t = workspaceCopy(lang);
+---
+<details id="workspace">
+  <summary><strong>{t.projects}</strong><span>{cloud ? t.summary : t.importPlan}</span></summary>
+  <fieldset id="ws-fields" disabled aria-label={t.projects}>
+    <div class:list={['ws-grid', { 'ws-local': !cloud }]}>
+      <section>
+        <h3>{t.local}</h3>
+        <p class="small">{t.importHint}</p>
+        <input hidden type="file" id="ws-plan" accept=".json,application/json" aria-label={t.importPlan} />
+        <div class="ws-actions"><button type="button" id="ws-import">{t.importPlan}</button></div>
+      </section>
+      {cloud && <section>
+        <h3>{t.saved}</h3>
+        <div id="ws-guest">
+          <p class="small">{t.accountHint}</p>
+          <div class="ws-actions">
+            <a href={'/account/login?lang=' + lang} target="_blank" rel="noopener noreferrer">{t.signIn} ↗</a>
+            <button type="button" id="ws-connect">{t.fetch}</button>
+          </div>
+        </div>
+        <div id="ws-session" hidden>
+          <div class="ws-actions">
+            <button type="button" id="ws-refresh">{t.refresh}</button>
+            <button type="button" id="ws-logout">{t.signOut}</button>
+          </div>
+        </div>
+      </section>}
+    </div>
+    {cloud && <div id="ws-library" hidden>
+      <div class="ws-grid">
+        <section>
+          <label>{t.projects}<select id="ws-project" class="dt-select"></select></label>
+          <p id="ws-linked" class="small" hidden></p>
+          <div class="ws-actions">
+            <button type="button" id="ws-preview">{t.preview}</button>
+            <button type="button" id="ws-delete">{t.remove}</button>
+          </div>
+        </section>
+        <section>
+          <label>{t.creator}<select id="ws-creator" class="dt-select"></select></label>
+          <p class="small">{t.creatorHint}</p>
+          <div class="ws-actions">
+            <button type="button" id="ws-link" hidden>{t.link}</button>
+            <button type="button" id="ws-credit">{t.credit}</button>
+          </div>
+          <details id="ws-profile">
+            <summary>{t.manage}</summary>
+            <label>{t.kind}<select class="dt-select" id="ws-kind">
+              <option value="artist">{t.artist}</option>
+              <option value="creator">{t.maker}</option>
+            </select></label>
+            <label>{t.name}<input id="ws-name" maxlength="120" /></label>
+            <label>{t.bio}<textarea id="ws-bio" maxlength="800" rows="3"></textarea></label>
+            <div class="ws-actions">
+              <button type="button" id="ws-create">{t.create}</button>
+              <button type="button" id="ws-edit">{t.edit}</button>
+              <button type="button" id="ws-remove">{t.deleteProfile}</button>
+            </div>
+          </details>
+        </section>
+      </div>
+      <div class="ws-actions ws-save">
+        <span id="ws-current"></span>
+        <button type="button" id="ws-save">{t.save}</button>
+        <button class="dt-action" type="button" id="ws-update">{t.update}</button>
+      </div>
+      <Suno lang={lang} />
+    </div>}
+    <section id="ws-review" hidden aria-labelledby="ws-review-title">
+      <span class="dt-kicker">{t.preview}</span>
+      <h3 id="ws-review-title" tabindex="-1"></h3>
+      <p class="small" id="ws-match">{t.match}</p>
+      <div class="ws-grid" id="ws-tracks"></div>
+      <div class="ws-actions">
+        <button class="dt-action" type="button" id="ws-open">{t.open}</button>
+        {cloud && <button type="button" id="ws-save-plan" hidden>{t.savePlan}</button>}
+        <button type="button" id="ws-cancel">{t.cancel}</button>
+      </div>
+    </section>
+    {cloud && <details class="ws-mcp">
+      <summary>{t.useMcp}</summary>
+      <p class="small">{t.mcpHint}</p>
+      <div class="ws-actions">
+        <code>{mcpEndpoint}</code>
+        <a href={'/mcp-auth/connections?lang=' + lang} target="_blank" rel="noopener noreferrer">{t.connections} ↗</a>
+      </div>
+    </details>}
+  </fieldset>
+  {cloud && <button type="button" id="ws-suno-stop" hidden>{sunoCopy(lang).stop}</button>}
+  <p id="ws-status" role="status"></p>
+  <p id="ws-error" role="alert"></p>
+</details>

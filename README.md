@@ -38,7 +38,7 @@ flowchart LR
   Player -->|Public match and consent| Plays["Plays by player"]
 ```
 
-[Studio](apps/studio/README.md) works locally. Add audio to both sides, arrange the tracks, design the sleeve and add booklet pages before saving. The editor has no publishing step. The demo network currently carries three approved v0.1 archives.
+[Studio](apps/studio/README.md) edits and exports locally. Add audio to both sides, arrange the tracks, design the sleeve and add booklet pages. Sign in with an optional .tape account to save private projects and creator profiles. [Connect an assistant](plugins/dottape/README.md) to plan a tape or create a new draft. Review original files and permissions in Studio. Exporting never adds a tape to the catalog. The demo network currently carries three approved v0.1 archives.
 
 | Service | Purpose |
 | --- | --- |
@@ -136,7 +136,7 @@ For the source inventory, crawler registry, local Worker checks, preview isolati
 
 ## Website hosting
 
-The main Worker serves documentation, community APIs and the registry. Preserve its bindings with the [community release configuration](docs/community.md#rfc-0006-pilot) and [registry instructions](scripts/federation/production.md). Studio and the three read-only portals have separate builds. [Studio](apps/studio/README.md) uses a static Worker. The [portals Worker](apps/docs/portals/wrangler.jsonc) serves Network, Catalog and Analytics.
+The main Worker serves documentation, community APIs and the registry. Preserve its bindings with the [community release configuration](docs/community.md#rfc-0006-pilot) and [registry instructions](scripts/federation/production.md). Studio and the three read-only portals have separate builds. [Studio](apps/studio/README.md) builds a standalone editor by default. The private Studio service pairs a hosted editor build with its own Worker and production configuration. The [portals Worker](apps/docs/portals/wrangler.jsonc) serves Network, Catalog and Analytics.
 
 [Wrangler configuration](apps/docs/wrangler.jsonc) serves the built assets on `https://dottape.dev` with trailing slashes and a static 404 document. A small Worker selects the representation for page requests. Astro preview serves the static files directly. The documentation Worker runs on `dottape.dev`. Deployment is manual and separate from the build.
 

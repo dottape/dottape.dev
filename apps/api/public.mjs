@@ -14,6 +14,15 @@ export default {
     const url = new URL(request.url);
     const { origin, pathname } = url;
     if (origin === 'https://dottape.dev') return siteGateway(request, env.BACKEND);
+    if (origin === 'https://api.dottape.dev' && ['/mcp','/.well-known/oauth-protected-resource',
+      '/.well-known/oauth-protected-resource/mcp'].includes(pathname)) {
+      if (url.search) return new Response(null, {status:400});
+      if (!env.STUDIO) return new Response(null, {status:503});
+      const relay = new Request(request);
+      relay.headers.delete('cookie');
+      if (pathname !== '/mcp') relay.headers.delete('authorization');
+      return env.STUDIO.fetch(relay);
+    }
     if (origin === 'https://api.dottape.dev' && pathname === '/openapi.json' &&
         (request.method === 'GET' || request.method === 'HEAD')) return env.BACKEND.fetch(request);
     if (origin === 'https://api.dottape.dev' && ['/v1/app','/v1/catalog','/v1/me'].includes(pathname)) {

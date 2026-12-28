@@ -1,6 +1,6 @@
 # Aviso de privacidad
 
-21 de diciembre de 2026 · dottape.dev
+28 de diciembre de 2026 · dottape.dev
 
 Puedes leer las propuestas y probar el formato sin cuenta. **Cualquier persona puede leer y copiar un comentario publicado.**
 
@@ -12,11 +12,23 @@ Este aviso cubre el sitio y la [comunidad de DotTape](/community/). Los responsa
 
 ## Cuando visitas el sitio
 
-- **[DotTape Studio](https://studio.dottape.dev/es/).** El navegador procesa el audio y los títulos en tu dispositivo. Studio no envía las grabaciones al servidor ni guarda borradores. El archivo descargado incluye el audio, los títulos de las canciones y el nombre indicado para la publicación.
+- **[DotTape Studio](https://studio.dottape.dev/es/).** Por defecto, la edición y la exportación se realizan en tu navegador. Puedes crear una cinta sin cuenta y sin subir archivos. El archivo descargado incluye el audio, los títulos de las canciones y el nombre indicado para la publicación.
 - **Conexión y seguridad.** Cloudflare entrega las páginas y puede tratar tu dirección IP, la hora, la ruta solicitada, datos del navegador y señales de seguridad. Puede usar cookies técnicas para comprobar la conexión. Tenemos un interés legítimo en mantener el sitio disponible y prevenir abusos.
 - **Preferencias.** Cuando eliges un idioma, el navegador lo guarda en tu dispositivo y lo comunica a DotTape mediante una cookie propia durante un máximo de 180 días. Sin esta cookie, la página de inicio usa las preferencias de idioma del navegador. En modo personal, el [Playground](/playground/) guarda en el dispositivo la cara, la posición y el sentido de reproducción asociados a la huella de la edición. En modo invitado la posición permanece en memoria. Puedes eliminar las preferencias borrando los datos del sitio en el navegador.
 - **Archivos y reproductor.** La comprobación se realiza en tu dispositivo. Al cargar el reproductor integrado Unstream, el navegador contacta con unstream.app y comunica datos de conexión. Solo si eliges abrir tu archivo en ese reproductor, el navegador le pasa una copia completa, incluidos los metadatos internos, sin el nombre del archivo ni su fecha de modificación. El archivo queda fuera de las conversaciones.
 - **Borradores.** Puedes copiar el texto al portapapeles de tu dispositivo. Si lo pegas en otro servicio, también se aplican sus reglas.
+
+## Proyectos privados en Studio · Piloto
+
+Iniciar sesión con una cuenta .tape es opcional. Studio recibe un identificador exclusivo de Studio y una referencia a tu autorización. Iniciar sesión no transfiere tu trabajo.
+
+Puedes guardar perfiles privados de creador y proyectos en Cloudflare D1. Un proyecto puede incluir títulos, duraciones, el orden de los temas en cada cara, créditos, textos del libreto y, si los añades, identificadores de canciones de Suno. Studio guarda el audio y las imágenes originales en un espacio privado de Cloudflare R2 solo si decides subirlos. Puedes eliminar tus perfiles, proyectos y archivos guardados.
+
+Con una autorización independiente, un asistente conectado a Studio mediante el Model Context Protocol (MCP) puede listar los proyectos, leer su contenido y crear otros nuevos. Recibe los datos del proyecto que autorices a compartir. No puede acceder a los archivos originales, modificar o eliminar proyectos existentes ni publicar cintas. Antes de compartir un proyecto, consulta la política de privacidad del proveedor de tu asistente. Puedes autorizar el acceso durante un máximo de siete días y desconectar al asistente antes de que venza el permiso.
+
+También puedes conectar Suno en Studio para explorar tu biblioteca e importar tus grabaciones. Studio guarda la autorización de Suno en una cookie cifrada del navegador durante un máximo de 30 minutos. Suno recibe los identificadores de las canciones elegidas y el formato solicitado. Studio transfiere las grabaciones que confirmes a tu proyecto privado y pide tu permiso por cada crédito de descarga. Puedes desconectar Suno en cualquier momento. Los archivos ya guardados se conservan en tu proyecto.
+
+Al eliminar tu cuenta .tape, también se inicia la eliminación de tus datos privados de Studio. Los archivos subidos sin un proyecto asociado se eliminan a partir de las 24 horas.
 
 ## Medición opcional de los anuncios de Meta
 

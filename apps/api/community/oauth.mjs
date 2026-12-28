@@ -17,6 +17,8 @@ const resources = [resource, preferences];
 const community = 'community-web';
 const developers = 'developers-web';
 const portal = 'https://developers.dottape.dev';
+const studio = 'studio-web';
+const editor = 'https://studio.dottape.dev';
 // Keep these in sync with oauth-provider.sql and oauth-desktop.sql.
 // In particular, a loopback port belongs to one client, never to the whole host.
 const nativeClients = new Map([
@@ -30,6 +32,7 @@ export const isNativeClient = id => nativeClients.has(id);
 const clients = new Map(nativeClients);
 clients.set(community, { name: 'Community', redirect: resource + '/account/return', audience: resource });
 clients.set(developers, { name: 'DotTape Developers', redirect: portal + '/account/return', audience: portal });
+clients.set(studio, { name: 'DotTape Studio', redirect: editor + '/account/return', audience: editor });
 export function isRegisteredCallback(target) {
   return !target.hash && [...clients.values()].some(client => target.href.split('?')[0] === client.redirect);
 }
@@ -49,7 +52,7 @@ export function server(env) {
   const provider = oauthProvider({
     loginPage: pages + 'login', consentPage: pages + 'consent',
     disableJwtPlugin: true, grantTypes: ['authorization_code'], allowDynamicClientRegistration: false,
-    scopes: extendedScopes, resources: [...resources, portal], enforcePerClientResources: true,
+    scopes: extendedScopes, resources: [...resources, portal, editor], enforcePerClientResources: true,
     prefix: { opaqueAccessToken: 'dt_' }, generateOpaqueAccessToken: opaque,
     storeTokens: 'hashed', accessTokenExpiresIn: 7 * 86400, codeExpiresIn: 600,
   });
@@ -135,16 +138,21 @@ export async function communityActive(env, input) {
   return Boolean(row && row.userId === input?.subject);
 }
 
-// Keep the portal identifier stable across grants without disclosing the account ID.
-async function developerSubject(userId) {
-  const bytes = new TextEncoder().encode(portal + '/' + userId);
+// Keep each web app's identifier stable across grants without disclosing the account ID.
+async function webSubject(audience, userId) {
+  const bytes = new TextEncoder().encode(audience + '/' + userId);
   const digest = new Uint8Array(await crypto.subtle.digest('SHA-256', bytes));
   return btoa(String.fromCharCode(...digest)).replaceAll('+', '-').replaceAll('/', '_').replace(/=+$/, '');
 }
 
 async function developerAccount(env, input) {
   const row = await webGrant(env, developers, input?.grantId);
-  return row && await developerSubject(row.userId) === input?.subject ? row.userId : null;
+  return row && await webSubject(portal, row.userId) === input?.subject ? row.userId : null;
+}
+
+export async function studioActive(env, input) {
+  const row = await webGrant(env, studio, input?.grantId);
+  return Boolean(row && await webSubject(editor, row.userId) === input?.subject);
 }
 
 export async function developersActive(env, input) {
@@ -158,7 +166,7 @@ export async function developersTester(env, input) {
       !await developerAccount(env, input)) return null;
   const account = await env.DB.prepare(`SELECT u.id FROM community_usernames n
     JOIN user u ON u.id=n.account_id AND u.emailVerified=1 WHERE n.username=?`).bind(username).first();
-  return account ? developerSubject(account.id) : null;
+  return account ? webSubject(portal, account.id) : null;
 }
 
 export async function developersOwned(env, input) {
@@ -192,6 +200,7 @@ export async function developersOwned(env, input) {
 // by the issuer. Neither the bearer token nor its digest leaves this Worker.
 export const communityExchange = (env, input, ip) => webExchange(env, community, input, ip);
 export const developersExchange = (env, input, ip) => webExchange(env, developers, input, ip);
+export const studioExchange = (env, input, ip) => webExchange(env, studio, input, ip);
 
 async function webExchange(env, clientId, input, ip) {
   const client = clients.get(clientId);
@@ -215,11 +224,17 @@ async function webExchange(env, clientId, input, ip) {
   const hash = await api.hashToken(payload.access_token.slice(3), 'access_token');
   const access = await context.adapter.findOne({ model: 'oauthAccessToken', where: [{ field: 'token', value: hash }] });
   if (!access || (await webGrant(env, clientId, access.id))?.userId !== proof.sub) return null;
+  if (clientId === studio) {
+    const subject = await webSubject(editor, proof.sub);
+    await env.DB.prepare('INSERT INTO studio_owners(subject,account) VALUES(?,?) ON CONFLICT(subject) DO NOTHING')
+      .bind(subject, proof.sub).run();
+    return { issuer, subject, grantId: access.id };
+  }
   const member = await context.internalAdapter.findUserById(proof.sub);
   if (!member?.emailVerified) return null;
   const profile = { alias: member.name || 'Listener', grantId: access.id };
   if (clientId === developers) {
-    return { ...profile, issuer, subject: await developerSubject(member.id) };
+    return { ...profile, issuer, subject: await webSubject(portal, member.id) };
   }
   return { ...profile, issuer: site, subject: member.id, email: member.email };
 }
@@ -422,7 +437,7 @@ async function dispatch(request, env, nonce, hosted) {
     return page('profile', { account, grants, linked: member.linkedProviders });
   }
   if (!action || action === 'language') return page('consent', { account, community: query.client_id === community, developers: query.client_id === developers,
-    preferences: grantScopes(query.scope) === extendedScopes });
+    studio: query.client_id === studio, preferences: grantScopes(query.scope) === extendedScopes });
   if (!['allow', 'deny'].includes(action)) return fail();
   headers.set('origin', site);
   const result = await instance.api.oauth2Consent({ body: { accept: action === 'allow', oauth_query: url.search.slice(1) }, headers, asResponse: true });

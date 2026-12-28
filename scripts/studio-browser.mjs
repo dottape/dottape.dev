@@ -9,6 +9,7 @@ import { inspectPortable } from '../apps/docs/src/tape/portable-view.ts';
 
 const automation = await import(process.env.PLAYWRIGHT_MODULE ?? 'playwright');
 const studio = process.argv[2] ?? process.env.STUDIO_URL ?? 'http://127.0.0.1:8795';
+const standalone = ['127.0.0.1', 'localhost'].includes(new URL(studio).hostname) && process.env.PUBLIC_STUDIO_CLOUD !== '1';
 const docs = process.argv[3] ?? process.env.LOCAL_DOCS ?? 'http://127.0.0.1:8793';
 const engine = process.env.BROWSER ?? 'chromium';
 const browser = await automation[engine].launch();
@@ -27,8 +28,15 @@ try {
   await page.clock.setFixedTime(new Date('2026-12-16T12:00:00Z'));
   const feedback = page.locator('a[href="https://www.producthunt.com/products/dottape"]');
   const player = page.locator('#listen a');
+  const distribution = page.locator('#distribution');
+  const rights = page.locator('#rights');
+  const stream = page.locator('#stream');
   page.setDefaultTimeout(9000);
   page.on('pageerror', error => failures.push(error.message));
+  if (standalone) page.on('request', request => {
+    if (/^\/(?:api\/studio|account|mcp-auth|mcp)(?:\/|$)/.test(new URL(request.url()).pathname))
+      failures.push('Standalone Studio contacted a hosted endpoint');
+  });
   for (const [lang, width] of [['fr', 375], ['es', 768], ['en', 1280], ['it', 375]]) {
     await page.setViewportSize({ width, height: 900 });
     const path = lang === 'en' ? '/' : '/' + lang + '/';
@@ -40,6 +48,11 @@ try {
     const markdown = await page.request.get(studio + '/markdown' + path + 'index.md');
     assert.ok(markdown.ok());
     assert.match(await markdown.text(), /DotTape v0\.2 · Opus \/ FLAC/);
+    if (standalone) {
+      assert.equal(await page.locator('#ws-guest, #ws-library, #ws-save-plan, #ws-suno, .ws-mcp').count(), 0);
+      assert.doesNotMatch(await markdown.text(), /Suno|api\.dottape\.dev\/mcp/);
+      assert.equal(await page.locator('#ws-import').count(), 1);
+    }
     const playerUrl = 'https://unstream.app' + (lang === 'en' ? '/?lang=en' : path);
     assert.ok(await player.isHidden());
     assert.equal(await player.getAttribute('href'), playerUrl);
@@ -47,8 +60,28 @@ try {
     assert.equal(await player.getAttribute('rel'), 'noopener noreferrer');
     assert.ok((await markdown.text()).includes('](' + playerUrl + ')'));
     assert.ok((await markdown.text()).includes(await page.textContent('#listen-steps')));
+    assert.equal(await distribution.inputValue(), 'private');
+    assert.ok(await rights.isHidden() && !await rights.isChecked() && !await stream.isChecked());
+    await distribution.selectOption('download');
+    assert.ok(await rights.isVisible() && await stream.isDisabled());
+    assert.ok((await markdown.text()).includes(await page.textContent('#distribution-hint')));
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+    await distribution.selectOption('private');
     assert.doesNotMatch(await page.locator('main').innerText(), /v0\.1/);
     if (process.env.SHOTS) await page.screenshot({path: process.env.SHOTS + lang + '.png',fullPage:true});
+    if (standalone && lang === 'fr') {
+      const plan = { title: 'Local', publisher: '', format: 'C30', sides: {
+        A: [{ title: 'A', sunoId: '12345678-9abc-4def-b012-3456789abcde' }], B: [{ title: 'B' }],
+      } };
+      await page.click('#workspace summary');
+      await page.setInputFiles('#ws-plan', { name: 'plan.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(plan)) });
+      await page.waitForSelector('#ws-review');
+      assert.doesNotMatch(await page.innerText('#workspace'), /Suno|MCP/);
+      for (const input of await page.locator('#ws-tracks input').all()) await input.setInputFiles(song('Local'));
+      await page.click('#ws-open');
+      await page.waitForSelector('#ws-review', { state: 'hidden' });
+      assert.equal(await page.inputValue('#title'), plan.title);
+    }
   }
   const opus = await page.locator('#quality option[value=opus]').isEnabled();
   const preferred = opus ? 'opus' : 'flac';
@@ -56,6 +89,9 @@ try {
   assert.equal(await page.inputValue('#quality'), preferred);
   const unexpected = [];
   const monitor = request => {
+    // Installed Chrome may refresh its own icon while the tab plays audio.
+    if (request.resourceType() === 'other' && request.method() === 'GET' &&
+        request.url() === studio + '/favicon.svg') return;
     if (!request.url().startsWith('blob:')) unexpected.push(request.method() + ' ' + request.url());
   };
   page.on('request', monitor);
@@ -78,7 +114,7 @@ try {
   await a.locator('[aria-pressed=true]').waitFor();
   await a.getByTitle('Ferma').click();
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
-  async function download(codec, profile) {
+  async function download(codec, profile, uses = ['local-play']) {
     await page.waitForSelector('#editor:enabled');
     assert.equal(await page.inputValue('#quality'), codec);
     assert.equal(await page.textContent('#output-mode'), (codec === 'opus' ? 'Opus' : 'FLAC') + ' v0.2 · ' + profile);
@@ -86,7 +122,7 @@ try {
     await save.click();
     const file = await download;
     assert.ok(await player.isVisible());
-    assert.equal(file.suggestedFilename(), 'Estate-' + codec + '-v0.2.tape');
+    assert.equal(file.suggestedFilename(), 'Estate-' + (uses.includes('download') ? 'publishing-' : '') + codec + '-v0.2.tape');
     const data = await readFile(await file.path());
     const files = readArchive(data);
     assert.ok(![...files.keys()].some(path => /\.wav$/i.test(path)));
@@ -95,6 +131,9 @@ try {
     assert.equal(original.profile, profile);
     assert.equal(original.representation.codec, codec);
     assert.equal(original.editorial.parties[0].name, 'Mira');
+    for (const side of original.editorial.sides) {
+      for (const track of side.tracks) assert.deepEqual(track.credits[0].uses, uses);
+    }
     // When FFmpeg is available, check the decoded frame counts and lossless masters independently.
     if (mp3) {
       const assets = Object.fromEntries([...files].map(([key,bytes]) => {
@@ -104,9 +143,9 @@ try {
       }));
       const checked = checkModel(original, readRecord(files.get('proofs.json'), 'proofs.json'), assets);
       assert.equal(checked.complete, false);
-      assert.deepEqual(checked.simulatedUses, ['local-play']);
+      assert.deepEqual(checked.simulatedUses.toSorted(), uses.toSorted());
     }
-    return { data, editorial:original.editorial, images, codec };
+    return { data, editorial:original.editorial, edition: original.representation.editionDigest, images, codec };
   }
   assert.equal(await feedback.count(), 0);
   const first = await download(preferred, 'portable-alpha1');
@@ -170,6 +209,16 @@ try {
   assert.deepEqual(design.pages[1].track, {side:'B',index:0});
   assert.equal(design.pages[1].text, notes);
   const editions = [illustrated];
+  await distribution.selectOption('download');
+  assert.ok(await save.isDisabled() && await player.isHidden());
+  await rights.check();
+  const downloadable = await download('flac', 'portable-alpha2', ['local-play', 'download']);
+  const streaming = ['local-play', 'download', 'stream'];
+  await stream.check();
+  const release = await download('flac', 'portable-alpha2', streaming);
+  assert.notEqual(release.edition, downloadable.edition);
+  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+  if (process.env.SHOTS) await page.locator('.publishing').screenshot({path:process.env.SHOTS + 'publishing.png'});
   if (opus) {
     // Simulate encoder loss during conversion. The previous draft must still be usable.
     await page.evaluate(() => {
@@ -179,18 +228,36 @@ try {
     await page.selectOption('#quality', 'opus');
     await page.waitForSelector('#errors:not(:empty)');
     await page.evaluate(() => { window.AudioEncoder = window.savedEncoder; });
-    const recovered = await download('flac', 'portable-alpha2');
-    assert.deepEqual(recovered.editorial.design, design);
-    assert.deepEqual(recovered.editorial.sides, illustrated.editorial.sides);
+    const recovered = await download('flac', 'portable-alpha2', streaming);
+    assert.equal(recovered.edition, release.edition);
     await page.selectOption('#quality', 'opus');
-    const compact = await download('opus', 'portable-alpha2');
+    const compact = await download('opus', 'portable-alpha2', streaming);
     assert.deepEqual(compact.editorial.design, design);
-    assert.deepEqual(compact.editorial.sides, illustrated.editorial.sides);
+    assert.equal(compact.edition, release.edition);
     assert.equal(compact.images.size, 6);
     editions.push(compact);
   }
   if (process.env.STUDIO_ILLUSTRATED) await writeFile(process.env.STUDIO_ILLUSTRATED, editions.at(-1).data);
+  const cleared = async () => {
+    assert.ok(!await rights.isChecked() && !await stream.isChecked() && await stream.isDisabled());
+    assert.ok(await save.isDisabled() && await player.isHidden());
+    await rights.check();
+    await stream.check();
+  };
+  await rights.uncheck();
+  await cleared();
+  await pages.first().locator('.page-title').fill('Nuovi crediti');
+  await cleared();
+  await page.fill('#publisher', 'Nuovo nome');
+  await cleared();
+  await page.fill('#publisher', 'Mira');
+  await cleared();
+  await a.locator('li input').fill('Nuovo titolo');
+  await cleared();
   await b.getByTitle('Rimuovi').click();
+  await cleared();
+  await distribution.selectOption('private');
+  assert.ok(!await rights.isChecked() && !await stream.isChecked());
   await upload(b, song('Replacement'));
   await b.locator('li').waitFor();
   assert.ok(await save.isDisabled(), 'A removed track must not silently relink to its replacement');

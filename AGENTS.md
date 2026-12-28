@@ -14,7 +14,7 @@ Before any approved deployment, identify the exact Worker, environment and ownin
 | `dottape-docs` | Use the generated production configuration below. The public site also serves APIs and runs scheduled jobs. |
 | `dottape-portals` | Use `apps/docs/portals/wrangler.jsonc`. Keep `worker.mjs`, `ASSETS`, `run_worker_first` and all three domains. Statistics, Registry and Network render live data and proxy API requests even though they have no direct database binding. |
 | `dottape-admission-verifier` | Use `apps/docs/registry/wrangler.verifier.jsonc`. Keep node verification private through `NODE_VERIFIER`, with `global_fetch_strictly_public` and no public route. |
-| `dottape-studio` | Static assets are intentional while `apps/studio/wrangler.jsonc` remains assets-only. Use that configuration exclusively for Studio. |
+| `dottape-studio` | The public `apps/studio/wrangler.jsonc` is a local editor preview only. Production is owned by the private Studio backend repository. Use its paired editor build and private release configuration. Never deploy the public preview over the production Worker. |
 
 Separately managed Workers require their own release procedure and approval. Preserve identity, D1, KV and R2 for [Openheard](docs/community.md#embedded-board), the private login mail service for code delivery, and each [demo node's](scripts/federation/production.md) own R2 bucket, verification and delivery reporting. Never deploy those services from a site build.
 

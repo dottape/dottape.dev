@@ -4,7 +4,8 @@ import { readFileSync } from 'node:fs';
 import { encodeWav } from './helpers/wav.mjs';
 import { silence } from './helpers/silence.mjs';
 import { readArchive } from '../apps/docs/src/tape/archive.ts';
-import { createPortableTape, directMaster, remainingMs, stereoMaster } from '../apps/studio/src/portable.ts';
+import { createPortableTape, createStudioKey, directMaster, remainingMs, stereoMaster } from '../apps/studio/src/portable.ts';
+import { readPublicTape } from './federation/metadata.mjs';
 import { checkModel, readRecord, sha } from './v02/model.mjs';
 
 const track = frames => ({
@@ -72,6 +73,52 @@ test('Studio v0.2 seals the representation without claiming verified authors or 
   design.images.cover.alt = artwork.cover.alt;
   proofs.edition = proofs.representation;
   assert.throws(check, /Invalid edition proof/);
+});
+
+test('Publishing requires explicit approval for download and separate permission for streaming', async () => {
+  const key = await createStudioKey();
+  assert.equal(key.privateKey.extractable, false);
+  const prepare = async distribution => new Uint8Array(await (await createPortableTape({ ...demo(), distribution })).arrayBuffer());
+  await assert.rejects(readPublicTape(await prepare()), /permit download/);
+  for (const confirmed of [false, undefined, 'true']) {
+    await assert.rejects(prepare({ key, confirmed, stream: true }), /confirmation/);
+  }
+  const identities = new Set();
+  for (const stream of [undefined, 'true', true]) {
+    const bytes = await prepare({ key, confirmed: true, stream });
+    const metadata = await readPublicTape(bytes);
+    identities.add(metadata.editionDigest);
+    assert.equal(metadata.stream, stream === true);
+    const files = readArchive(bytes);
+    const { editorial } = readRecord(files.get('manifest.json'), 'manifest.json');
+    for (const { tracks } of editorial.sides) {
+      for (const track of tracks) {
+        assert.deepEqual(track.credits[0].uses, stream === true ? ['local-play', 'download', 'stream'] : ['local-play', 'download']);
+      }
+    }
+    assert.deepEqual(readRecord(files.get('proofs.json'), 'proofs.json').authorship, []);
+  }
+  assert.equal(identities.size, 2);
+});
+
+test('Publishing keeps an illustrated edition intact across Opus and FLAC in one approved session', async () => {
+  const key = await createStudioKey();
+  const cover = { bytes: readFileSync(new URL('../examples/tidal-hours/art/cover.png', import.meta.url)), alt: 'Tidal Hours' };
+  const build = async (codec, key) => {
+    const input = demo();
+    for (const track of input.sides.flat()) {
+      track.codec = codec;
+      track.audio = Buffer.from(silence[codec], 'base64');
+    }
+    const blob = await createPortableTape({ ...input, artwork: { cover }, distribution: { key, confirmed: true } });
+    return readPublicTape(new Uint8Array(await blob.arrayBuffer()));
+  };
+  const opus = await build('opus', key);
+  const flac = await build('flac', key);
+  assert.equal(opus.editionDigest, flac.editionDigest);
+  assert.notEqual(opus.representationDigest, flac.representationDigest);
+  assert.notEqual(opus.archiveDigest, flac.archiveDigest);
+  assert.notEqual(opus.editionDigest, (await build('opus', await createStudioKey())).editionDigest);
 });
 
 test('Studio normalizes mono to two channels and clamps 16-bit samples before portable encoding', () => {

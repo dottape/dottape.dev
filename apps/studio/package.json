@@ -7,6 +7,9 @@
     "build": "astro build",
     "check": "astro check"
   },
+  "dependencies": {
+    "zod": "catalog:api"
+  },
   "devDependencies": {
     "@astrojs/check": "catalog:astro",
     "astro": "catalog:astro",

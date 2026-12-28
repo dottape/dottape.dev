@@ -1,1 +1,1 @@
-export { default, DevelopersIdentity } from '../api/identity-worker.mjs';
+export { default, DevelopersIdentity, StudioIdentity } from '../api/identity-worker.mjs';

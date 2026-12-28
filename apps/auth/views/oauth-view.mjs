@@ -4,6 +4,7 @@ import { languages } from './locale.mjs';
 
 const copy = {
   en: {
+    studio: 'Use an identifier unique to Studio to find your private projects. Signing in does not upload or publish a tape.',
     developers: 'Read your public display name and a developer portal account identifier.',
     community: 'Read your public profile and verified email address.',
     limited: 'Your profile in Unstream', manage: 'Sign in to manage your profile',
@@ -24,6 +25,7 @@ const copy = {
     revoke: 'Revoke access', logout: 'Sign out', switch: 'Sign out and switch accounts',
   },
   it: {
+    studio: 'Usare un identificativo riservato a Studio per ritrovare i tuoi progetti privati. L’accesso non carica né pubblica cassette.',
     developers: 'Leggere il tuo nome pubblico e un identificativo del tuo account sul portale sviluppatori.',
     community: 'Leggere il tuo profilo pubblico e il tuo indirizzo email verificato.',
     limited: 'Il tuo profilo su Unstream', manage: 'Accedi per gestire il profilo',
@@ -44,6 +46,7 @@ const copy = {
     revoke: 'Revoca accesso', logout: 'Esci', switch: 'Esci e cambia account',
   },
   fr: {
+    studio: 'Utiliser un identifiant propre à Studio pour retrouver vos projets privés. La connexion ne transfère ni ne publie de cassette.',
     developers: 'Lire votre nom public et un identifiant de compte propre au portail développeurs.',
     community: 'Consulter votre profil public et votre adresse e-mail vérifiée.',
     limited: 'Votre profil dans Unstream', manage: 'Se connecter pour gérer le profil',
@@ -64,6 +67,7 @@ const copy = {
     revoke: 'Révoquer l’accès', logout: 'Se déconnecter', switch: 'Se déconnecter et changer de compte',
   },
   es: {
+    studio: 'Usar un identificador exclusivo de Studio para encontrar tus proyectos privados. Iniciar sesión no sube ni publica cintas.',
     developers: 'Leer tu nombre público y un identificador de cuenta exclusivo del portal de desarrolladores.',
     community: 'Leer tu perfil público y tu dirección de correo electrónico verificada.',
     limited: 'Tu perfil en Unstream', manage: 'Iniciar sesión para gestionar el perfil',
@@ -137,7 +141,7 @@ const escape = value => String(value ?? '').replaceAll('&', '&amp;').replaceAll(
 const hidden = (name, value) => `<input type="hidden" name="${name}" value="${escape(value)}">`;
 const providersByName = { google: 'Google', apple: 'Apple' };
 
-export function render({ lang, screen, blueprint, csrf, nonce, account, client, providers = [], linked = [], grants = [], email, code, error, signup, preferences, community, developers }) {
+export function render({ lang, screen, blueprint, csrf, nonce, account, client, providers = [], linked = [], grants = [], email, code, error, signup, preferences, community, developers, studio }) {
   if (!Object.hasOwn(languages, lang)) lang = 'en';
   const t = { ...translations[lang], ...copy[lang] };
   const form = (body, style = '') => `<form method="post" class="${style}">${hidden('csrf', csrf)}${body}</form>`;
@@ -194,7 +198,7 @@ export function render({ lang, screen, blueprint, csrf, nonce, account, client, 
       break;
     case 'consent':
       title = t.consent + ' ' + escape(client);
-      content = identity + (community || developers ? `<ul><li>${developers ? t.developers : t.community}</li></ul>` :
+      content = identity + (community || developers || studio ? `<ul><li>${studio ? t.studio : developers ? t.developers : t.community}</li></ul>` :
         `<ul><li>${t.read}</li><li>${t.write}</li>${preferences ? '<li>' + t.preferences + '</li>' : ''}</ul>`) +
         `<p>${t.duration}</p>` +
         form(button('allow', t.allow) + button('deny', t.deny, 'dt-action secondary'), 'actions') +

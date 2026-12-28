@@ -1,12 +1,27 @@
 import { identityPage } from './community/identity-page.mjs';
 import { providerRelay } from './community/provider-return.mjs';
 import { passkeyRequest } from './community/passkeys.mjs';
-import { communityActive, communityExchange, developersActive, developersExchange, developersOwned, developersTester, introspect, introspectPreferences, oauthExchange } from './community/oauth.mjs';
+import { communityActive, communityExchange, developersActive, developersExchange, developersOwned, developersTester, introspect, introspectPreferences, oauthExchange, studioActive, studioExchange } from './community/oauth.mjs';
 import blueprint from '../docs/src/styles/blueprint.css';
 import { WorkerEntrypoint } from 'cloudflare:workers';
 import site from '../docs/worker.mjs';
 import { hostedVerify, hostedRedeem } from './community/hosted.mjs';
 import { providers, profile, start, redeem } from './community/mobile.mjs';
+
+// Only scoped Studio subjects may cross this private identity boundary.
+export class StudioIdentity extends WorkerEntrypoint {
+  async studioExchange(input, ip) { return studioExchange(this.env, input, ip); }
+  async studioActive(input) { return studioActive(this.env, input); }
+  async deletedOwners() {
+    const {results} = await this.env.DB.prepare('SELECT subject FROM studio_owners WHERE account IS NULL LIMIT 50').all();
+    return results.map(row => row.subject);
+  }
+  async acknowledgeDeletion(subjects) {
+    if (!Array.isArray(subjects) || subjects.length > 50 || !subjects.every(s => /^[\w-]{43}$/.test(s))) return;
+    await this.env.DB.prepare('DELETE FROM studio_owners WHERE account IS NULL AND subject IN (SELECT value FROM json_each(?))')
+      .bind(JSON.stringify(subjects)).run();
+  }
+}
 
 // The portal cannot call administrative, native or Community methods through this binding.
 export class DevelopersIdentity extends WorkerEntrypoint {

@@ -16,7 +16,7 @@ const phrases = {
     'Répartissez les morceaux sur les deux faces, créez la pochette et le livret, puis téléchargez le fichier .tape.',
     'Reparte las canciones entre las dos caras, diseña la portada y el libreto y descarga el archivo .tape.'
   ],
-  local: ['Audio, images and text stay on this device', 'Audio, immagini e testi restano sul dispositivo', 'Audio, images et textes restent sur cet appareil', 'El audio, las imágenes y los textos se quedan en este dispositivo'],
+  local: ['Export on this device', 'Esportazione sul dispositivo', 'Export sur cet appareil', 'Exportación en este dispositivo'],
   design: ['Artwork & booklet', 'Grafiche e libretto', 'Visuels et livret', 'Diseño y libreto'],
   designIntro: [
     'Optional. Add your own PNGs or generate a matching cover, spine and labels from the title and artist. Studio keeps any images you add.',
@@ -107,11 +107,49 @@ const phrases = {
     'Ouvrez la cassette dans le Playground ou un autre lecteur compatible avec DotTape v0.2.',
     'Abre la cinta en Playground o en otro reproductor compatible con DotTape v0.2.'
   ],
+  privateMode: ['Private listening', 'Ascolto privato', 'Écoute privée', 'Escucha privada'],
+  distributionMode: ['Prepare for distribution', 'Prepara per la distribuzione', 'Préparer la distribution', 'Preparar para distribución'],
+  privateHint: [
+    'This file allows local playback only. Exporting never uploads or publishes your tape.',
+    'Il file consente solo l’ascolto locale. L’esportazione non carica né pubblica la tua cassetta.',
+    'Ce fichier permet uniquement l’écoute locale. L’export ne met jamais votre cassette en ligne.',
+    'El archivo solo permite la escucha local. La exportación nunca sube ni publica tu cinta.'
+  ],
+  distributionHint: [
+    'Studio saves a file for review on this device. To keep the same edition, export again in this tab changing only the audio format.',
+    'Studio salva sul dispositivo un file da sottoporre a revisione. Per mantenere la stessa edizione, esporta di nuovo in questa scheda cambiando solo il formato audio.',
+    'Studio enregistre un fichier à examiner sur cet appareil. Pour garder la même édition, exportez à nouveau dans cet onglet en changeant uniquement le format audio.',
+    'Studio guarda en este dispositivo un archivo para revisión. Para mantener la misma edición, exporta de nuevo en esta pestaña cambiando solo el formato de audio.'
+  ],
+  rights: [
+    'I have permission to offer every work, recording, image and text on this tape for download.',
+    'Ho il permesso di offrire per il download tutte le opere, le registrazioni, le immagini e i testi della cassetta.',
+    'Je suis autorisé à proposer au téléchargement chaque œuvre, enregistrement, image et texte de cette cassette.',
+    'Tengo permiso para ofrecer en descarga todas las obras, grabaciones, imágenes y textos de la cinta.'
+  ],
+  stream: [
+    'I also have permission to stream the entire tape (optional).',
+    'Ho anche il permesso di trasmettere in streaming l’intera cassetta (facoltativo).',
+    'Je suis aussi autorisé à diffuser toute la cassette en streaming (facultatif).',
+    'También tengo permiso para transmitir la cinta completa en streaming (opcional).'
+  ],
+  needRights: [
+    'Confirm download permission or choose private listening.',
+    'Conferma i permessi per il download o scegli l’ascolto privato.',
+    'Confirmez les droits de téléchargement ou choisissez l’écoute privée.',
+    'Confirma los permisos de descarga o elige la escucha privada.'
+  ],
+  prepared: [
+    'File ready for review. Nothing has been published.',
+    'File pronto per la revisione. Nessuna pubblicazione effettuata.',
+    'Fichier prêt pour examen. Rien n’a été publié.',
+    'Archivo listo para revisión. No se ha publicado nada.'
+  ],
   portableNote: [
-    'Local test only. A temporary key seals this file. It does not verify the artist or grant distribution rights.',
-    'Solo per prove locali. Una chiave temporanea firma il file. Non verifica l’artista e non concede diritti di distribuzione.',
-    'Essai local uniquement. Une clé temporaire signe le fichier. Elle ne vérifie pas l’artiste et ne donne aucun droit de diffusion.',
-    'Solo para pruebas locales. Una clave temporal firma el archivo. No verifica al artista ni concede derechos de distribución.'
+    'A temporary key signs the file. The signature cannot verify the artist or distribution rights.',
+    'Una chiave temporanea firma il file. La firma non verifica l’identità dell’artista né i diritti di distribuzione.',
+    'Une clé temporaire signe le fichier. La signature ne vérifie ni l’identité de l’artiste ni les droits de diffusion.',
+    'Una clave temporal firma el archivo. La firma no verifica la identidad del artista ni los derechos de distribución.'
   ],
   portableDone: ['Experimental file created.', 'File sperimentale creato.', 'Fichier expérimental créé.', 'Archivo experimental creado.'],
   playInUnstream: ['Play in Unstream', 'Ascolta su Unstream', 'Écouter sur Unstream', 'Escuchar en Unstream'],
@@ -155,6 +193,12 @@ const phrases = {
     'Scarica la cassetta prima di uscire. Quando chiudi la pagina perdi la bozza.',
     'Téléchargez la cassette avant de quitter la page. Fermer cette page efface le brouillon.',
     'Descarga la cinta antes de salir. Al cerrar la página se pierde el borrador.'
+  ],
+  cloudSource: [
+    'Download your tape or save your project before leaving. Closing this page discards unsaved changes.',
+    'Scarica la cassetta o salva il progetto prima di uscire. Se chiudi la pagina perdi le modifiche non salvate.',
+    'Téléchargez la cassette ou enregistrez le projet avant de quitter la page. Les modifications non enregistrées seront perdues.',
+    'Descarga la cinta o guarda el proyecto antes de salir. Al cerrar la página perderás los cambios sin guardar.'
   ],
   track: ['Track title', 'Titolo del brano', 'Titre du morceau', 'Título de la canción'],
   listen: ['Listen', 'Ascolta', 'Écouter', 'Escuchar'],

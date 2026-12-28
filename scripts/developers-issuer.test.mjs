@@ -4,7 +4,8 @@ import { readFileSync } from 'node:fs';
 import { createHash, randomBytes } from 'node:crypto';
 import { communityDB } from './helpers/community-db.mjs';
 import { identityPage } from '../apps/api/community/identity-page.mjs';
-import { communityActive, communityExchange, developersActive, developersExchange, developersOwned, developersTester, oauthExchange } from '../apps/api/community/oauth.mjs';
+import { communityActive, communityExchange, developersActive, developersExchange, developersOwned, developersTester, oauthExchange,
+  studioActive, studioExchange } from '../apps/api/community/oauth.mjs';
 
 const issuer = 'https://auth.dottape.dev';
 const account = 'https://account.dottape.dev';
@@ -13,10 +14,10 @@ const client = 'developers-web';
 const ip = '192.0.2.34';
 const random = () => randomBytes(32).toString('base64url');
 
-function fixture(t) {
+function fixture(t, app = { client, portal }) {
   const { db, DB } = communityDB(t);
   for (const migration of ['oauth-provider', 'oauth-preferences', 'oauth-community', 'usernames', 'passkeys',
-    'oauth-developers', 'oauth-developers']) {
+    'oauth-developers', 'oauth-developers', ...(app.client === 'studio-web' ? ['oauth-studio', 'oauth-studio'] : [])]) {
     db.exec(readFileSync(new URL('../apps/docs/community/' + migration + '.sql', import.meta.url), 'utf8'));
   }
   const mail = [];
@@ -25,7 +26,7 @@ function fixture(t) {
   const jars = new Map([[issuer, new Map()], [account, new Map()]]);
   const verifier = random(), state = random();
   const authorize = (changes = {}) => issuer + '/oauth/authorize?' + new URLSearchParams({
-    response_type: 'code', client_id: client, redirect_uri: portal + '/account/return', scope: 'profile', state,
+    response_type: 'code', client_id: app.client, redirect_uri: app.portal + '/account/return', scope: 'profile', state,
     code_challenge_method: 'S256', code_challenge: createHash('sha256').update(verifier).digest('base64url'),
     ...changes,
   });
@@ -57,7 +58,7 @@ function fixture(t) {
         continue;
       }
       const target = new URL(response.headers.get('location'), url);
-      if (target.origin === portal) {
+      if (target.origin === app.portal) {
         assert.equal(target.pathname, '/account/return');
         assert.equal(target.searchParams.get('iss'), issuer);
         assert.equal(target.searchParams.get('state'), state);
@@ -92,6 +93,51 @@ function fixture(t) {
   }
   return { db, env, mail, visit, submit, authorize, consent, grant };
 }
+
+test('Studio gets a separate revocable grant and a stable subject without profile fields', async t => {
+  const app = { client: 'studio-web', portal: 'https://studio.dottape.dev' };
+  const { db, env, visit, authorize, consent, submit, grant } = fixture(t, app);
+  for (const change of [{ client_id: client }, { redirect_uri: portal + '/account/return' }, { resource: portal },
+    { scope: 'profile community:read community:write' }, { code_challenge_method: 'plain' }]) {
+    assert.equal((await visit(authorize(change))).status, 400);
+  }
+  const page = await consent();
+  assert.match(page.html, /DotTape Studio/);
+  assert.match(page.html, /identifier unique to Studio/);
+  assert.doesNotMatch(page.html, /verified email address|Unstream board|public display name/);
+  assert.equal((await submit(page, 'deny')).get('error'), 'access_denied');
+  assert.equal(await developersExchange(env, await grant(await visit(authorize())), ip), null);
+  const input = await grant(await visit(authorize()));
+  assert.equal((await oauthExchange(env, 'token', { client_id: app.client, code: input.code }, ip)).status, 400);
+  const proof = await studioExchange(env, input, ip);
+  assert.deepEqual(Object.keys(proof).sort(), ['grantId', 'issuer', 'subject']);
+  assert.equal(proof.issuer, issuer);
+  const row = db.prepare('SELECT userId, resources, scopes FROM oauthAccessToken WHERE id=?').get(proof.grantId);
+  assert.deepEqual(JSON.parse(row.resources), [app.portal]);
+  assert.deepEqual(JSON.parse(row.scopes), ['profile']);
+  assert.notEqual(proof.subject, row.userId);
+  assert.notEqual(proof.subject, createHash('sha256').update(portal + '/' + row.userId).digest('base64url'));
+  assert.equal(await studioActive(env, proof), true);
+  assert.equal(await developersActive(env, proof), false);
+  assert.equal(await communityActive(env, { ...proof, subject: row.userId }), false);
+  assert.equal(await studioActive(env, { ...proof, subject: random() }), false);
+  db.exec("UPDATE oauthClient SET disabled=1 WHERE clientId='studio-web'");
+  assert.equal(await studioActive(env, proof), false);
+  db.exec("UPDATE oauthClient SET disabled=0 WHERE clientId='studio-web'");
+  const profile = await visit(account + '/');
+  assert.match(profile.html, /name="client_id" value="studio-web"/);
+  await submit(profile, 'revoke', { client_id: app.client });
+  assert.equal(await studioActive(env, proof), false);
+  const renewed = await studioExchange(env, await grant(await visit(authorize())), ip);
+  assert.equal(renewed.subject, proof.subject);
+  assert.equal(await studioActive(env, proof), false);
+  assert.equal(await studioActive(env, renewed), true);
+  db.exec("DELETE FROM oauthConsent WHERE clientId='studio-web'");
+  assert.equal(await studioActive(env, renewed), false);
+  assert.ok(db.prepare('SELECT account FROM studio_owners WHERE subject=?').get(proof.subject).account);
+  db.prepare('DELETE FROM "user" WHERE id IN (SELECT account FROM studio_owners WHERE subject=?)').run(proof.subject);
+  assert.equal(db.prepare('SELECT account FROM studio_owners WHERE subject=?').get(proof.subject).account, null);
+});
 
 test('developer consent yields a profile-only private grant, with no email or bearer token', async t => {
   const { env, db, mail, visit, authorize, consent, grant } = fixture(t);

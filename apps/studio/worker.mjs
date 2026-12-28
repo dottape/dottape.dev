@@ -1,3 +1,4 @@
+// Local preview only. The hosted Worker lives in the private Studio backend.
 import { telemetry } from '../api/observatory/telemetry.mjs';
 
 export default {

@@ -83,9 +83,11 @@ flowchart TD
 
 ## DotTape Studio · Create a .tape file
 
-Studio is a proposed authoring tool for independent artists and curators. The goal is to take a concept album or mixtape from a first sequence to a portable `.tape` file without editing a manifest by hand.
+[Studio](https://studio.dottape.dev/) lets you arrange an album or mixtape and export a portable v0.2 `.tape` file in your browser without an account.
 
-The proposed prototype follows the timing and packaging decisions in M1 and M2.
+**Private projects · Pilot.** With an optional .tape account, you can save creator profiles and reopen drafts on other devices. Studio asks for confirmation before transferring attached originals. An assistant connected through MCP needs separate permission to list projects, read plans or create new ones. It cannot access the originals or edit existing projects. See [Studio privacy](/privacy/). Connect a compatible assistant to `https://api.dottape.dev/mcp`.
+
+**DotTape Publishing · Pending release.** The creator will review the credits and permissions, then prepare Opus and FLAC files of the same edition. Download and streaming permissions are separate. A reviewer must check each file and its authorization for each node. Neither export nor assistant access publishes a tape.
 
 1. **Arrange both sides.** Choose C30, C60 or C90. Place whole recordings, spoken introductions and pauses on the two sides. Show the remaining time on each side as the creator chooses where to turn the tape.
 2. **Design the tape.** Compose the cover, spine, back and labels for both sides. Preview the unfolded J-card and describe each image.

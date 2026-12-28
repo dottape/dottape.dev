@@ -52,10 +52,22 @@ export function remainingMs(side: Track[], capacityMs: number) {
   return (capacityMs * 48 - side.reduce((n, track) => n + track.frames, 0)) / 48;
 }
 
+// A temporary integrity key belongs to one draft, never to a verified artist.
+export function createStudioKey(): Promise<CryptoKeyPair> {
+  return crypto.subtle.generateKey('Ed25519', false, ['sign', 'verify']) as Promise<CryptoKeyPair>;
+}
+
 export async function createPortableTape(input: {
   title: string; publisher: string; sideCapacityMs: number; sides: Sides; artwork?: Artwork;
+  distribution?: { confirmed: true; key: CryptoKeyPair; stream?: boolean };
 }): Promise<Blob> {
-  const { title, publisher, sides, sideCapacityMs } = input;
+  const { title, publisher, sides, sideCapacityMs, distribution } = input;
+  if (distribution !== undefined && distribution?.confirmed !== true) {
+    throw new Error('Distribution requires explicit confirmation.');
+  }
+  const uses = ['local-play'];
+  if (distribution) uses.push('download');
+  if (distribution?.stream === true) uses.push('stream');
   const recordings = sides.flat();
   if (!title.trim() || !publisher.trim() || ![900000,1800000,2700000].includes(sideCapacityMs) ||
       sides.length !== 2 || recordings.length > 254 ||
@@ -72,8 +84,7 @@ export async function createPortableTape(input: {
     checkAudio(track.audio, codec, track.frames);
   }
   const audioPath = (id: string) => 'audio/' + id + '.' + codec;
-  // An ephemeral key seals this export. It is never a verified identity or an artist signature.
-  const key = await crypto.subtle.generateKey('Ed25519', false, ['sign', 'verify']) as CryptoKeyPair;
+  const key = distribution ? distribution.key : await createStudioKey();
   const publisherKey = base64(await crypto.subtle.exportKey('raw', key.publicKey));
   const files = new Map<string, Uint8Array<ArrayBuffer>>();
   const design = await illustratedDesign(files, input.artwork ?? {});
@@ -89,12 +100,14 @@ export async function createPortableTape(input: {
         return {
           recordingId, title: track.title, frames: track.frames, sampleRate: 48000, masterDigest: track.masterDigest,
           credits: [{ contributionId: recordingId + '-publisher', partyId: 'publisher',
-            role: 'publisher', workId: 'work-' + recordingId, uses: ['local-play'] }],
+            role: 'publisher', workId: 'work-' + recordingId, uses }],
         };
       }),
     })),
     design: design ?? [],
-    terms: 'Local Studio experiment. Temporary integrity key. Unverified credits. No distribution rights granted.',
+    terms: distribution
+      ? 'Publisher-declared uses only. Temporary integrity key. Credits and rights require independent review.'
+      : 'Local Studio experiment. Temporary integrity key. Unverified credits. No distribution rights granted.',
   };
   if (design) {
     await checkDesign(files, design, editorial.sides.map(({ side, tracks }) => ({

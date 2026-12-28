@@ -83,9 +83,11 @@ flowchart TD
 
 ## DotTape Studio · Créer un fichier .tape
 
-Studio est une proposition d’outil de création destiné aux artistes indépendants et aux auteurs de sélections. L’objectif est de passer d’une première séquence à un album-concept ou une mixtape au format portable `.tape` sans éditer manuellement le manifeste.
+Avec [Studio](https://studio.dottape.dev/fr/), vous pouvez composer un album ou une mixtape et exporter un fichier portable `.tape` v0.2 dans votre navigateur, sans compte.
 
-Le prototype proposé reprend les choix de durée et de conditionnement des étapes M1 et M2.
+**Projets privés · Projet pilote.** Avec un compte .tape facultatif, vous pouvez enregistrer des profils de créateur, reprendre un brouillon sur un autre appareil et confirmer le transfert des fichiers d’origine joints. Un assistant connecté via MCP doit obtenir une autorisation distincte pour lister les projets, en lire le contenu ou en créer de nouveaux. Il ne peut pas accéder aux originaux ni modifier les projets existants. Consultez la [politique de confidentialité](/privacy/). Connectez un assistant compatible à `https://api.dottape.dev/mcp`.
+
+**DotTape Publishing · En attente de lancement.** La personne qui crée la cassette vérifiera les crédits et les autorisations, puis préparera les fichiers Opus et FLAC de la même édition. Le téléchargement et le streaming nécessitent des autorisations distinctes. Un responsable devra vérifier chaque fichier et son autorisation pour chaque nœud. Ni l’export ni l’accès de l’assistant ne publient la cassette.
 
 1. **Composer les deux faces.** Choisir C30, C60 ou C90. Placer les enregistrements entiers, les introductions parlées et les pauses sur les deux faces. Afficher le temps restant sur chacune pour permettre de choisir le moment de retourner la cassette.
 2. **Concevoir le graphisme.** Composer la couverture, le dos, le verso et les étiquettes des deux faces. Prévisualiser la jaquette dépliée et décrire chaque image.

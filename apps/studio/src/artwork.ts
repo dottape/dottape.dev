@@ -1,4 +1,4 @@
-import { hash, type BookletPage, type Design } from '../../docs/src/tape/manifest.ts';
+import { checkPng, hash, type BookletPage, type Design } from '../../docs/src/tape/manifest.ts';
 
 export type Picture = { bytes: Uint8Array<ArrayBuffer>; alt: string };
 export type Artwork = {
@@ -13,6 +13,15 @@ export type Artwork = {
 };
 
 type Files = Map<string, Uint8Array<ArrayBuffer>>;
+
+export async function readPngFile(file: File) {
+  if (file.size > 8 * 1024 ** 2) throw new RangeError('Image too large.');
+  const bytes = new Uint8Array(await file.arrayBuffer());
+  checkPng(bytes, file.name);
+  const bitmap = await createImageBitmap(new Blob([bytes], { type: 'image/png' }));
+  bitmap.close();
+  return bytes;
+}
 
 export async function illustratedDesign(files: Files, art: Artwork): Promise<Design | undefined> {
   const { cover, back, spine, pages, faceTypes, spindles } = art;

@@ -43,7 +43,7 @@ test('first-party registrations always use the original issuer with app routing 
     ISSUER: { identityPage: () => new Response('account'), oauthExchange: () => ({ status:200,body:{account:true} }) },
     APP_AUTH: { fetch: () => new Response('app') },
   };
-  for (const client_id of ['community-web','developers-web','unstream-ios','unstream-android','unstream-windows','unstream-macos','unstream-linux']) {
+  for (const client_id of ['community-web','developers-web','studio-web','unstream-ios','unstream-android','unstream-windows','unstream-macos','unstream-linux']) {
     assert.equal(await (await handle('/oauth/authorize?client_id=' + client_id,{},env)).text(), 'account');
     assert.deepEqual(await (await handle('/oauth/token',post({client_id}),env)).json(), {account:true});
   }

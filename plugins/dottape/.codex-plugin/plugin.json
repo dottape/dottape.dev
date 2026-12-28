@@ -1,0 +1,8 @@
+{
+  "name": "dottape",
+  "version": "0.1.0",
+  "description": "Plan a two-sided cassette and save a new private draft in DotTape Studio.",
+  "author": { "name": "DotTape" },
+  "skills": "./skills/",
+  "mcpServers": "./.mcp.json"
+}

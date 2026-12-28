@@ -1,6 +1,6 @@
 # Informativa sulla privacy
 
-21 dicembre 2026 · dottape.dev
+28 dicembre 2026 · dottape.dev
 
 Puoi leggere le RFC e provare il formato senza creare un account. **Chiunque può leggere e copiare i commenti pubblicati.**
 
@@ -12,11 +12,23 @@ Questa informativa riguarda il sito e la [community di DotTape](/community/). Ch
 
 ## Quando visiti il sito
 
-- **[DotTape Studio](https://studio.dottape.dev/it/).** Il browser elabora audio e titoli sul dispositivo. Studio non carica le registrazioni sul server e non salva bozze. Il file scaricato contiene l’audio, i titoli dei brani e il nome indicato per la pubblicazione.
+- **[DotTape Studio](https://studio.dottape.dev/it/).** Per impostazione predefinita modifichi ed esporti la cassetta nel browser. Puoi crearla senza un account e senza caricare file sul server. Il file scaricato contiene l’audio, i titoli dei brani e il nome indicato per la pubblicazione.
 - **Connessione e sicurezza.** Cloudflare distribuisce le pagine e può trattare indirizzo IP, orario, percorso richiesto, dati del browser e segnali di sicurezza. Può usare cookie tecnici per verificare la connessione. Il nostro interesse legittimo è mantenere il sito disponibile e prevenire abusi.
 - **Preferenze.** Quando scegli una lingua, il browser la salva sul dispositivo e la comunica a DotTape con un cookie di prima parte per un massimo di 180 giorni. In assenza del cookie, la pagina iniziale usa le preferenze linguistiche del browser. Nel [Playground](/playground/) la modalità personale salva sul dispositivo lato, posizione e direzione associati all’impronta dell’edizione. In modalità ospite la posizione resta in memoria. Puoi eliminare le preferenze cancellando i dati del sito nel browser.
 - **File e lettore.** Il controllo del file avviene sul dispositivo. Quando si carica il lettore incorporato, il browser contatta unstream.app e gli comunica dati di connessione. Solo se scegli di aprire il tuo file nel lettore, il browser gli passa una copia completa, inclusi i metadati interni, senza nome del file o data di modifica. Il file non viene allegato alle discussioni.
 - **Bozze.** Puoi copiare il testo negli appunti del dispositivo. Se lo incolli in un altro servizio, si applicano anche le regole di quel servizio.
+
+## Progetti privati in Studio · Progetto pilota
+
+L’accesso con un account .tape è facoltativo. Studio riceve un identificativo esclusivo per questo servizio e un riferimento alla tua autorizzazione. Il solo accesso non trasferisce i tuoi contenuti.
+
+Puoi salvare profili privati di artista o creator e progetti in Cloudflare D1. Un progetto può includere titoli, durate, ordine dei brani sui due lati, crediti, testi del libretto e, se li aggiungi, identificativi dei brani su Suno. Studio conserva audio e immagini originali in uno spazio privato su Cloudflare R2 solo se scegli di caricarli. Puoi eliminare i profili, i progetti e i file salvati.
+
+Con un’autorizzazione separata, un assistente collegato a Studio tramite il Model Context Protocol (MCP) può elencare i progetti, leggerne i contenuti e crearne di nuovi. L’assistente riceve i dati del progetto che autorizzi a condividere. Non può accedere ai file originali, modificare o eliminare progetti esistenti né pubblicare cassette. Prima di condividere un progetto, consulta l’informativa sulla privacy del fornitore dell’assistente. Puoi autorizzare l’accesso per un massimo di sette giorni e scollegare l’assistente anche prima.
+
+Puoi anche collegare Suno direttamente in Studio per consultare la libreria e importare le tue registrazioni. Studio conserva l’autorizzazione di Suno in un cookie cifrato nel browser per un massimo di 30 minuti. Suno riceve gli identificativi dei brani selezionati e il formato richiesto. Studio trasferisce le registrazioni che confermi nel progetto privato e ti chiede un consenso separato per ogni credito di download. Puoi scollegare Suno in qualsiasi momento. I file già salvati restano nel progetto.
+
+Quando elimini il tuo account .tape, Studio avvia anche la rimozione dei dati privati. I file caricati e rimasti senza progetto vengono rimossi a partire da 24 ore dopo il caricamento.
 
 ## Misurazione facoltativa delle inserzioni Meta
 
