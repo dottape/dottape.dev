@@ -81,10 +81,11 @@ export function renderOrganizationProfile(profile, lang, blueprint) {
     `<a lang="${id}" hreflang="${id}" href="${url(id)}" aria-label="${name}"${id === lang ? ' aria-current="page"' : ''}>${id}</a>`).join('');
   const logo = profileLogo(profile.logo);
   const email = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(profile.contactEmail) ? profile.contactEmail : '';
+  const mailto = email.split('@').map(encodeURIComponent).join('@');
   const website = URL.canParse(profile.website) ? new URL(profile.website) : null;
   const site = website?.protocol === 'https:' && !website.username && !website.password ? escapeHtml(website.href) : '';
   const links = (site ? `<div><dt>${t.website}</dt><dd><a itemprop="url" href="${site}" rel="ugc noreferrer nofollow">${site}</a></dd></div>` : '') +
-    (email ? `<div><dt>${t.email}</dt><dd><a itemprop="email" href="mailto:${encodeURIComponent(email).replace('%40', '@')}">${escapeHtml(email)}</a></dd></div>` : '');
+    (email ? `<div><dt>${t.email}</dt><dd><a itemprop="email" href="mailto:${mailto}">${escapeHtml(email)}</a></dd></div>` : '');
 
   return `<!doctype html>
 <html lang="${lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">

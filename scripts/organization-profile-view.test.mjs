@@ -101,6 +101,8 @@ test('public organization pages have localized metadata and expose only approved
     assert.match(html, /<h1 itemprop="name">Night &amp; Day<\/h1>/);
     assert.match(html, /href="https:\/\/example.test\/desk\?a=1&amp;b=2"/);
     assert.match(html, /href="mailto:desk@example.test"/);
+    const tagged = renderOrganizationProfile({ ...profile, contactEmail: 'desk+%40@example.test' }, lang);
+    assert.match(tagged, /href="mailto:desk%2B%2540@example.test"/);
     assert.ok(html.includes(artist + ' · ' + creator));
     assert.ok(html.includes(verified));
     assert.doesNotMatch(html, /undefined|private-id|person-private|evidence.example|<script|<iframe/);
