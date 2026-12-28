@@ -50,3 +50,14 @@ Declara los permisos necesarios e indica quién recibirá los datos (5–500 car
 2. Recupera y elimina el intento en una sola operación atómica. Pasa la URL de retorno original a `finish`. Una denegación devuelve `null`. Si `iss`, `state` o el URI de retorno no coinciden, la función lanza una excepción. Descarta el intento y vuelve a empezar.
 3. Envía el resultado de `tokenBody` como formulario a `/oauth/token` del emisor de confianza sin seguir redirecciones. Comprueba los permisos, el tipo de token y la caducidad. No registres la URL de retorno, el verificador ni el token.
 4. Llama a `GET https://api.dottape.dev/v1/me` con el token de acceso. La URL también sirve como recurso OAuth opcional. Para revocar el acceso, envía `client_id` y `token` como campos de formulario a `POST https://auth.dottape.dev/oauth/revoke`.
+
+## Permite que cada persona elija sus organizaciones
+
+Declara los permisos de lectura en [Aplicaciones](/es/apps/) antes de solicitar el acceso a producción. En el ejemplo anterior, cambia `scope` a `'profile organizations:read memberships:read'` para solicitar los nombres, los identificadores y el rol de quien inicia sesión. Añade `alias` solo si lo necesitas.
+
+- `organizations:read` añade `organizations` a la respuesta de `GET /v1/me`. Cada entrada contiene un nombre y un identificador específico de la aplicación y del entorno. Cada persona puede elegir hasta 20 organizaciones. Ninguna aparece seleccionada al principio.
+- `memberships:read` requiere `organizations:read` y añade el rol de la persona en cada organización elegida en el campo `role` (`owner`, `admin` o `member`).
+- `members:read` requiere ambos permisos. Solo los propietarios y administradores pueden compartir la lista `members`. Cada entrada contiene un identificador específico de la aplicación y la organización y un rol. Los nombres y correos de los miembros siguen siendo privados.
+- Con `organizations:read`, solicita por separado `organization-profiles:read` para enlazar la página pública de una organización elegida, incluso si es de un artista o creador en solitario. Con el consentimiento de la persona y si la página es pública, `publicProfile` incluye `username`, `types` y `verified`. Este nombre de usuario permite reconocer a la misma organización en distintas aplicaciones. No hace falta acceder a los roles ni a los miembros.
+
+El entorno de pruebas usa organizaciones ficticias. Comprueba los permisos concedidos y los campos recibidos en cada solicitud. La persona puede conceder solo `profile`. Si cambia de rol o deja una organización, una respuesta anterior ya no demuestra sus permisos actuales. Cada aplicación gestiona el acceso a sus propios proyectos.

@@ -350,3 +350,78 @@ test('production consent and tokens respect the approved data, user selection an
   db.exec('DELETE FROM disclosures');
   assert.equal((await authorize()).status,400);
 });
+
+const organizationScopes = ['profile', 'organizations:read', 'memberships:read', 'members:read'];
+const orgRequest = { scope: organizationScopes.join(' ') };
+
+test('linking a public identity requires separate consent, independent of roles or rosters', async t => {
+  const { env, session, id, authorize, prompt, token, me } = await setup(t);
+  const requested = ['profile', 'organizations:read', 'organization-profiles:read'];
+  assert.equal((await authorize({ scope: 'profile organization-profiles:read' })).status, 400);
+  for (const scopes of [requested.slice(0, 2), requested]) {
+    const target = await consent(env, session, await prompt({ scope: requested.join(' ') }), true, scopes, ['example_' + id]);
+    const result = await (await token(new URL(target).searchParams.get('code'))).json();
+    assert.equal(result.scope, scopes.join(' '));
+    const profile = await (await me(result.access_token)).json();
+    assert.deepEqual(profile.organizations, [{ id: 'group_' + id, name: 'Sandbox Press',
+      ...(scopes.length === 3 ? { publicProfile: { username: 'sandbox_press', types: ['creator', 'publisher'], verified: false } } : {}) }]);
+  }
+});
+
+test('only explicit selections are granted, sandbox never reads live organizations', async t => {
+  const { env, session, id, authorize, prompt, token, me } = await setup(t);
+  env.ISSUER.developersOrganizations = () => { throw Error('live data in sandbox'); };
+  for (const scope of ['profile memberships:read', 'profile organizations:read members:read',
+    'organizations:read', 'profile organizations:read organizations:read', 'profile  organizations:read']) {
+    assert.equal((await authorize({ scope })).status, 400);
+  }
+  const picked = 'example_' + id;
+  for (const selection of [undefined, [], [picked, picked], ['not-mine'], ['reader_' + id]]) {
+    assert.equal(await consent(env, session, await prompt(orgRequest), true, organizationScopes, selection), null);
+  }
+  const grant = async (scopes, selected) => {
+    const target = await consent(env, session, await prompt(orgRequest), true, scopes, selected);
+    const result = await (await token(new URL(target).searchParams.get('code'))).json();
+    assert.equal(result.scope, scopes.join(' '));
+    return (await me(result.access_token)).json();
+  };
+  assert.deepEqual(Object.keys(await grant(['profile'])), ['subject']);
+  const list = await grant(organizationScopes.slice(0, 2), [picked]);
+  assert.deepEqual(list.organizations, [{ id: 'group_' + id, name: 'Sandbox Press' }]);
+  const roles = await grant(organizationScopes.slice(0, 3), [picked]);
+  assert.deepEqual(roles.organizations, [{ ...list.organizations[0], role: 'owner' }]);
+  const all = await grant(organizationScopes, [picked, 'reader_' + id]);
+  assert.equal(all.organizations[0].members.length, 2);
+  assert.deepEqual(all.organizations[1], { id: 'club_' + id, name: 'Sandbox Club', role: 'member' });
+});
+
+test('production organization consent is scoped to the current membership and live role', async t => {
+  const { env, session, id, db, authorize, prompt, token, me } = await setup(t, 'production');
+  assert.equal((await authorize(orgRequest)).status, 400);
+  db.prepare('UPDATE disclosures SET scopes=? WHERE app_id=?').run(JSON.stringify(organizationScopes), id);
+  const own = { selection: random(), id: random(), name: 'Press', role: 'admin' };
+  const other = { selection: random(), id: random(), name: 'Private club', role: 'owner' };
+  const members = [{ id: random(), role: 'owner' }];
+  env.ISSUER.developersOrganizations = async input => {
+    assert.equal(input.subject, session.subject);
+    assert.equal(input.grantId, session.grantId);
+    assert.equal(input.clientId, id);
+    return [{ ...own, ...(input.rosters.includes(own.selection) ? { members } : {}) }, other];
+  };
+  const issue = async () => {
+    const target = await consent(env,session,await prompt(orgRequest),true,organizationScopes,[own.selection]);
+    return new URL(target).searchParams.get('code');
+  };
+  const access = (await (await token(await issue())).json()).access_token;
+  const result = await (await me(access)).json();
+  assert.deepEqual(result.organizations, [{ id: own.id, name: 'Press', role: 'admin', members }]);
+  own.role = 'member';
+  own.name = 'Renamed';
+  assert.deepEqual((await (await me(access)).json()).organizations, [{ id: own.id, name: 'Renamed', role: 'member' }]);
+  own.selection = random();
+  assert.equal((await me(access)).status, 401);
+  own.role = 'owner';
+  const code = await issue();
+  own.selection = random();
+  assert.equal((await token(code)).status, 400);
+});

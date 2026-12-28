@@ -1,7 +1,8 @@
 import { identityPage } from './community/identity-page.mjs';
+import { expireOrganizationInvitations } from './community/organizations.mjs';
 import { providerRelay } from './community/provider-return.mjs';
 import { passkeyRequest } from './community/passkeys.mjs';
-import { communityActive, communityExchange, developersActive, developersExchange, developersOwned, developersTester, introspect, introspectPreferences, oauthExchange, studioActive, studioExchange } from './community/oauth.mjs';
+import { communityActive, communityExchange, developersActive, developersExchange, developersOrganizations, developersOwned, developersTester, introspect, introspectPreferences, oauthExchange, studioActive, studioExchange } from './community/oauth.mjs';
 import blueprint from '../docs/src/styles/blueprint.css';
 import { WorkerEntrypoint } from 'cloudflare:workers';
 import site from '../docs/worker.mjs';
@@ -28,6 +29,7 @@ export class DevelopersIdentity extends WorkerEntrypoint {
   async developersExchange(input, ip) { return developersExchange(this.env, input, ip); }
   async developersActive(input) { return developersActive(this.env, input); }
   async developersTester(input) { return developersTester(this.env, input); }
+  async developersOrganizations(input) { return developersOrganizations(this.env, input); }
   async developersOwned(input) { return developersOwned(this.env, input); }
 }
 
@@ -67,7 +69,7 @@ export default class MobileIdentity extends WorkerEntrypoint {
           'Cache-Control': 'private, no-store', 'Referrer-Policy': 'no-referrer' } });
       }
     }
-    const env = path === '/api/community/mobile/start' || path.startsWith('/api/community/oauth/')
+    const env = path === '/api/community/mobile/start' || path.startsWith('/api/community/oauth/') || path.includes('/@')
       ? { ...this.env, AUTH_BLUEPRINT: blueprint } : this.env;
     return site.fetch(request, env, this.ctx);
   }
@@ -75,6 +77,7 @@ export default class MobileIdentity extends WorkerEntrypoint {
     const { env, ctx } = this;
     ctx.waitUntil(env.DB.prepare('DELETE FROM community_mobile WHERE expires <= unixepoch() * 1000').run());
     ctx.waitUntil(env.DB.prepare('DELETE FROM community_hosted_grants WHERE expires <= unixepoch() * 1000').run());
+    ctx.waitUntil(expireOrganizationInvitations(env.DB));
     return site.scheduled(event, env, ctx);
   }
 }

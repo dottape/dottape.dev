@@ -50,3 +50,14 @@ Declare the permissions you need and who will receive the data (5–500 characte
 2. Retrieve and delete the pending attempt atomically. Pass the original callback URL to `finish`. A refusal returns `null`. A mismatched `iss`, `state` or redirect URI throws. Discard the attempt and start again.
 3. Send `tokenBody` as a form to the trusted issuer’s `/oauth/token` endpoint with redirects disabled. Check the granted scope, token type and expiry. Never log the callback, verifier or token.
 4. Call `GET https://api.dottape.dev/v1/me` with the access token. The optional OAuth resource is the same URL. To revoke access, send `client_id` and `token` as form fields to `POST https://auth.dottape.dev/oauth/revoke`.
+
+## Let people choose their organizations
+
+Declare read permissions in [Apps](/apps/) before requesting production access. In the example above, set `scope` to `'profile organizations:read memberships:read'` to request names, IDs and the signed-in person’s role. Add `alias` only if you need it.
+
+- `organizations:read` adds `organizations` to `GET /v1/me`. Each entry has a name and an ID specific to the app and environment. People choose up to 20 organizations. None are selected by default.
+- `memberships:read` requires `organizations:read` and adds the person’s `role` in each selected organization (`owner`, `admin` or `member`).
+- `members:read` requires both permissions. Only owners and admins can share `members`. Each entry contains an ID specific to the app and organization and a role. No names or email addresses are shared for these members.
+- With `organizations:read`, request `organization-profiles:read` separately to link to a selected organization’s public page. This also works for solo artists and creators. If the person agrees and the page is public, `publicProfile` includes `username`, `types` and `verified`. This username can identify the same organization across apps. No role or member permission is needed.
+
+The sandbox uses synthetic organizations. Check the granted scopes and the fields returned on each request. Someone can grant only `profile`. If a role changes or someone leaves, a previous response cannot establish current access. Each app controls access to its own projects.

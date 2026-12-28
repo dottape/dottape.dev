@@ -159,6 +159,46 @@ export async function developersActive(env, input) {
   return Boolean(await developerAccount(env, input));
 }
 
+// Only the portal's private, grant-bound RPC can resolve memberships. An
+// organization remains stable within one client, the selection expires on leave.
+export async function developersOrganizations(env, input) {
+  const userId = await developerAccount(env, input);
+  if (!userId || typeof input.clientId !== 'string' ||
+      !/^[A-Za-z0-9_-]{1,128}$/.test(input.clientId) || clients.has(input.clientId)) return null;
+  const { clientId, rosters = [] } = input;
+  if (!Array.isArray(rosters) || rosters.length > 20) return null;
+  const audience = portal + '/production/' + clientId;
+  const { results } = await env.DB.prepare(`SELECT o.id, o.name, m.id AS membership, m.role,
+      p.username, p.types, p.verification
+    FROM member m JOIN account_organizations a USING(organizationId) JOIN organization o ON o.id=a.organizationId
+    LEFT JOIN organization_profiles p ON p.organizationId=o.id AND p.published=1 AND ?=1
+    WHERE m.userId=? ORDER BY o.name, o.id`).bind(Number(input.profiles === true), userId).all();
+  const choices = await Promise.all(results.map(async row => ({
+    id: await webSubject(audience + '/org', row.id), name: row.name, role: row.role,
+    selection: await webSubject(audience + '/membership', row.membership),
+    ...(row.username ? { publicProfile: {
+      username: row.username, types: JSON.parse(row.types), verified: row.verification === 'verified',
+    } } : {}),
+  })));
+  const requested = results.filter((_, i) => rosters.includes(choices[i].selection));
+  if (!requested.length) return choices;
+  // Check authorization again in the roster query. No cross-app IDs, account
+  // aliases, addresses or invitation records cross the identity boundary.
+  const members = await env.DB.prepare(`SELECT m.organizationId, m.id, m.role
+    FROM member actor JOIN account_organizations a USING(organizationId)
+    JOIN member m ON m.organizationId=a.organizationId
+    WHERE actor.userId=? AND actor.role IN ('owner','admin')
+      AND actor.id IN (SELECT value FROM json_each(?)) ORDER BY m.id`)
+    .bind(userId, JSON.stringify(requested.map(row => row.membership))).all();
+  for (const row of requested) {
+    const org = choices[results.indexOf(row)];
+    if (org.role === 'member') continue;
+    org.members = await Promise.all(members.results.filter(m => m.organizationId === row.id)
+      .map(async m => ({ id: await webSubject(audience + '/member/' + row.id, m.id), role: m.role })));
+  }
+  return choices;
+}
+
 // Resolve an exact confirmed handle privately. The portal never receives an account ID or email.
 export async function developersTester(env, input) {
   const username = input?.username;

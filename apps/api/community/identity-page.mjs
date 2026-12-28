@@ -4,6 +4,9 @@ import { options, verifiedIdentity } from './auth.mjs';
 import { isRegisteredCallback, oauthPage } from './oauth.mjs';
 import { passkeyRequest } from './passkeys.mjs';
 import { issueTicket, redeemTicket } from './profile-ticket.mjs';
+import { changeOrganization, organizations } from './organizations.mjs';
+import { render } from '../../auth/views/oauth-view.mjs';
+import { languages, preferredLanguage } from '../../auth/views/locale.mjs';
 import { rememberProvider, providerReturn } from './provider-return.mjs';
 
 const site = 'https://dottape.dev';
@@ -102,6 +105,72 @@ async function clean(response, env, origin) {
   return fail();
 }
 
+// Only the profile editor accepts multipart uploads. Bound the bytes before
+// asking the runtime to parse the form, including chunked requests.
+async function organizationForm(request) {
+  const type = request.headers.get('content-type') ?? '';
+  let fields;
+  if (type.startsWith('multipart/form-data;')) {
+    let length = 0;
+    const chunks = [];
+    for await (const chunk of request.body ?? []) {
+      if ((length += chunk.byteLength) > 160 * 1024) return null;
+      chunks.push(chunk);
+    }
+    fields = await new Response(new Blob(chunks), { headers: { 'content-type': type } }).formData().catch(() => null);
+    if (fields?.get('action') !== 'saveProfile') return null;
+  } else {
+    fields = await body(request);
+  }
+  if (!fields) return null;
+  const form = Object.create(null);
+  for (const [key, value] of fields) {
+    if (key !== 'logo' && typeof value !== 'string') return null;
+    if (key === 'types') (form.types ??= []).push(value);
+    else if (Object.hasOwn(form, key)) return null;
+    else form[key] = value;
+  }
+  return form;
+}
+
+// Account-only forms have their own nonce so they never consume an OAuth
+// approval. The dispatcher checks the exact account origin before any POST.
+async function organizationPage(request, env) {
+  const identity = await verifiedIdentity(request, env);
+  if (!identity) return redirect(issuer + '/account');
+  const nonceName = '__Host-dottape-organizations';
+  const langName = '__Host-dottape-language';
+  const cookie = name => request.headers.get('cookie')?.split(/;\s*/).find(x => x.startsWith(name + '='))?.slice(name.length + 1);
+  let lang = cookie(langName);
+  let invalid = false;
+  if (request.method === 'POST') {
+    const form = await organizationForm(request);
+    if (!form) return fail();
+    if (!form.csrf || form.csrf !== cookie(nonceName)) return fail(403);
+    if (form.action === 'language') {
+      if (!Object.hasOwn(languages, form.lang)) return fail();
+      lang = form.lang;
+    } else {
+      invalid = !await changeOrganization(env.DB, identity.subject, form);
+    }
+    if (!invalid) {
+      const result = redirect(account + '/organizations');
+      result.headers.append('set-cookie', secured(nonceName, '', 0));
+      if (form.action === 'language') result.headers.append('set-cookie', secured(langName, lang, 86400 * 30));
+      return result;
+    }
+  }
+  if (!Object.hasOwn(languages, lang)) lang = preferredLanguage(request.headers.get('accept-language'));
+  const csrf = crypto.randomUUID();
+  const data = await organizations(env.DB, identity.subject);
+  const html = render({ screen: 'organizations', lang, blueprint: env.AUTH_BLUEPRINT, csrf, organizationData: { ...data, invalid } });
+  return new Response(html, { status: invalid ? 409 : 200, headers: {
+    'content-type': 'text/html; charset=utf-8', 'content-language': lang,
+    'referrer-policy': 'same-origin', 'set-cookie': secured(nonceName, csrf, 600),
+    'content-security-policy': "default-src 'none'; img-src 'self' data:; style-src 'unsafe-inline'; frame-ancestors 'none'; form-action 'self'; base-uri 'none'",
+  } });
+}
+
 async function dispatch(request, env) {
   const { origin, pathname: path, search } = new URL(request.url);
   const post = request.method === 'POST';
@@ -127,6 +196,7 @@ async function dispatch(request, env) {
   if (post && source !== origin) return fail(403);
   let page;
   if (origin === account) {
+    if (path === '/organizations') return organizationPage(request, env);
     if (path === '/open' && !post) {
       return formPage('/', '<input type="hidden" name="ticket">', `
         const ticket = location.hash.slice(1);

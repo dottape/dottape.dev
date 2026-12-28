@@ -1,3 +1,5 @@
+import { escapeHtml as escape } from './organization-profile.mjs';
+import { organizationView, organizationLabels } from './organization-view.mjs';
 import { passkeyView } from './passkey-view.mjs';
 import { translations } from '../copy.mjs';
 import { languages } from './locale.mjs';
@@ -126,6 +128,23 @@ details{margin-bottom:1rem}
 label{font-weight:600}
 input{display:block;width:100%;min-width:0;margin-top:.5rem;min-height:var(--field-height);padding:.7rem;border:var(--plate-rule);border-radius:0;font:1rem var(--mono);background:var(--paper);color:var(--ink)}
 input[name=code]{letter-spacing:.25em}
+.organization{border-top:var(--plate-rule);margin-block:1.75rem}
+.organization h3{margin:1rem 0 .4rem}
+.organization form.actions{margin-block:0;gap:.65rem}
+.organization .row>*{min-width:0}
+.organization select{max-width:100%;font:inherit;background:var(--paper);color:inherit;border:var(--plate-rule);padding:.55rem}
+.organization input[type=checkbox]{display:inline-block;width:1em;min-height:1em;vertical-align:middle;margin:0}
+.org-profile .fields{grid-template-columns:minmax(0,1fr)}
+.org-profile fieldset{margin:0;min-width:0;border:var(--plate-rule);padding:.5rem .85rem}
+.org-profile legend{font-weight:600;max-width:100%}
+.org-profile .types{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,15rem),1fr));gap:0 .75rem}
+.org-profile .types label,.org-profile label:has(input[type=checkbox]){display:flex;align-items:center;gap:.55rem;min-height:44px}
+.org-profile input[type=checkbox]{flex:none;width:1.15rem;min-height:1.15rem;height:1.15rem;margin:0;accent-color:var(--ink)}
+.org-profile textarea{display:block;width:100%;margin-top:.5rem;padding:.7rem;resize:vertical;font:inherit;color:inherit;background:var(--paper);border:var(--plate-rule)}
+.org-profile small{color:var(--soft);font-size:.92rem;margin-top:-.6rem}
+.org-profile img{object-fit:contain}
+.org-profile input[readonly]{background:var(--subtle)}
+.org-profile textarea:focus-visible,summary:focus-visible,.organization select:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
 button{cursor:pointer}
 .plain{font:inherit;background:none;border:none;padding:.25rem 0;min-height:44px;text-decoration:underline}
 .dt-languages button{font:inherit;text-transform:uppercase;min-width:2.55rem;text-decoration:none}
@@ -136,18 +155,16 @@ input:focus-visible,button:focus-visible,a:focus-visible{outline:2px solid var(-
 [role=alert]{color:var(--error);font-weight:bold}
 `;
 
-const escape = value => String(value ?? '').replaceAll('&', '&amp;').replaceAll('<', '&lt;')
-  .replaceAll('>', '&gt;').replaceAll('"', '&quot;').replaceAll("'", '&#39;');
 const hidden = (name, value) => `<input type="hidden" name="${name}" value="${escape(value)}">`;
 const providersByName = { google: 'Google', apple: 'Apple' };
 
-export function render({ lang, screen, blueprint, csrf, nonce, account, client, providers = [], linked = [], grants = [], email, code, error, signup, preferences, community, developers, studio }) {
+export function render({ lang, screen, blueprint, csrf, nonce, account, client, organizationData, providers = [], linked = [], grants = [], email, code, error, signup, preferences, community, developers, studio }) {
   if (!Object.hasOwn(languages, lang)) lang = 'en';
   const t = { ...translations[lang], ...copy[lang] };
-  const form = (body, style = '') => `<form method="post" class="${style}">${hidden('csrf', csrf)}${body}</form>`;
+  const form = (body, style = '', multipart = false) => `<form method="post" class="${style}"${multipart ? ' enctype="multipart/form-data"' : ''}>${hidden('csrf', csrf)}${body}</form>`;
   const button = (action, label, style = 'dt-action', attributes = '') =>
     `<button type="submit" class="${style}" name="action" value="${action}"${attributes}>${label}</button>`;
-  const picker = ['login', 'profile', 'consent'].includes(screen)
+  const picker = ['login', 'profile', 'consent', 'organizations'].includes(screen)
     ? `<nav class="dt-languages" aria-label="${t.language}">${Object.entries(languages).map(([id, name]) =>
       form(hidden('lang', id) + button('language', id, 'plain',
         ` lang="${id}" aria-label="${name}"${lang === id ? ' aria-current="page"' : ''}`))).join('')}</nav>` : '';
@@ -210,6 +227,10 @@ export function render({ lang, screen, blueprint, csrf, nonce, account, client, 
         (account.differentSession ? `<p role="alert">${t.different}</p>` : '') +
         `<p>${t.readonly}</p><a class="dt-action" href="https://auth.dottape.dev/account">${t.manage}</a>`;
       break;
+    case 'organizations':
+      title = organizationLabels[lang].title;
+      content = organizationView(organizationData, { lang, form, hidden, button, escape, profile: t.profile });
+      break;
     case 'profile': {
       title = t.profile;
       const accounts = Object.entries(providersByName).map(([id, name]) => {
@@ -223,7 +244,8 @@ export function render({ lang, screen, blueprint, csrf, nonce, account, client, 
       }).join('');
       const apps = grants.map(grant => `<div class="row"><strong>${escape(grant.name)}</strong>${form(
         hidden('client_id', grant.clientId) + button('revoke', t.revoke, 'plain'))}</div>`).join('');
-      content = identity + passkeys + (accounts ? `<h2>${t.methods}</h2>${accounts}` : '') +
+      content = identity + `<p><a href="https://account.dottape.dev/organizations">${organizationLabels[lang].title}</a></p>` +
+        passkeys + (accounts ? `<h2>${t.methods}</h2>${accounts}` : '') +
         `<h2>${t.apps}</h2>${apps || '<p>' + t.empty + '</p>'}` + form(button('logout', t.logout, 'plain'));
       break;
     }
@@ -235,6 +257,6 @@ export function render({ lang, screen, blueprint, csrf, nonce, account, client, 
 <meta name="robots" content="noindex,nofollow,noarchive"><title>${title} · DotTape</title>
 <style>${String(blueprint ?? '').replaceAll('<', '\\3c ')}${css}</style></head>
 <body><div class="dt-frame"><header><span class="dt-brand" aria-label="DotTape"><span>.</span>tape</span>${picker}</header>
-<main><h1>${title}</h1>${alert}${content}</main><footer><span class="dt-kicker">${screen === 'profile' || screen === 'limited' ? 'account.dottape.dev' : 'auth.dottape.dev'}</span>
+<main><h1>${title}</h1>${alert}${content}</main><footer><span class="dt-kicker">${['profile', 'limited', 'organizations'].includes(screen) ? 'account.dottape.dev' : 'auth.dottape.dev'}</span>
 <a href="https://dottape.dev${lang === 'en' ? '' : '/' + lang}/privacy/">${t.privacy}</a></footer></div></body></html>`;
 }

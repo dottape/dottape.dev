@@ -14,7 +14,7 @@ const allowedRoles = new Set([
 ]);
 const findOwner = 'SELECT username, roles, contact_email, contact_url FROM community_usernames WHERE account_id = ?';
 
-function validEmail(value) {
+export function validEmail(value) {
   const [local, domain, extra] = value.split('@');
   if (value.length > 254 || !domain || extra !== undefined || local.length > 64 ||
       !/^[a-zA-Z0-9!#$%&'*+/=?^_{}|~-]+(?:\.[a-zA-Z0-9!#$%&'*+/=?^_{}|~-]+)*$/.test(local)) return false;
@@ -22,7 +22,7 @@ function validEmail(value) {
     /^[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?$/.test(label));
 }
 
-function validSite(value) {
+export function validSite(value) {
   if (value.length > 400 || /[\s\x00-\x1f\x7f<>"\\]/.test(value) ||
       !/^https:\/\/[^/?#@]+(?:[/?#]|$)/i.test(value)) return false;
   try {
@@ -37,6 +37,13 @@ const profileSchema = z.strictObject({
   contactEmail: z.string().trim().refine(value => !value || validEmail(value)).default(''),
   contactUrl: z.string().trim().refine(value => !value || validSite(value)).default(''),
 });
+
+export function parseUsername(value) {
+  const raw = typeof value === 'string' ? value.trim() : '';
+  if (!/^@?[A-Za-z][A-Za-z0-9_]{2,23}$/.test(raw)) return { error: 'invalid_username' };
+  const handle = raw.replace(/^@/, '').toLowerCase();
+  return reserved.has(handle.replaceAll('_', '')) ? { error: 'reserved_username' } : { handle };
+}
 
 function parseProfile(value) {
   return profileSchema.safeParse(value).data ?? null;
@@ -73,10 +80,8 @@ export async function username(request, env, data, updateProfile = false) {
       .bind(...fields, account).first();
     return updated ? Response.json({ profile }) : error(409, 'username_required');
   }
-  const raw = typeof data?.username === 'string' ? data.username.trim() : '';
-  if (!/^@?[A-Za-z][A-Za-z0-9_]{2,23}$/.test(raw)) return error(400, 'invalid_username');
-  const handle = raw.replace(/^@/, '').toLowerCase();
-  if (reserved.has(handle.replaceAll('_', ''))) return error(409, 'reserved_username');
+  const { handle, error: issue } = parseUsername(data?.username);
+  if (issue) return error(issue === 'reserved_username' ? 409 : 400, issue);
 
   // Both conflicts are resolved by the database. A retry only reads this
   // account's own claim, never the identity of the other handle holder.

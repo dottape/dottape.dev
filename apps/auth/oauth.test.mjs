@@ -12,6 +12,11 @@ test('OAuth public surface forwards only owned browser pages to the private bind
   }
   const account = 'https://account.dottape.dev/';
   assert.equal(await (await oauthGateway(new Request(account), env)).text(), account);
+  const organizations = account + 'organizations';
+  assert.equal(await (await oauthGateway(new Request(organizations), env)).text(), organizations);
+  assert.equal(await handle('/organizations'), null);
+  const limited = { ...env, OAUTH_LIMIT: { limit: () => ({ success: false }) } };
+  assert.equal((await oauthGateway(new Request(organizations, post('')), limited)).status, 429);
   assert.equal((await oauthGateway(new Request(account + 'oauth/token'), env)).status, 404);
   assert.equal((await handle('/profile-ticket', post(''), { OAUTH_LIMIT: { limit: () => ({ success: false }) } })).status, 429);
   assert.equal((await handle('/profile?redirect=https://example.com')).status, 400);
@@ -19,7 +24,8 @@ test('OAuth public surface forwards only owned browser pages to the private bind
   for (const path of ['/oauth/introspect','/oauth/register','/oauth2/authorize','/login']) assert.equal(await handle(path), null);
   const metadata = await (await handle('/.well-known/oauth-authorization-server')).json();
   assert.equal(metadata.issuer, origin);
-  assert.deepEqual(metadata.scopes_supported, ['profile', 'alias', 'community:read', 'community:write', 'unstream:preferences']);
+  assert.deepEqual(metadata.scopes_supported, ['profile', 'alias', 'organizations:read', 'memberships:read',
+    'members:read', 'organization-profiles:read', 'community:read', 'community:write', 'unstream:preferences']);
   assert.deepEqual(metadata.code_challenge_methods_supported, ['S256']);
 });
 test('native form exchange is limited and never forwards cookies or client credentials', async () => {
