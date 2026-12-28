@@ -1,4 +1,6 @@
 import { api } from '../api/index.mjs';
+import { publicOrganization } from '../api/community/organization-profiles.mjs';
+import { renderOrganizationProfile } from '../auth/views/organization-profile.mjs';
 import { expireApplications } from '../api/registry/applications.mjs';
 import { increment, referringDomain } from '../api/observatory/referrals.mjs';
 import { dispatch } from '../api/observatory/scheduler.mjs';
@@ -86,6 +88,24 @@ export default {
   },
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
+    const profile = /^\/(?:(it|fr|es)\/)?@([a-z][a-z0-9_]{2,23})\/$/.exec(url.pathname);
+    if (profile && url.origin === 'https://dottape.dev') {
+      const headers = { 'Cache-Control': 'no-store', 'Referrer-Policy': 'no-referrer',
+        'X-Content-Type-Options': 'nosniff', 'X-Frame-Options': 'DENY',
+        'Content-Security-Policy': "default-src 'none'; img-src 'self' data:; style-src 'unsafe-inline'; frame-ancestors 'none'; base-uri 'none'" };
+      if (!['GET','HEAD'].includes(request.method)) {
+        return new Response(null, { status: 405, headers: { ...headers, Allow: 'GET, HEAD' } });
+      }
+      const lang = profile[1] ?? 'en';
+      try {
+        const org = await publicOrganization(env.DB, profile[2]);
+        if (!org) return new Response(null, { status: 404, headers });
+        const html = request.method === 'HEAD' ? null : renderOrganizationProfile(org, lang, env.AUTH_BLUEPRINT);
+        return new Response(html, { headers: { ...headers, 'Content-Type': 'text/html; charset=utf-8', 'Content-Language': lang } });
+      } catch {
+        return new Response(null, { status: 503, headers });
+      }
+    }
     if (url.origin === 'https://api.dottape.dev' || url.pathname.startsWith('/api/')) {
       return api.fetch(request, env, ctx ?? {});
     }

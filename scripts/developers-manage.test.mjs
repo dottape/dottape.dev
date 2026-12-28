@@ -339,3 +339,32 @@ test('consent permits only a profile-only reduction on acceptance and forwards t
     { id: 'abc', accept: false, scopes: undefined },
   ]);
 });
+
+test('organization permissions require explicit, bounded consent and survive disclosure migration', async t => {
+  const { db, send, register, review, oauth } = fixture(t);
+  const { id } = await register();
+  const scopes = ['profile','organizations:read','memberships:read','members:read'];
+  assert.equal((await send('request', { ...production, id, scopes })).status, 200);
+  const sql = readFileSync(new URL('../apps/developers/organization-scopes.sql',import.meta.url), 'utf8');
+  db.exec(sql);
+  assert.deepEqual((await send('session')).apps[0].scopes, scopes);
+  assert.equal(await review(id,true),true);
+  db.prepare("INSERT INTO consents VALUES ('org','owner','sandbox-1',?,unixepoch()+60)")
+    .run(JSON.stringify({ clientId: 'sandbox-1', scope: scopes }));
+  const { consent } = await send('session?consent=org');
+  assert.equal(consent.organizations.length,2);
+  assert.deepEqual(Object.keys(consent.organizations[0]).sort(),['id','name','role']);
+  const selection = consent.organizations[0].id;
+  for (const invalid of [{}, {scopes}, {scopes,organizations:[]}, {scopes,organizations:[selection,selection]},
+    {scopes,organizations:Array.from({length:21},(_,i)=>'id'+i)}, {scopes:['profile'],organizations:[selection]},
+    {scopes:['profile','memberships:read']}, {scopes:['profile','alias']}, {accept:false,scopes,organizations:[selection]}]) {
+    assert.equal((await send('consent',{id:'org',accept:true,...invalid})).status,400);
+  }
+  let choice;
+  oauth.consent = async (_,session,id,accept,selected,organizations) => {
+    choice={selected,organizations};
+    return 'https://player.example/return';
+  };
+  assert.equal((await send('consent',{id:'org',accept:true,scopes,organizations:[selection]})).status,200);
+  assert.deepEqual(choice,{selected:scopes,organizations:[selection]});
+});

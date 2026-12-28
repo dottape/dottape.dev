@@ -8,6 +8,13 @@ const copy = {
     'Votre @identifiant est unique sur DotTape. Plusieurs personnes peuvent avoir le même nom affiché. D’autres services peuvent utiliser des identifiants différents.',
     'Tu @usuario es único en DotTape. Varias personas pueden compartir el nombre visible. Otros servicios pueden usar nombres de usuario distintos.'
   ],
+  persona: [
+    'This username is personal. To reserve a different name for an artist or creator, even if you work alone, go to',
+    'Questo nome utente è personale. Per riservare un nome diverso come artista o creator, anche se lavori da solo, vai su',
+    'Cet identifiant est personnel. Pour réserver un autre nom en tant qu’artiste ou créateur, même en solo, ouvrez',
+    'Este nombre de usuario es personal. Para reservar otro nombre como artista o creador, aunque trabajes en solitario, ve a'
+  ],
+  organizations: ['Organizations', 'Organizzazioni', 'Organisations', 'Organizaciones'],
   optional: [
     'You can create and play tapes without an account.',
     'Puoi creare e ascoltare cassette senza un account.',

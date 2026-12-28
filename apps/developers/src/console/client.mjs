@@ -1,5 +1,6 @@
 import { validCallback, matchesReturn } from '../../callback.mjs';
 import { labels } from './labels.mjs';
+import { permissionChoices, validConsent } from './permissions.mjs';
 
 const root = document.querySelector('[data-console]');
 const t = labels(root.dataset.console);
@@ -80,17 +81,15 @@ function field(name, label, min, max) {
 function registration(app) {
   const form = element('form');
   form.method = 'post';
+  let selection;
   if (app) form.append(element('p', t.requestHelp));
   else form.append(field('name', t.name, 2, 60));
   form.append(field('callback', t.callback, 1, 512));
   if (app) {
     const permissions = element('fieldset');
-    const alias = element('input');
-    alias.type = 'checkbox';
-    alias.name = 'alias';
-    const label = element('label');
-    label.append(alias, t.aliasOption);
-    permissions.append(element('legend', t.permissions), element('p', t.subject), label, element('small', t.readOnly));
+    permissions.append(element('legend', t.permissions), element('p', t.subject));
+    selection = permissionChoices(permissions, t);
+    permissions.append(element('small', t.readOnly));
     form.append(permissions, field('purpose', t.purpose, 10, 500), field('sharing', t.sharing, 5, 500));
   }
   form.append(element('small', t.mobile));
@@ -99,7 +98,7 @@ function registration(app) {
   form.addEventListener('submit', event => {
     event.preventDefault();
     const data = app ? { id: app.id } : {};
-    if (app) data.scopes = form.elements.alias.checked ? ['profile', 'alias'] : ['profile'];
+    if (app) data.scopes = selection().scopes;
     for (const input of form.querySelectorAll('input:not([type=checkbox]), textarea')) {
       const value = input.value.trim();
       if (value.length < input.minLength) input.setCustomValidity(t.badLength);
@@ -182,6 +181,13 @@ function application(app) {
 function permissions(scopes, stage) {
   const values = [t.subject];
   if (scopes.includes('alias')) values.push(stage === 'sandbox' ? t.simulatedAlias : t.accountAlias);
+  if (scopes.includes('organizations:read')) {
+    values.push(t.organizationNames);
+    if (stage === 'sandbox') values.push(t.simulatedOrganizations);
+  }
+  if (scopes.includes('memberships:read')) values.push(t.organizationRole);
+  if (scopes.includes('members:read')) values.push(t.organizationRoster);
+  if (scopes.includes('organization-profiles:read')) values.push(t.publicIdentity);
   return values.join(' · ') + '. ' + t.readOnly;
 }
 
@@ -204,18 +210,23 @@ function connection(item) {
 
 function consent(request) {
   const panel = element('section', undefined, 'dc-consent');
-  const decide = (accept, scopes) => submit('consent', { id: request.id, accept, scopes }, '', request);
+  panel.append(element('span', t[request.stage], 'dc-state'), element('h2', request.name),
+    details([...declaration(request), [t.returnTo, request.callback]]), element('p', t.privacy));
+  const decide = (accept, selection) => submit('consent', { id: request.id, accept, ...selection }, '', request);
   const choices = [button(t.deny, () => decide(false))];
-  if (request.scopes.includes('alias')) {
-    choices.push(button(t.allowId, () => decide(true, ['profile'])));
+  if (request.scopes.includes('organizations:read')) {
+    const options = element('fieldset');
+    options.append(element('legend', t.optionalData));
+    const selection = permissionChoices(options, t, request);
+    panel.append(options);
+    choices.push(button(t.allowSelection, () => decide(true, selection()), true));
+  } else if (request.scopes.includes('alias')) {
+    choices.push(button(t.allowId, () => decide(true, { scopes: ['profile'] })));
     choices.push(button(t.allowBoth, () => decide(true), true));
   } else {
     choices.push(button(t.allowId, () => decide(true), true));
   }
-  panel.append(element('span', t[request.stage], 'dc-state'), element('h2', request.name),
-    details([...declaration(request), [t.returnTo, request.callback]]),
-    element('p', t.privacy),
-    actions(...choices));
+  panel.append(actions(...choices));
   return panel;
 }
 
@@ -234,8 +245,7 @@ function render(data) {
   if (consentId !== null) {
     const request = data.consent;
     const valid = consentId && request?.id === consentId && ['sandbox', 'production'].includes(request.stage)
-      && Array.isArray(request.scopes) && request.scopes.includes('profile')
-      && request.scopes.every(scope => scope === 'profile' || scope === 'alias');
+      && validConsent(request);
     area.replaceChildren(valid ? consent(request) : element('p', t.expired));
     return;
   }

@@ -62,7 +62,7 @@ function fixture(t, client = client_id, callbackUri = redirect_uri, requested = 
     if (fields) headers.origin = source;
     if (legacy) headers['content-type'] = 'application/json';
     const req = new Request(url, { method: fields ? 'POST' : 'GET', headers,
-      body: legacy ? JSON.stringify(fields) : fields ? new URLSearchParams(fields) : undefined });
+      body: legacy ? JSON.stringify(fields) : fields instanceof FormData ? fields : fields ? new URLSearchParams(fields) : undefined });
     const res = legacy ? await worker.fetch(req, env) : await identityPage(req, env);
     for (const header of res.headers.getSetCookie()) {
       assert.doesNotMatch(header, /;\s*domain=/i);
@@ -666,4 +666,68 @@ test('desktop registration is additive, repeatable and preserves disabled client
     assert.deepEqual(grants.map(row => row.resourceId), [preferences, 'https://community.dottape.dev']);
   }
   assert.deepEqual(db.prepare('PRAGMA foreign_key_check').all(), []);
+});
+
+test('the account editor accepts multiple organization types and a bounded multipart logo', async t => {
+  const { db, request, visit, signup, submit } = fixture(t);
+  const url = account + 'organizations';
+  const origin = new URL(url).origin;
+  await signup(await visit(account));
+  db.exec("INSERT INTO community_usernames(account_id,username,claimed_at) SELECT id, 'frnwtr', unixepoch() FROM user");
+  for (const migration of ['oauth-developers', 'oauth-organizations', 'account-organizations']) {
+    db.exec(readFileSync(new URL('../apps/docs/community/' + migration + '.sql', import.meta.url), 'utf8'));
+  }
+  const created = await submit(await visit(url), 'create', { name: 'Test Artist' });
+  const data = new FormData();
+  data.set('csrf', created.html.match(/name="csrf" value="([^"]+)"/)[1]);
+  data.set('action', 'saveProfile');
+  data.set('group', db.prepare('SELECT organizationId FROM account_organizations').get().organizationId);
+  data.append('types', 'artist');
+  data.append('types', 'creator');
+  data.set('username', 'test_artist');
+  data.set('published', 'yes');
+  data.append('username', 'second_artist');
+  assert.equal((await request(url, data, origin)).status, 400);
+  data.set('username', 'test_artist');
+  data.set('logo', new Blob([new Uint8Array(160 * 1024)]), 'large.png');
+  assert.equal((await request(url, data, origin)).status, 400);
+  const logo = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+a0cUAAAAASUVORK5CYII=', 'base64');
+  data.set('logo', new Blob([logo], { type: 'image/png' }), 'avatar.png');
+  assert.equal((await request(url, data, origin)).status, 303);
+  const row = db.prepare('SELECT types, logo, published FROM organization_profiles').get();
+  assert.deepEqual(JSON.parse(row.types), ['artist', 'creator']);
+  assert.equal(row.published, 1);
+  assert.equal(row.logo, 'data:image/png;base64,' + logo.toString('base64'));
+  assert.match((await visit(url)).html, /dottape.dev\/@test_artist\//);
+});
+
+test('organization forms require account host, verified session, origin and unique CSRF token', async t => {
+  const { db, request, visit, signup, submit } = fixture(t);
+  const url = account + 'organizations';
+  assert.equal((await request(url)).headers.get('location'), issuer + '/account');
+  assert.equal((await request(issuer + '/organizations')).status, 404);
+  const profile = await signup(await visit(account));
+  assert.ok(profile.html.includes('href="' + url + '"'));
+  db.exec("INSERT INTO community_usernames(account_id,username,claimed_at) SELECT id, 'frnwtr', unixepoch() FROM user");
+  for (const migration of ['oauth-developers', 'oauth-organizations', 'account-organizations']) {
+    db.exec(readFileSync(new URL('../apps/docs/community/' + migration + '.sql', import.meta.url), 'utf8'));
+  }
+  const screen = await visit(url);
+  assert.equal(screen.status, 200);
+  assert.match(screen.html, /Create organization/);
+  const fields = { name: 'Test Org' };
+  const origin = new URL(url).origin;
+  assert.equal((await submit(screen, 'create', fields, issuer)).status, 403);
+  assert.equal((await submit(screen, 'create', { ...fields, csrf: 'invalid' })).status, 403);
+  assert.equal((await request(url, [['action','create'],['action','rename']], origin)).status, 400);
+  const created = await submit(screen, 'create', fields);
+  assert.equal(created.status, 200);
+  assert.match(created.html, /<h2>Test Org<\/h2>/);
+  assert.equal((await submit(screen, 'create', fields)).status, 403);
+  assert.equal(db.prepare('SELECT count(*) n FROM account_organizations').get().n, 1);
+  const translated = await submit(created, 'language', { lang: 'it' });
+  assert.match(translated.html, /Organizzazioni/);
+  assert.equal((await submit(translated, 'create', { name: ' ' })).status, 409);
+  await submit(profile, 'logout');
+  assert.equal((await request(url)).headers.get('location'), issuer + '/account');
 });

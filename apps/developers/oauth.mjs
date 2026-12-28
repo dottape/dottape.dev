@@ -1,3 +1,5 @@
+import { parseScopes, profileScopes, validScopes } from './scopes.mjs';
+import { grantedOrganizations, selectOrganizations } from './organizations.mjs';
 import { isAppClient } from '../shared/registered-clients.mjs';
 import { validCallback, matchesReturn } from './callback.mjs';
 import { OAuthAuthorizationServer, AuthorizationError, authorizationErrorRedirect } from '@cloudflare/workers-oauth-provider';
@@ -10,7 +12,7 @@ const resource = apiOrigin + '/v1/me';
 const client_id = z.string().regex(/^[A-Za-z0-9_-]{1,128}$/);
 const redirect_uri = z.string().min(1).max(512);
 const authorizeQuery = z.strictObject({
-  response_type: z.literal('code'), client_id, redirect_uri, scope: z.enum(['profile', 'profile alias', 'alias profile']),
+  response_type: z.literal('code'), client_id, redirect_uri, scope: z.string().transform(parseScopes).refine(Boolean),
   state: z.string().regex(/^[A-Za-z0-9._~-]{22,128}$/),
   code_challenge_method: z.literal('S256'), code_challenge: z.string().regex(/^[A-Za-z0-9_-]{43}$/),
   resource: z.string().optional(),
@@ -29,7 +31,7 @@ function provider(env, stage) {
   const bindings = { OAUTH_KV: stage === 'sandbox' ? env.SANDBOX_OAUTH_KV : env.PRODUCTION_OAUTH_KV };
   const server = new OAuthAuthorizationServer({
     issuer, authorizeEndpoint: issuer + '/oauth/authorize', tokenEndpoint: issuer + '/oauth/token',
-    resources: [resource], scopesSupported: ['profile', 'alias'], refreshTokenTTL: 0, accessTokenTTL: 3600,
+    resources: [resource], scopesSupported: profileScopes, refreshTokenTTL: 0, accessTokenTTL: 3600,
     allowPrivateUseRedirectUris: true,
     clientIdMetadataDocumentEnabled: false, allowTokenExchangeGrant: false, disallowPublicClientRegistration: true,
   });
@@ -64,7 +66,7 @@ async function access(env, stage, clientId, subject) {
 }
 
 async function permitted(db, stage, clientId, scopes) {
-  if (!Array.isArray(scopes) || !['profile','profile alias'].includes(scopes.join(' '))) return false;
+  if (!validScopes(scopes)) return false;
   if (stage === 'sandbox') return true;
   const row = await db.prepare(`SELECT d.scopes FROM clients c JOIN apps a ON a.id=c.app_id
     JOIN disclosures d ON d.app_id=a.id AND d.revision=a.revision
@@ -73,16 +75,20 @@ async function permitted(db, stage, clientId, scopes) {
   return scopes.every(scope => declared.includes(scope));
 }
 
-async function currentAccess(env, stage, token) {
+async function currentAccess(env, stage, token, includeMembers = false) {
   const props = token?.props;
   if (!props?.appGrantId || !props.membership || !props.subject || !props.grantId) return false;
   const grant = await env.DB.prepare(`SELECT scopes FROM grants WHERE id=? AND subject=?
     AND client_id=? AND revoked IS NULL`).bind(props.appGrantId, props.subject, token.clientId).first();
-  return grant?.scopes === JSON.stringify(token.scope) &&
+  const active = grant?.scopes === JSON.stringify(token.scope) &&
     await clientStage(env.DB, token.clientId) === stage &&
     await permitted(env.DB, stage, token.clientId, token.scope) &&
     props.membership === await access(env, stage, token.clientId, props.subject) &&
     await env.ISSUER.developersActive({ subject: props.subject, grantId: props.grantId });
+  if (!active) return null;
+  if (!token.scope.includes('organizations:read')) return {};
+  const organizations = await grantedOrganizations(env, stage, token, includeMembers);
+  return organizations && { organizations };
 }
 
 function parse(params, schema, resource) {
@@ -107,7 +113,7 @@ async function authorize(request, url, env, session) {
   if (!stage || !await enabled(env.DB, stage, fields.client_id, fields.redirect_uri)) return invalid();
   const { api } = provider(env, stage);
   const auth = await api.parseAuthRequest(request);
-  auth.scope = fields.scope.includes('alias') ? ['profile', 'alias'] : ['profile'];
+  auth.scope = fields.scope;
   if (!await permitted(env.DB, stage, auth.clientId, auth.scope)) {
     return Response.json({ error: 'invalid_scope' }, { status: 400 });
   }
@@ -125,7 +131,7 @@ async function authorize(request, url, env, session) {
   return redirect(prefix + '/apps/?consent=' + id);
 }
 
-export async function consent(env, session, id, accept, selected) {
+export async function consent(env, session, id, accept, selected, organizationIds) {
   if (!session || typeof accept !== 'boolean') return null;
   const row = await env.DB.prepare(`DELETE FROM consents WHERE id=? AND subject=? AND expires>unixepoch()
     RETURNING client_id,request`).bind(id, session.subject).first();
@@ -137,7 +143,12 @@ export async function consent(env, session, id, accept, selected) {
   if (!accept) return checkedReturn(authorizationErrorRedirect(request, 'access_denied'));
   if (!await permitted(env.DB, stage, row.client_id, request.scope)) return null;
   const scope = selected ?? request.scope;
-  if (!Array.isArray(scope) || !scope.includes('profile') || !scope.every(s => request.scope.includes(s))) return null;
+  if (!validScopes(scope) || !scope.every(s => request.scope.includes(s))) return null;
+  const share = scope.includes('organizations:read');
+  if (share !== (organizationIds !== undefined)) return null;
+  const organizations = share
+    ? await selectOrganizations(env, session, stage, row.client_id, scope, organizationIds) : null;
+  if (share && !organizations) return null;
   // The provider includes userId in opaque codes and tokens. Never use the portal subject there.
   const input = new TextEncoder().encode(JSON.stringify([stage, row.client_id, session.subject]));
   const digest = new Uint8Array(await crypto.subtle.digest('SHA-256', input));
@@ -148,7 +159,7 @@ export async function consent(env, session, id, accept, selected) {
   const { redirectTo } = await api.completeAuthorization({
     request, userId, metadata: {}, scope,
     props: { membership, subject: session.subject, grantId: session.grantId, appGrantId,
-      ...(scope.includes('alias') ? { alias } : {}) },
+      ...(organizations ? { organizations } : {}), ...(scope.includes('alias') ? { alias } : {}) },
   });
   const target = checkedReturn(redirectTo);
   if (!target) return null;
@@ -203,10 +214,11 @@ async function profile(request, env) {
   })) : [];
   const valid = matches.filter(Boolean);
   const {stage,token} = valid.length === 1 ? valid[0] : {};
-  if (!token || !await currentAccess(env, stage, token)) {
+  const access = token && await currentAccess(env, stage, token, true);
+  if (!access) {
     return Response.json({ error: 'invalid_token' }, { status: 401, headers: { 'WWW-Authenticate': 'Bearer' } });
   }
-  return Response.json({ subject: token.userId, ...(token.scope.includes('alias') ? {alias: token.props.alias} : {}) });
+  return Response.json({ subject: token.userId, ...access, ...(token.scope.includes('alias') ? {alias: token.props.alias} : {}) });
 }
 
 export async function oauthFetch(request, env, ctx, session) {

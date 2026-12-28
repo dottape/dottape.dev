@@ -1,9 +1,11 @@
 import { validCallback } from './callback.mjs';
+import { validScopes } from './scopes.mjs';
+import { consentOrganizations } from './organizations.mjs';
 import { createRoute, OpenAPIHono, z } from '@hono/zod-openapi';
 
 const id = z.string().regex(/^[A-Za-z0-9_-]{1,128}$/);
 const stage = z.enum(['sandbox', 'production']);
-const scopes = z.union([z.tuple([z.literal('profile')]), z.tuple([z.literal('profile'), z.literal('alias')])]);
+const scopes = z.array(z.string()).refine(validScopes);
 const clientAction = z.strictObject({ id, stage });
 const callback = sandbox => z.string().max(512).refine(value => validCallback(value, sandbox));
 const fail = (c, error, status) => c.json({ error }, status);
@@ -38,7 +40,7 @@ async function newKey(stage) {
   return { key, hash: hex(new Uint8Array(digest)) };
 }
 
-async function pendingConsent(db, subject, id) {
+async function pendingConsent(db, subject, id, context) {
   const row = await db.prepare(`SELECT t.id, a.name, c.stage, c.callback, t.request,
       a.purpose, d.sharing, d.scopes AS declared FROM consents t
     JOIN clients c ON c.client_id=t.client_id JOIN apps a ON a.id=c.app_id
@@ -49,8 +51,12 @@ async function pendingConsent(db, subject, id) {
       ))`).bind(id, subject).first();
   if (!row) return null;
   const { request, declared, purpose, sharing, ...client } = row;
-  const requested = scopes.safeParse(JSON.parse(request)?.scope);
+  const auth = JSON.parse(request);
+  const requested = scopes.safeParse(auth?.scope);
   if (!requested.success) return null;
+  if (context && requested.data.includes('organizations:read')) {
+    client.organizations = await consentOrganizations(context.env, context.session, client.stage, auth.clientId);
+  }
   if (client.stage === 'sandbox') return { ...client, scopes: requested.data, purpose: '', sharing: '' };
   const allowed = JSON.parse(declared);
   if (!allowed || !requested.data.every(scope => allowed.includes(scope))) return null;
@@ -87,7 +93,7 @@ app.openapi(createRoute({
     WHERE g.subject=? AND g.revoked IS NULL ORDER BY g.created DESC, g.id`).bind(subject).all();
   const connections = grants.results.map(row => ({ ...row, scopes: JSON.parse(row.scopes) }));
   return c.json({ user: { alias }, apps, connections, organizations: session.organizations ?? [],
-    consent: consent ? await pendingConsent(env.DB, subject, consent) : null });
+    consent: consent ? await pendingConsent(env.DB, subject, consent, { env, session }) : null });
 });
 
 action('disconnect', z.strictObject({ id }), async (c, { id }) => {
@@ -261,11 +267,19 @@ for (const name of ['rotate', 'disable']) {
 }
 
 action('consent', z.strictObject({
-  id, accept: z.boolean(), scopes: z.tuple([z.literal('profile')]).optional(),
-}).refine(data => data.accept || data.scopes === undefined), async (c, { id, accept, scopes }) => {
+  id, accept: z.boolean(), scopes: scopes.optional(),
+  organizations: z.array(id).min(1).max(20).refine(ids => new Set(ids).size === ids.length).optional(),
+}).refine(data => (data.accept || !data.scopes)
+  && Boolean(data.scopes?.includes('organizations:read')) === Boolean(data.organizations)),
+async (c, { id, accept, scopes, organizations }) => {
   const { env, session, oauth } = c.env;
-  if (!await pendingConsent(env.DB, session.subject, id)) return fail(c, 'conflict', 409);
-  const redirect = await oauth.consent(env, session, id, accept, scopes);
+  const pending = await pendingConsent(env.DB, session.subject, id);
+  if (!pending) return fail(c, 'conflict', 409);
+  if (accept && (scopes?.some(scope => !pending.scopes.includes(scope))
+      || (pending.scopes.includes('organizations:read') ? !scopes : scopes && scopes.length > 1))) {
+    return fail(c, 'invalid', 400);
+  }
+  const redirect = await oauth.consent(env, session, id, accept, scopes, organizations);
   return redirect ? ok(c, { redirect }) : fail(c, 'conflict', 409);
 });
 

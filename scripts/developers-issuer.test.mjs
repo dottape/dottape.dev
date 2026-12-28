@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import { createHash, randomBytes } from 'node:crypto';
 import { communityDB } from './helpers/community-db.mjs';
 import { identityPage } from '../apps/api/community/identity-page.mjs';
-import { communityActive, communityExchange, developersActive, developersExchange, developersOwned, developersTester, oauthExchange,
+import { communityActive, communityExchange, developersActive, developersExchange, developersOrganizations, developersOwned, developersTester, oauthExchange,
   studioActive, studioExchange } from '../apps/api/community/oauth.mjs';
 
 const issuer = 'https://auth.dottape.dev';
@@ -269,4 +269,51 @@ test('private tester resolution is exact, verified and subject to live grant rev
   assert.equal(await lookup('tester'),createHash('sha256').update(portal + '/other').digest('base64url'));
   db.exec("UPDATE oauthAccessToken SET revoked=CURRENT_TIMESTAMP");
   assert.equal(await lookup('tester'),null);
+});
+
+test('private organization projection excludes OAuth owners, addresses and cross-client identities', async t => {
+  const { db, env, consent, grant } = fixture(t);
+  const proof = await developersExchange(env, await grant(await consent()), ip);
+  db.exec("INSERT INTO community_usernames (account_id, username, claimed_at) SELECT id, 'frnwtr', unixepoch() FROM user");
+  for (const migration of ['oauth-desktop','oauth-organizations','account-organizations']) {
+    db.exec(readFileSync(new URL('../apps/docs/community/' + migration + '.sql', import.meta.url), 'utf8'));
+  }
+  const get = changes => developersOrganizations(env, { ...proof, clientId:'reader', ...changes });
+  assert.deepEqual(await get(), []);
+  db.exec(`INSERT INTO organization(id,name,slug,createdAt) VALUES ('private-id','Demo Press','demo',CURRENT_TIMESTAMP);
+    INSERT INTO account_organizations VALUES ('private-id');
+    INSERT INTO member SELECT 'private-member','private-id',id,'owner',CURRENT_TIMESTAMP FROM user;
+    INSERT INTO user(id,name,email,emailVerified,createdAt,updatedAt) VALUES
+      ('private-author','Confidential','author@example.test',1,CURRENT_TIMESTAMP,CURRENT_TIMESTAMP);
+    INSERT INTO member VALUES ('private-other','private-id','private-author','member',CURRENT_TIMESTAMP)`);
+  const [first] = await get();
+  assert.equal(first.name, 'Demo Press');
+  assert.equal(first.role,'owner');
+  assert.equal(first.members, undefined);
+  db.exec(`INSERT INTO organization_profiles(organizationId,username,types,revision,bio,contactEmail)
+    VALUES ('private-id','artist_name','["artist","creator"]','revision','Secret','contact@example.test')`);
+  assert.equal((await get({ profiles: true }))[0].publicProfile, undefined);
+  db.exec("UPDATE organization_profiles SET published=1");
+  db.exec("UPDATE organization_profiles SET verification='verified',verifiedAt=unixepoch()");
+  assert.equal((await get())[0].publicProfile, undefined);
+  assert.deepEqual((await get({ profiles: true }))[0].publicProfile, {
+    username: 'artist_name', types: ['artist','creator'], verified: true,
+  });
+  db.exec("UPDATE organization_profiles SET published=0");
+  assert.equal((await get({ profiles: true }))[0].publicProfile, undefined);
+  const [second] = await get({clientId:'other'});
+  assert.notEqual(first.id, second.id);
+  assert.notEqual(first.selection, second.selection);
+  const view = () => get({rosters:[first.selection]});
+  const [withMembers] = await view();
+  assert.deepEqual(withMembers.members.map(m => m.role), ['owner', 'member']);
+  assert.doesNotMatch(JSON.stringify(withMembers), /private-|Confidential|@example/);
+  const [different] = await get({clientId:'other',rosters:[second.selection]});
+  assert.notEqual(different.members[0].id, withMembers.members[0].id);
+  db.exec("UPDATE member SET role='member' WHERE id='private-member'");
+  assert.equal((await view())[0].members,undefined);
+  assert.equal(await get({subject:random()}),null);
+  assert.equal(await get({clientId:'studio-web'}),null);
+  db.exec("DELETE FROM oauthConsent WHERE clientId='developers-web'");
+  assert.equal(await get(),null);
 });

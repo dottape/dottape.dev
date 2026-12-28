@@ -50,3 +50,14 @@ Déclarez les autorisations nécessaires et précisez qui recevra les données (
 2. Récupérez et supprimez la tentative en une opération atomique. Transmettez l’URL de retour originale à `finish`. Un refus renvoie `null`. Si `iss`, `state` ou l’URI de retour diffèrent, la fonction lève une exception. Abandonnez la tentative et recommencez.
 3. Envoyez le résultat de `tokenBody` comme formulaire à `/oauth/token` chez l’émetteur de confiance, sans suivre les redirections. Vérifiez la portée, le type et l’expiration du jeton. Gardez l’URL de retour, le vérificateur et le jeton hors des journaux.
 4. Appelez `GET https://api.dottape.dev/v1/me` avec le jeton d’accès. La ressource OAuth facultative utilise la même URL. Pour révoquer l’accès, envoyez les champs de formulaire `client_id` et `token` à `POST https://auth.dottape.dev/oauth/revoke`.
+
+## Laissez chacun choisir ses organisations
+
+Déclarez les autorisations de lecture dans [Applications](/fr/apps/) avant de demander l’accès à la production. Dans l’exemple ci-dessus, donnez à `scope` la valeur `'profile organizations:read memberships:read'` pour demander les noms, les identifiants et le rôle de la personne connectée. Ajoutez `alias` uniquement si nécessaire.
+
+- `organizations:read` ajoute `organizations` à la réponse de `GET /v1/me`. Chaque entrée contient un nom et un identifiant propre à l’application et à l’environnement. La personne peut choisir jusqu’à 20 organisations. Aucune n’est présélectionnée.
+- `memberships:read` nécessite `organizations:read` et ajoute le rôle de la personne dans chaque organisation choisie, dans le champ `role` (`owner`, `admin` ou `member`).
+- `members:read` nécessite les deux autorisations. Seuls les propriétaires et les administrateurs peuvent partager la liste `members`. Chaque entrée contient un identifiant propre à l’application et à l’organisation et un rôle. Les noms et les adresses e-mail des membres restent privés.
+- Avec `organizations:read`, demandez séparément `organization-profiles:read` pour afficher un lien vers la page publique d’une organisation choisie, y compris celle d’un artiste ou d’un créateur en solo. Avec l’accord de la personne et si la page est publique, `publicProfile` comprend `username`, `types` et `verified`. Cet identifiant permet de reconnaître la même organisation dans plusieurs applications. Aucun accès aux rôles ou aux membres n’est requis.
+
+Le bac à sable utilise des organisations fictives. Vérifiez les autorisations accordées et les champs renvoyés à chaque requête. La personne peut accorder uniquement `profile`. Si elle change de rôle ou quitte une organisation, une réponse antérieure ne prouve plus ses droits actuels. Chaque application gère les accès à ses propres projets.

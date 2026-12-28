@@ -40,10 +40,13 @@ test('the public contract covers only API operations and resolves all schema ref
   }
   const { AccountOAuth, AppKey } = doc.components.securitySchemes;
   assert.equal(AppKey.scheme, 'bearer');
-  assert.deepEqual(Object.keys(AccountOAuth.flows.authorizationCode.scopes).sort(), ['alias', 'profile']);
+  assert.deepEqual(Object.keys(AccountOAuth.flows.authorizationCode.scopes).sort(), ['alias', 'members:read', 'memberships:read', 'organization-profiles:read', 'organizations:read', 'profile']);
   const profile = doc.paths['/v1/me'].get.responses[200].content['application/json'].schema;
   assert.deepEqual(profile.required, ['subject']);
-  assert.deepEqual(Object.keys(profile.properties).sort(), ['alias', 'subject']);
+  assert.deepEqual(Object.keys(profile.properties).sort(), ['alias', 'organizations', 'subject']);
+  const organization = profile.properties.organizations.items;
+  assert.deepEqual(organization.required, ['id', 'name']);
+  assert.deepEqual(Object.keys(organization.properties.members.items.properties).sort(), ['id','role']);
   assert.equal(AccountOAuth.flows.authorizationCode.authorizationUrl, 'https://auth.dottape.dev/oauth/authorize');
   assert.equal(AccountOAuth.flows.authorizationCode.tokenUrl, 'https://auth.dottape.dev/oauth/token');
   assert.deepEqual(doc.paths['/v1/catalog'].get.responses[200].content, doc.paths['/api/registry/v1/catalog'].get.responses[200].content);

@@ -27,7 +27,7 @@ export async function oauthGateway(request, env) {
   if (origin !== issuer && origin !== account) return error(400);
   const shared = pathname.startsWith('/api/community/passkey/') || ['/return/google','/return/apple'].includes(pathname);
   if (origin === account || shared || ['/profile','/oauth/authorize','/sign-in','/account','/continue','/consent','/resume','/profile-ticket'].includes(pathname)) {
-    if (origin === account && !shared && !['/', '/open'].includes(pathname)) return error(404);
+    if (origin === account && !shared && !['/', '/open', '/organizations'].includes(pathname)) return error(404);
     if (['/profile', '/oauth/authorize'].includes(pathname) && request.method !== 'GET') return error(405);
     if (search.length > 4096 || (pathname === '/profile' && search)) return error(400);
     try {
@@ -35,6 +35,10 @@ export async function oauthGateway(request, env) {
         const key = request.headers.get('cf-connecting-ip') || 'unknown';
         if (!(await env.OAUTH_LIMIT.limit({key})).success) return error(429, 'temporarily_unavailable');
         return await env.APP_AUTH.fetch(new Request(request.url));
+      }
+      if (origin === account && pathname === '/organizations' && request.method === 'POST') {
+        const key = request.headers.get('cf-connecting-ip') || 'unknown';
+        if (!(await env.OAUTH_LIMIT.limit({ key })).success) return error(429, 'temporarily_unavailable');
       }
       if (pathname === '/profile-ticket') {
         if (request.method !== 'POST') return error(405);
@@ -56,7 +60,7 @@ export async function oauthGateway(request, env) {
       revocation_endpoint: issuer + '/oauth/revoke', response_types_supported: ['code'],
       grant_types_supported: ['authorization_code'], code_challenge_methods_supported: ['S256'],
       token_endpoint_auth_methods_supported: ['none'], revocation_endpoint_auth_methods_supported: ['none'],
-      scopes_supported: ['profile', 'alias', 'community:read', 'community:write', 'unstream:preferences'],
+      scopes_supported: ['profile', 'alias', 'organizations:read', 'memberships:read', 'members:read', 'organization-profiles:read', 'community:read', 'community:write', 'unstream:preferences'],
     }, { headers });
   }
   if (!['/oauth/token', '/oauth/revoke'].includes(pathname)) return null;
