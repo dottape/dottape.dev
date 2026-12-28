@@ -27,12 +27,12 @@ Use `/mcp` to connect and `/dottape:create-tape` to invoke the skill. Omit the d
 
 ## Use Suno and DotTape together
 
-The assistant connects independently to [Suno MCP](https://help.suno.com/en/articles/14551425) and DotTape MCP. Each service has its own OAuth consent. Studio never signs in to Suno or relays tool calls. If the assistant already has a working Suno connector, use it and **skip adding a second connection**.
+The assistant connects to [Suno MCP](examples/claude-suno.json) and [DotTape MCP](.mcp.json) independently. Each service has its own OAuth consent. Studio never signs in to Suno or relays tool calls. If the assistant already has a working Suno connector, use it and **skip adding a second connection**.
 
 For a new Suno connection, the examples request `api:v0`, `profile:read` and `library:read`. Suno can require permission to read the profile even to list songs. Review the actual permissions before you sign in. Claude Code can add `offline_access` for renewal. Decline unexpected access or leave Suno disconnected and supply the track list yourself. A plan needs no download, generation or spending permission.
 
-- **Codex** — Merge [the Suno section](examples/codex-suno.toml) into your `~/.codex/config.toml` once. Preserve your other settings. Restart Codex and run `codex mcp login suno`. The [Codex configuration](https://developers.openai.com/codex/config-reference/) limits the Suno tools exposed by this example to `library-list`.
-- **Claude Code** — Start a session from the repository root with `claude --plugin-dir ./plugins/dottape --mcp-config ./plugins/dottape/examples/claude-suno.json`. Use `/mcp` to authenticate to both servers. The [Suno JSON](examples/claude-suno.json) pins [requested OAuth scopes](https://code.claude.com/docs/en/mcp#restrict-oauth-scopes). Keep tool approvals on and allow only the library listing for this workflow.
+- **Codex** — Merge [the Suno section](examples/codex-suno.toml) into your `~/.codex/config.toml` once. Preserve your other settings. Restart Codex and run `codex mcp login suno`. The `enabled_tools` setting exposes only `library-list` from Suno.
+- **Claude Code** — Start a session from the repository root with `claude --plugin-dir ./plugins/dottape --mcp-config ./plugins/dottape/examples/claude-suno.json`. Use `/mcp` to authenticate to both servers. The [Suno configuration](examples/claude-suno.json) sets the requested permissions in `oauth.scopes`. Keep tool approvals on and allow only the library listing for this workflow.
 
 Try a comparison first, then decide whether to create a draft.
 
