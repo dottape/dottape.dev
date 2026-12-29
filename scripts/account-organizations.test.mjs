@@ -22,6 +22,8 @@ function fixture(t) {
   db.exec(sql('oauth-organizations'));
   db.exec(sql('account-organizations'));
   db.exec(sql('account-organizations'));
+  db.exec(sql('profile-links'));
+  db.exec(sql('profile-links'));
   const load = user => organizations(DB, user);
   const act = (user, action, fields = {}) => changeOrganization(DB, user, { ...fields, action });
   async function create(user = 'author') {

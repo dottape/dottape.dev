@@ -1,5 +1,6 @@
 import { escapeHtml as escape } from './organization-profile.mjs';
 import { organizationView, organizationLabels } from './organization-view.mjs';
+import { linkLabels, profileLinksView } from './profile-links.mjs';
 import { passkeyView } from './passkey-view.mjs';
 import { translations } from '../copy.mjs';
 import { languages } from './locale.mjs';
@@ -135,6 +136,7 @@ input[name=code]{letter-spacing:.25em}
 .organization select{max-width:100%;font:inherit;background:var(--paper);color:inherit;border:var(--plate-rule);padding:.55rem}
 .organization input[type=checkbox]{display:inline-block;width:1em;min-height:1em;vertical-align:middle;margin:0}
 .org-profile .fields{grid-template-columns:minmax(0,1fr)}
+.org-profile details .fields{display:grid;gap:1rem;margin-top:.5rem}
 .org-profile fieldset{margin:0;min-width:0;border:var(--plate-rule);padding:.5rem .85rem}
 .org-profile legend{font-weight:600;max-width:100%}
 .org-profile .types{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,15rem),1fr));gap:0 .75rem}
@@ -164,7 +166,7 @@ export function render({ lang, screen, blueprint, csrf, nonce, account, client, 
   const form = (body, style = '', multipart = false) => `<form method="post" class="${style}"${multipart ? ' enctype="multipart/form-data"' : ''}>${hidden('csrf', csrf)}${body}</form>`;
   const button = (action, label, style = 'dt-action', attributes = '') =>
     `<button type="submit" class="${style}" name="action" value="${action}"${attributes}>${label}</button>`;
-  const picker = ['login', 'profile', 'consent', 'organizations'].includes(screen)
+  const picker = ['login', 'profile', 'consent', 'organizations', 'links'].includes(screen)
     ? `<nav class="dt-languages" aria-label="${t.language}">${Object.entries(languages).map(([id, name]) =>
       form(hidden('lang', id) + button('language', id, 'plain',
         ` lang="${id}" aria-label="${name}"${lang === id ? ' aria-current="page"' : ''}`))).join('')}</nav>` : '';
@@ -231,6 +233,10 @@ export function render({ lang, screen, blueprint, csrf, nonce, account, client, 
       title = organizationLabels[lang].title;
       content = organizationView(organizationData, { lang, form, hidden, button, escape, profile: t.profile });
       break;
+    case 'links':
+      title = linkLabels[lang].title;
+      content = profileLinksView(organizationData, { lang, form, hidden, button, profile: t.profile });
+      break;
     case 'profile': {
       title = t.profile;
       const accounts = Object.entries(providersByName).map(([id, name]) => {
@@ -244,7 +250,7 @@ export function render({ lang, screen, blueprint, csrf, nonce, account, client, 
       }).join('');
       const apps = grants.map(grant => `<div class="row"><strong>${escape(grant.name)}</strong>${form(
         hidden('client_id', grant.clientId) + button('revoke', t.revoke, 'plain'))}</div>`).join('');
-      content = identity + `<p><a href="https://account.dottape.dev/organizations">${organizationLabels[lang].title}</a></p>` +
+      content = identity + `<p><a href="https://account.dottape.dev/links">${linkLabels[lang].title}</a></p><p><a href="https://account.dottape.dev/organizations">${organizationLabels[lang].title}</a></p>` +
         passkeys + (accounts ? `<h2>${t.methods}</h2>${accounts}` : '') +
         `<h2>${t.apps}</h2>${apps || '<p>' + t.empty + '</p>'}` + form(button('logout', t.logout, 'plain'));
       break;
@@ -257,6 +263,6 @@ export function render({ lang, screen, blueprint, csrf, nonce, account, client, 
 <meta name="robots" content="noindex,nofollow,noarchive"><title>${title} · DotTape</title>
 <style>${String(blueprint ?? '').replaceAll('<', '\\3c ')}${css}</style></head>
 <body><div class="dt-frame"><header><span class="dt-brand" aria-label="DotTape"><span>.</span>tape</span>${picker}</header>
-<main><h1>${title}</h1>${alert}${content}</main><footer><span class="dt-kicker">${['profile', 'limited', 'organizations'].includes(screen) ? 'account.dottape.dev' : 'auth.dottape.dev'}</span>
+<main><h1>${title}</h1>${alert}${content}</main><footer><span class="dt-kicker">${['profile', 'limited', 'organizations', 'links'].includes(screen) ? 'account.dottape.dev' : 'auth.dottape.dev'}</span>
 <a href="https://dottape.dev${lang === 'en' ? '' : '/' + lang}/privacy/">${t.privacy}</a></footer></div></body></html>`;
 }

@@ -1,5 +1,5 @@
 import { api } from '../api/index.mjs';
-import { publicOrganization } from '../api/community/organization-profiles.mjs';
+import { publicProfile } from '../api/community/profile-links.mjs';
 import { renderOrganizationProfile } from '../auth/views/organization-profile.mjs';
 import { expireApplications } from '../api/registry/applications.mjs';
 import { increment, referringDomain } from '../api/observatory/referrals.mjs';
@@ -98,9 +98,9 @@ export default {
       }
       const lang = profile[1] ?? 'en';
       try {
-        const org = await publicOrganization(env.DB, profile[2]);
-        if (!org) return new Response(null, { status: 404, headers });
-        const html = request.method === 'HEAD' ? null : renderOrganizationProfile(org, lang, env.AUTH_BLUEPRINT);
+        const record = await publicProfile(env.DB, profile[2]);
+        if (!record) return new Response(null, { status: 404, headers });
+        const html = request.method === 'HEAD' ? null : renderOrganizationProfile(record, lang, env.AUTH_BLUEPRINT);
         return new Response(html, { headers: { ...headers, 'Content-Type': 'text/html; charset=utf-8', 'Content-Language': lang } });
       } catch {
         return new Response(null, { status: 503, headers });

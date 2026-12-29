@@ -731,3 +731,86 @@ test('organization forms require account host, verified session, origin and uniq
   await submit(profile, 'logout');
   assert.equal((await request(url)).headers.get('location'), issuer + '/account');
 });
+
+test('personal and organization links to websites, music and social profiles are opt-in and separate from private contacts', async t => {
+  const { env, db, visit, request, submit, signup } = fixture(t);
+  const links = account + 'links';
+  const base = 'https://dottape.dev/';
+  const get = (path, method = 'GET') => worker.fetch(new Request(base + path, { method }), env);
+  const root = await signup(await visit(account));
+  assert.ok(root.html.includes('href="' + links + '"'));
+  db.exec(`INSERT INTO community_usernames(account_id,username,claimed_at,contact_email,contact_url)
+    SELECT id,'frnwtr',unixepoch(),'contact@hidden.example','https://hidden.example' FROM user`);
+  for (const migration of ['oauth-developers', 'oauth-organizations', 'account-organizations', 'profile-links']) {
+    db.exec(readFileSync(new URL('../apps/docs/community/' + migration + '.sql', import.meta.url), 'utf8'));
+  }
+  assert.equal((await get('@frnwtr/')).status, 404);
+  const page = await visit(links);
+  assert.doesNotMatch(page.html, /hidden\.example|Local reader/);
+  const data = { kind: 'person', handle: 'frnwtr', url0: 'https://homepage.example',
+    url1: 'https://open.spotify.com/user/example', url2: 'https://secret.example' };
+  const draft = await submit(page, 'saveLinks', data);
+  assert.match(draft.html, /homepage\.example/);
+  assert.equal((await get('@frnwtr/')).status, 404);
+  assert.equal((await request(links, { csrf: 'wrong', action: 'saveLinks', ...data }, new URL(account).origin)).status,403);
+  assert.match(page.html, /name="url11"/);
+  assert.match(page.html, /Facebook/);
+  const publish = { ...data, show0: 'yes', show1: 'yes',
+    url3: 'https://www.facebook.com/example', show3: 'yes',
+    url4: 'https://instagram.com/example', show4: 'yes',
+    url5: 'https://x.com/example', show5: 'yes',
+    url6: 'https://www.threads.com/@example', show6: 'yes',
+    url7: 'https://bsky.app/profile/example.test', show7: 'yes',
+    url8: 'https://www.tiktok.com/@example', show8: 'yes',
+    url9: 'https://www.youtube.com/@example', show9: 'yes',
+    url10: 'https://www.linkedin.com/company/example', show10: 'yes',
+    url11: 'https://www.bandcamp.com/example', show11: 'yes' };
+  assert.equal((await submit(await visit(links),'saveLinks',publish,'https://foreign.example')).status,403);
+  for (const url0 of ['http://example.org','https://user@site.example','javascript:alert(1)',data.url1]) {
+    assert.equal((await submit(await visit(links),'saveLinks',{ ...publish, url0 })).status,409);
+  }
+  await submit(await visit(links),'saveLinks',publish);
+  for (const prefix of ['', 'it/', 'fr/', 'es/']) {
+    const response = await get(prefix + '@frnwtr/');
+    assert.equal(response.status, 200);
+    assert.equal(response.headers.get('cache-control'),'no-store');
+    const html = await response.text();
+    assert.match(html,/schema.org\/Person"/);
+    assert.match(html,/https:\/\/homepage.example\//);
+    for (const service of ['Spotify', 'Facebook', 'Instagram', 'X', 'Threads', 'Bluesky', 'TikTok', 'YouTube', 'LinkedIn', 'Bandcamp']) {
+      assert.ok(html.includes('<dt>' + service + '</dt>'), service);
+    }
+    assert.doesNotMatch(html,/hidden\.example|secret\.example|Local reader|mailto:|<iframe/);
+  }
+  assert.equal((await get('@frnwtr/','HEAD')).status,200);
+  await submit(await visit(links),'saveLinks',data);
+  assert.equal((await get('@frnwtr/')).status,404);
+  const orgs = account + 'organizations';
+  await submit(await visit(orgs),'create',{ name: 'Local Press' });
+  const group = db.prepare('SELECT organizationId FROM account_organizations').get().organizationId;
+  const org = { group, types: 'publisher', username: 'test_press' };
+  await submit(await visit(orgs),'saveProfile',org);
+  const groupLinks = { kind: 'organization', handle: 'test_press',
+    url0: 'https://music.apple.com/profile/example', show0: 'yes',
+    url1: 'https://www.facebook.com/press', show1: 'yes',
+    url2: 'https://instagram.com/hidden', url3: 'https://instagram.com.example/press', show3: 'yes',
+    url11: 'https://twitter.com/press', show11: 'yes' };
+  const chooser = await visit(links);
+  assert.equal(chooser.html.match(/<details class="org-profile" name="profile-editor">/g)?.length, 2);
+  assert.match(chooser.html, /<summary>Local Press · @test_press<\/summary>\s*<div id="links-test_press"/);
+  const csrf = chooser.html.match(/name="csrf" value="([^"]+)"/)?.[1];
+  const saved = await request(links, { csrf, action: 'saveLinks', ...groupLinks }, new URL(account).origin);
+  assert.equal(saved.headers.get('location'), links + '#links-test_press');
+  assert.equal((await get('@test_press/')).status,404);
+  await submit(await visit(orgs),'saveProfile',{ ...org, published: 'yes' });
+  const html = await (await get('@test_press/')).text();
+  assert.match(html,/Apple Music<\/dt>/);
+  assert.match(html,/<dt>Facebook<\/dt>/);
+  assert.match(html,/<dt>X<\/dt>/);
+  assert.doesNotMatch(html,/<dt>Instagram<\/dt>|instagram\.com\/hidden/);
+  assert.doesNotMatch(html,/homepage\.example|secret\.example/);
+  const stale = await visit(links);
+  db.prepare("DELETE FROM member WHERE organizationId=?").run(group);
+  assert.equal((await submit(stale,'saveLinks',groupLinks)).status,409);
+  assert.doesNotMatch((await visit(links)).html,/music.apple.com/);
+});

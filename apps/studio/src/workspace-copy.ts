@@ -1,6 +1,8 @@
 import { codes, type Language } from './copy';
 
 export const mcpEndpoint = 'https://api.dottape.dev/mcp';
+export const profileLinks = 'https://account.dottape.dev/links';
+export const organizations = 'https://account.dottape.dev/organizations';
 
 const phrases = {
   projects: ['Projects', 'Progetti', 'Projets', 'Proyectos'],
@@ -29,6 +31,14 @@ const phrases = {
   ],
   signIn: ['Sign in', 'Accedi', 'Connexion', 'Iniciar sesión'],
   signOut: ['Sign out', 'Esci', 'Déconnexion', 'Cerrar sesión'],
+  profileLinksHint: [
+    'Choose which websites, music and social profiles appear on your personal .tape profile or your organizations’ profiles. Your tape credits stay the same.',
+    'Scegli quali siti e profili musicali e social rendere pubblici sul tuo profilo .tape o su quelli delle tue organizzazioni. I crediti della cassetta restano invariati.',
+    'Choisissez les sites et les profils musicaux et sociaux à rendre publics sur votre profil .tape ou ceux de vos organisations. Les crédits de la cassette restent inchangés.',
+    'Elige qué sitios web y perfiles musicales y sociales mostrar públicamente en tu perfil de .tape o en los de tus organizaciones. Los créditos de la cinta no cambian.'
+  ],
+  profileLinks: ['Profile links', 'Link dei profili', 'Liens des profils', 'Enlaces de perfiles'],
+  organizations: ['Organizations', 'Organizzazioni', 'Organisations', 'Organizaciones'],
   fetch: ['Load projects', 'Carica progetti', 'Charger les projets', 'Cargar proyectos'],
   refresh: ['Refresh', 'Aggiorna elenco', 'Actualiser', 'Actualizar lista'],
   useMcp: ['Plan with Codex, Claude or ChatGPT', 'Pianifica con Codex, Claude o ChatGPT', 'Préparer un plan avec Codex, Claude ou ChatGPT', 'Planificar con Codex, Claude o ChatGPT'],

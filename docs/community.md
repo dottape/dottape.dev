@@ -150,3 +150,11 @@ For the initial rollout, set `LEGACY_IDENTITY_PAGES=true` on the private issuer 
 ### Community authorization
 
 Apply `apps/docs/community/oauth-community.sql` once after the provider schema. Register Community as a separate public client with S256 PKCE, a single HTTPS return URL and the profile scope. Its verified identity includes the public alias and verified email. Its private binding redeems codes and checks the exact grant on subsequent requests. The browser never receives an access token. Revoking Community leaves native clients intact. Roles remain local to Community. The older hosted form is available to deployments without an OAuth client ID.
+
+### Opt-in links on .tape profiles
+
+Apply [profile-links.sql](../apps/docs/community/profile-links.sql) after the usernames and account organizations migrations, before releasing the account and public Workers together. The two tables start empty. Removing a handle or managed organization cascades to its links. Existing username contact details stay private and are never copied. The public website field of an organization keeps its existing behavior.
+
+[Manage profile links](https://account.dottape.dev/links) in a signed-in browser. Reserve a personal handle first. Each person or organization can save up to twelve HTTPS links and choose which ones to show. These can include a personal website, streaming profiles, a Facebook Page, Instagram, X or other social profiles. Service labels are based on the destination hostname. A link does not grant access to the external account. The public personal page contains the handle and those links alone. With no visible links it returns 404. Only current owners can edit organization links. An organization also needs a published profile. Removing a URL or clearing its checkbox takes it off the public page on the next request.
+
+The four localized public pages share the existing `/@handle/` namespace. Render external addresses as outbound HTTPS links with their destination visible, without remote previews or provider sign-in. These are self-reported destinations. They confer no artist credit, streaming rights or account verification. Apps should open the hosted settings. OAuth scopes, grants and the strict existing organization profile response remain unchanged.

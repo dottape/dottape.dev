@@ -1,4 +1,5 @@
 import { organizationTypes } from '../../shared/organization-types.mjs';
+import { linkLabels } from './profile-links.mjs';
 import { organizationUrl, profileLabels, profileLogo } from './organization-profile.mjs';
 
 export const organizationLabels = {
@@ -133,7 +134,8 @@ function profileSection(group, { lang, form, hidden, button, escape }) {
   const request = p.published && p.username && (status === 'none' || status === 'rejected') ? form(id +
     `<label>${t.proof}<input type="url" name="proofUrl" placeholder="https://" pattern="https://.+" maxlength="400" autocomplete="off" required></label>
      <small>${t.private}</small>` + button('requestVerification', t.request, 'dt-action secondary'), 'fields') : '';
-  return `${link}<details class="org-profile"><summary>${labels.title}</summary>
+  const manageLinks = p.username ? '<p><a href="https://account.dottape.dev/links#links-' + escape(p.username) + '">' + linkLabels[lang].title + '</a></p>' : '';
+  return `${link}${manageLinks}<details class="org-profile"><summary>${labels.title}</summary>
     ${form(fields, 'fields', true)}
     <h3>${t.verification} · ${status === 'verified' ? labels.verified : t[status]}</h3>
     <p>${t.revoke}</p>${p.published ? request : '<p>' + t.availability + '</p>'}</details>`;

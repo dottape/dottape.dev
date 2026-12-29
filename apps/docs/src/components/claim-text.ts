@@ -65,6 +65,7 @@ const copy = {
     'Ese nombre de usuario está reservado. Elige otro.'
   ],
   profile: ['Roles and contact details (optional)', 'Ruoli e contatti (facoltativi)', 'Rôles et coordonnées (facultatifs)', 'Roles y contacto (opcional)'],
+  publicLinks: ['Choose which website, music and social links to show', 'Scegli quali link al sito e ai profili musicali e social mostrare', 'Choisir les liens vers le site et les profils musicaux et sociaux à publier', 'Elegir qué enlaces al sitio y a los perfiles musicales y sociales mostrar'],
   private: [
     'Only you and the DotTape team can see these details. You won’t be added to a newsletter.',
     'Solo tu e il team DotTape potete vedere questi dati. Non ti iscriveremo ad alcuna newsletter.',

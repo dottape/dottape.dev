@@ -61,3 +61,5 @@ Declara los permisos de lectura en [Aplicaciones](/es/apps/) antes de solicitar 
 - Con `organizations:read`, solicita por separado `organization-profiles:read` para enlazar la página pública de una organización elegida, incluso si es de un artista o creador en solitario. Con el consentimiento de la persona y si la página es pública, `publicProfile` incluye `username`, `types` y `verified`. Este nombre de usuario permite reconocer a la misma organización en distintas aplicaciones. No hace falta acceder a los roles ni a los miembros.
 
 El entorno de pruebas usa organizaciones ficticias. Comprueba los permisos concedidos y los campos recibidos en cada solicitud. La persona puede conceder solo `profile`. Si cambia de rol o deja una organización, una respuesta anterior ya no demuestra sus permisos actuales. Cada aplicación gestiona el acceso a sus propios proyectos.
+
+[Sitios, música y redes sociales](https://account.dottape.dev/links). Abre esta página en el navegador del sistema. Los enlaces públicos quedan fuera de la respuesta OAuth. No deduzcas el nombre de usuario a partir del alias o del sujeto.

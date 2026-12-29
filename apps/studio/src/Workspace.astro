@@ -1,7 +1,7 @@
 ---
 import type { Language } from './copy';
 import { cloud } from './cloud';
-import { mcpEndpoint, workspaceCopy } from './workspace-copy';
+import { mcpEndpoint, organizations, profileLinks, workspaceCopy } from './workspace-copy';
 const { lang } = Astro.props as { lang: Language };
 const t = workspaceCopy(lang);
 ---
@@ -28,6 +28,11 @@ const t = workspaceCopy(lang);
           <div class="ws-actions">
             <button type="button" id="ws-refresh">{t.refresh}</button>
             <button type="button" id="ws-logout">{t.signOut}</button>
+          </div>
+          <p class="small">{t.profileLinksHint}</p>
+          <div class="ws-actions">
+            <a href={profileLinks} target="_blank" rel="noopener noreferrer">{t.profileLinks} ↗</a>
+            <a href={organizations} target="_blank" rel="noopener noreferrer">{t.organizations} ↗</a>
           </div>
         </div>
       </section>}

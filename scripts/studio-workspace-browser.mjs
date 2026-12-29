@@ -27,6 +27,10 @@ try {
   const click = async key => { await el(key).click(); await idle(); };
   const noOverflow = async () => assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
   page.on('pageerror', e => errors.push(e.message));
+  await page.context().route('https://account.dottape.dev/**', route => {
+    errors.push('Studio contacted account settings without a click');
+    return route.abort();
+  });
   await page.context().route(/^https?:\/\/(?:[^/]+\.)?suno\.(?:com|ai)\//i, route => {
     errors.push('Studio tried to contact Suno');
     return route.abort();
@@ -118,6 +122,18 @@ try {
     assert.equal(await page.locator('#ws-guest a').getAttribute('target'), '_blank');
     assert.equal(await page.locator('#ws-guest a').getAttribute('href'), '/account/login?lang=' + lang);
     assert.equal(await page.locator('.ws-mcp a').getAttribute('href'), '/mcp-auth/connections?lang=' + lang);
+    const settings = page.locator('#ws-session a');
+    assert.equal(await settings.count(), 2);
+    assert.ok(await settings.first().isHidden());
+    assert.ok(markdown.includes(await page.textContent('#ws-session p')));
+    for (const [index, path] of ['/links', '/organizations'].entries()) {
+      const link = settings.nth(index);
+      const url = 'https://account.dottape.dev' + path;
+      assert.equal(await link.getAttribute('href'), url);
+      assert.equal(await link.getAttribute('target'), '_blank');
+      assert.equal(await link.getAttribute('rel'), 'noopener noreferrer');
+      assert.ok(markdown.includes('[' + (await link.textContent()).replace(/ ↗$/, '') + '](' + url + ')'));
+    }
     await noOverflow();
     if (process.env.SHOTS) await page.locator('#workspace').screenshot({path:process.env.SHOTS + 'workspace-' + lang + '.png'});
   }
@@ -142,6 +158,8 @@ try {
   assert.ok(await el('error').isVisible());
   loggedIn = true;
   await click('connect');
+  assert.ok(await page.locator('#ws-session a').first().isVisible());
+  await noOverflow();
   assert.ok(await el('update').isHidden());
   await el('plan').setInputFiles(plan(draft));
   await el('save-plan').waitFor();
@@ -294,6 +312,7 @@ try {
   assert.ok(await el('library').isHidden());
   await click('connect');
   await click('logout');
+  assert.ok(await page.locator('#ws-session a').first().isHidden());
   assert.ok(await el('library').isHidden());
   assert.equal(await page.inputValue('#title'), 'Revised title');
   assert.ok(calls.includes('POST logout'));

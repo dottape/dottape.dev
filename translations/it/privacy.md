@@ -1,6 +1,6 @@
 # Informativa sulla privacy
 
-28 dicembre 2026 · dottape.dev
+29 dicembre 2026 · dottape.dev
 
 Puoi leggere le RFC e provare il formato senza creare un account. **Chiunque può leggere e copiare i commenti pubblicati.**
 
@@ -91,6 +91,8 @@ Puoi leggere tutte le RFC senza accedere. Ospitiamo la [bacheca Openheard](https
 Se scegli Apple o Google, il servizio riceve la richiesta di accesso e comunica a DotTape un identificativo stabile e un indirizzo email. Apple può fornire un indirizzo di inoltro privato che recapita i messaggi nella tua casella. Se hai già un account, accedi prima e collega il servizio dal profilo. La sola corrispondenza degli indirizzi email non collega gli account.
 
 **Prenotazione del nome utente.** Se prenoti un nome utente, conserviamo il nome, l’identificativo dell’account e la data e l’ora della prenotazione. Puoi indicare più ruoli, un’email di contatto e un link al tuo sito o profilo per aiutare il team di DotTape a capire chi partecipa e come contattarti per il tuo contributo. Questi dati facoltativi restano privati. Puoi modificarli o eliminarli dalla pagina di prenotazione. Conserviamo il nome finché l’account è attivo. La prenotazione non ti iscrive a una newsletter.
+
+[Sito, musica e social](https://account.dottape.dev/links). I link salvati qui sono separati dai recapiti privati. Conserviamo gli indirizzi e le scelte di visibilità fino alla loro rimozione o alla cancellazione del profilo. Chiunque può vedere il tuo nome utente e gli indirizzi che scegli di mostrare. I titolari possono mostrare link sul profilo pubblicato di un’organizzazione. Per nascondere un link, togli la spunta e salva. Chi segue un link visita il servizio esterno.
 
 **App collegate.** Quando autorizzi un’app registrata sul portale sviluppatori, registriamo l’app, i permessi che concedi e le eventuali revoche. L’app riceve un ID specifico per quell’app e quell’ambiente. Riceve il tuo alias solo se acconsenti. Nella sandbox usiamo un alias di esempio. Questi permessi non condividono la tua email né l’ID dell’account .tape. Puoi controllare o revocare l’accesso da [App collegate](https://developers.dottape.dev/it/apps/). La revoca impedisce nuove letture. La revoca non cancella i dati già ricevuti dall’app.
 

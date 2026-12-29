@@ -1,6 +1,6 @@
 # Politique de confidentialité
 
-28 décembre 2026 · dottape.dev
+29 décembre 2026 · dottape.dev
 
 Vous pouvez lire les propositions et essayer le format sans compte. **Tout le monde peut lire et copier un commentaire publié.**
 
@@ -91,6 +91,8 @@ Vous pouvez lire toutes les RFC sans vous connecter. Nous hébergeons [Openheard
 Si vous choisissez Apple ou Google, le service reçoit votre demande de connexion et transmet à DotTape un identifiant stable et une adresse électronique. Apple peut fournir une adresse de relais privé qui transfère les messages vers votre boîte de réception. Si vous avez déjà un compte, connectez-vous puis associez le service depuis votre profil. Une adresse identique ne suffit pas pour associer les comptes.
 
 **Réservation d’un identifiant.** Si vous réservez un nom, nous enregistrons ce nom, l’identifiant du compte, la date et l’heure de la réservation. Vous pouvez indiquer plusieurs rôles, une adresse de contact et un lien vers votre site ou profil pour aider l’équipe DotTape à comprendre qui participe et à vous contacter au sujet de votre contribution. Ces renseignements facultatifs restent privés. Vous pouvez les modifier ou les effacer sur la page de réservation. Nous conservons le nom tant que le compte est actif. La réservation ne vous inscrit à aucune lettre d’information.
+
+[Sites, musique et réseaux sociaux](https://account.dottape.dev/links). Ces liens sont séparés des coordonnées privées. Nous conservons les adresses et les choix de visibilité jusqu’à leur retrait ou à la suppression du profil. Tout le monde peut voir votre identifiant et les adresses que vous choisissez d’afficher. Les propriétaires peuvent afficher des liens sur le profil publié de leur organisation. Décochez et enregistrez pour masquer un lien. Un lien ouvre le service externe.
 
 **Applications connectées.** Lorsque vous autorisez une application enregistrée sur le portail des développeurs, nous consignons son identité, les autorisations accordées et leur éventuelle révocation. L’application reçoit un identifiant propre à cette application et à cet environnement. Elle ne reçoit votre alias qu’avec votre accord. L’environnement de test utilise un alias fictif. Ces autorisations ne révèlent ni votre adresse e-mail ni votre identifiant de compte .tape. Vous pouvez vérifier ou révoquer vos autorisations dans [Applications connectées](https://developers.dottape.dev/fr/apps/). La révocation empêche les lectures futures sans effacer les données déjà reçues.
 

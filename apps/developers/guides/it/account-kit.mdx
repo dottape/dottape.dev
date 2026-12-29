@@ -61,3 +61,5 @@ Dichiara i permessi di lettura in [App](/it/apps/) prima di richiedere l’acces
 - Con `organizations:read` puoi chiedere a parte `organization-profiles:read` per collegare la pagina pubblica di un’organizzazione selezionata, anche di un artista solista o di un creator. Con il consenso della persona e solo se la pagina è pubblica, `publicProfile` contiene `username`, `types` e `verified`. Lo username permette di riconoscere la stessa organizzazione in app diverse. Non occorre l’accesso a ruoli o membri.
 
 La sandbox usa organizzazioni simulate. Controlla i permessi concessi e i campi restituiti a ogni richiesta. Chi accede può concedere solo `profile`. Se una persona cambia ruolo o lascia l’organizzazione, una risposta precedente non ne dimostra l’accesso attuale. Ogni app gestisce i permessi sui propri progetti.
+
+[Sito, musica e social](https://account.dottape.dev/links). Apri questa pagina nel browser di sistema. I link pubblici restano fuori dalla risposta OAuth. Non ricavare il nome utente dall’alias o dal subject.

@@ -61,3 +61,5 @@ Declare read permissions in [Apps](/apps/) before requesting production access. 
 - With `organizations:read`, request `organization-profiles:read` separately to link to a selected organization’s public page. This also works for solo artists and creators. If the person agrees and the page is public, `publicProfile` includes `username`, `types` and `verified`. This username can identify the same organization across apps. No role or member permission is needed.
 
 The sandbox uses synthetic organizations. Check the granted scopes and the fields returned on each request. Someone can grant only `profile`. If a role changes or someone leaves, a previous response cannot establish current access. Each app controls access to its own projects.
+
+[Website, music and social profiles](https://account.dottape.dev/links). Open this page in the system browser. Public links stay outside the OAuth response. Never derive a username from an alias or subject.

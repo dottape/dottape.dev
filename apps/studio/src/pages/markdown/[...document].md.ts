@@ -1,6 +1,6 @@
 import type { APIRoute } from 'astro';
 import { codes, copy, path, playerUrl, type Language } from '../../copy';
-import { mcpEndpoint, workspaceCopy } from '../../workspace-copy';
+import { mcpEndpoint, organizations, profileLinks, workspaceCopy } from '../../workspace-copy';
 import { cloud } from '../../cloud';
 
 export function getStaticPaths() {
@@ -17,6 +17,7 @@ export const GET: APIRoute = ({ props }) => {
     '## ' + ws.projects, '### ' + ws.local, ws.importHint, ws.match,
     ...(cloud ? [
       '### ' + ws.saved, ws.accountHint, ws.creatorHint,
+      ws.profileLinksHint, '[' + ws.profileLinks + '](' + profileLinks + ') · [' + ws.organizations + '](' + organizations + ')',
       '### ' + ws.useMcp, ws.mcpHint, '`' + mcpEndpoint + '`',
     ] : []),
     '## ' + t.design, t.designIntro, t.coverGuide, t.designLimits,

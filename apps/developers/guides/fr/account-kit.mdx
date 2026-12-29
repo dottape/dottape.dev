@@ -61,3 +61,5 @@ Déclarez les autorisations de lecture dans [Applications](/fr/apps/) avant de d
 - Avec `organizations:read`, demandez séparément `organization-profiles:read` pour afficher un lien vers la page publique d’une organisation choisie, y compris celle d’un artiste ou d’un créateur en solo. Avec l’accord de la personne et si la page est publique, `publicProfile` comprend `username`, `types` et `verified`. Cet identifiant permet de reconnaître la même organisation dans plusieurs applications. Aucun accès aux rôles ou aux membres n’est requis.
 
 Le bac à sable utilise des organisations fictives. Vérifiez les autorisations accordées et les champs renvoyés à chaque requête. La personne peut accorder uniquement `profile`. Si elle change de rôle ou quitte une organisation, une réponse antérieure ne prouve plus ses droits actuels. Chaque application gère les accès à ses propres projets.
+
+[Sites, musique et réseaux sociaux](https://account.dottape.dev/links). Ouvrez cette page dans le navigateur système. Les liens publics restent en dehors de la réponse OAuth. Ne déduisez jamais l’identifiant du pseudonyme ou du sujet.

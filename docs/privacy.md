@@ -1,6 +1,6 @@
 # Privacy notice
 
-28 December 2026 · dottape.dev
+29 December 2026 · dottape.dev
 
 You can read proposals and try the format without an account. **Anyone can read and copy a published comment.**
 
@@ -91,6 +91,8 @@ You can read every RFC without signing in. We host the [Openheard board](https:/
 If you choose Apple or Google, the provider receives your sign-in request and shares a stable identifier and an email address with DotTape. Apple can supply a private relay address that forwards messages to your inbox. If you already have an account, sign in first and link the provider from your profile. Matching email addresses alone never link accounts.
 
 **Username reservation.** If you reserve a username, we store the name, your account ID and the time of your claim. You can optionally share several roles, a contact email and a website or profile link with the DotTape team to help us understand who is taking part and how to reach you about your contribution. These details stay private. You can edit or remove them on the reservation page. We keep your reservation while the account is active. This does not sign you up for a newsletter.
+
+[Website, music and social profiles](https://account.dottape.dev/links). Links saved here are separate from private contact details. We keep addresses and your visibility choices until you remove them or delete the profile. Anyone can see your username and the addresses you choose to show. Owners can display links on a published organization page. Clear a checkbox and save to hide a link. Following a link takes the reader to the external service.
 
 **Connected apps.** When you authorize an app registered through DotTape Developers, we record the app, the permissions you grant and any revocation. The app receives an ID specific to that app and environment. It receives your alias only if you agree. The sandbox uses a sample alias. These permissions do not share your email or .tape account ID. Review or revoke access in [Connected apps](https://developers.dottape.dev/apps/). Revoking access stops future reads. It cannot erase data the app already received.
 

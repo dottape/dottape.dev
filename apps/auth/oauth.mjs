@@ -27,7 +27,7 @@ export async function oauthGateway(request, env) {
   if (origin !== issuer && origin !== account) return error(400);
   const shared = pathname.startsWith('/api/community/passkey/') || ['/return/google','/return/apple'].includes(pathname);
   if (origin === account || shared || ['/profile','/oauth/authorize','/sign-in','/account','/continue','/consent','/resume','/profile-ticket'].includes(pathname)) {
-    if (origin === account && !shared && !['/', '/open', '/organizations'].includes(pathname)) return error(404);
+    if (origin === account && !shared && !['/', '/open', '/organizations', '/links'].includes(pathname)) return error(404);
     if (['/profile', '/oauth/authorize'].includes(pathname) && request.method !== 'GET') return error(405);
     if (search.length > 4096 || (pathname === '/profile' && search)) return error(400);
     try {
@@ -36,7 +36,7 @@ export async function oauthGateway(request, env) {
         if (!(await env.OAUTH_LIMIT.limit({key})).success) return error(429, 'temporarily_unavailable');
         return await env.APP_AUTH.fetch(new Request(request.url));
       }
-      if (origin === account && pathname === '/organizations' && request.method === 'POST') {
+      if (origin === account && ['/organizations', '/links'].includes(pathname) && request.method === 'POST') {
         const key = request.headers.get('cf-connecting-ip') || 'unknown';
         if (!(await env.OAUTH_LIMIT.limit({ key })).success) return error(429, 'temporarily_unavailable');
       }
